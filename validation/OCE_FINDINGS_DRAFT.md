@@ -63,9 +63,9 @@ Harness fixes in PR `cursor/oce-harness-fixes-d7d3` (merged separately) addresse
 
 | Field | Detail |
 | --- | --- |
-| **Case / block** | `mulOr2` (`nin=2`), inputs `booPul1`, `booPul2` |
-| **Symptom** | **10/101** mismatches on `mulOr2.y` |
-| **obc / PyBog** | Pass (101/101) against the Dymola reference |
+| **Case / block** | `mulOr1`, `mulOr2`, `mulOr5` (`nin` = 1, 2, 5), pulse inputs `booPul1`..`booPul5` |
+| **Symptom** | **32/303** mismatches across `mulOr1.y`, `mulOr2.y`, `mulOr5.y` (10/101 on `mulOr2.y` alone) |
+| **obc / PyBog** | Pass (303/303) against the Dymola reference |
 | **Note** | Same failure count and pulse-driven pattern as `multi_and` (finding 3); likely the shared `Logical.Sources.Pulse` phase, not `MultiOr` itself |
 | **Minimal repro** | `validation/cdl_documents/logical_validation_multi_or.json` + `CDL_Logical_Validation_MultiOr.txt` |
 

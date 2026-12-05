@@ -238,7 +238,9 @@
       "cdl_document": "cdl_documents/logical_validation_multi_or.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/MultiOr",
       "signals": [
-        "mulOr2.y"
+        "mulOr1.y",
+        "mulOr2.y",
+        "mulOr5.y"
       ],
       "dt": 0.1,
       "tol": 0.001

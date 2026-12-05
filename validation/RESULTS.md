@@ -22,7 +22,7 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 | `lbnl.psychrometrics.enthalpy` — CDL.Psychrometrics.Validation.SpecificEnthalpy | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
 | `lbnl.g36.time_suppression_pos` — G36 Generic.Validation.TimeSuppressionPositiveStartTime | pass; max_err=0; 202/202 | pass | pass; max_err=0; 202/202 |
 | `lbnl.g36.time_suppression_neg` — G36 Generic.Validation.TimeSuppressionNegativeStartTime | pass; max_err=0; 202/202 | pass | pass; max_err=0; 202/202 |
-| `lbnl.logical.multi_or` — CDL.Logical.Validation.MultiOr | pass; max_err=0; 101/101 | fail; verify failures_total=10 (91/101 passed) | pass; max_err=0; 101/101 |
+| `lbnl.logical.multi_or` — CDL.Logical.Validation.MultiOr | pass; max_err=0; 303/303 | fail; verify failures_total=32 (271/303 passed) | pass; max_err=0; 303/303 |
 | `lbnl.reals.sin` — CDL.Reals.Validation.Sin | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
 | `lbnl.reals.cos` — CDL.Reals.Validation.Cos | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
 | `lbnl.reals.tan` — CDL.Reals.Validation.Tan | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |

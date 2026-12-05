@@ -58,6 +58,20 @@ COMPONENT_OUTPUT_TYPE = {
     "cdlSim:SampleTrigger": "StatusBoolean",
     "cdlSim:IntegratorWithReset": "StatusNumeric",
     "cdlSim:LimitSlewRate": "StatusNumeric",
+    "kitControl:Sine": "StatusNumeric",
+    "kitControl:Cosine": "StatusNumeric",
+    "kitControl:Tangent": "StatusNumeric",
+    "kitControl:ArcSine": "StatusNumeric",
+    "kitControl:ArcCosine": "StatusNumeric",
+    "kitControl:ArcTangent": "StatusNumeric",
+    "kitControl:ArcTangent2": "StatusNumeric",
+    "kitControl:Exponential": "StatusNumeric",
+    "kitControl:LogNatural": "StatusNumeric",
+    "kitControl:LogBase10": "StatusNumeric",
+    "kitControl:SquareRoot": "StatusNumeric",
+    "kitControl:Derivative": "StatusNumeric",
+    "cdlSim:Derivative": "StatusNumeric",
+    "cdlSim:CivilTime": "StatusNumeric",
 }
 
 # Maps a (component_type, slot_name) tuple to the data type that slot EXPECTS.

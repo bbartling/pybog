@@ -57,3 +57,45 @@ def test_elementary_derivative_source_saves_without_cdlsim(tmp_path: Path) -> No
         xml = zf.read("file.xml").decode("utf-8")
     assert "cdlSim" not in xml
     assert "kitControl:Derivative" in xml
+
+
+def test_derivative_consumer_sees_same_step_output() -> None:
+    """A block fed by a Derivative must see the value evaluate() returns that step."""
+    document = {
+        "name": "der_gain",
+        "inputs": [],
+        "outputs": [],
+        "blocks": [
+            {
+                "id": "ram",
+                "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+                "parameters": {"duration": 1, "height": 1, "offset": 0},
+            },
+            {"id": "kk", "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant", "parameters": {"k": 1}},
+            {"id": "tt", "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant", "parameters": {"k": 0.1}},
+            {
+                "id": "der1",
+                "class": "Buildings.Controls.OBC.CDL.Reals.Derivative",
+                "parameters": {"y_start": 0},
+            },
+            {
+                "id": "gai",
+                "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+                "parameters": {"k": 2},
+            },
+        ],
+        "connections": [
+            {"from": "ram.y", "to": "der1.u"},
+            {"from": "kk.y", "to": "der1.k"},
+            {"from": "tt.y", "to": "der1.T"},
+            {"from": "der1.y", "to": "gai.u"},
+        ],
+    }
+    graph = timed_graph_from_builder(import_cdl_json(document))
+    graph.reset(0.0)
+    graph.evaluate()
+    for _ in range(5):
+        graph.advance(0.01)
+        out = graph.evaluate()
+        assert abs(float(out["gai"]["out"]) - 2.0 * float(out["der1"]["out"])) <= 1e-12
+    assert abs(float(out["der1"]["out"])) > 0.0

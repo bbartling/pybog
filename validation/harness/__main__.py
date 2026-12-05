@@ -29,10 +29,11 @@ def main() -> int:
         rows.append((case["id"], case["name"], results))
         kind = case["kind"]
         pybog = results.get("pybog")
-        if (
-            pybog
-            and pybog.status in {"fail", "error"}
-            and case["id"] not in _PYBOG_KNOWN_FAIL_IDS
+        # Known-drift rows exempt only a numerical "fail"; an "error" (replay did
+        # not run or produced invalid output) still blocks.
+        if pybog and (
+            pybog.status == "error"
+            or (pybog.status == "fail" and case["id"] not in _PYBOG_KNOWN_FAIL_IDS)
         ):
             blocking = True
         if kind == "cdl_import":
@@ -48,10 +49,9 @@ def main() -> int:
                 blocking = True
         if kind == "lbnl_reference":
             obc = results.get("obc_nf_compiler")
-            if (
-                obc
-                and obc.status in {"fail", "error"}
-                and case["id"] not in _OBC_KNOWN_FAIL_IDS
+            if obc and (
+                obc.status == "error"
+                or (obc.status == "fail" and case["id"] not in _OBC_KNOWN_FAIL_IDS)
             ):
                 blocking = True
     md = render_markdown(case_rows=rows, pins_path=ROOT / "pins.json")

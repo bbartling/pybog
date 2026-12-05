@@ -13,7 +13,7 @@ Current counts (from `bog_builder.cdl.mapping.coverage_summary()`):
 | **unsupported** | 0 |
 | **total** | 79 |
 
-**Unsupported:** `CDL.Reals.Derivative` (no kitControl derivative block).
+**Derivative:** `CDL.Reals.Derivative` maps to stock `kitControl:Derivative` on the wire sheet; the official filtered CDL algorithm is simulated offline (approximate).
 
 Authoritative rows: `CDL_KITCONTROL_MAPPINGS` in `src/bog_builder/cdl/mapping.py`.
 
