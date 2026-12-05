@@ -1,0 +1,27 @@
+{
+  "name": "CDL.Reals.Validation.Sin",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "height": 6.2831852,
+        "offset": 0
+      }
+    },
+    {
+      "id": "sin1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sin",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1",
+      "to": "sin1.u"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "name": "reals_derivative",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "real",
+      "default": 1.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "der1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Derivative",
+      "parameters": {
+        "y_start": 0
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "der1.u"
+    },
+    {
+      "from": "der1",
+      "to": "y"
+    }
+  ]
+}

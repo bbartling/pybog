@@ -57,6 +57,19 @@ t = 0, the OCE harness shifts source `startTime` values (including the
 CDL default of 0) so the vector clock can start at 0, and steps at the
 case `dt` so discrete blocks land on their sample periods.
 
+
+## Derivative, math functions, and MultiOr
+
+Official CDL `Reals.Sin`, `Cos`, `Tan`, `Asin`, `Acos`, `Atan`,
+`Atan2`, `Exp`, `Log`, `Log10`, and `Sqrt` map to the matching stock
+`kitControl` math blocks (exact). `Reals.Derivative` emits stock
+`kitControl:Derivative` on the wire sheet and uses the official filtered
+CDL algorithm offline. `Logical.MultiOr` is a chained `kitControl:Or`,
+same pattern as `MultiAnd`.
+
+All of these rows replay vendored LBNL Dymola reference traces
+(`references/CDL_Reals_Validation_*.txt`, `CDL_Logical_Validation_MultiOr.txt`).
+
 ## CI
 
 See `.github/workflows/cdl-validation.yml`.

@@ -198,10 +198,83 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "Leaky integrator approximation only; reset semantics differ.",
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Sin",
+        "kitControl:Sine",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Cos",
+        "kitControl:Cosine",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Tan",
+        "kitControl:Tangent",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Asin",
+        "kitControl:ArcSine",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Acos",
+        "kitControl:ArcCosine",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Atan",
+        "kitControl:ArcTangent",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Atan2",
+        "kitControl:ArcTangent2",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Exp",
+        "kitControl:Exponential",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Log",
+        "kitControl:LogNatural",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Log10",
+        "kitControl:LogBase10",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Sqrt",
+        "kitControl:SquareRoot",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+        "kitControl:Multiply",
+        MappingKind.APPROXIMATE,
+        "CDL MultiplyByParameter is single input x parameter; mapped to Multiply with a NumericConst.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Sources.CivilTime",
+        "cdlSim:CivilTime",
+        MappingKind.EXACT,
+        "Civil time equals simulation time for offline replay (cdl.compose.install_civil_time).",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.Derivative",
-        None,
-        MappingKind.UNSUPPORTED,
-        "No kitControl derivative block.",
+        "kitControl:Derivative",
+        MappingKind.APPROXIMATE,
+        "Stock Derivative is the wire-sheet stand-in; official filtered CDL algorithm is used offline.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+        "kitControl:Or",
+        MappingKind.APPROXIMATE,
+        "Chained OR for vector inputs u1..uN (cdl.compose.install_multi_or).",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Psychrometrics.WetBulb_TDryBulPhi",

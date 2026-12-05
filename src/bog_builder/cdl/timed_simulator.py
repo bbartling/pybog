@@ -7,6 +7,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+from bog_builder.cdl.derivative import DerivativeState
+from bog_builder.cdl.derivative import state_from_props as derivative_state_from_props
 from bog_builder.cdl.psychrometrics import (
     dew_point_tdrybul_phi,
     specific_enthalpy_tdrybul_phi,
@@ -20,6 +22,12 @@ BlockFn = Callable[..., float | bool]
 
 def _slot(component: str, slot: str) -> SlotKey:
     return component, slot
+
+
+# Blocks advanced once per evaluate by a ``_capture_*`` pass.
+_CAPTURED_TYPES = frozenset(
+    {"kitControl:NumericLatch", "cdlSim:TimeSuppression", "cdlSim:Derivative"}
+)
 
 
 @dataclass
@@ -39,6 +47,7 @@ class TimedSimulationGraph:
     def reset(self, t0: float) -> None:
         self.time = t0
         self.t0 = t0
+        self.last_dt = 0.0
         self.state.clear()
         for comp, kit_type in self.block_types.items():
             props = self.block_properties.get(comp, {})
@@ -59,22 +68,23 @@ class TimedSimulationGraph:
         hysteresis_next: dict[str, bool] = {}
         numeric_next: dict[str, float] = {}
         deferred: dict[str, Any] = {}
-        for _ in range(max(1, len(kit_blocks) * 4)):
-            for comp, kit_type in kit_blocks.items():
-                out = self._eval_block(
-                    comp, kit_type, values, hysteresis_next, numeric_next, deferred
-                )
-                values[_slot(comp, "out")] = out
-            for src, src_slot, tgt, tgt_slot in self.links:
-                src_key = _slot(src, src_slot)
-                if src_key not in values:
-                    continue
-                values[_slot(tgt, tgt_slot)] = values[src_key]
-                if tgt_slot == "in16":
-                    values[_slot(tgt, "out")] = values[src_key]
+        self._settle(values, kit_blocks, hysteresis_next, numeric_next, deferred)
 
         self._capture_numeric_latches(values, numeric_next, deferred)
         self._capture_time_suppressions(values, deferred)
+        self._capture_derivatives(values, deferred)
+
+        # Stateful blocks above advance exactly once per evaluate. Settle again with
+        # their captured outputs pinned so downstream blocks see this step's value.
+        pinned = {
+            comp: values[_slot(comp, "out")]
+            for comp, kit_type in kit_blocks.items()
+            if kit_type in _CAPTURED_TYPES and _slot(comp, "out") in values
+        }
+        if pinned:
+            self._settle(
+                values, kit_blocks, hysteresis_next, numeric_next, deferred, pinned=pinned
+            )
 
         for comp, y in hysteresis_next.items():
             self.state[comp] = y
@@ -285,6 +295,40 @@ class TimedSimulationGraph:
             return not bool(values.get(_slot(comp, "in"), False))
         if kit_type == "kitControl:AbsValue":
             return abs(float(values.get(_slot(comp, "inA"), 0.0)))
+        unary = {
+            "kitControl:Sine": math.sin,
+            "kitControl:Cosine": math.cos,
+            "kitControl:Tangent": math.tan,
+            "kitControl:ArcSine": math.asin,
+            "kitControl:ArcCosine": math.acos,
+            "kitControl:ArcTangent": math.atan,
+            "kitControl:Exponential": math.exp,
+            "kitControl:LogNatural": math.log,
+            "kitControl:LogBase10": math.log10,
+            "kitControl:SquareRoot": math.sqrt,
+        }
+        if kit_type in unary:
+            u = float(values.get(_slot(comp, "inA"), 0.0))
+            if kit_type in ("kitControl:ArcSine", "kitControl:ArcCosine"):
+                u = max(-1.0, min(1.0, u))
+            if kit_type == "kitControl:SquareRoot":
+                u = max(0.0, u)
+            if kit_type in ("kitControl:LogNatural", "kitControl:LogBase10") and u <= 0.0:
+                return -math.inf
+            try:
+                return float(unary[kit_type](u))
+            except OverflowError:
+                return math.inf
+        if kit_type == "kitControl:ArcTangent2":
+            u1 = float(values.get(_slot(comp, "inA"), 0.0))
+            u2 = float(values.get(_slot(comp, "inB"), 0.0))
+            return math.atan2(u1, u2)
+        if kit_type == "cdlSim:CivilTime":
+            return float(self.time)
+        if kit_type == "cdlSim:Derivative":
+            state = self.state.get(comp)
+            y = float(state.y) if isinstance(state, DerivativeState) else 0.0
+            return y
         if kit_type == "kitControl:Modulus":
             denom = float(values.get(_slot(comp, "inB"), 1.0))
             if denom == 0.0:
@@ -363,6 +407,35 @@ class TimedSimulationGraph:
         raise NotImplementedError(f"Timed simulation does not implement {kit_type!r} ({comp})")
 
 
+    def _settle(
+        self,
+        values: dict[SlotKey, float | bool],
+        kit_blocks: dict[str, str],
+        hysteresis_next: dict[str, bool],
+        numeric_next: dict[str, float],
+        deferred: dict[str, Any],
+        *,
+        pinned: dict[str, float | bool] | None = None,
+    ) -> None:
+        """Relax combinational blocks; ``pinned`` outputs are held fixed."""
+        pinned = pinned or {}
+        for _ in range(max(1, len(kit_blocks) * 4)):
+            for comp, kit_type in kit_blocks.items():
+                if comp in pinned:
+                    values[_slot(comp, "out")] = pinned[comp]
+                    continue
+                out = self._eval_block(
+                    comp, kit_type, values, hysteresis_next, numeric_next, deferred
+                )
+                values[_slot(comp, "out")] = out
+            for src, src_slot, tgt, tgt_slot in self.links:
+                src_key = _slot(src, src_slot)
+                if src_key not in values:
+                    continue
+                values[_slot(tgt, tgt_slot)] = values[src_key]
+                if tgt_slot == "in16":
+                    values[_slot(tgt, "out")] = values[src_key]
+
     def _capture_time_suppressions(
         self,
         values: dict[SlotKey, float | bool],
@@ -411,6 +484,26 @@ class TimedSimulationGraph:
             numeric_next[comp] = y
             deferred[f"{comp}__clk"] = clock
 
+
+    def _capture_derivatives(
+        self,
+        values: dict[SlotKey, float | bool],
+        deferred: dict[str, Any],
+    ) -> None:
+        """Advance each official Derivative once after inputs have settled."""
+        for comp, kit_type in self.block_types.items():
+            if kit_type != "cdlSim:Derivative":
+                continue
+            props = self.block_properties.get(comp, {})
+            state = self.state.get(comp)
+            if not isinstance(state, DerivativeState):
+                state = derivative_state_from_props(props)
+            u = float(values.get(_slot(comp, "inA"), 0.0))
+            k = float(values.get(_slot(comp, "inB"), props.get("k", 1.0)))
+            t_const = float(values.get(_slot(comp, "inC"), props.get("T", 0.01)))
+            y = state.step(u, k, t_const, self.last_dt)
+            values[_slot(comp, "out")] = y
+            deferred[comp] = state
 
 def timed_graph_from_builder(builder) -> TimedSimulationGraph:
     block_types = {name: data["type"] for name, data in builder._components.items()}

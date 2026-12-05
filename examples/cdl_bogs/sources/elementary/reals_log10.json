@@ -1,0 +1,32 @@
+{
+  "name": "reals_log10",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "real",
+      "default": 0.5
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "b1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Log10"
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "b1.u"
+    },
+    {
+      "from": "b1",
+      "to": "y"
+    }
+  ]
+}

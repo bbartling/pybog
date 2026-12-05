@@ -8,12 +8,12 @@ Current counts (from `bog_builder.cdl.mapping.coverage_summary()`):
 
 | Kind | Count |
 |------|------:|
-| **exact** | 22 |
-| **approximate** | 32 |
-| **unsupported** | 1 |
-| **total** | 55 |
+| **exact** | 39 |
+| **approximate** | 40 |
+| **unsupported** | 0 |
+| **total** | 79 |
 
-**Unsupported:** `CDL.Reals.Derivative` (no kitControl derivative block).
+**Derivative:** `CDL.Reals.Derivative` maps to stock `kitControl:Derivative` on the wire sheet; the official filtered CDL algorithm is simulated offline (approximate).
 
 Authoritative rows: `CDL_KITCONTROL_MAPPINGS` in `src/bog_builder/cdl/mapping.py`.
 
@@ -21,8 +21,8 @@ Composite blocks (Gain, Limiter, Line, Hysteresis, LimPID, G36 TrimAndRespond, c
 
 ## Example wire sheets
 
-- **Elementary:** `examples/cdl_bogs/elementary/*.bog` (34 sequences)
-- **G36 / HVAC:** `examples/cdl_bogs/g36/*.bog` (12 sequences)
+- **Elementary:** `examples/cdl_bogs/elementary/*.bog` (49 sequences)
+- **G36 / HVAC:** `examples/cdl_bogs/g36/*.bog` (14 sequences)
 
 Regenerate: `python examples/cdl_bogs/build_cdl_bogs.py`
 

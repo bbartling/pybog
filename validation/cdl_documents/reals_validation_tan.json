@@ -1,0 +1,27 @@
+{
+  "name": "CDL.Reals.Validation.Tan",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "height": 3,
+        "offset": -1.5
+      }
+    },
+    {
+      "id": "tan1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Tan",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1",
+      "to": "tan1.u"
+    }
+  ]
+}

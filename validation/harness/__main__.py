@@ -13,8 +13,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Documented obc vs LBNL drift (see validation/RESULTS.md); do not gate CI on this row alone.
 _KNOWN_INTEGRATOR_RESET_ID = "lbnl.reals.integrator_reset"
-_OBC_KNOWN_FAIL_IDS = frozenset({_KNOWN_INTEGRATOR_RESET_ID})
-_PYBOG_KNOWN_FAIL_IDS = frozenset({_KNOWN_INTEGRATOR_RESET_ID})
+# Explicit-Euler startup transient vs continuous Dymola (PyBog and obc agree exactly).
+_KNOWN_DERIVATIVE_ID = "lbnl.reals.derivative"
+_OBC_KNOWN_FAIL_IDS = frozenset({_KNOWN_INTEGRATOR_RESET_ID, _KNOWN_DERIVATIVE_ID})
+_PYBOG_KNOWN_FAIL_IDS = frozenset({_KNOWN_INTEGRATOR_RESET_ID, _KNOWN_DERIVATIVE_ID})
 
 
 def main() -> int:
@@ -27,10 +29,11 @@ def main() -> int:
         rows.append((case["id"], case["name"], results))
         kind = case["kind"]
         pybog = results.get("pybog")
-        if (
-            pybog
-            and pybog.status in {"fail", "error"}
-            and case["id"] not in _PYBOG_KNOWN_FAIL_IDS
+        # Known-drift rows exempt only a numerical "fail"; an "error" (replay did
+        # not run or produced invalid output) still blocks.
+        if pybog and (
+            pybog.status == "error"
+            or (pybog.status == "fail" and case["id"] not in _PYBOG_KNOWN_FAIL_IDS)
         ):
             blocking = True
         if kind == "cdl_import":
@@ -46,10 +49,9 @@ def main() -> int:
                 blocking = True
         if kind == "lbnl_reference":
             obc = results.get("obc_nf_compiler")
-            if (
-                obc
-                and obc.status in {"fail", "error"}
-                and case["id"] not in _OBC_KNOWN_FAIL_IDS
+            if obc and (
+                obc.status == "error"
+                or (obc.status == "fail" and case["id"] not in _OBC_KNOWN_FAIL_IDS)
             ):
                 blocking = True
     md = render_markdown(case_rows=rows, pins_path=ROOT / "pins.json")

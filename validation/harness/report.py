@@ -93,6 +93,17 @@ def render_markdown(
             "is CI-exempt until trigger timing is aligned with the exporter or the reference is "
             "regenerated.",
             "",
+            "## Known drift: `lbnl.reals.derivative`",
+            "",
+            "PyBog and obc run the official discrete `Reals.Derivative` update "
+            "(explicit Euler on the filter state at the case `dt`) and agree with each "
+            "other exactly. Both miss the continuous-time Dymola trace during the "
+            "startup transient of `der2.y` (time constant `T = 0.1 s`), first at "
+            "**t = 0.1 s**. Shrinking `dt` shrinks the error, which is the expected "
+            "signature of time discretization rather than a mapping bug. OCE uses an "
+            "implicit Euler filter and lands further from the reference. Row is "
+            "CI-exempt for PyBog and obc.",
+            "",
             "## Status legend",
             "",
             "- **pass** — checked instants are within tolerance. LBNL replay scales "

@@ -1,0 +1,27 @@
+{
+  "name": "CDL.Reals.Validation.Log",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "height": 5,
+        "offset": 1
+      }
+    },
+    {
+      "id": "log1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Log",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1",
+      "to": "log1.u"
+    }
+  ]
+}

@@ -59,6 +59,30 @@ Harness fixes in PR `cursor/oce-harness-fixes-d7d3` (merged separately) addresse
 
 ---
 
+## 5. `lbnl.logical.multi_or` — `Logical.MultiOr` (`nin=2`, `mulOr2`)
+
+| Field | Detail |
+| --- | --- |
+| **Case / block** | `mulOr1`, `mulOr2`, `mulOr5` (`nin` = 1, 2, 5), pulse inputs `booPul1`..`booPul5` |
+| **Symptom** | **32/303** mismatches across `mulOr1.y`, `mulOr2.y`, `mulOr5.y` (10/101 on `mulOr2.y` alone) |
+| **obc / PyBog** | Pass (303/303) against the Dymola reference |
+| **Note** | Same failure count and pulse-driven pattern as `multi_and` (finding 3); likely the shared `Logical.Sources.Pulse` phase, not `MultiOr` itself |
+| **Minimal repro** | `validation/cdl_documents/logical_validation_multi_or.json` + `CDL_Logical_Validation_MultiOr.txt` |
+
+---
+
+## 6. `lbnl.reals.derivative` — `Reals.Derivative` (implicit vs explicit filter)
+
+| Field | Detail |
+| --- | --- |
+| **Case / block** | `der1` (ramped `T`), `der2` (`k=2`, `T=0.1`), input `intWitRes.y` |
+| **Symptom** | 548/2002 instants within the funnel at `dt = 0.01` |
+| **Inputs ruled out** | `cos.y` and `intWitRes.y` each pass 1001/1001 vs obc |
+| **obc / PyBog** | Explicit Euler; agree with each other exactly; max_err 0.0379 vs Dymola at `der2.y`, t = 0.1 s |
+| **Note for Justin** | Optional: OCE discretizes the filter with implicit Euler (`first_order_filter_implicit`). Not a correctness bug, but it diverges from both the obc JS and the Dymola trace at small `T/dt`. |
+
+---
+
 ## Cases fixed on harness side (no OCE engine ticket)
 
 | Case | Cause | Fix |

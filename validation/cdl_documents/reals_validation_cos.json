@@ -1,0 +1,27 @@
+{
+  "name": "CDL.Reals.Validation.Cos",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "height": 6.283,
+        "offset": 0
+      }
+    },
+    {
+      "id": "cos1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Cos",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1",
+      "to": "cos1.u"
+    }
+  ]
+}

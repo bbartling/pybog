@@ -10,6 +10,8 @@ from bog_builder import BogFolderBuilder
 
 from .compose import (
     install_boolean_to_real,
+    install_civil_time,
+    install_derivative,
     install_dewpoint_tdrybul_phi,
     install_edge,
     install_falling_edge,
@@ -23,6 +25,7 @@ from .compose import (
     install_limiter,
     install_line_reset,
     install_multi_and,
+    install_multi_or,
     install_multisum,
     install_nand,
     install_nor,
@@ -60,6 +63,18 @@ _BUILDER_HOOKS = {
     "kitControl:NumericConst": "add_numeric_const",
     "kitControl:BooleanConst": "add_boolean_const",
     "kitControl:AbsValue": "add_abs_value",
+    "kitControl:Sine": "add_sine",
+    "kitControl:Cosine": "add_cosine",
+    "kitControl:Tangent": "add_tangent",
+    "kitControl:ArcSine": "add_arc_sine",
+    "kitControl:ArcCosine": "add_arc_cosine",
+    "kitControl:ArcTangent": "add_arc_tangent",
+    "kitControl:ArcTangent2": "add_arc_tangent2",
+    "kitControl:Exponential": "add_exponential",
+    "kitControl:LogNatural": "add_log_natural",
+    "kitControl:LogBase10": "add_log_base10",
+    "kitControl:SquareRoot": "add_square_root",
+    "kitControl:Derivative": "add_derivative",
     "kitControl:Maximum": "add_maximum",
     "kitControl:Minimum": "add_minimum",
     "kitControl:Modulus": "add_modulus",
@@ -74,6 +89,10 @@ _BUILDER_HOOKS = {
 
 _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Reals.Gain": install_gain,
+    "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter": install_gain,
+    "Buildings.Controls.OBC.CDL.Reals.Derivative": install_derivative,
+    "Buildings.Controls.OBC.CDL.Reals.Sources.CivilTime": install_civil_time,
+    "Buildings.Controls.OBC.CDL.Logical.MultiOr": install_multi_or,
     "Buildings.Controls.OBC.CDL.Reals.Limiter": install_limiter,
     "Buildings.Controls.OBC.CDL.Reals.Line": install_line_reset,
     "Buildings.Controls.OBC.CDL.Reals.PID": install_pid_loop,
@@ -207,7 +226,10 @@ def _composite_port_map(
     parameters = parameters or {}
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Limiter":
         return _PortMap(out_id, inputs={"u": (f"{block_id}__max", "inA")})
-    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Gain":
+    if cdl_class in (
+        "Buildings.Controls.OBC.CDL.Reals.Gain",
+        "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+    ):
         return _PortMap(out_id, inputs={"u": (block_id, "inA"), "u1": (block_id, "inA")})
     if cdl_class in (
         "Buildings.Controls.OBC.CDL.Reals.PID",
@@ -308,6 +330,32 @@ def _composite_port_map(
         for i in range(2, nin):
             port_inputs[f"u{i + 1}"] = (f"{block_id}__and{i - 1}", "inB")
         return _PortMap(f"{block_id}__and{nin - 2}", inputs=port_inputs)
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.MultiOr":
+        nin = int(parameters.get("nin", 0))
+        if nin <= 0:
+            return _PortMap(out_id)
+        if nin == 1:
+            return _PortMap(
+                f"{block_id}__pas",
+                inputs={
+                    "u1": (f"{block_id}__pas", "inA"),
+                    "u": [(f"{block_id}__pas", "inA"), (f"{block_id}__pas", "inB")],
+                },
+            )
+        port_inputs = {
+            "u1": (f"{block_id}__or0", "inA"),
+            "u2": (f"{block_id}__or0", "inB"),
+        }
+        for i in range(2, nin):
+            port_inputs[f"u{i + 1}"] = (f"{block_id}__or{i - 1}", "inB")
+        return _PortMap(f"{block_id}__or{nin - 2}", inputs=port_inputs)
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Derivative":
+        return _PortMap(
+            out_id,
+            inputs={"u": (out_id, "inA"), "k": (out_id, "inB"), "T": (out_id, "inC")},
+        )
+    if cdl_class in ("Buildings.Controls.OBC.CDL.Reals.Sources.CivilTime", "cdlSim:CivilTime"):
+        return _PortMap(out_id)
     if cdl_class in ("cdlSim:RampSource", "cdlSim:SinSource", "cdlSim:PulseSource"):
         return _PortMap(out_id)
     if cdl_class == "cdlSim:GreaterHysteresis":

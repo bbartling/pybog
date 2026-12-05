@@ -1,0 +1,118 @@
+{
+  "name": "CDL.Reals.Validation.Derivative",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "con",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 1
+      }
+    },
+    {
+      "id": "ram",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 10,
+        "height": 0.09,
+        "offset": 0.01,
+        "startTime": 5
+      }
+    },
+    {
+      "id": "booSig",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+      "parameters": {
+        "k": false
+      }
+    },
+    {
+      "id": "modTim",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.CivilTime",
+      "parameters": {}
+    },
+    {
+      "id": "cos",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Cos",
+      "parameters": {}
+    },
+    {
+      "id": "intWitRes",
+      "class": "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset",
+      "parameters": {
+        "y_start": 1
+      }
+    },
+    {
+      "id": "der1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Derivative",
+      "parameters": {
+        "y_start": 1
+      }
+    },
+    {
+      "id": "con2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 2
+      }
+    },
+    {
+      "id": "T",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 0.1
+      }
+    },
+    {
+      "id": "der2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Derivative",
+      "parameters": {
+        "y_start": 0
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "modTim",
+      "to": "cos.u"
+    },
+    {
+      "from": "booSig",
+      "to": "intWitRes.trigger"
+    },
+    {
+      "from": "cos",
+      "to": "intWitRes.u"
+    },
+    {
+      "from": "cos",
+      "to": "intWitRes.y_reset_in"
+    },
+    {
+      "from": "con",
+      "to": "der1.k"
+    },
+    {
+      "from": "ram",
+      "to": "der1.T"
+    },
+    {
+      "from": "intWitRes",
+      "to": "der1.u"
+    },
+    {
+      "from": "con2",
+      "to": "der2.k"
+    },
+    {
+      "from": "T",
+      "to": "der2.T"
+    },
+    {
+      "from": "intWitRes",
+      "to": "der2.u"
+    }
+  ]
+}

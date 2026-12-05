@@ -269,6 +269,41 @@ def install_multi_and(
     return f"{block_id}__and{nin - 2}"
 
 
+def install_multi_or(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    nin = int(parameters.get("nin", 0))
+    if nin <= 0:
+        builder.add_boolean_const(block_id, value=False)
+        return block_id
+    if nin == 1:
+        builder.add_or(f"{block_id}__pas")
+        return f"{block_id}__pas"
+    for i in range(nin - 1):
+        builder.add_or(f"{block_id}__or{i}")
+        if i > 0:
+            builder.add_link(f"{block_id}__or{i - 1}", "out", f"{block_id}__or{i}", "inA")
+    return f"{block_id}__or{nin - 2}"
+
+
+def install_derivative(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    builder.add_cdl_derivative(
+        block_id,
+        y_start=float(parameters.get("y_start", 0.0)),
+        k=float(parameters.get("k", 1.0)),
+    )
+    return block_id
+
+
+def install_civil_time(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    builder.add_cdl_civil_time(block_id)
+    return block_id
+
+
 def install_ramp_source(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:

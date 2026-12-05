@@ -29,6 +29,19 @@ ELEMENTARY_CASE_IDS = {
     "psychrometrics_dewpoint": "lbnl.psychrometrics.dewpoint",
     "psychrometrics_enthalpy": "lbnl.psychrometrics.enthalpy",
     "time_suppression": "lbnl.g36.time_suppression_pos",
+    "reals_sin": "lbnl.reals.sin",
+    "reals_cos": "lbnl.reals.cos",
+    "reals_tan": "lbnl.reals.tan",
+    "reals_asin": "lbnl.reals.asin",
+    "reals_acos": "lbnl.reals.acos",
+    "reals_atan": "lbnl.reals.atan",
+    "reals_atan2": "lbnl.reals.atan2",
+    "reals_exp": "lbnl.reals.exp",
+    "reals_log": "lbnl.reals.log",
+    "reals_log10": "lbnl.reals.log10",
+    "reals_sqrt": "lbnl.reals.sqrt",
+    "reals_derivative": "lbnl.reals.derivative",
+    "logical_multi_or": "lbnl.logical.multi_or",
 }
 
 _STATUS_WORDS = frozenset({"pass", "fail", "skip", "unsupported", "error"})

@@ -1,0 +1,27 @@
+{
+  "name": "CDL.Reals.Validation.Atan",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "height": 4,
+        "offset": -2
+      }
+    },
+    {
+      "id": "atan1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Atan",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1",
+      "to": "atan1.u"
+    }
+  ]
+}
