@@ -22,6 +22,11 @@ def output_urn(case_id: str, signal: str) -> str:
     return boundary_output_id(case_id, signal)
 
 
+def interface_port_id(case_id: str, name: str) -> str:
+    """Root-level CXF id for a CDL-JSON document input or output name."""
+    return _bid(case_id, name)
+
+
 _BOOL_OUTPUT_CLASSES = (
     ".Logical.",
     "Logical.Sources.Pulse",
@@ -44,6 +49,10 @@ _REAL_COMPARE_OUTPUTS = (
 
 def _is_bool_port(cdl_class: str, port: str, *, is_output: bool) -> bool:
     if port == "trigger":
+        return True
+    if (not is_output) and port == "u2" and cdl_class.endswith(".Reals.Switch"):
+        return True
+    if (not is_output) and port == "u" and ".Logical.Not" in cdl_class:
         return True
     if port.startswith("u") and "Logical" in cdl_class:
         if "MultiAnd" in cdl_class or "Logical" in cdl_class:
@@ -96,9 +105,21 @@ def _param_value_node(val: int | float | str, *, kind: str) -> dict[str, Any]:
     }
 
 
+
+def _source_connector_id(src: str, *, case_id: str, block_ids: set[str]) -> str:
+    """Resolve a CDL-JSON connection source to a CXF node id."""
+    if "." in src:
+        s_comp, s_port = src.split(".", 1)
+        return _bid(case_id, s_comp, s_port)
+    if src in block_ids:
+        return _bid(case_id, src, "y")
+    return interface_port_id(case_id, src)
+
+
 def cdl_document_to_cxf(document: dict[str, Any], *, case_id: str) -> dict[str, Any]:
     graph: list[dict[str, Any]] = []
     blocks = document.get("blocks", [])
+    block_ids = {str(b["id"]) for b in blocks}
     graph.append(
         {
             "@id": _bid(case_id, "root"),
@@ -160,16 +181,95 @@ def cdl_document_to_cxf(document: dict[str, Any], *, case_id: str) -> dict[str, 
                         "@id": "S231:Boolean" if is_bool else "S231:Real"
                     },
                 }
-                if "." in src:
-                    s_comp, s_port = src.split(".", 1)
-                    target = _bid(case_id, s_comp, s_port)
-                else:
-                    target = _bid(case_id, src, "y")
+                target = _source_connector_id(src, case_id=case_id, block_ids=block_ids)
                 pin_node["S231:isConnectedTo"] = {"@id": target}
                 graph.append(pin_node)
         graph.append(node)
 
+
+    _attach_document_interface(
+        graph,
+        document=document,
+        case_id=case_id,
+        block_ids=block_ids,
+    )
     return {**_CONTEXT, "@graph": graph}
+
+
+
+def _attach_document_interface(
+    graph: list[dict[str, Any]],
+    *,
+    document: dict[str, Any],
+    case_id: str,
+    block_ids: set[str],
+) -> None:
+    """Expose CDL-JSON document inputs/outputs as root CXF ports."""
+    input_types = {
+        str(entry["name"]): str(entry.get("type", "real"))
+        for entry in document.get("inputs") or []
+    }
+    output_types = {
+        str(entry["name"]): str(entry.get("type", "real"))
+        for entry in document.get("outputs") or []
+    }
+    if not input_types and not output_types:
+        return
+    root_id = _bid(case_id, "root")
+    root = next(n for n in graph if n.get("@id") == root_id)
+    existing = {n.get("@id") for n in graph if "@id" in n}
+    by_id = {n["@id"]: n for n in graph if "@id" in n}
+
+    used_inputs: list[dict[str, str]] = []
+    used_outputs: list[dict[str, str]] = []
+    seen_in: set[str] = set()
+    seen_out: set[str] = set()
+    for conn in document.get("connections") or []:
+        src = conn["from"]
+        tgt = conn["to"]
+        src_bare = src if "." not in src else src.split(".", 1)[0]
+        if src_bare in input_types and "." not in src:
+            pid = interface_port_id(case_id, src_bare)
+            if pid not in seen_in:
+                seen_in.add(pid)
+                if pid not in existing:
+                    kind = input_types[src_bare]
+                    ptype = "S231:BooleanInput" if kind == "boolean" else "S231:RealInput"
+                    dtype = "S231:Boolean" if kind == "boolean" else "S231:Real"
+                    node = {
+                        "@id": pid,
+                        "@type": ptype,
+                        "S231:isOfDataType": {"@id": dtype},
+                    }
+                    graph.append(node)
+                    by_id[pid] = node
+                    existing.add(pid)
+                used_inputs.append({"@id": pid})
+        if "." not in tgt and tgt in output_types:
+            pid = interface_port_id(case_id, tgt)
+            if pid not in seen_out:
+                seen_out.add(pid)
+                kind = output_types[tgt]
+                ptype = "S231:BooleanOutput" if kind == "boolean" else "S231:RealOutput"
+                dtype = "S231:Boolean" if kind == "boolean" else "S231:Real"
+                if pid not in existing:
+                    node = {
+                        "@id": pid,
+                        "@type": ptype,
+                        "S231:isOfDataType": {"@id": dtype},
+                    }
+                    graph.append(node)
+                    by_id[pid] = node
+                    existing.add(pid)
+                src_id = _source_connector_id(src, case_id=case_id, block_ids=block_ids)
+                internal = by_id.get(src_id)
+                if internal is not None and "S231:isConnectedTo" not in internal:
+                    internal["S231:isConnectedTo"] = {"@id": pid}
+                used_outputs.append({"@id": pid})
+    if used_inputs:
+        root["S231:hasInput"] = used_inputs
+    if used_outputs:
+        root["S231:hasOutput"] = used_outputs
 
 
 def expose_outputs(cxf: dict[str, Any], *, signals: list[str], case_id: str) -> dict[str, Any]:

@@ -1,0 +1,44 @@
+{
+  "dt": 1.0,
+  "outputs": [
+    "Cooling_Call"
+  ],
+  "samples": [
+    {
+      "t": 0,
+      "inputs": {
+        "Zone_Temp": 74.0,
+        "Cooling_Setpoint": 72.0,
+        "Damper_Min": 0.3,
+        "Damper_Pos": 0.5
+      }
+    },
+    {
+      "t": 1,
+      "inputs": {
+        "Zone_Temp": 72.0,
+        "Cooling_Setpoint": 72.0,
+        "Damper_Min": 0.3,
+        "Damper_Pos": 0.5
+      }
+    },
+    {
+      "t": 2,
+      "inputs": {
+        "Zone_Temp": 74.0,
+        "Cooling_Setpoint": 72.0,
+        "Damper_Min": 0.3,
+        "Damper_Pos": 0.3
+      }
+    },
+    {
+      "t": 3,
+      "inputs": {
+        "Zone_Temp": 74.0,
+        "Cooling_Setpoint": 72.0,
+        "Damper_Min": 0.3,
+        "Damper_Pos": 0.29
+      }
+    }
+  ]
+}

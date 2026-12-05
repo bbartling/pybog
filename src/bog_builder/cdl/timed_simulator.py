@@ -261,6 +261,56 @@ class TimedSimulationGraph:
         if kit_type == "control:StringWritable":
             default = str(props.get("defaultValue", props.get("value", "")))
             return values.get(_slot(comp, "out"), default)
+        if kit_type == "kitControl:Reset":
+            u = float(values.get(_slot(comp, "inA"), 0.0))
+            x1 = float(
+                values.get(
+                    _slot(comp, "inputLowLimit"),
+                    props.get("inputLowLimit", 0.0),
+                )
+            )
+            x2 = float(
+                values.get(
+                    _slot(comp, "inputHighLimit"),
+                    props.get("inputHighLimit", 1.0),
+                )
+            )
+            f1 = float(
+                values.get(
+                    _slot(comp, "outputLowLimit"),
+                    props.get("outputLowLimit", 0.0),
+                )
+            )
+            f2 = float(
+                values.get(
+                    _slot(comp, "outputHighLimit"),
+                    props.get("outputHighLimit", 1.0),
+                )
+            )
+            if x2 == x1:
+                return f1
+            lo, hi = (x1, x2) if x1 <= x2 else (x2, x1)
+            x_lim = min(max(u, lo), hi)
+            return f1 + (f2 - f1) * (x_lim - x1) / (x2 - x1)
+        if kit_type == "kitControl:NumericSwitch":
+            flag = bool(values.get(_slot(comp, "inSwitch"), False))
+            raw = values.get(_slot(comp, "inTrue" if flag else "inFalse"), 0.0)
+            if isinstance(raw, bool):
+                return raw
+            return float(raw)
+        if kit_type == "kitControl:NumericLatch":
+            clock = bool(values.get(_slot(comp, "clock"), False))
+            prev_clock = bool(self.state.get(f"{comp}__clk", False))
+            held = self.state.get(comp)
+            if held is None:
+                y = float(props.get("out", props.get("defaultValue", 0.0)))
+            else:
+                y = float(held)
+            if clock and not prev_clock:
+                y = float(values.get(_slot(comp, "in"), 0.0))
+            numeric_next[comp] = y
+            deferred[f"{comp}__clk"] = clock
+            return y
         if _slot(comp, "out") in values:
             return values[_slot(comp, "out")]
         raise NotImplementedError(f"Timed simulation does not implement {kit_type!r} ({comp})")

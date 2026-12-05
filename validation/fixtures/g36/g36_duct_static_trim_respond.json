@@ -1,0 +1,43 @@
+{
+  "dt": 1.0,
+  "outputs": [
+    "Duct_Static_SP"
+  ],
+  "samples": [
+    {
+      "t": 0,
+      "inputs": {
+        "TotalRequests": 0.0,
+        "UpdatePulse": false
+      }
+    },
+    {
+      "t": 1,
+      "inputs": {
+        "TotalRequests": 0.0,
+        "UpdatePulse": true
+      }
+    },
+    {
+      "t": 2,
+      "inputs": {
+        "TotalRequests": 0.0,
+        "UpdatePulse": false
+      }
+    },
+    {
+      "t": 3,
+      "inputs": {
+        "TotalRequests": 5.0,
+        "UpdatePulse": true
+      }
+    },
+    {
+      "t": 4,
+      "inputs": {
+        "TotalRequests": 5.0,
+        "UpdatePulse": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "dt": 1.0,
+  "outputs": [
+    "SAT_Setpoint_F"
+  ],
+  "samples": [
+    {
+      "t": 0,
+      "inputs": {
+        "CoolingRequests": 0.0,
+        "UpdatePulse": false,
+        "OAT_F": 40.0
+      }
+    },
+    {
+      "t": 1,
+      "inputs": {
+        "CoolingRequests": 0.0,
+        "UpdatePulse": true,
+        "OAT_F": 40.0
+      }
+    },
+    {
+      "t": 2,
+      "inputs": {
+        "CoolingRequests": 0.0,
+        "UpdatePulse": false,
+        "OAT_F": 40.0
+      }
+    },
+    {
+      "t": 3,
+      "inputs": {
+        "CoolingRequests": 6.0,
+        "UpdatePulse": true,
+        "OAT_F": 40.0
+      }
+    },
+    {
+      "t": 4,
+      "inputs": {
+        "CoolingRequests": 6.0,
+        "UpdatePulse": false,
+        "OAT_F": 80.0
+      }
+    }
+  ]
+}

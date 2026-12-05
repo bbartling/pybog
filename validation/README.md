@@ -29,8 +29,10 @@ Writes `validation/RESULTS.md`.
 
 | Path | Role |
 | --- | --- |
-| `cases.json` | Case manifest (step traces + LBNL validation models) |
+| `cases.json` | Case manifest (step traces + LBNL models + G36 example imports) |
 | `fixtures/step/` | PyBog CDL-JSON step traces |
+| `fixtures/g36/` | Pairwise stimuli for `g36.import.*` cases (no Dymola reference) |
+| `obc/step_cdl.mjs` | Node stepper for official obc CDL JS factories |
 | `cxf/` | Flat CXF for OCE elementary step cases |
 | `oce_vectors/` | `oce/vectors/v1` files for `oce verify` |
 | `references/` | Vendored LBNL Dymola traces |
@@ -45,3 +47,24 @@ The NF app / BOPTEST workflow in obc’s README needs a running Normal Framework
 ## CI
 
 See `.github/workflows/cdl-validation.yml`.
+
+## G36 example sequences (pairwise)
+
+The `g36.import.*` rows are simplified example CDL-JSON sequences, not official LBNL
+validation models, and they have no Dymola reference traces. The harness drives the
+same fixture inputs through:
+
+- **PyBog** — `import_cdl_json` plus `TimedSimulationGraph`
+- **OCE** — official CDL (after normalizing aliases such as `Division` → `Divide`
+  and expanding `Reals.GreaterEqual` to `Not(Less)`), converted to CXF
+- **obc** — the same normalized document, stepped with official JS factories
+  under `out/` via `obc/step_cdl.mjs`
+
+Outputs are compared pairwise with the documented tolerance
+`abs(a-b) <= tol * max(1.0, abs(a), abs(b))` (default `tol` 0.001 from
+`cases.json`); booleans must match exactly. If an engine cannot officially run a
+block (for example unofficial `Reals.G36.TrimAndRespond`, whose official
+counterpart is `ASHRAE.G36.Generic.TrimAndRespond` with different parameters and
+ports), the row is **unsupported** with that reason — never `skip`. `skip` is
+only used when `OCE_BIN` or `OBC_ROOT` is unset.
+

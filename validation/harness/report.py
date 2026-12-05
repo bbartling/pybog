@@ -92,7 +92,9 @@ def render_markdown(
             "",
             "## Status legend",
             "",
-            "- **pass** — all checked instants within tolerance vs ground truth",
+            "- **pass** — all checked instants within tolerance vs a Dymola reference, "
+            "or pairwise across running engines when no reference exists "
+            "(abs(a-b) <= tol * max(1.0, abs(a), abs(b)); booleans exact)",
             "- **fail** — at least one instant out of tolerance",
             "- **unsupported** — engine cannot run this case yet (see detail)",
             "- **skip** — dependency not available in this run",

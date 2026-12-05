@@ -236,7 +236,10 @@ def _composite_port_map(
         return _PortMap(
             out_id,
             inputs={
-                "uNumReq": (f"{block_id}__is_resp", "inA"),
+                "uNumReq": [
+                    (f"{block_id}__is_resp", "inA"),
+                    (f"{block_id}__excess", "inA"),
+                ],
                 "uTim": (f"{block_id}__state", "clock"),
             },
         )

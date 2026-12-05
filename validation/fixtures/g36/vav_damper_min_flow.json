@@ -1,0 +1,36 @@
+{
+  "dt": 1.0,
+  "outputs": [
+    "Min_Flow_Enable"
+  ],
+  "samples": [
+    {
+      "t": 0,
+      "inputs": {
+        "Cooling_Request": true,
+        "Damper_Pos": 0.5
+      }
+    },
+    {
+      "t": 1,
+      "inputs": {
+        "Cooling_Request": true,
+        "Damper_Pos": 0.3
+      }
+    },
+    {
+      "t": 2,
+      "inputs": {
+        "Cooling_Request": true,
+        "Damper_Pos": 0.29
+      }
+    },
+    {
+      "t": 3,
+      "inputs": {
+        "Cooling_Request": false,
+        "Damper_Pos": 0.5
+      }
+    }
+  ]
+}

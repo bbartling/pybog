@@ -1,0 +1,36 @@
+{
+  "dt": 1.0,
+  "outputs": [
+    "Chillers_Needed"
+  ],
+  "samples": [
+    {
+      "t": 0,
+      "inputs": {
+        "Load_Tons": 250.0,
+        "Chiller_Capacity": 200.0
+      }
+    },
+    {
+      "t": 1,
+      "inputs": {
+        "Load_Tons": 100.0,
+        "Chiller_Capacity": 200.0
+      }
+    },
+    {
+      "t": 2,
+      "inputs": {
+        "Load_Tons": 1000.0,
+        "Chiller_Capacity": 200.0
+      }
+    },
+    {
+      "t": 3,
+      "inputs": {
+        "Load_Tons": 400.0,
+        "Chiller_Capacity": 200.0
+      }
+    }
+  ]
+}
