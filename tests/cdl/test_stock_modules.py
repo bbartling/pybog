@@ -102,3 +102,23 @@ def test_string_writable_and_stock_modules_in_slew_bog(tmp_path: Path) -> None:
     prefixes = _module_prefixes(xml)
     unexpected = prefixes - STOCK_MODULE_PREFIXES
     assert not unexpected, unexpected
+
+def test_status_empty_prefix_is_skip() -> None:
+    from bog_builder.cdl.validation_note import _status
+
+    assert _status("") == "skip"
+    assert _status("; pending") == "skip"
+    assert _status("fail; details") == "fail"
+    assert _status("pass; max_err=0") == "pass"
+
+
+def test_timed_sim_accepts_validation_string_writable() -> None:
+    source = CDL_SOURCES / "elementary" / "reals_limit_slew_rate.json"
+    document = json.loads(source.read_text(encoding="utf-8"))
+    builder = import_cdl_json(document)
+    add_cross_engine_validation_note(builder, Path("elementary") / "reals_limit_slew_rate.json")
+    graph = timed_graph_from_builder(builder)
+    graph.reset(0.0)
+    outs = graph.evaluate({"u": 0.0})
+    assert "Validation" in graph.block_types
+    assert "Validation (cross-engine)" in str(outs.get("Validation", {}).get("out", graph.block_properties["Validation"].get("defaultValue", "")))

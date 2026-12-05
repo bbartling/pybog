@@ -258,6 +258,9 @@ class TimedSimulationGraph:
         if kit_type == "control:BooleanWritable":
             default = bool(props.get("defaultValue", props.get("value", False)))
             return bool(values.get(_slot(comp, "out"), default))
+        if kit_type == "control:StringWritable":
+            default = str(props.get("defaultValue", props.get("value", "")))
+            return values.get(_slot(comp, "out"), default)
         if _slot(comp, "out") in values:
             return values[_slot(comp, "out")]
         raise NotImplementedError(f"Timed simulation does not implement {kit_type!r} ({comp})")

@@ -34,7 +34,10 @@ _ROW = re.compile(
 
 
 def _status(cell: str) -> str:
-    token = cell.split(";")[0].strip().split()[0].lower() if cell.strip() else "skip"
+    parts = cell.split(";")[0].strip().split()
+    if not parts:
+        return "skip"
+    token = parts[0].lower()
     return token if token in _STATUS_WORDS else "skip"
 
 
