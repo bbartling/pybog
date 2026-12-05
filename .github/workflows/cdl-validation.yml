@@ -71,13 +71,21 @@ jobs:
         env:
           OBC_ROOT: /tmp/obc
           OCE_BIN: /tmp/open-control-engine/target/release/oce
+          VALIDATION_RESULTS_STAMP: pins.json pinned toolchains (full cross-engine run)
         run: pytest tests/test_cdl_validation.py -q
+
+      - name: Assert committed RESULTS.md is not quick mode
+        run: pytest tests/test_cdl_validation.py::test_committed_results_not_quick_mode -q
 
       - name: Generate RESULTS.md
         env:
           OBC_ROOT: /tmp/obc
           OCE_BIN: /tmp/open-control-engine/target/release/oce
+          VALIDATION_RESULTS_STAMP: pins.json pinned toolchains (full cross-engine run)
         run: python -m validation.harness
+
+      - name: Verify regenerated RESULTS.md matches committed file
+        run: git diff --exit-code validation/RESULTS.md
 
       - name: Upload parity table
         uses: actions/upload-artifact@v4

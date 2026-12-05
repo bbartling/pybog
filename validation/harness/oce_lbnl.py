@@ -16,6 +16,7 @@ from .cdl_to_cxf import (
     expose_outputs,
     output_urn,
 )
+from .oce_errors import format_oce_error
 from .reference import parse_reference, ref_key
 
 
@@ -137,11 +138,11 @@ def run_oce_lbnl(
             check=False,
         )
     if proc.returncode == 2:
-        return "error", (proc.stdout or proc.stderr)[:800]
+        return "error", format_oce_error(proc.stdout, proc.stderr)
     try:
         report = json.loads(proc.stdout)
     except json.JSONDecodeError:
-        return "error", (proc.stdout or proc.stderr)[:800]
+        return "error", format_oce_error(proc.stdout, proc.stderr)
     body = report.get("body", report)
     scenarios = body.get("scenarios", [])
     failed = sum(int(s.get("failures_total", 0)) for s in scenarios)

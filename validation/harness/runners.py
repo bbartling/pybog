@@ -11,6 +11,7 @@ from typing import Any
 
 from bog_builder.cdl import graph_from_builder, import_cdl_json
 
+from .oce_errors import format_oce_error
 from .oce_lbnl import run_oce_lbnl
 from .pybog_lbnl import run_pybog_lbnl
 from .reference import parse_reference, summarize_signal_match
@@ -134,11 +135,11 @@ def _run_oce_verify(*, oce_bin: Path, subject: Path, vectors: Path) -> ImplResul
         check=False,
     )
     if proc.returncode == 2:
-        return ImplResult("error", detail=_short(proc.stdout, proc.stderr))
+        return ImplResult("error", detail=format_oce_error(proc.stdout, proc.stderr))
     try:
         report = json.loads(proc.stdout)
     except json.JSONDecodeError:
-        return ImplResult("error", detail=_short(proc.stdout, proc.stderr))
+        return ImplResult("error", detail=format_oce_error(proc.stdout, proc.stderr))
     body = report.get("body", report)
     scenarios = body.get("scenarios", [])
     failed = sum(int(s.get("failures_total", 0)) for s in scenarios)
