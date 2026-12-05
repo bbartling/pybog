@@ -440,6 +440,13 @@ class TimedSimulationGraph:
             if isinstance(raw, bool):
                 return raw
             return float(raw)
+        if kit_type == "kitControl:OneShot":
+            # CDL edge(u): true for the one step where ``in`` rises. ``pre_in``
+            # seeds pre(u) (CDL ``pre_u_start``).
+            u = bool(values.get(_slot(comp, "in"), False))
+            prev = bool(self.state.get(f"{comp}__in", props.get("pre_in", False)))
+            deferred[f"{comp}__in"] = u
+            return u and not prev
         if kit_type == "kitControl:NumericLatch":
             # Hold the previous sample during settling. Rising-edge capture
             # happens once after the relaxer finishes (see evaluate).
@@ -517,7 +524,13 @@ class TimedSimulationGraph:
                 continue
             props = self.block_properties.get(comp, {})
             clock = bool(values.get(_slot(comp, "clock"), False))
-            prev_clock = bool(self.state.get(f"{comp}__clk", False))
+            clk_key = f"{comp}__clk"
+            if clk_key in self.state:
+                prev_clock = bool(self.state[clk_key])
+            else:
+                # Modelica ``when trigger`` does not fire at initialization even
+                # when ``trigger`` starts true (CDL TriggeredSampler).
+                prev_clock = clock if props.get("skip_initial_edge") else False
             held = self.state.get(comp)
             if held is None:
                 y = float(props.get("out", props.get("defaultValue", 0.0)))

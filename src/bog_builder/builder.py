@@ -1009,6 +1009,20 @@ class BogFolderBuilder:
             raise ValueError(f"Unknown hysteresis comparison {op!r}")
         self._sim_properties[name] = {"h": float(h), "pre_y_start": bool(pre_y_start)}
 
+    def add_cdl_triggered_sampler(self, name: str, *, y_start: float = 0.0) -> None:
+        """CDL Discrete.TriggeredSampler as a stock ``kitControl:NumericLatch``.
+
+        ``y_start`` and the "no sample at initialization" rule apply to the
+        offline simulator only (``_sim_properties`` is never saved).
+        """
+        self.add_numeric_latch(name)
+        self._sim_properties[name] = {"out": float(y_start), "skip_initial_edge": True}
+
+    def add_cdl_edge(self, name: str, *, pre_u_start: bool = False) -> None:
+        """CDL rising edge as a stock ``kitControl:OneShot`` (one-step pulse offline)."""
+        self.add_one_shot(name)
+        self._sim_properties[name] = {"pre_in": bool(pre_u_start)}
+
     def add_cdl_time_table(
         self,
         name: str,

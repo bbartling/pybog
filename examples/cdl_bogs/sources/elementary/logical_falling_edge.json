@@ -1,0 +1,31 @@
+{
+  "name": "logical_falling_edge",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "boolean"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "e",
+      "class": "Buildings.Controls.OBC.CDL.Logical.FallingEdge"
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "e.u"
+    },
+    {
+      "from": "e",
+      "to": "y"
+    }
+  ]
+}

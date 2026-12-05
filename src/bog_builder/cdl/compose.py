@@ -120,9 +120,37 @@ def install_hysteresis(
     return f"{block_id}__mem"
 
 
+def _pre_u_start(parameters: dict[str, Any]) -> bool:
+    raw = parameters.get("pre_u_start", False)
+    if isinstance(raw, str):
+        return raw.strip().lower() == "true"
+    return bool(raw)
+
+
 def install_edge(builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]) -> str:
-    del parameters
-    builder.add_one_shot(block_id)
+    builder.add_cdl_edge(block_id, pre_u_start=_pre_u_start(parameters))
+    return block_id
+
+
+def install_change(builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]) -> str:
+    """Logical.Change: rising OneShot(u) OR rising OneShot(not u)."""
+    pre = _pre_u_start(parameters)
+    builder.add_cdl_edge(f"{block_id}__r", pre_u_start=pre)
+    builder.add_not(f"{block_id}__n")
+    builder.add_cdl_edge(f"{block_id}__f", pre_u_start=not pre)
+    builder.add_or(block_id)
+    builder.add_link(f"{block_id}__n", "out", f"{block_id}__f", "in")
+    builder.add_link(f"{block_id}__r", "out", block_id, "inA")
+    builder.add_link(f"{block_id}__f", "out", block_id, "inB")
+    return block_id
+
+
+def install_triggered_sampler(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    builder.add_cdl_triggered_sampler(
+        block_id, y_start=float(parameters.get("y_start", 0.0))
+    )
     return block_id
 
 
@@ -219,9 +247,8 @@ def install_nor(builder: BogFolderBuilder, block_id: str, parameters: dict[str, 
 def install_falling_edge(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
-    del parameters
     builder.add_not(f"{block_id}__n")
-    builder.add_one_shot(block_id)
+    builder.add_cdl_edge(block_id, pre_u_start=not _pre_u_start(parameters))
     builder.add_link(f"{block_id}__n", "out", block_id, "in")
     return block_id
 

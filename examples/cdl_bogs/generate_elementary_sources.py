@@ -313,6 +313,45 @@ def main() -> None:
     )
 
     write(
+        "logical_falling_edge",
+        {
+            "name": "logical_falling_edge",
+            "inputs": [{"name": "u", "type": "boolean"}],
+            "outputs": [{"name": "y", "type": "boolean"}],
+            "blocks": [{"id": "e", "class": f"{lo}.FallingEdge"}],
+            "connections": [{"from": "u", "to": "e.u"}, {"from": "e", "to": "y"}],
+        },
+    )
+    write(
+        "logical_change",
+        {
+            "name": "logical_change",
+            "inputs": [{"name": "u", "type": "boolean"}],
+            "outputs": [{"name": "y", "type": "boolean"}],
+            "blocks": [{"id": "c", "class": f"{lo}.Change"}],
+            "connections": [{"from": "u", "to": "c.u"}, {"from": "c", "to": "y"}],
+        },
+    )
+    write(
+        "discrete_triggered_sampler",
+        {
+            "name": "discrete_triggered_sampler",
+            "inputs": [
+                {"name": "u", "type": "real"},
+                {"name": "trigger", "type": "boolean"},
+            ],
+            "outputs": [{"name": "y", "type": "real"}],
+            "blocks": [
+                {"id": "triSam", "class": f"{disc}.TriggeredSampler", "parameters": {"y_start": 0}}
+            ],
+            "connections": [
+                {"from": "u", "to": "triSam.u"},
+                {"from": "trigger", "to": "triSam.trigger"},
+                {"from": "triSam", "to": "y"},
+            ],
+        },
+    )
+    write(
         "discrete_unit_delay",
         {
             "name": "discrete_unit_delay",

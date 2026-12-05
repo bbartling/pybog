@@ -26,8 +26,13 @@ _OBC_VECTOR_CONNECTION_IDS = frozenset(
         "lbnl.reals.multi_min",
     }
 )
+# obc's Trigger helper starts with prevTrigger=false, so a trigger that is true at
+# t0 fires at initialization (Modelica `when` does not); triSam1 loses y_start.
+_OBC_INIT_TRIGGER_IDS = frozenset({"lbnl.discrete.triggered_sampler"})
 _OBC_KNOWN_FAIL_IDS = frozenset(
-    {_KNOWN_INTEGRATOR_RESET_ID, _KNOWN_DERIVATIVE_ID} | _OBC_VECTOR_CONNECTION_IDS
+    {_KNOWN_INTEGRATOR_RESET_ID, _KNOWN_DERIVATIVE_ID}
+    | _OBC_VECTOR_CONNECTION_IDS
+    | _OBC_INIT_TRIGGER_IDS
 )
 _PYBOG_KNOWN_FAIL_IDS = frozenset({_KNOWN_INTEGRATOR_RESET_ID, _KNOWN_DERIVATIVE_ID})
 

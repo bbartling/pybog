@@ -563,7 +563,13 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Logical.Edge",
         "kitControl:OneShot",
         MappingKind.APPROXIMATE,
-        "Rising edge approximated with OneShot.",
+        "Rising edge on stock OneShot; offline it is a one-step pulse (CDL edge()).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.Change",
+        "kitControl:OneShot",
+        MappingKind.APPROXIMATE,
+        "OneShot(u) OR OneShot(not u); offline each OneShot is a one-step pulse.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.FallingEdge",
@@ -587,6 +593,13 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Discrete.Sampler",
         "kitControl:NumericDelay",
         MappingKind.APPROXIMATE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+        "kitControl:NumericLatch",
+        MappingKind.APPROXIMATE,
+        "Stock latch samples u on the trigger rising edge; y_start and the "
+        "no-sample-at-initialization rule are offline only.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Discrete.FirstOrderHold",
