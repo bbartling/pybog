@@ -1,0 +1,36 @@
+{
+  "dt": 1.0,
+  "outputs": [
+    "Min_OA_Damper"
+  ],
+  "samples": [
+    {
+      "t": 0,
+      "inputs": {
+        "Fan_Proof": true,
+        "Occ_Schedule": true
+      }
+    },
+    {
+      "t": 1,
+      "inputs": {
+        "Fan_Proof": true,
+        "Occ_Schedule": false
+      }
+    },
+    {
+      "t": 2,
+      "inputs": {
+        "Fan_Proof": false,
+        "Occ_Schedule": true
+      }
+    },
+    {
+      "t": 3,
+      "inputs": {
+        "Fan_Proof": false,
+        "Occ_Schedule": false
+      }
+    }
+  ]
+}

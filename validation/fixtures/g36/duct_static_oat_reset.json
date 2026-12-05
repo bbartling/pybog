@@ -1,0 +1,38 @@
+{
+  "dt": 1.0,
+  "outputs": [
+    "Duct_Static_SP"
+  ],
+  "samples": [
+    {
+      "t": 0,
+      "inputs": {
+        "OAT_F": 40.0
+      }
+    },
+    {
+      "t": 1,
+      "inputs": {
+        "OAT_F": 20.0
+      }
+    },
+    {
+      "t": 2,
+      "inputs": {
+        "OAT_F": 70.0
+      }
+    },
+    {
+      "t": 3,
+      "inputs": {
+        "OAT_F": 10.0
+      }
+    },
+    {
+      "t": 4,
+      "inputs": {
+        "OAT_F": 80.0
+      }
+    }
+  ]
+}

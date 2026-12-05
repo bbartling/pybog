@@ -182,6 +182,7 @@ def install_trim_and_respond(
     builder.add_maximum(f"{block_id}__out")
 
     builder.add_link(f"{block_id}__ign", "out", f"{block_id}__is_resp", "inB")
+    builder.add_link(f"{block_id}__ign", "out", f"{block_id}__excess", "inB")
     builder.add_link(f"{block_id}__excess", "out", f"{block_id}__prop", "inA")
     builder.add_link(f"{block_id}__pres", "out", f"{block_id}__prop", "inB")
     builder.add_link(f"{block_id}__prop", "out", f"{block_id}__cap", "inA")

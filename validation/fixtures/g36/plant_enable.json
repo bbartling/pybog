@@ -1,0 +1,40 @@
+{
+  "dt": 1.0,
+  "outputs": [
+    "Plant_Enable"
+  ],
+  "samples": [
+    {
+      "t": 0,
+      "inputs": {
+        "Enable_Schedule": true,
+        "Proof_of_Flow": true,
+        "Alarm": false
+      }
+    },
+    {
+      "t": 1,
+      "inputs": {
+        "Enable_Schedule": true,
+        "Proof_of_Flow": true,
+        "Alarm": true
+      }
+    },
+    {
+      "t": 2,
+      "inputs": {
+        "Enable_Schedule": true,
+        "Proof_of_Flow": false,
+        "Alarm": false
+      }
+    },
+    {
+      "t": 3,
+      "inputs": {
+        "Enable_Schedule": false,
+        "Proof_of_Flow": true,
+        "Alarm": false
+      }
+    }
+  ]
+}

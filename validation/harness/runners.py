@@ -188,19 +188,19 @@ def run_case(case: dict[str, Any], *, obc_root: Path | None, oce_bin: Path | Non
         return results
 
     if kind == "cdl_import":
-        doc_path = ROOT_REL(case["cdl_document"])
-        try:
-            import_cdl_json(json.loads(doc_path.read_text(encoding="utf-8")))
-            results["pybog"] = ImplResult("pass", detail="import_cdl_json ok")
-        except Exception as exc:  # noqa: BLE001 — report import failures in parity table
-            results["pybog"] = ImplResult("fail", detail=str(exc)[:400])
-        results["open_control_engine"] = ImplResult(
-            "skip", detail="compile-only CDL import case"
-        )
-        results["obc_nf_compiler"] = ImplResult(
-            "skip", detail="compile-only CDL import case"
-        )
-        return results
+        from .g36_pairwise import run_cdl_import_pairwise
+
+        raw = run_cdl_import_pairwise(case, obc_root=obc_root, oce_bin=oce_bin)
+        return {
+            name: ImplResult(
+                item["status"],
+                max_error=item.get("max_error"),
+                detail=item.get("detail") or "",
+                matched=item.get("matched"),
+                points=item.get("points"),
+            )
+            for name, item in raw.items()
+        }
 
     if kind == "lbnl_reference":
         reference = VALIDATION_ROOT / case["reference"]

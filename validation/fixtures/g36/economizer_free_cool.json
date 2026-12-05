@@ -1,0 +1,36 @@
+{
+  "dt": 1.0,
+  "outputs": [
+    "Use_Economizer"
+  ],
+  "samples": [
+    {
+      "t": 0,
+      "inputs": {
+        "OAT_F": 60.0,
+        "RAT_F": 70.0
+      }
+    },
+    {
+      "t": 1,
+      "inputs": {
+        "OAT_F": 70.0,
+        "RAT_F": 70.0
+      }
+    },
+    {
+      "t": 2,
+      "inputs": {
+        "OAT_F": 64.0,
+        "RAT_F": 70.0
+      }
+    },
+    {
+      "t": 3,
+      "inputs": {
+        "OAT_F": 67.0,
+        "RAT_F": 70.0
+      }
+    }
+  ]
+}

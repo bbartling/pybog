@@ -19,7 +19,10 @@ def _cell(result: ImplResult | None) -> str:
         parts.append(f"max_err={result.max_error:g}")
     if result.matched is not None and result.points is not None:
         parts.append(f"{result.matched}/{result.points}")
-    if result.detail and result.status in {"unsupported", "skip", "error", "fail"}:
+    if result.detail and (
+        result.status in {"unsupported", "skip", "error", "fail"}
+        or (result.status == "pass" and "no peer" in result.detail)
+    ):
         parts.append(result.detail.replace("|", "/"))
     return "; ".join(parts)
 
@@ -92,10 +95,17 @@ def render_markdown(
             "",
             "## Status legend",
             "",
-            "- **pass** — all checked instants within tolerance vs ground truth",
+            "- **pass** — checked instants are within tolerance. LBNL replay scales "
+            "by the reference value (`abs(model-ref) <= tol * max(1.0, abs(ref))`); "
+            "pairwise `cdl_import` cases (no Dymola reference) use "
+            "`abs(a-b) <= tol * max(1.0, abs(a), abs(b))` with booleans exact; "
+            "step fixtures use the fixture's absolute tolerance. When only one "
+            "engine can run a case, pass means that engine produced traces "
+            "(see the cell detail).",
             "- **fail** — at least one instant out of tolerance",
             "- **unsupported** — engine cannot run this case yet (see detail)",
-            "- **skip** — dependency not available in this run",
+            "- **skip** — dependency not available in this run, or the case kind "
+            "does not compare that engine (for example step-trace obc)",
             "- **error** — harness or toolchain failure",
             "",
         ]

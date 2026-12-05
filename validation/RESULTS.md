@@ -20,25 +20,25 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 | `lbnl.psychrometrics.wetbulb` — CDL.Psychrometrics.Validation.WetBulb | unsupported; Psychrometrics blocks are outside kitControl CDL import surface | unsupported; No CDL document or flat CXF for OCE on this case. | pass; max_err=0; 101/101 |
 | `lbnl.g36.time_suppression_pos` — G36 Generic.Validation.TimeSuppressionPositiveStartTime | unsupported; G36 TimeSuppression composite not in offline PyBog replay harness | unsupported; No CDL document or flat CXF for OCE on this case. | pass; max_err=0; 202/202 |
 | `lbnl.g36.time_suppression_neg` — G36 Generic.Validation.TimeSuppressionNegativeStartTime | unsupported; G36 TimeSuppression composite not in offline PyBog replay harness | unsupported; No CDL document or flat CXF for OCE on this case. | pass; max_err=0; 202/202 |
-| `g36.import.boiler_staging` — G36 boiler_staging CDL import | pass | skip; compile-only CDL import case | skip; compile-only CDL import case |
-| `g36.import.chiller_staging` — G36 chiller_staging CDL import | pass | skip; compile-only CDL import case | skip; compile-only CDL import case |
-| `g36.import.duct_static_oat_reset` — G36 duct_static_oat_reset CDL import | pass | skip; compile-only CDL import case | skip; compile-only CDL import case |
-| `g36.import.economizer_free_cool` — G36 economizer_free_cool CDL import | pass | skip; compile-only CDL import case | skip; compile-only CDL import case |
-| `g36.import.economizer_high_limit` — G36 economizer_high_limit CDL import | pass | skip; compile-only CDL import case | skip; compile-only CDL import case |
-| `g36.import.g36_duct_static_trim_respond` — G36 duct static trim/respond CDL import | pass | skip; compile-only CDL import case | skip; compile-only CDL import case |
-| `g36.import.g36_sat_trim_respond` — G36 SAT trim/respond CDL import | pass | skip; compile-only CDL import case | skip; compile-only CDL import case |
-| `g36.import.min_outdoor_air_enable` — G36 min_outdoor_air_enable CDL import | pass | skip; compile-only CDL import case | skip; compile-only CDL import case |
-| `g36.import.plant_enable` — G36 plant_enable CDL import | pass | skip; compile-only CDL import case | skip; compile-only CDL import case |
-| `g36.import.single_zone_vav` — G36 single_zone_vav CDL import | pass | skip; compile-only CDL import case | skip; compile-only CDL import case |
-| `g36.import.vav_cooling_only` — G36 vav_cooling_only CDL import | pass | skip; compile-only CDL import case | skip; compile-only CDL import case |
-| `g36.import.vav_damper_min_flow` — G36 vav_damper_min_flow CDL import | pass | skip; compile-only CDL import case | skip; compile-only CDL import case |
-| `g36.import.vav_reheat_terminal` — G36 vav_reheat_terminal CDL import | pass | skip; compile-only CDL import case | skip; compile-only CDL import case |
+| `g36.import.boiler_staging` — G36 boiler_staging CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
+| `g36.import.chiller_staging` — G36 chiller_staging CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
+| `g36.import.duct_static_oat_reset` — G36 duct_static_oat_reset CDL import | pass; max_err=0; 10/10 | pass; max_err=0; 10/10 | pass; max_err=0; 10/10 |
+| `g36.import.economizer_free_cool` — G36 economizer_free_cool CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
+| `g36.import.economizer_high_limit` — G36 economizer_high_limit CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
+| `g36.import.g36_duct_static_trim_respond` — G36 duct static trim/respond CDL import | pass; max_err=0; 5/5; no peer engine to compare; traces produced | unsupported; Unofficial Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond is not in the OCE catalog or official CDL; official TrimAndRespond lives under Buildings.Controls.OBC.ASHRAE.G36.Generic with different parameters and ports. | unsupported; Unofficial Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond is not in the OCE catalog or official CDL; official TrimAndRespond lives under Buildings.Controls.OBC.ASHRAE.G36.Generic with different parameters and ports. |
+| `g36.import.g36_sat_trim_respond` — G36 SAT trim/respond CDL import | pass; max_err=0; 5/5; no peer engine to compare; traces produced | unsupported; Unofficial Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond is not in the OCE catalog or official CDL; official TrimAndRespond lives under Buildings.Controls.OBC.ASHRAE.G36.Generic with different parameters and ports. | unsupported; Unofficial Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond is not in the OCE catalog or official CDL; official TrimAndRespond lives under Buildings.Controls.OBC.ASHRAE.G36.Generic with different parameters and ports. |
+| `g36.import.min_outdoor_air_enable` — G36 min_outdoor_air_enable CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
+| `g36.import.plant_enable` — G36 plant_enable CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
+| `g36.import.single_zone_vav` — G36 single_zone_vav CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
+| `g36.import.vav_cooling_only` — G36 vav_cooling_only CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
+| `g36.import.vav_damper_min_flow` — G36 vav_damper_min_flow CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
+| `g36.import.vav_reheat_terminal` — G36 vav_reheat_terminal CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
 
 ## Parity summary (case counts)
 
 - **PyBog:** fail=1, pass=25, unsupported=3
-- **Open Control Engine:** fail=4, pass=9, skip=13, unsupported=3
-- **obc (NF CDL compiler JS):** fail=1, pass=12, skip=16
+- **Open Control Engine:** fail=4, pass=20, unsupported=5
+- **obc (NF CDL compiler JS):** fail=1, pass=23, skip=3, unsupported=2
 
 ## Known drift: `lbnl.reals.integrator_reset`
 
@@ -46,8 +46,8 @@ PyBog, OCE, and obc all disagree with the Dymola reference on the same instant: 
 
 ## Status legend
 
-- **pass** — all checked instants within tolerance vs ground truth
+- **pass** — checked instants are within tolerance. LBNL replay scales by the reference value (`abs(model-ref) <= tol * max(1.0, abs(ref))`); pairwise `cdl_import` cases (no Dymola reference) use `abs(a-b) <= tol * max(1.0, abs(a), abs(b))` with booleans exact; step fixtures use the fixture's absolute tolerance. When only one engine can run a case, pass means that engine produced traces (see the cell detail).
 - **fail** — at least one instant out of tolerance
 - **unsupported** — engine cannot run this case yet (see detail)
-- **skip** — dependency not available in this run
+- **skip** — dependency not available in this run, or the case kind does not compare that engine (for example step-trace obc)
 - **error** — harness or toolchain failure

@@ -1,0 +1,40 @@
+{
+  "dt": 1.0,
+  "outputs": [
+    "Reheat_Enable"
+  ],
+  "samples": [
+    {
+      "t": 0,
+      "inputs": {
+        "Zone_Temp": 66.0,
+        "Heating_SP": 68.0,
+        "Cooling_Active": false
+      }
+    },
+    {
+      "t": 1,
+      "inputs": {
+        "Zone_Temp": 66.0,
+        "Heating_SP": 68.0,
+        "Cooling_Active": true
+      }
+    },
+    {
+      "t": 2,
+      "inputs": {
+        "Zone_Temp": 68.0,
+        "Heating_SP": 68.0,
+        "Cooling_Active": false
+      }
+    },
+    {
+      "t": 3,
+      "inputs": {
+        "Zone_Temp": 70.0,
+        "Heating_SP": 68.0,
+        "Cooling_Active": false
+      }
+    }
+  ]
+}

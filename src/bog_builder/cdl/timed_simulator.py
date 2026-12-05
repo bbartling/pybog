@@ -66,6 +66,8 @@ class TimedSimulationGraph:
                 if tgt_slot == "in16":
                     values[_slot(tgt, "out")] = values[src_key]
 
+        self._capture_numeric_latches(values, numeric_next, deferred)
+
         for comp, y in hysteresis_next.items():
             self.state[comp] = y
         for comp, y in numeric_next.items():
@@ -261,9 +263,78 @@ class TimedSimulationGraph:
         if kit_type == "control:StringWritable":
             default = str(props.get("defaultValue", props.get("value", "")))
             return values.get(_slot(comp, "out"), default)
+        if kit_type == "kitControl:Reset":
+            u = float(values.get(_slot(comp, "inA"), 0.0))
+            x1 = float(
+                values.get(
+                    _slot(comp, "inputLowLimit"),
+                    props.get("inputLowLimit", 0.0),
+                )
+            )
+            x2 = float(
+                values.get(
+                    _slot(comp, "inputHighLimit"),
+                    props.get("inputHighLimit", 1.0),
+                )
+            )
+            f1 = float(
+                values.get(
+                    _slot(comp, "outputLowLimit"),
+                    props.get("outputLowLimit", 0.0),
+                )
+            )
+            f2 = float(
+                values.get(
+                    _slot(comp, "outputHighLimit"),
+                    props.get("outputHighLimit", 1.0),
+                )
+            )
+            if x2 == x1:
+                return f1
+            lo, hi = (x1, x2) if x1 <= x2 else (x2, x1)
+            x_lim = min(max(u, lo), hi)
+            return f1 + (f2 - f1) * (x_lim - x1) / (x2 - x1)
+        if kit_type == "kitControl:NumericSwitch":
+            flag = bool(values.get(_slot(comp, "inSwitch"), False))
+            raw = values.get(_slot(comp, "inTrue" if flag else "inFalse"), 0.0)
+            if isinstance(raw, bool):
+                return raw
+            return float(raw)
+        if kit_type == "kitControl:NumericLatch":
+            # Hold the previous sample during settling. Rising-edge capture
+            # happens once after the relaxer finishes (see evaluate).
+            held = self.state.get(comp)
+            if held is None:
+                return float(props.get("out", props.get("defaultValue", 0.0)))
+            return float(held)
         if _slot(comp, "out") in values:
             return values[_slot(comp, "out")]
         raise NotImplementedError(f"Timed simulation does not implement {kit_type!r} ({comp})")
+
+
+    def _capture_numeric_latches(
+        self,
+        values: dict[SlotKey, float | bool],
+        numeric_next: dict[str, float],
+        deferred: dict[str, Any],
+    ) -> None:
+        """Sample each NumericLatch input once after combinational settling."""
+        for comp, kit_type in self.block_types.items():
+            if kit_type != "kitControl:NumericLatch":
+                continue
+            props = self.block_properties.get(comp, {})
+            clock = bool(values.get(_slot(comp, "clock"), False))
+            prev_clock = bool(self.state.get(f"{comp}__clk", False))
+            held = self.state.get(comp)
+            if held is None:
+                y = float(props.get("out", props.get("defaultValue", 0.0)))
+            else:
+                y = float(held)
+            if clock and not prev_clock:
+                y = float(values.get(_slot(comp, "in"), y))
+            values[_slot(comp, "out")] = y
+            numeric_next[comp] = y
+            deferred[f"{comp}__clk"] = clock
 
 
 def timed_graph_from_builder(builder) -> TimedSimulationGraph:

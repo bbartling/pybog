@@ -1,0 +1,36 @@
+{
+  "dt": 1.0,
+  "outputs": [
+    "Damper_Cmd"
+  ],
+  "samples": [
+    {
+      "t": 0,
+      "inputs": {
+        "Zone_Temp": 74.0,
+        "Occ": true
+      }
+    },
+    {
+      "t": 1,
+      "inputs": {
+        "Zone_Temp": 82.0,
+        "Occ": true
+      }
+    },
+    {
+      "t": 2,
+      "inputs": {
+        "Zone_Temp": 82.0,
+        "Occ": false
+      }
+    },
+    {
+      "t": 3,
+      "inputs": {
+        "Zone_Temp": 70.0,
+        "Occ": true
+      }
+    }
+  ]
+}
