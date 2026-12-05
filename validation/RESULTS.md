@@ -17,9 +17,11 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 | `lbnl.reals.integrator_reset` — CDL.Reals.Validation.IntegratorWithReset | fail; max_err=1.15; 100/101; intWitRes1.y @ t=0.2 ref=-1 model=-2.15 | fail; verify failures_total=9 (92/101 passed) | fail; max_err=1.15; 100/101; match ratio 0.9901 |
 | `lbnl.reals.sources.ramp` — CDL.Reals.Sources.Validation.Ramp | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
 | `lbnl.logical.multi_and` — CDL.Logical.Validation.MultiAnd | pass; max_err=0; 101/101 | fail; verify failures_total=10 (91/101 passed) | pass; max_err=0; 101/101 |
-| `lbnl.psychrometrics.wetbulb` — CDL.Psychrometrics.Validation.WetBulb | unsupported; Psychrometrics blocks are outside kitControl CDL import surface | unsupported; No CDL document or flat CXF for OCE on this case. | pass; max_err=0; 101/101 |
-| `lbnl.g36.time_suppression_pos` — G36 Generic.Validation.TimeSuppressionPositiveStartTime | unsupported; G36 TimeSuppression composite not in offline PyBog replay harness | unsupported; No CDL document or flat CXF for OCE on this case. | pass; max_err=0; 202/202 |
-| `lbnl.g36.time_suppression_neg` — G36 Generic.Validation.TimeSuppressionNegativeStartTime | unsupported; G36 TimeSuppression composite not in offline PyBog replay harness | unsupported; No CDL document or flat CXF for OCE on this case. | pass; max_err=0; 202/202 |
+| `lbnl.psychrometrics.wetbulb` — CDL.Psychrometrics.Validation.WetBulb | pass; max_err=0; 202/202 | pass | pass; max_err=0; 202/202 |
+| `lbnl.psychrometrics.dewpoint` — CDL.Psychrometrics.Validation.DewPoint | pass; max_err=0; 202/202 | pass | pass; max_err=0; 202/202 |
+| `lbnl.psychrometrics.enthalpy` — CDL.Psychrometrics.Validation.SpecificEnthalpy | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.g36.time_suppression_pos` — G36 Generic.Validation.TimeSuppressionPositiveStartTime | pass; max_err=0; 202/202 | pass | pass; max_err=0; 202/202 |
+| `lbnl.g36.time_suppression_neg` — G36 Generic.Validation.TimeSuppressionNegativeStartTime | pass; max_err=0; 202/202 | pass | pass; max_err=0; 202/202 |
 | `g36.import.boiler_staging` — G36 boiler_staging CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
 | `g36.import.chiller_staging` — G36 chiller_staging CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
 | `g36.import.duct_static_oat_reset` — G36 duct_static_oat_reset CDL import | pass; max_err=0; 10/10 | pass; max_err=0; 10/10 | pass; max_err=0; 10/10 |
@@ -36,9 +38,9 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 
 ## Parity summary (case counts)
 
-- **PyBog:** fail=1, pass=25, unsupported=3
-- **Open Control Engine:** fail=4, pass=20, unsupported=5
-- **obc (NF CDL compiler JS):** fail=1, pass=23, skip=3, unsupported=2
+- **PyBog:** fail=1, pass=30
+- **Open Control Engine:** fail=4, pass=25, unsupported=2
+- **obc (NF CDL compiler JS):** fail=1, pass=25, skip=3, unsupported=2
 
 ## Known drift: `lbnl.reals.integrator_reset`
 

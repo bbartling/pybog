@@ -10,6 +10,7 @@ from typing import Any
 
 from bog_builder.cdl import import_cdl_json
 
+from .cdl_normalize import normalize_cdl_document
 from .cdl_to_cxf import (
     _is_bool_port,
     cdl_document_to_cxf,
@@ -32,10 +33,47 @@ def _signal_is_boolean(document: dict[str, Any], signal: str) -> bool:
     if "." not in compact:
         return False
     block_id, port = compact.split(".", 1)
+    if port == "yAftSup":
+        return True
+    aliases = document.get("output_aliases") or {}
+    target = aliases.get(compact, aliases.get(signal))
+    if target and target != compact:
+        return _signal_is_boolean(document, target)
     cdl_class = _block_class(document, block_id)
     if not cdl_class:
         return False
     return _is_bool_port(cdl_class, port, is_output=True)
+
+
+_TIME_SOURCE_MARKERS = (
+    ".Sources.Ramp",
+    ".Sources.Sin",
+    ".Sources.Cosine",
+    ".Sources.Pulse",
+    ".Sources.SampleTrigger",
+)
+
+
+def _shift_source_start_times(document: dict[str, Any], delta: float) -> None:
+    """Shift CDL source startTime parameters so a trace that begins at t0 can run on a 0-based clock.
+
+    Sources that omit startTime use the CDL default of 0 and must still be shifted.
+    """
+    if delta == 0:
+        return
+    for block in document.get("blocks") or []:
+        cls = str(block.get("class", ""))
+        params = dict(block.get("parameters") or {})
+        is_source = "startTime" in params or any(token in cls for token in _TIME_SOURCE_MARKERS)
+        if not is_source:
+            continue
+        params["startTime"] = float(params.get("startTime", 0.0)) + delta
+        block["parameters"] = params
+
+
+def _on_clock(t: float, step: float) -> float:
+    """Snap a comparison time to the nearest OCE vector-clock tick."""
+    return round(t / step) * step
 
 
 def _vectors_from_reference(
@@ -50,15 +88,19 @@ def _vectors_from_reference(
     ref = parse_reference(reference)
     t0, t1 = ref["time"][0], ref["time"][-1]
     n = max(len(ref[ref_key(s)]) for s in signals)
-    # Match Dymola output grid (same as pybog_lbnl), not the integrator step `dt`.
-    step_s = (t1 - t0) / max(1, n - 1)
+    grid_s = (t1 - t0) / max(1, n - 1)
+    # OCE's vector clock is k * step_s from 0. Step at the case dt so discrete
+    # blocks (Sampler, Timer, TrueDelay) land on their sample periods; compare
+    # at the Dymola grid after shifting t0 to zero.
+    clock_s = dt if dt > 0 else grid_s
+    horizon_s = t1 - t0
     expects: list[dict] = []
     for signal in signals:
         series = ref[ref_key(signal)]
         output_id = output_urn(case_id, signal)
         if _signal_is_boolean(document, signal):
             for i in range(n):
-                t = t0 + i * step_s
+                t = _on_clock(i * grid_s, clock_s)
                 val = series[min(i, len(series) - 1)]
                 if isinstance(val, bool):
                     bval = val
@@ -75,7 +117,7 @@ def _vectors_from_reference(
             continue
         steps = [
             {
-                "t": t0 + i * step_s,
+                "t": _on_clock(i * grid_s, clock_s),
                 "value": series[min(i, len(series) - 1)],
             }
             for i in range(n)
@@ -83,15 +125,15 @@ def _vectors_from_reference(
         expects.append(
             {
                 "output": output_id,
-                "from_s": t0,
-                "to_s": t1,
-                "within": {"atoly": tol, "atolx": step_s},
+                "from_s": 0.0,
+                "to_s": horizon_s,
+                "within": {"atoly": tol, "atolx": max(grid_s, clock_s)},
                 "of": steps,
             }
         )
     doc: dict[str, Any] = {
         "schema": "oce/vectors/v1",
-        "clock": {"step_s": step_s, "horizon_s": t1},
+        "clock": {"step_s": clock_s, "horizon_s": horizon_s},
         "scenarios": [
             {
                 "name": "lbnl_reference_trace",
@@ -117,14 +159,19 @@ def run_oce_lbnl(
 ) -> tuple[str, str]:
     document = json.loads(cdl_path.read_text(encoding="utf-8"))
     import_cdl_json(document)
+    official = normalize_cdl_document(document)
+    ref = parse_reference(reference)
+    t0 = ref["time"][0]
+    _shift_source_start_times(official, -t0)
     cxf = expose_outputs(
-        cdl_document_to_cxf(document, case_id=case_id),
+        cdl_document_to_cxf(official, case_id=case_id),
         signals=signals,
         case_id=case_id,
+        output_aliases=official.get("output_aliases"),
     )
     vectors = _vectors_from_reference(
         case_id=case_id,
-        document=document,
+        document=official,
         reference=reference,
         signals=signals,
         dt=dt,

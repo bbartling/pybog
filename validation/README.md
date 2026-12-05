@@ -44,6 +44,19 @@ Writes `validation/RESULTS.md`.
 
 The NF app / BOPTEST workflow in obc’s README needs a running Normal Framework server. **This harness does not use that path.** It only `require()`s the pre-translated JavaScript under obc’s `out/` directory and steps `TimeManager`, matching obc’s own `test/reference.cjs` tests.
 
+## Psychrometrics and G36 TimeSuppression
+
+LBNL Dymola traces for `WetBulb_TDryBulPhi`, `DewPoint_TDryBulPhi`,
+`SpecificEnthalpy_TDryBulPhi`, and `ASHRAE.G36.Generic.TimeSuppression`
+(positive and negative start time) are replayed from CDL-JSON documents under
+`cdl_documents/`. PyBog emits stock `kitControl:Psychrometric` or
+`kitControl:GreaterThan` on the wire sheet and uses the official CDL
+algorithms offline. OCE runs official class names; TimeSuppression is
+expanded to elementary CDL before CXF. When a Dymola trace starts before
+t = 0, the OCE harness shifts source `startTime` values (including the
+CDL default of 0) so the vector clock can start at 0, and steps at the
+case `dt` so discrete blocks land on their sample periods.
+
 ## CI
 
 See `.github/workflows/cdl-validation.yml`.

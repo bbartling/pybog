@@ -319,6 +319,52 @@ def install_greater_hysteresis(
     return block_id
 
 
+def install_wetbulb_tdrybul_phi(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    builder.add_cdl_psychrometric(
+        block_id,
+        sim_type="cdlSim:WetBulb_TDryBulPhi",
+        uni_con=float(parameters.get("uniCon", 1.0)),
+    )
+    return block_id
+
+
+def install_dewpoint_tdrybul_phi(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    builder.add_cdl_psychrometric(
+        block_id,
+        sim_type="cdlSim:DewPoint_TDryBulPhi",
+        uni_con=float(parameters.get("uniCon", 1.0)),
+    )
+    return block_id
+
+
+def install_specific_enthalpy_tdrybul_phi(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    builder.add_cdl_psychrometric(
+        block_id,
+        sim_type="cdlSim:SpecificEnthalpy_TDryBulPhi",
+        uni_con=float(parameters.get("uniCon", 1.0)),
+    )
+    return block_id
+
+
+def install_time_suppression(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    builder.add_cdl_time_suppression(
+        block_id,
+        cha_rat=float(parameters.get("chaRat", 540.0)),
+        dt_hys=float(parameters.get("dTHys", 0.25)),
+        max_tim=float(parameters.get("maxTim", 1800.0)),
+        sample_period=float(parameters.get("samplePeriod", 120.0)),
+    )
+    return block_id
+
+
 def _gain_list(k: Any, nin: int) -> list[float]:
     if isinstance(k, list):
         return [float(x) for x in k]

@@ -7,6 +7,13 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+from bog_builder.cdl.psychrometrics import (
+    dew_point_tdrybul_phi,
+    specific_enthalpy_tdrybul_phi,
+    wet_bulb_tdrybul_phi,
+)
+from bog_builder.cdl.time_suppression import TimeSuppressionState, state_from_props
+
 SlotKey = tuple[str, str]
 BlockFn = Callable[..., float | bool]
 
@@ -67,6 +74,7 @@ class TimedSimulationGraph:
                     values[_slot(tgt, "out")] = values[src_key]
 
         self._capture_numeric_latches(values, numeric_next, deferred)
+        self._capture_time_suppressions(values, deferred)
 
         for comp, y in hysteresis_next.items():
             self.state[comp] = y
@@ -75,11 +83,14 @@ class TimedSimulationGraph:
         self.state.update(deferred)
 
         nested: dict[str, dict[str, float | bool]] = {}
-        for comp in self.block_types:
-            key = _slot(comp, "out")
-            if key in values:
-                val = values[key]
-                nested[comp] = {"y": val, "out": val}
+        for (comp, slot), val in values.items():
+            if comp in self.block_types:
+                nested.setdefault(comp, {})[slot] = val
+        for ports in nested.values():
+            if "out" in ports and "y" not in ports:
+                ports["y"] = ports["out"]
+            if "y" in ports and "out" not in ports:
+                ports["out"] = ports["y"]
         for block_id, comp in self.output_aliases.items():
             if comp in nested:
                 nested[block_id] = nested[comp]
@@ -153,6 +164,46 @@ class TimedSimulationGraph:
                 y += k * u * dt_step
             numeric_next[comp] = y
             deferred[f"{comp}__trig"] = trigger
+            return y
+        if kit_type in (
+            "kitControl:Psychrometric",
+            "cdlSim:WetBulb_TDryBulPhi",
+            "cdlSim:DewPoint_TDryBulPhi",
+            "cdlSim:SpecificEnthalpy_TDryBulPhi",
+        ):
+            t_dry = float(
+                values.get(
+                    _slot(comp, "inTemp"),
+                    values.get(_slot(comp, "TDryBul"), 273.15),
+                )
+            )
+            phi = float(
+                values.get(
+                    _slot(comp, "inHumidity"),
+                    values.get(_slot(comp, "phi"), 0.0),
+                )
+            )
+            uni_con = float(props.get("uniCon", 1.0))
+            t_wet = wet_bulb_tdrybul_phi(t_dry, phi, uni_con=uni_con)
+            t_dew = dew_point_tdrybul_phi(t_dry, phi)
+            enthalpy = specific_enthalpy_tdrybul_phi(t_dry, phi)
+            values[_slot(comp, "TWetBul")] = t_wet
+            values[_slot(comp, "outWetBulbTemp")] = t_wet
+            values[_slot(comp, "TDewPoi")] = t_dew
+            values[_slot(comp, "outDewPoint")] = t_dew
+            values[_slot(comp, "h")] = enthalpy
+            values[_slot(comp, "outEnthalpy")] = enthalpy
+            if kit_type == "cdlSim:DewPoint_TDryBulPhi":
+                return t_dew
+            if kit_type == "cdlSim:SpecificEnthalpy_TDryBulPhi":
+                return enthalpy
+            return t_wet
+        if kit_type == "cdlSim:TimeSuppression":
+            # Hold the previous output during combinational settling. The
+            # official step runs once after links propagate (see evaluate).
+            state = self.state.get(comp)
+            y = bool(state.y) if isinstance(state, TimeSuppressionState) else True
+            values[_slot(comp, "yAftSup")] = y
             return y
         if kit_type == "cdlSim:LimitSlewRate":
             raw = values.get(_slot(comp, "inA"), values.get(_slot(comp, "in"), 0.0))
@@ -311,6 +362,30 @@ class TimedSimulationGraph:
             return values[_slot(comp, "out")]
         raise NotImplementedError(f"Timed simulation does not implement {kit_type!r} ({comp})")
 
+
+    def _capture_time_suppressions(
+        self,
+        values: dict[SlotKey, float | bool],
+        deferred: dict[str, Any],
+    ) -> None:
+        """Advance each TimeSuppression block once after inputs have settled."""
+        for comp, kit_type in self.block_types.items():
+            if kit_type != "cdlSim:TimeSuppression":
+                continue
+            props = self.block_properties.get(comp, {})
+            state = self.state.get(comp)
+            if not isinstance(state, TimeSuppressionState):
+                state = state_from_props(props)
+            t_set = float(
+                values.get(_slot(comp, "inA"), values.get(_slot(comp, "TSet"), 0.0))
+            )
+            t_zon = float(
+                values.get(_slot(comp, "inB"), values.get(_slot(comp, "TZon"), 0.0))
+            )
+            y = state.step(t_set, t_zon, self.time, self.last_dt)
+            values[_slot(comp, "out")] = y
+            values[_slot(comp, "yAftSup")] = y
+            deferred[comp] = state
 
     def _capture_numeric_latches(
         self,

@@ -25,6 +25,10 @@ ELEMENTARY_CASE_IDS = {
     "logical_xor": "lbnl.logical.xor",
     "reals_modulo": "lbnl.reals.modulo",
     "reals_limit_slew_rate": "lbnl.reals.limit_slew",
+    "psychrometrics_wetbulb": "lbnl.psychrometrics.wetbulb",
+    "psychrometrics_dewpoint": "lbnl.psychrometrics.dewpoint",
+    "psychrometrics_enthalpy": "lbnl.psychrometrics.enthalpy",
+    "time_suppression": "lbnl.g36.time_suppression_pos",
 }
 
 _STATUS_WORDS = frozenset({"pass", "fail", "skip", "unsupported", "error"})
@@ -86,6 +90,8 @@ def case_id_for_source(relative_source: Path | str) -> str | None:
     stem = path.stem
     parent = path.parent.name
     if parent == "g36":
+        if stem in ELEMENTARY_CASE_IDS:
+            return ELEMENTARY_CASE_IDS[stem]
         return f"g36.import.{stem}"
     if parent == "elementary":
         return ELEMENTARY_CASE_IDS.get(stem)

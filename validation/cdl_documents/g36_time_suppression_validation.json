@@ -1,0 +1,57 @@
+{
+  "name": "G36.Generic.Validation.TimeSuppression",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "cooSet",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 600,
+        "height": 5,
+        "offset": 295.15,
+        "startTime": 900
+      }
+    },
+    {
+      "id": "zonTem",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Sin",
+      "parameters": {
+        "amplitude": 2,
+        "freqHz": 0.0001388888888888889,
+        "offset": 298.15
+      }
+    },
+    {
+      "id": "timSupAla",
+      "class": "Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression",
+      "parameters": {
+        "chaRat": 1080,
+        "maxTim": 7200
+      }
+    },
+    {
+      "id": "timSupCooReq",
+      "class": "Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "cooSet.y",
+      "to": "timSupAla.TSet"
+    },
+    {
+      "from": "zonTem.y",
+      "to": "timSupAla.TZon"
+    },
+    {
+      "from": "cooSet.y",
+      "to": "timSupCooReq.TSet"
+    },
+    {
+      "from": "zonTem.y",
+      "to": "timSupCooReq.TZon"
+    }
+  ]
+}

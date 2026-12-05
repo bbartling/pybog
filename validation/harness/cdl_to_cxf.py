@@ -48,7 +48,9 @@ _REAL_COMPARE_OUTPUTS = (
 
 
 def _is_bool_port(cdl_class: str, port: str, *, is_output: bool) -> bool:
-    if port == "trigger":
+    if "Logical.Timer" in cdl_class and port == "y":
+        return False
+    if port in {"trigger", "clr"}:
         return True
     if (not is_output) and port == "u2" and cdl_class.endswith(".Reals.Switch"):
         return True
@@ -57,12 +59,20 @@ def _is_bool_port(cdl_class: str, port: str, *, is_output: bool) -> bool:
     if port.startswith("u") and "Logical" in cdl_class:
         if "MultiAnd" in cdl_class or "Logical" in cdl_class:
             return True
+    if port == "yAftSup":
+        return True
     if is_output:
         if any(token in cdl_class for token in _BOOL_OUTPUT_CLASSES):
             return True
         if any(cdl_class.endswith(suffix) for suffix in _REAL_COMPARE_OUTPUTS):
             return True
         if ".Reals.Greater" in cdl_class and port == "y":
+            return True
+        if cdl_class.endswith("TimeSuppression") and port in {"y", "yAftSup"}:
+            return True
+        if "GreaterThreshold" in cdl_class and port == "y":
+            return True
+        if ".Logical." in cdl_class and port == "y":
             return True
     return False
 
@@ -84,6 +94,8 @@ def _iter_cxf_parameters(
                 out.append((f"{key}_{idx}", elem, "real"))
         elif isinstance(val, dict):
             continue
+        elif isinstance(val, bool):
+            out.append((key, val, "boolean"))
         elif key == "k" and vector_k and isinstance(val, (int, float)) and not isinstance(val, bool):
             out.append(("k_1", val, "real"))
         elif key in _INTEGER_PARAM_NAMES:
@@ -93,17 +105,37 @@ def _iter_cxf_parameters(
     return out
 
 
-def _param_value_node(val: int | float | str, *, kind: str) -> dict[str, Any]:
+def _param_value_node(val: int | float | str | bool, *, kind: str) -> dict[str, Any]:
     if kind == "integer":
         return {
             "@value": str(int(val)),
             "@type": "http://www.w3.org/2001/XMLSchema#integer",
+        }
+    if kind == "boolean":
+        return {
+            "@value": "true" if val else "false",
+            "@type": "http://www.w3.org/2001/XMLSchema#boolean",
         }
     return {
         "@value": str(val),
         "@type": "http://www.w3.org/2001/XMLSchema#double",
     }
 
+
+
+def _output_ports(cdl_class: str) -> list[tuple[str, bool]]:
+    """Named CDL outputs that OCE should observe (port, is_boolean)."""
+    if cdl_class.endswith("WetBulb_TDryBulPhi"):
+        return [("TWetBul", False)]
+    if cdl_class.endswith("DewPoint_TDryBulPhi"):
+        return [("TDewPoi", False)]
+    if cdl_class.endswith("SpecificEnthalpy_TDryBulPhi"):
+        return [("h", False)]
+    if cdl_class.endswith("TimeSuppression"):
+        return [("yAftSup", True)]
+    if "Logical.Timer" in cdl_class:
+        return [("y", False), ("passed", True)]
+    return [("y", _is_bool_port(cdl_class, "y", is_output=True))]
 
 
 def _source_connector_id(src: str, *, case_id: str, block_ids: set[str]) -> str:
@@ -156,18 +188,21 @@ def cdl_document_to_cxf(document: dict[str, Any], *, case_id: str) -> dict[str, 
                         "S231:value": _param_value_node(pval, kind=pkind),
                     }
                 )
-        y_id = _bid(case_id, block_id, "y")
-        node["S231:hasOutput"] = {"@id": y_id}
-        bool_out = _is_bool_port(cdl_class, "y", is_output=True)
-        graph.append(
-            {
-                "@id": y_id,
-                "@type": "S231:BooleanOutput" if bool_out else "S231:RealOutput",
-                "S231:isOfDataType": {
-                    "@id": "S231:Boolean" if bool_out else "S231:Real"
-                },
-            }
-        )
+        out_ports = _output_ports(cdl_class)
+        output_refs = []
+        for port, bool_out in out_ports:
+            pid = _bid(case_id, block_id, port)
+            output_refs.append({"@id": pid})
+            graph.append(
+                {
+                    "@id": pid,
+                    "@type": "S231:BooleanOutput" if bool_out else "S231:RealOutput",
+                    "S231:isOfDataType": {
+                        "@id": "S231:Boolean" if bool_out else "S231:Real"
+                    },
+                }
+            )
+        node["S231:hasOutput"] = output_refs[0] if len(output_refs) == 1 else output_refs
         if incoming.get(block_id):
             node["S231:hasInput"] = []
             for port, src in incoming[block_id]:
@@ -272,18 +307,28 @@ def _attach_document_interface(
         root["S231:hasOutput"] = used_outputs
 
 
-def expose_outputs(cxf: dict[str, Any], *, signals: list[str], case_id: str) -> dict[str, Any]:
+def expose_outputs(
+    cxf: dict[str, Any],
+    *,
+    signals: list[str],
+    case_id: str,
+    output_aliases: dict[str, str] | None = None,
+) -> dict[str, Any]:
     """Attach root-level outputs so OCE verify can observe internal block ports."""
     graph = list(cxf["@graph"])
     by_id = {n["@id"]: n for n in graph if "@id" in n}
     root_id = _bid(case_id, "root")
     root = next(n for n in graph if n.get("@id") == root_id)
     outs = []
+    aliases = output_aliases or {}
     for signal in signals:
         compact = signal.replace(" ", "")
         if "." not in compact:
             continue
         block_id, port = compact.split(".", 1)
+        target = aliases.get(compact, aliases.get(signal))
+        if target and "." in target:
+            block_id, port = target.split(".", 1)
         internal_id = _bid(case_id, block_id, port)
         boundary_id = boundary_output_id(case_id, signal)
         internal = by_id.get(internal_id)

@@ -35,7 +35,9 @@
       "reference": "references/CDL_Reals_Validation_Add.txt",
       "cdl_document": "cdl_documents/reals_validation_add.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Add",
-      "signals": ["add1.y"],
+      "signals": [
+        "add1.y"
+      ],
       "dt": 0.01,
       "tol": 0.001
     },
@@ -46,7 +48,10 @@
       "reference": "references/CDL_Reals_Validation_Greater.txt",
       "cdl_document": "cdl_documents/reals_validation_greater.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Greater",
-      "signals": ["gre.y", "greHys.y"],
+      "signals": [
+        "gre.y",
+        "greHys.y"
+      ],
       "dt": 0.1,
       "tol": 0.001
     },
@@ -57,7 +62,9 @@
       "reference": "references/CDL_Logical_Validation_And.txt",
       "cdl_document": "cdl_documents/logical_validation_and.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/And",
-      "signals": ["and1.y"],
+      "signals": [
+        "and1.y"
+      ],
       "dt": 0.1,
       "tol": 0.001
     },
@@ -68,7 +75,11 @@
       "reference": "references/CDL_Reals_Validation_MultiSum.txt",
       "cdl_document": "cdl_documents/reals_validation_multisum.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/MultiSum",
-      "signals": ["mulSum_1.y", "mulSum_2.y", "mulSum_5.y"],
+      "signals": [
+        "mulSum_1.y",
+        "mulSum_2.y",
+        "mulSum_5.y"
+      ],
       "dt": 0.005,
       "tol": 0.001
     },
@@ -79,7 +90,9 @@
       "reference": "references/CDL_Logical_Validation_Xor.txt",
       "cdl_document": "cdl_documents/logical_validation_xor.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/Xor",
-      "signals": ["xor1.y"],
+      "signals": [
+        "xor1.y"
+      ],
       "dt": 0.005,
       "tol": 0.001
     },
@@ -90,7 +103,9 @@
       "reference": "references/CDL_Reals_Validation_Modulo.txt",
       "cdl_document": "cdl_documents/reals_validation_modulo.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Modulo",
-      "signals": ["mod1.y"],
+      "signals": [
+        "mod1.y"
+      ],
       "dt": 0.01,
       "tol": 0.001
     },
@@ -101,7 +116,9 @@
       "reference": "references/CDL_Reals_Validation_LimitSlewRate.txt",
       "cdl_document": "cdl_documents/reals_validation_limit_slew.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/LimitSlewRate",
-      "signals": ["sleRatLim.y"],
+      "signals": [
+        "sleRatLim.y"
+      ],
       "dt": 0.01,
       "tol": 0.001
     },
@@ -112,7 +129,9 @@
       "reference": "references/CDL_Reals_Validation_IntegratorWithReset.txt",
       "cdl_document": "cdl_documents/reals_validation_integrator_reset.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/IntegratorWithReset",
-      "signals": ["intWitRes1.y"],
+      "signals": [
+        "intWitRes1.y"
+      ],
       "dt": 0.01,
       "tol": 0.001
     },
@@ -123,7 +142,9 @@
       "reference": "references/CDL_Reals_Sources_Validation_Ramp.txt",
       "cdl_document": "cdl_documents/reals_sources_validation_ramp.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Reals/Sources/Validation/Ramp",
-      "signals": ["ram.y"],
+      "signals": [
+        "ram.y"
+      ],
       "dt": 0.01,
       "tol": 0.001
     },
@@ -134,7 +155,9 @@
       "reference": "references/CDL_Logical_Validation_MultiAnd.txt",
       "cdl_document": "cdl_documents/logical_validation_multi_and.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/MultiAnd",
-      "signals": ["mulAnd2.y"],
+      "signals": [
+        "mulAnd2.y"
+      ],
       "dt": 0.1,
       "tol": 0.001
     },
@@ -144,10 +167,40 @@
       "kind": "lbnl_reference",
       "reference": "references/CDL_Psychrometrics_Validation_WetBulb_TDryBulPhi.txt",
       "obc_model": "Buildings/Controls/OBC/CDL/Psychrometrics/Validation/WetBulb_TDryBulPhi",
-      "signals": ["wetBulPhi.TWetBul"],
+      "signals": [
+        "wetBulPhi.TWetBul",
+        "wetBulPhi1.TWetBul"
+      ],
       "dt": 0.01,
       "tol": 0.001,
-      "pybog_unsupported": "Psychrometrics blocks are outside kitControl CDL import surface"
+      "cdl_document": "cdl_documents/psychrometrics_validation_wetbulb.json"
+    },
+    {
+      "id": "lbnl.psychrometrics.dewpoint",
+      "name": "CDL.Psychrometrics.Validation.DewPoint",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Psychrometrics_Validation_DewPoint_TDryBulPhi.txt",
+      "cdl_document": "cdl_documents/psychrometrics_validation_dewpoint.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Psychrometrics/Validation/DewPoint_TDryBulPhi",
+      "signals": [
+        "dewBulPhi.TDewPoi",
+        "dewBulPhi1.TDewPoi"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.psychrometrics.enthalpy",
+      "name": "CDL.Psychrometrics.Validation.SpecificEnthalpy",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Psychrometrics_Validation_SpecificEnthalpy_TDryBulPhi.txt",
+      "cdl_document": "cdl_documents/psychrometrics_validation_enthalpy.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Psychrometrics/Validation/SpecificEnthalpy_TDryBulPhi",
+      "signals": [
+        "hBulPhi.h"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
     },
     {
       "id": "lbnl.g36.time_suppression_pos",
@@ -155,11 +208,13 @@
       "kind": "lbnl_reference",
       "reference": "references/Generic_Validation_TimeSuppressionPositiveStartTime.txt",
       "obc_model": "Buildings/Controls/OBC/ASHRAE/G36/Generic/Validation/TimeSuppressionPositiveStartTime",
-      "signals": ["timSupCooReq.yAftSup", "timSupAla.yAftSup"],
+      "signals": [
+        "timSupCooReq.yAftSup",
+        "timSupAla.yAftSup"
+      ],
       "dt": 1.0,
       "tol": 0.001,
-      "pybog_unsupported": "G36 TimeSuppression composite not in offline PyBog replay harness",
-      "oce_note": "LBNL CXF uses composite model; OCE needs flat CXF replay (not bundled for this case)."
+      "cdl_document": "cdl_documents/g36_time_suppression_validation.json"
     },
     {
       "id": "lbnl.g36.time_suppression_neg",
@@ -167,10 +222,13 @@
       "kind": "lbnl_reference",
       "reference": "references/Generic_Validation_TimeSuppressionNegativeStartTime.txt",
       "obc_model": "Buildings/Controls/OBC/ASHRAE/G36/Generic/Validation/TimeSuppressionNegativeStartTime",
-      "signals": ["timSupCooReq.yAftSup", "timSupAla.yAftSup"],
+      "signals": [
+        "timSupCooReq.yAftSup",
+        "timSupAla.yAftSup"
+      ],
       "dt": 1.0,
       "tol": 0.001,
-      "pybog_unsupported": "G36 TimeSuppression composite not in offline PyBog replay harness"
+      "cdl_document": "cdl_documents/g36_time_suppression_validation.json"
     },
     {
       "id": "g36.import.boiler_staging",
