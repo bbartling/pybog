@@ -1,0 +1,81 @@
+name: CDL validation
+
+on:
+  push:
+    branches: [develop, main]
+    paths:
+      - "validation/**"
+      - "src/bog_builder/cdl/**"
+      - "tests/cdl/**"
+      - "tests/test_cdl_validation.py"
+      - ".github/workflows/cdl-validation.yml"
+  pull_request:
+    paths:
+      - "validation/**"
+      - "src/bog_builder/cdl/**"
+      - "tests/cdl/**"
+      - "tests/test_cdl_validation.py"
+      - ".github/workflows/cdl-validation.yml"
+  workflow_dispatch:
+
+jobs:
+  cross-engine:
+    name: CDL cross-engine parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Install PyBog (dev)
+        run: pip install -e ".[dev]"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Pin Open Control Engine (v0.7.0)
+        run: |
+          git clone --depth 1 --branch v0.7.0 https://github.com/jscott3201/open-control-engine.git /tmp/open-control-engine
+
+      - name: Build oce CLI (Rust 1.97.1)
+        run: |
+          cd /tmp/open-control-engine
+          rustup toolchain install 1.97.1
+          rustup default 1.97.1
+          cargo build -p oce-cli --release
+
+      - name: Pin obc compiler (read-only)
+        run: |
+          OBC_REV=$(python3 -c "import json; print(json.load(open('validation/pins.json'))['obc']['commit'])")
+          git init /tmp/obc
+          cd /tmp/obc
+          git remote add origin https://github.com/normalframework/obc.git
+          git fetch --depth 1 origin "$OBC_REV"
+          git checkout FETCH_HEAD
+
+      - name: Ruff (validation)
+        run: ruff check validation tests/test_cdl_validation.py
+
+      - name: Pytest (validation)
+        env:
+          OBC_ROOT: /tmp/obc
+          OCE_BIN: /tmp/open-control-engine/target/release/oce
+        run: pytest tests/test_cdl_validation.py -q
+
+      - name: Generate RESULTS.md
+        env:
+          OBC_ROOT: /tmp/obc
+          OCE_BIN: /tmp/open-control-engine/target/release/oce
+        run: python -m validation.harness
+
+      - name: Upload parity table
+        uses: actions/upload-artifact@v4
+        with:
+          name: cdl-validation-results
+          path: validation/RESULTS.md

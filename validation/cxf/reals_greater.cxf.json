@@ -1,0 +1,57 @@
+{
+  "@context": { "S231": "http://data.ashrae.org/S231#" },
+  "@graph": [
+    {
+      "@id": "urn:pybog:validation#reals_greater",
+      "@type": "S231:Block",
+      "S231:containsBlock": [{ "@id": "urn:pybog:validation#reals_greater.gt1" }],
+      "S231:hasInput": [
+        { "@id": "urn:pybog:validation#reals_greater.u1" },
+        { "@id": "urn:pybog:validation#reals_greater.u2" }
+      ],
+      "S231:hasOutput": [{ "@id": "urn:pybog:validation#reals_greater.y" }]
+    },
+    {
+      "@id": "urn:pybog:validation#reals_greater.gt1",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Greater",
+      "S231:hasInput": [
+        { "@id": "urn:pybog:validation#reals_greater.gt1.u1" },
+        { "@id": "urn:pybog:validation#reals_greater.gt1.u2" }
+      ],
+      "S231:hasOutput": { "@id": "urn:pybog:validation#reals_greater.gt1.y" }
+    },
+    {
+      "@id": "urn:pybog:validation#reals_greater.gt1.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": { "@id": "S231:Real" },
+      "S231:isConnectedTo": { "@id": "urn:pybog:validation#reals_greater.u1" }
+    },
+    {
+      "@id": "urn:pybog:validation#reals_greater.gt1.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": { "@id": "S231:Real" },
+      "S231:isConnectedTo": { "@id": "urn:pybog:validation#reals_greater.u2" }
+    },
+    {
+      "@id": "urn:pybog:validation#reals_greater.gt1.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": { "@id": "S231:Boolean" },
+      "S231:isConnectedTo": { "@id": "urn:pybog:validation#reals_greater.y" }
+    },
+    {
+      "@id": "urn:pybog:validation#reals_greater.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": { "@id": "S231:Real" }
+    },
+    {
+      "@id": "urn:pybog:validation#reals_greater.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": { "@id": "S231:Real" }
+    },
+    {
+      "@id": "urn:pybog:validation#reals_greater.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": { "@id": "S231:Boolean" }
+    }
+  ]
+}

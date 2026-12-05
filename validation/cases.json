@@ -1,0 +1,94 @@
+{
+  "defaults": {
+    "lbnl_tol": 0.001,
+    "lbnl_dt": 0.005
+  },
+  "cases": [
+    {
+      "id": "step.reals.add",
+      "name": "CDL.Reals.Add",
+      "kind": "step_trace",
+      "fixture": "fixtures/step/reals_add_trace.json",
+      "oce_subject": "cxf/reals_add.cxf.json",
+      "oce_vectors": "oce_vectors/reals_add.vectors.json"
+    },
+    {
+      "id": "step.reals.greater",
+      "name": "CDL.Reals.Greater",
+      "kind": "step_trace",
+      "fixture": "fixtures/step/reals_greater_trace.json",
+      "oce_subject": "cxf/reals_greater.cxf.json",
+      "oce_vectors": "oce_vectors/reals_greater.vectors.json"
+    },
+    {
+      "id": "step.logical.and",
+      "name": "CDL.Logical.And",
+      "kind": "step_trace",
+      "fixture": "fixtures/step/logical_and_trace.json",
+      "oce_subject": "cxf/logical_and.cxf.json",
+      "oce_vectors": "oce_vectors/logical_and.vectors.json"
+    },
+    {
+      "id": "lbnl.reals.add",
+      "name": "CDL.Reals.Validation.Add",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Add.txt",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Add",
+      "signals": ["add1.y"],
+      "dt": 0.01,
+      "pybog_unsupported": "Validation model uses internal Ramp sources; PyBog CDL importer does not compile composite sequences yet."
+    },
+    {
+      "id": "lbnl.reals.greater",
+      "name": "CDL.Reals.Validation.Greater",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Greater.txt",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Greater",
+      "signals": ["gre.y", "greHys.y"],
+      "dt": 0.1,
+      "pybog_unsupported": "Composite validation model (Ramp/Sin sources, hysteresis)."
+    },
+    {
+      "id": "lbnl.logical.and",
+      "name": "CDL.Logical.Validation.And",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Logical_Validation_And.txt",
+      "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/And",
+      "signals": ["and1.y"],
+      "dt": 0.1,
+      "pybog_unsupported": "Composite validation model with internal pulse sources."
+    },
+    {
+      "id": "lbnl.reals.multisum",
+      "name": "CDL.Reals.Validation.MultiSum",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_MultiSum.txt",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/MultiSum",
+      "signals": ["mulSum_1.y", "mulSum_2.y", "mulSum_5.y"],
+      "dt": 0.005,
+      "pybog_unsupported": "MultiSum block is not mapped in PyBog CDL importer."
+    },
+    {
+      "id": "lbnl.logical.xor",
+      "name": "CDL.Logical.Validation.Xor",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Logical_Validation_Xor.txt",
+      "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/Xor",
+      "signals": ["xor1.y"],
+      "dt": 0.005,
+      "pybog_unsupported": "Xor is mapped but composite validation harness not wired for PyBog."
+    },
+    {
+      "id": "lbnl.g36.time_suppression_pos",
+      "name": "G36 Generic.Validation.TimeSuppressionPositiveStartTime",
+      "kind": "lbnl_reference",
+      "reference": "references/Generic_Validation_TimeSuppressionPositiveStartTime.txt",
+      "obc_model": "Buildings/Controls/OBC/ASHRAE/G36/Generic/Validation/TimeSuppressionPositiveStartTime",
+      "signals": ["timSupCooReq.yAftSup", "timSupAla.yAftSup"],
+      "dt": 1.0,
+      "pybog_unsupported": "Guideline 36 composite sequence not in PyBog CDL importer.",
+      "oce_subject": "cxf/g36_time_suppression.cxf.json",
+      "oce_note": "OCE uses authored flat CXF (generic time suppression), not the obc translation path; compared via lbnl replay when OCE binary is available."
+    }
+  ]
+}
