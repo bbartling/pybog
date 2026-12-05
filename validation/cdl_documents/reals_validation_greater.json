@@ -1,0 +1,29 @@
+{
+  "name": "CDL.Reals.Validation.Greater",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "sin",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Sin",
+      "parameters": { "amplitude": 3, "freqHz": 0.1, "offset": -2, "startTime": 1 }
+    },
+    {
+      "id": "ram1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": { "duration": 10, "height": 5, "offset": -1.5 }
+    },
+    { "id": "gre", "class": "Buildings.Controls.OBC.CDL.Reals.Greater", "parameters": {} },
+    {
+      "id": "greHys",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Greater",
+      "parameters": { "h": 1 }
+    }
+  ],
+  "connections": [
+    { "from": "sin", "to": "gre.u1" },
+    { "from": "ram1", "to": "gre.u2" },
+    { "from": "sin", "to": "greHys.u1" },
+    { "from": "ram1", "to": "greHys.u2" }
+  ]
+}

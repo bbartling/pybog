@@ -270,7 +270,10 @@ class BogFolderBuilder:
             )
         normalized_props: dict = {}
         for prop_name, prop_value in comp_def.properties.items():
-            if any(keyword in prop_name.lower() for keyword in ("delay", "period")):
+            if (
+                not comp_def.comp_type.startswith("cdlSim:")
+                and any(keyword in prop_name.lower() for keyword in ("delay", "period"))
+            ):
                 normalized_props[prop_name] = _parse_time_to_ms(prop_value)
             else:
                 normalized_props[prop_name] = prop_value
@@ -692,6 +695,76 @@ class BogFolderBuilder:
     ) -> None:
         self._add_component(
             "kitControl:Xor", name, properties=properties, actions=actions
+        )
+
+    def add_cdl_ramp_source(
+        self,
+        name: str,
+        *,
+        height: float = 1.0,
+        duration: float = 1.0,
+        offset: float = 0.0,
+        start_time: float = 0.0,
+    ) -> None:
+        """Simulation-only CDL Ramp source (validation / offline replay)."""
+        self._add_component(
+            "cdlSim:RampSource",
+            name,
+            properties={
+                "height": height,
+                "duration": duration,
+                "offset": offset,
+                "startTime": start_time,
+            },
+        )
+
+    def add_cdl_sin_source(
+        self,
+        name: str,
+        *,
+        amplitude: float = 1.0,
+        freq_hz: float = 1.0,
+        phase: float = 0.0,
+        offset: float = 0.0,
+        start_time: float = 0.0,
+    ) -> None:
+        self._add_component(
+            "cdlSim:SinSource",
+            name,
+            properties={
+                "amplitude": amplitude,
+                "freqHz": freq_hz,
+                "phase": phase,
+                "offset": offset,
+                "startTime": start_time,
+            },
+        )
+
+    def add_cdl_pulse_source(
+        self,
+        name: str,
+        *,
+        width: float = 0.5,
+        period: float = 1.0,
+        shift: float = 0.0,
+    ) -> None:
+        self._add_component(
+            "cdlSim:PulseSource",
+            name,
+            properties={"width": width, "period": period, "shift": shift},
+        )
+
+    def add_cdl_greater_hysteresis(
+        self,
+        name: str,
+        *,
+        h: float,
+        pre_y_start: bool = False,
+    ) -> None:
+        self._add_component(
+            "cdlSim:GreaterHysteresis",
+            name,
+            properties={"h": h, "pre_y_start": pre_y_start},
         )
 
     def add_not(

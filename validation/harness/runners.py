@@ -11,9 +11,19 @@ from typing import Any
 
 from bog_builder.cdl import graph_from_builder, import_cdl_json
 
+from .pybog_lbnl import run_pybog_lbnl
 from .reference import parse_reference, summarize_signal_match
 
 VALIDATION_ROOT = Path(__file__).resolve().parent.parent
+
+
+def ROOT_REL(rel: str) -> Path:
+    path = Path(rel)
+    if path.is_absolute():
+        return path
+    return (VALIDATION_ROOT.parent / path).resolve() if rel.startswith("examples/") else (
+        VALIDATION_ROOT / rel
+    )
 
 
 @dataclass
@@ -175,11 +185,49 @@ def run_case(case: dict[str, Any], *, obc_root: Path | None, oce_bin: Path | Non
         )
         return results
 
-    if kind == "lbnl_reference":
-        reason = case.get("pybog_unsupported", "not supported")
-        results["pybog"] = ImplResult("unsupported", detail=reason)
+    if kind == "cdl_import":
+        doc_path = ROOT_REL(case["cdl_document"])
+        try:
+            import_cdl_json(json.loads(doc_path.read_text(encoding="utf-8")))
+            results["pybog"] = ImplResult("pass", detail="import_cdl_json ok")
+        except Exception as exc:  # noqa: BLE001 — report import failures in parity table
+            results["pybog"] = ImplResult("fail", detail=str(exc)[:400])
+        results["open_control_engine"] = ImplResult(
+            "skip", detail="compile-only CDL import case"
+        )
+        results["obc_nf_compiler"] = ImplResult(
+            "skip", detail="compile-only CDL import case"
+        )
+        return results
 
+    if kind == "lbnl_reference":
         reference = VALIDATION_ROOT / case["reference"]
+        if case.get("cdl_document"):
+            cdl_path = VALIDATION_ROOT / case["cdl_document"]
+            tol = float(case.get("tol", case.get("lbnl_tol", 0.001)))
+            dt = float(case.get("dt", 0.005))
+            signals = list(case["signals"])
+            try:
+                status, worst, matched, points, detail = run_pybog_lbnl(
+                    cdl_path=cdl_path,
+                    reference=reference,
+                    signals=signals,
+                    dt=dt,
+                    tol=tol,
+                )
+                results["pybog"] = ImplResult(
+                    status,
+                    max_error=worst,
+                    matched=matched,
+                    points=points,
+                    detail=detail,
+                )
+            except Exception as exc:  # noqa: BLE001
+                results["pybog"] = ImplResult("error", detail=str(exc)[:400])
+        elif case.get("pybog_unsupported"):
+            results["pybog"] = ImplResult("unsupported", detail=case["pybog_unsupported"])
+        else:
+            results["pybog"] = ImplResult("unsupported", detail="no cdl_document for PyBog replay")
         dt = float(case.get("dt", 0.005))
         tol = float(case.get("tol", 0.001))
         signals = list(case["signals"])
@@ -198,14 +246,14 @@ def run_case(case: dict[str, Any], *, obc_root: Path | None, oce_bin: Path | Non
                 "skip", detail="OBC_ROOT not set (clone normalframework/obc at pins.json commit)"
             )
 
-        if case.get("oce_subject") and oce_bin:
-            results["open_control_engine"] = ImplResult(
-                "unsupported",
-                detail=case.get(
-                    "oce_note",
-                    "Composite LBNL validation models need flat CXF replay (not modelica-json CXF).",
-                ),
+        if oce_bin and case.get("oce_subject"):
+            subject = VALIDATION_ROOT / case["oce_subject"]
+            vectors = VALIDATION_ROOT / case["oce_vectors"]
+            results["open_control_engine"] = _run_oce_verify(
+                oce_bin=oce_bin, subject=subject, vectors=vectors
             )
+        elif case.get("oce_subject") and not oce_bin:
+            results["open_control_engine"] = ImplResult("skip", detail="OCE_BIN not set")
         elif oce_bin:
             results["open_control_engine"] = ImplResult(
                 "unsupported",

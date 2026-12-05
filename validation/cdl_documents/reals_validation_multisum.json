@@ -1,0 +1,57 @@
+{
+  "name": "CDL.Reals.Validation.MultiSum",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": { "duration": 1, "height": 4, "offset": -2 }
+    },
+    {
+      "id": "ramp2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": { "duration": 1, "height": 2, "offset": -1 }
+    },
+    {
+      "id": "ramp3",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": { "duration": 1, "height": 3, "offset": -1 }
+    },
+    {
+      "id": "ramp4",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": { "duration": 1, "height": 3, "offset": -2 }
+    },
+    {
+      "id": "ramp5",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": { "duration": 1, "height": 3, "offset": -3 }
+    },
+    {
+      "id": "mulSum_1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+      "parameters": { "nin": 1, "k": 1 }
+    },
+    {
+      "id": "mulSum_2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+      "parameters": { "nin": 2, "k": [1, 0.5] }
+    },
+    {
+      "id": "mulSum_5",
+      "class": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+      "parameters": { "nin": 5, "k": [1, 0.5, 0.1, 1, 2] }
+    }
+  ],
+  "connections": [
+    { "from": "ramp1", "to": "mulSum_1.u1" },
+    { "from": "ramp1", "to": "mulSum_2.u1" },
+    { "from": "ramp2", "to": "mulSum_2.u2" },
+    { "from": "ramp1", "to": "mulSum_5.u1" },
+    { "from": "ramp2", "to": "mulSum_5.u2" },
+    { "from": "ramp3", "to": "mulSum_5.u3" },
+    { "from": "ramp4", "to": "mulSum_5.u4" },
+    { "from": "ramp5", "to": "mulSum_5.u5" }
+  ]
+}

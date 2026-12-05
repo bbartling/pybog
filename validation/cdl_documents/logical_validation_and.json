@@ -1,0 +1,22 @@
+{
+  "name": "CDL.Logical.Validation.And",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "booPul1",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": { "period": 1.5, "width": 0.5 }
+    },
+    {
+      "id": "booPul2",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": { "period": 5, "width": 0.5 }
+    },
+    { "id": "and1", "class": "Buildings.Controls.OBC.CDL.Logical.And", "parameters": {} }
+  ],
+  "connections": [
+    { "from": "booPul1", "to": "and1.u1" },
+    { "from": "booPul2", "to": "and1.u2" }
+  ]
+}

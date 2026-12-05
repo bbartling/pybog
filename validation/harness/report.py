@@ -23,6 +23,14 @@ def _cell(result: ImplResult | None) -> str:
     return "; ".join(parts)
 
 
+def _count_status(rows: list[tuple[str, str, dict[str, ImplResult]]], impl: str) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for _, _, results in rows:
+        status = results.get(impl, ImplResult("skip")).status
+        counts[status] = counts.get(status, 0) + 1
+    return counts
+
+
 def render_markdown(
     *,
     case_rows: list[tuple[str, str, dict[str, ImplResult]]],
@@ -50,6 +58,17 @@ def render_markdown(
             )
             + " |"
         )
+    lines.append("")
+    lines.append("## Parity summary (case counts)")
+    lines.append("")
+    for impl_key, label in (
+        ("pybog", "PyBog"),
+        ("open_control_engine", "Open Control Engine"),
+        ("obc_nf_compiler", "obc (NF CDL compiler JS)"),
+    ):
+        counts = _count_status(case_rows, impl_key)
+        parts = ", ".join(f"{k}={v}" for k, v in sorted(counts.items()))
+        lines.append(f"- **{label}:** {parts}")
     lines.extend(
         [
             "",

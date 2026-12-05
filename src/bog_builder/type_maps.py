@@ -50,6 +50,10 @@ COMPONENT_OUTPUT_TYPE = {
     "sch:BooleanSchedule": "StatusBoolean",
     "sch:NumericSchedule": "StatusNumeric",
     "sch:EnumSchedule": "StatusEnum",
+    "cdlSim:RampSource": "StatusNumeric",
+    "cdlSim:SinSource": "StatusNumeric",
+    "cdlSim:PulseSource": "StatusBoolean",
+    "cdlSim:GreaterHysteresis": "StatusBoolean",
 }
 
 # Maps a (component_type, slot_name) tuple to the data type that slot EXPECTS.
@@ -187,6 +191,10 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
     },
     "kitControl:MultiVibrator": {"inputs": ["period", "enabled"], "outputs": ["out"]},
     "kitControl:SineWave": {"inputs": [], "outputs": ["out"]},
+    "cdlSim:RampSource": {"inputs": [], "outputs": ["out"]},
+    "cdlSim:SinSource": {"inputs": [], "outputs": ["out"]},
+    "cdlSim:PulseSource": {"inputs": [], "outputs": ["out"]},
+    "cdlSim:GreaterHysteresis": {"inputs": ["inA", "inB"], "outputs": ["out"]},
     "control:NumericWritable": {
         "inputs": ["in10", "in16"],
         "outputs": ["out"],
@@ -435,6 +443,9 @@ def expected_slot_type(component_type: str, slot_name: str) -> str | None:
 
     # Numeric math / HVAC blocks default to status numeric on data inputs.
     if component_type.startswith("kitControl:") or component_type.startswith("sch:"):
+        return "StatusNumeric"
+
+    if component_type == "cdlSim:GreaterHysteresis":
         return "StatusNumeric"
 
     return None

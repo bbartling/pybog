@@ -89,6 +89,24 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         MappingKind.EXACT,
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+        "cdlSim:RampSource",
+        MappingKind.EXACT,
+        "Time-based ramp source for offline replay (cdl.compose.install_ramp_source).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Sources.Sin",
+        "cdlSim:SinSource",
+        MappingKind.EXACT,
+        "Sine wave source for offline replay (cdl.compose.install_sin_source).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+        "kitControl:Add",
+        MappingKind.EXACT,
+        "Weighted sum via multiply-add chain (cdl.compose.install_multisum).",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.PID",
         "kitControl:LoopPoint",
         MappingKind.APPROXIMATE,
@@ -264,6 +282,12 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
         "kitControl:BooleanConst",
         MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+        "cdlSim:PulseSource",
+        MappingKind.EXACT,
+        "Boolean pulse source for offline replay (cdl.compose.install_pulse_source).",
     ),
     # Conversions
     CdlKitMapping(
