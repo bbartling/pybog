@@ -11,6 +11,7 @@ from typing import Any
 
 from bog_builder.cdl import graph_from_builder, import_cdl_json
 
+from .oce_lbnl import run_oce_lbnl
 from .pybog_lbnl import run_pybog_lbnl
 from .reference import parse_reference, summarize_signal_match
 
@@ -252,12 +253,24 @@ def run_case(case: dict[str, Any], *, obc_root: Path | None, oce_bin: Path | Non
             results["open_control_engine"] = _run_oce_verify(
                 oce_bin=oce_bin, subject=subject, vectors=vectors
             )
+        elif oce_bin and case.get("cdl_document"):
+            cdl_path = VALIDATION_ROOT / case["cdl_document"]
+            status, detail = run_oce_lbnl(
+                case_id=case["id"],
+                cdl_path=cdl_path,
+                reference=reference,
+                signals=signals,
+                dt=dt,
+                tol=tol,
+                oce_bin=oce_bin,
+            )
+            results["open_control_engine"] = ImplResult(status, detail=detail)
         elif case.get("oce_subject") and not oce_bin:
             results["open_control_engine"] = ImplResult("skip", detail="OCE_BIN not set")
         elif oce_bin:
             results["open_control_engine"] = ImplResult(
                 "unsupported",
-                detail="No flat CXF subject for this LBNL validation model in the harness yet.",
+                detail="No CDL document or flat CXF for OCE on this case.",
             )
         else:
             results["open_control_engine"] = ImplResult("skip", detail="OCE_BIN not set")

@@ -25,13 +25,21 @@ class TimedSimulationGraph:
     constants: dict[SlotKey, float | bool] = field(default_factory=dict)
     output_aliases: dict[str, str] = field(default_factory=dict)
     time: float = 0.0
+    t0: float = 0.0
+    last_dt: float = 0.01
     state: dict[str, Any] = field(default_factory=dict)
 
     def reset(self, t0: float) -> None:
         self.time = t0
+        self.t0 = t0
         self.state.clear()
+        for comp, kit_type in self.block_types.items():
+            props = self.block_properties.get(comp, {})
+            if kit_type == "cdlSim:IntegratorWithReset":
+                self.state[comp] = float(props.get("y_start", 0.0))
 
     def advance(self, dt: float) -> None:
+        self.last_dt = dt
         self.time += dt
 
     def evaluate(self, external: dict[str, float | bool] | None = None) -> dict[str, dict[str, float | bool]]:
@@ -42,9 +50,13 @@ class TimedSimulationGraph:
 
         kit_blocks = dict(self.block_types)
         hysteresis_next: dict[str, bool] = {}
+        numeric_next: dict[str, float] = {}
+        deferred: dict[str, Any] = {}
         for _ in range(max(1, len(kit_blocks) * 4)):
             for comp, kit_type in kit_blocks.items():
-                out = self._eval_block(comp, kit_type, values, hysteresis_next)
+                out = self._eval_block(
+                    comp, kit_type, values, hysteresis_next, numeric_next, deferred
+                )
                 values[_slot(comp, "out")] = out
             for src, src_slot, tgt, tgt_slot in self.links:
                 src_key = _slot(src, src_slot)
@@ -56,6 +68,9 @@ class TimedSimulationGraph:
 
         for comp, y in hysteresis_next.items():
             self.state[comp] = y
+        for comp, y in numeric_next.items():
+            self.state[comp] = y
+        self.state.update(deferred)
 
         nested: dict[str, dict[str, float | bool]] = {}
         for comp in self.block_types:
@@ -74,8 +89,11 @@ class TimedSimulationGraph:
         kit_type: str,
         values: dict[SlotKey, float | bool],
         hysteresis_next: dict[str, bool],
+        numeric_next: dict[str, float],
+        deferred: dict[str, Any],
     ) -> float | bool:
         props = self.block_properties.get(comp, {})
+        dt_step = max(self.last_dt, 1e-12)
         if kit_type == "cdlSim:RampSource":
             height = float(props.get("height", 1.0))
             duration = float(props.get("duration", 1.0))
@@ -113,6 +131,43 @@ class TimedSimulationGraph:
             prev = bool(self.state.get(comp, props.get("pre_y_start", False)))
             y = (not prev and u1 > u2) or (prev and u1 > u2 - h)
             hysteresis_next[comp] = y
+            return y
+        if kit_type == "cdlSim:SampleTrigger":
+            period = float(props.get("period", 1.0))
+            if period <= 0:
+                return False
+            shift = float(props.get("shift", 0.0))
+            phase = ((self.time - shift) % period + period) % period
+            return phase < dt_step
+        if kit_type == "cdlSim:IntegratorWithReset":
+            y = float(self.state.get(comp, props.get("y_start", 0.0)))
+            trigger = bool(values.get(_slot(comp, "inB"), False))
+            prev_trig = self.state.get(f"{comp}__trig")
+            if prev_trig is not None and trigger and not prev_trig:
+                y = float(values.get(_slot(comp, "inC"), 0.0))
+            u = float(values.get(_slot(comp, "inA"), 0.0))
+            k = float(props.get("k", 1.0))
+            if abs(self.time - self.t0) > 1e-12:
+                y += k * u * dt_step
+            numeric_next[comp] = y
+            deferred[f"{comp}__trig"] = trigger
+            return y
+        if kit_type == "cdlSim:LimitSlewRate":
+            u = float(values.get(_slot(comp, "inA"), 0.0))
+            if comp not in self.state:
+                y = u
+            else:
+                y = float(self.state[comp])
+                if bool(props.get("enable", True)):
+                    raise_rate = float(props.get("raisingSlewRate", 1.0))
+                    fall_rate = float(
+                        props.get("fallingSlewRate", -raise_rate)
+                    )
+                    td = float(props.get("Td", raise_rate * 10))
+                    thr = (u - y) / td
+                    thr = max(float(fall_rate), min(float(raise_rate), thr))
+                    y += thr * dt_step
+            numeric_next[comp] = y
             return y
         if kit_type == "kitControl:NumericConst":
             return float(values.get(_slot(comp, "out"), float(props.get("value", 0.0))))

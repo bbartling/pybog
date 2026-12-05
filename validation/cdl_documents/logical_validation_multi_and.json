@@ -1,0 +1,62 @@
+{
+  "name": "CDL.Logical.Validation.MultiAnd",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "mulAnd0",
+      "class": "Buildings.Controls.OBC.CDL.Logical.MultiAnd",
+      "parameters": { "nin": 0 }
+    },
+    {
+      "id": "booPul1",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": { "period": 1, "width": 0.5 }
+    },
+    {
+      "id": "mulAnd1",
+      "class": "Buildings.Controls.OBC.CDL.Logical.MultiAnd",
+      "parameters": { "nin": 1 }
+    },
+    {
+      "id": "booPul2",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": { "period": 2, "width": 0.5 }
+    },
+    {
+      "id": "mulAnd2",
+      "class": "Buildings.Controls.OBC.CDL.Logical.MultiAnd",
+      "parameters": { "nin": 2 }
+    },
+    {
+      "id": "booPul3",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": { "period": 3, "width": 0.5 }
+    },
+    {
+      "id": "booPul4",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": { "period": 4, "width": 0.5 }
+    },
+    {
+      "id": "booPul5",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": { "period": 5, "width": 0.5 }
+    },
+    {
+      "id": "mulAnd5",
+      "class": "Buildings.Controls.OBC.CDL.Logical.MultiAnd",
+      "parameters": { "nin": 5 }
+    }
+  ],
+  "connections": [
+    { "from": "booPul1", "to": "mulAnd1.u1" },
+    { "from": "booPul1", "to": "mulAnd2.u1" },
+    { "from": "booPul2", "to": "mulAnd2.u2" },
+    { "from": "booPul1", "to": "mulAnd5.u1" },
+    { "from": "booPul2", "to": "mulAnd5.u2" },
+    { "from": "booPul3", "to": "mulAnd5.u3" },
+    { "from": "booPul4", "to": "mulAnd5.u4" },
+    { "from": "booPul5", "to": "mulAnd5.u5" }
+  ]
+}

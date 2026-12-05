@@ -21,6 +21,7 @@ from .compose import (
     install_limit_slew_rate,
     install_limiter,
     install_line_reset,
+    install_multi_and,
     install_multisum,
     install_nand,
     install_nor,
@@ -29,6 +30,7 @@ from .compose import (
     install_ramp,
     install_ramp_source,
     install_real_to_boolean,
+    install_sample_trigger,
     install_sin_source,
     install_trim_and_respond,
 )
@@ -89,6 +91,8 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Logical.FallingEdge": install_falling_edge,
     "Buildings.Controls.OBC.CDL.Logical.Nand": install_nand,
     "Buildings.Controls.OBC.CDL.Logical.Nor": install_nor,
+    "Buildings.Controls.OBC.CDL.Logical.MultiAnd": install_multi_and,
+    "Buildings.Controls.OBC.CDL.Logical.Sources.SampleTrigger": install_sample_trigger,
 }
 
 SlotRef = tuple[str, str]
@@ -258,12 +262,39 @@ def _composite_port_map(
         return _PortMap(out_id, inputs={"u": (out_id, "in")})
     if cdl_class == "Buildings.Controls.OBC.CDL.Logical.FallingEdge":
         return _PortMap(out_id, inputs={"u": (f"{block_id}__n", "in")})
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset":
+        return _PortMap(
+            out_id,
+            inputs={
+                "u": (block_id, "inA"),
+                "trigger": (block_id, "inB"),
+                "y_reset_in": (block_id, "inC"),
+            },
+        )
     if cdl_class in (
         "Buildings.Controls.OBC.CDL.Reals.LimitSlewRate",
         "Buildings.Controls.OBC.CDL.Reals.Ramp",
-        "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset",
     ):
-        return _PortMap(out_id, inputs={"u": (out_id, "in")})
+        return _PortMap(out_id, inputs={"u": (out_id, "inA")})
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.MultiAnd":
+        nin = int(parameters.get("nin", 1))
+        if nin <= 0:
+            return _PortMap(out_id)
+        if nin == 1:
+            return _PortMap(
+                f"{block_id}__pas",
+                inputs={
+                    "u1": (f"{block_id}__pas", "inA"),
+                    "u": [(f"{block_id}__pas", "inA"), (f"{block_id}__pas", "inB")],
+                },
+            )
+        port_inputs: InputMap = {
+            "u1": (f"{block_id}__and0", "inA"),
+            "u2": (f"{block_id}__and0", "inB"),
+        }
+        for i in range(2, nin):
+            port_inputs[f"u{i + 1}"] = (f"{block_id}__and{i - 1}", "inB")
+        return _PortMap(f"{block_id}__and{nin - 2}", inputs=port_inputs)
     if cdl_class in ("cdlSim:RampSource", "cdlSim:SinSource", "cdlSim:PulseSource"):
         return _PortMap(out_id)
     if cdl_class == "cdlSim:GreaterHysteresis":
@@ -408,6 +439,8 @@ def _cdl_slot_to_kit(slot: str, is_const: bool, *, as_target: bool = False) -> s
         "enable": "loopEnable",
         "uNumReq": "inA",
         "uTim": "clock",
+        "trigger": "inB",
+        "y_reset_in": "inC",
     }
     if as_target and slot == "y":
         return "in16"
