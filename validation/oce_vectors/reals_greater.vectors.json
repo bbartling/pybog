@@ -1,0 +1,66 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": { "step_s": 1, "horizon_s": 3 },
+  "scenarios": [
+    {
+      "name": "u=0",
+      "inputs": {
+        "urn:pybog:validation#reals_greater.u1": 0.0,
+        "urn:pybog:validation#reals_greater.u2": 0.5
+      },
+      "expect": [
+        {
+          "output": "urn:pybog:validation#reals_greater.y",
+          "from_s": 0,
+          "to_s": 0,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "u=0.5",
+      "inputs": {
+        "urn:pybog:validation#reals_greater.u1": 0.5,
+        "urn:pybog:validation#reals_greater.u2": 0.5
+      },
+      "expect": [
+        {
+          "output": "urn:pybog:validation#reals_greater.y",
+          "from_s": 0,
+          "to_s": 0,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "u=0.51",
+      "inputs": {
+        "urn:pybog:validation#reals_greater.u1": 0.51,
+        "urn:pybog:validation#reals_greater.u2": 0.5
+      },
+      "expect": [
+        {
+          "output": "urn:pybog:validation#reals_greater.y",
+          "from_s": 0,
+          "to_s": 0,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "u=1",
+      "inputs": {
+        "urn:pybog:validation#reals_greater.u1": 1.0,
+        "urn:pybog:validation#reals_greater.u2": 0.5
+      },
+      "expect": [
+        {
+          "output": "urn:pybog:validation#reals_greater.y",
+          "from_s": 0,
+          "to_s": 0,
+          "equals": true
+        }
+      ]
+    }
+  ]
+}

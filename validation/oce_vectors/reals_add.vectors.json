@@ -1,0 +1,36 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": { "step_s": 1, "horizon_s": 1 },
+  "scenarios": [
+    {
+      "name": "u1=1,u2=2",
+      "inputs": {
+        "urn:pybog:validation#reals_add.u1": 1.0,
+        "urn:pybog:validation#reals_add.u2": 2.0
+      },
+      "expect": [
+        {
+          "output": "urn:pybog:validation#reals_add.y",
+          "from_s": 0,
+          "to_s": 0,
+          "equals": 3.0
+        }
+      ]
+    },
+    {
+      "name": "u1=-1,u2=4.5",
+      "inputs": {
+        "urn:pybog:validation#reals_add.u1": -1.0,
+        "urn:pybog:validation#reals_add.u2": 4.5
+      },
+      "expect": [
+        {
+          "output": "urn:pybog:validation#reals_add.y",
+          "from_s": 0,
+          "to_s": 0,
+          "equals": 3.5
+        }
+      ]
+    }
+  ]
+}

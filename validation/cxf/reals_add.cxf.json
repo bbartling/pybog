@@ -1,0 +1,57 @@
+{
+  "@context": { "S231": "http://data.ashrae.org/S231#" },
+  "@graph": [
+    {
+      "@id": "urn:pybog:validation#reals_add",
+      "@type": "S231:Block",
+      "S231:containsBlock": [{ "@id": "urn:pybog:validation#reals_add.add1" }],
+      "S231:hasInput": [
+        { "@id": "urn:pybog:validation#reals_add.u1" },
+        { "@id": "urn:pybog:validation#reals_add.u2" }
+      ],
+      "S231:hasOutput": [{ "@id": "urn:pybog:validation#reals_add.y" }]
+    },
+    {
+      "@id": "urn:pybog:validation#reals_add.add1",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Add",
+      "S231:hasInput": [
+        { "@id": "urn:pybog:validation#reals_add.add1.u1" },
+        { "@id": "urn:pybog:validation#reals_add.add1.u2" }
+      ],
+      "S231:hasOutput": { "@id": "urn:pybog:validation#reals_add.add1.y" }
+    },
+    {
+      "@id": "urn:pybog:validation#reals_add.add1.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": { "@id": "S231:Real" },
+      "S231:isConnectedTo": { "@id": "urn:pybog:validation#reals_add.u1" }
+    },
+    {
+      "@id": "urn:pybog:validation#reals_add.add1.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": { "@id": "S231:Real" },
+      "S231:isConnectedTo": { "@id": "urn:pybog:validation#reals_add.u2" }
+    },
+    {
+      "@id": "urn:pybog:validation#reals_add.add1.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": { "@id": "S231:Real" },
+      "S231:isConnectedTo": { "@id": "urn:pybog:validation#reals_add.y" }
+    },
+    {
+      "@id": "urn:pybog:validation#reals_add.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": { "@id": "S231:Real" }
+    },
+    {
+      "@id": "urn:pybog:validation#reals_add.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": { "@id": "S231:Real" }
+    },
+    {
+      "@id": "urn:pybog:validation#reals_add.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": { "@id": "S231:Real" }
+    }
+  ]
+}

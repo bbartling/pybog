@@ -1,0 +1,51 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": { "step_s": 1, "horizon_s": 2 },
+  "scenarios": [
+    {
+      "name": "ff",
+      "inputs": {
+        "urn:pybog:validation#logical_and.u1": false,
+        "urn:pybog:validation#logical_and.u2": false
+      },
+      "expect": [
+        {
+          "output": "urn:pybog:validation#logical_and.y",
+          "from_s": 0,
+          "to_s": 0,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "tf",
+      "inputs": {
+        "urn:pybog:validation#logical_and.u1": true,
+        "urn:pybog:validation#logical_and.u2": false
+      },
+      "expect": [
+        {
+          "output": "urn:pybog:validation#logical_and.y",
+          "from_s": 0,
+          "to_s": 0,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "tt",
+      "inputs": {
+        "urn:pybog:validation#logical_and.u1": true,
+        "urn:pybog:validation#logical_and.u2": true
+      },
+      "expect": [
+        {
+          "output": "urn:pybog:validation#logical_and.y",
+          "from_s": 0,
+          "to_s": 0,
+          "equals": true
+        }
+      ]
+    }
+  ]
+}

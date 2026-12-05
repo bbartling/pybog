@@ -1,0 +1,1 @@
+Reference time series from the LBNL Modelica Buildings Library (Dymola), aligned with normalframework/obc validation tests where noted. See `../SOURCES.md` for license and citation.

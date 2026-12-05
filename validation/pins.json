@@ -1,0 +1,22 @@
+{
+  "open_control_engine": {
+    "repository": "https://github.com/jscott3201/open-control-engine",
+    "tag": "v0.7.0",
+    "commit": "75386ae89802b75b99c08b3e539aea6e5a235213",
+    "license": "Apache-2.0 OR MIT"
+  },
+  "obc": {
+    "repository": "https://github.com/normalframework/obc",
+    "commit": "e9f382df52b6add229f8119274ad0269cb3052c0",
+    "license": "ISC (package.json); translated CXF corpus from Modelica Buildings Library"
+  },
+  "modelica_buildings_reference": {
+    "repository": "https://github.com/lbl-srg/modelica-buildings",
+    "note": "Dymola reference results under Buildings/Resources/ReferenceResults/Dymola",
+    "license": "BSD-3-Clause"
+  },
+  "modelica_json": {
+    "repository": "https://github.com/lbl-srg/modelica-json",
+    "license": "BSD-3-Clause (Modified 3-clause)"
+  }
+}
