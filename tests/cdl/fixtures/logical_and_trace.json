@@ -1,0 +1,23 @@
+{
+  "name": "CDL.Logical.And",
+  "tolerance": 0.0,
+  "cdl_document": {
+    "name": "AndGate",
+    "inputs": [
+      {"name": "u1", "type": "boolean"},
+      {"name": "u2", "type": "boolean"}
+    ],
+    "outputs": [{"name": "y", "type": "boolean"}],
+    "blocks": [{"id": "and1", "class": "Buildings.Controls.OBC.CDL.Logical.And"}],
+    "connections": [
+      {"from": "u1", "to": "and1.u1"},
+      {"from": "u2", "to": "and1.u2"},
+      {"from": "and1", "to": "y"}
+    ]
+  },
+  "steps": [
+    {"inputs": {"u1": false, "u2": false}, "expected": {"y": false}},
+    {"inputs": {"u1": true, "u2": false}, "expected": {"y": false}},
+    {"inputs": {"u1": true, "u2": true}, "expected": {"y": true}}
+  ]
+}
