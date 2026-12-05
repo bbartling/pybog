@@ -10,13 +10,13 @@ from typing import Any
 
 from bog_builder.cdl import import_cdl_json
 
-from .oce_errors import format_oce_error
 from .cdl_to_cxf import (
     _is_bool_port,
     cdl_document_to_cxf,
     expose_outputs,
     output_urn,
 )
+from .oce_errors import format_oce_error
 from .reference import parse_reference, ref_key
 
 
