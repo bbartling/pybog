@@ -16,10 +16,10 @@ builder.save("my_logic.bog")
 
 from .builder import BogFolderBuilder
 from .models import (
+    COMPONENT_SLOT_MAP,
     ComponentDefinition,
     LinkDefinition,
     ReductionBlockDefinition,
-    COMPONENT_SLOT_MAP,
     _parse_time_to_ms,
 )
 

@@ -1,0 +1,170 @@
+<bajaObjectGraph version="4.0" reversibleEncodingKeySource="none" FIPSEnabled="false" reversibleEncodingValidator="[null.1]">
+  <p t="b:UnrestrictedFolder" m="b=baja">
+    <p n="Enum_Schedule_Example" t="b:Folder">
+      <p n="EnumSchedule" t="sch:EnumSchedule" h="1" m="sch=schedule">
+        <p n="facets" t="b:Facets" v="range=E:{duty1=1,duty2=2,duty3=3,duty4=4,duty5=5,duty6=6,duty7=7,duty8=8,duty9=9}" />
+        <p n="defaultOutput" t="b:StatusEnum">
+          <p n="value" v="1@{duty1=1,duty2=2,duty3=3,duty4=4,duty5=5,duty6=6,duty7=7,duty8=8,duty9=9}" />
+        </p>
+        <p n="effective" t="sch:DateRangeSchedule">
+          <p n="start" t="sch:DateSchedule">
+            <p n="yearSchedule" t="sch:YearSchedule">
+              <p n="alwaysEffective" v="true" />
+            </p>
+            <p n="monthSchedule" t="sch:MonthSchedule">
+              <p n="singleSelection" v="true" />
+            </p>
+            <p n="daySchedule" t="sch:DayOfMonthSchedule">
+              <p n="singleSelection" v="true" />
+            </p>
+            <p n="weekdaySchedule" t="sch:WeekdaySchedule">
+              <p n="singleSelection" v="true" />
+            </p>
+          </p>
+          <p n="end" t="sch:DateSchedule">
+            <p n="yearSchedule" t="sch:YearSchedule">
+              <p n="alwaysEffective" v="true" />
+            </p>
+            <p n="monthSchedule" t="sch:MonthSchedule">
+              <p n="singleSelection" v="true" />
+            </p>
+            <p n="daySchedule" t="sch:DayOfMonthSchedule">
+              <p n="singleSelection" v="true" />
+            </p>
+            <p n="weekdaySchedule" t="sch:WeekdaySchedule">
+              <p n="singleSelection" v="true" />
+            </p>
+          </p>
+        </p>
+        <p n="schedule" t="sch:CompositeSchedule">
+          <p n="specialEvents" t="sch:CompositeSchedule" />
+          <p n="week" t="sch:WeekSchedule">
+            <p n="sunday" t="sch:DailySchedule">
+              <p n="day" t="sch:DaySchedule">
+                <p n="time" t="sch:TimeSchedule">
+                  <p n="start" t="b:Time" v="07:00:00.000" />
+                  <p n="finish" t="b:Time" v="13:30:00.000" />
+                  <p n="effectiveValue" t="b:StatusEnum">
+                    <p n="value" v="2@{duty1=1,duty2=2,duty3=3,duty4=4,duty5=5,duty6=6,duty7=7,duty8=8,duty9=9}" />
+                  </p>
+                </p>
+              </p>
+              <p n="days" t="sch:WeekdaySchedule">
+                <p n="set" t="b:EnumSet" v="0" />
+              </p>
+            </p>
+            <p n="monday" t="sch:DailySchedule">
+              <p n="day" t="sch:DaySchedule">
+                <p n="time" t="sch:TimeSchedule">
+                  <p n="start" t="b:Time" v="07:00:00.000" />
+                  <p n="finish" t="b:Time" v="13:30:00.000" />
+                  <p n="effectiveValue" t="b:StatusEnum">
+                    <p n="value" v="3@{duty1=1,duty2=2,duty3=3,duty4=4,duty5=5,duty6=6,duty7=7,duty8=8,duty9=9}" />
+                  </p>
+                </p>
+              </p>
+              <p n="days" t="sch:WeekdaySchedule">
+                <p n="set" t="b:EnumSet" v="1" />
+              </p>
+            </p>
+            <p n="tuesday" t="sch:DailySchedule">
+              <p n="day" t="sch:DaySchedule">
+                <p n="time" t="sch:TimeSchedule">
+                  <p n="start" t="b:Time" v="07:00:00.000" />
+                  <p n="finish" t="b:Time" v="13:30:00.000" />
+                  <p n="effectiveValue" t="b:StatusEnum">
+                    <p n="value" v="4@{duty1=1,duty2=2,duty3=3,duty4=4,duty5=5,duty6=6,duty7=7,duty8=8,duty9=9}" />
+                  </p>
+                </p>
+              </p>
+              <p n="days" t="sch:WeekdaySchedule">
+                <p n="set" t="b:EnumSet" v="2" />
+              </p>
+            </p>
+            <p n="wednesday" t="sch:DailySchedule">
+              <p n="day" t="sch:DaySchedule">
+                <p n="time" t="sch:TimeSchedule">
+                  <p n="start" t="b:Time" v="07:00:00.000" />
+                  <p n="finish" t="b:Time" v="13:30:00.000" />
+                  <p n="effectiveValue" t="b:StatusEnum">
+                    <p n="value" v="5@{duty1=1,duty2=2,duty3=3,duty4=4,duty5=5,duty6=6,duty7=7,duty8=8,duty9=9}" />
+                  </p>
+                </p>
+              </p>
+              <p n="days" t="sch:WeekdaySchedule">
+                <p n="set" t="b:EnumSet" v="3" />
+              </p>
+            </p>
+            <p n="thursday" t="sch:DailySchedule">
+              <p n="day" t="sch:DaySchedule">
+                <p n="time" t="sch:TimeSchedule">
+                  <p n="start" t="b:Time" v="07:00:00.000" />
+                  <p n="finish" t="b:Time" v="13:30:00.000" />
+                  <p n="effectiveValue" t="b:StatusEnum">
+                    <p n="value" v="6@{duty1=1,duty2=2,duty3=3,duty4=4,duty5=5,duty6=6,duty7=7,duty8=8,duty9=9}" />
+                  </p>
+                </p>
+              </p>
+              <p n="days" t="sch:WeekdaySchedule">
+                <p n="set" t="b:EnumSet" v="4" />
+              </p>
+            </p>
+            <p n="friday" t="sch:DailySchedule">
+              <p n="day" t="sch:DaySchedule">
+                <p n="time" t="sch:TimeSchedule">
+                  <p n="start" t="b:Time" v="07:00:00.000" />
+                  <p n="finish" t="b:Time" v="13:30:00.000" />
+                  <p n="effectiveValue" t="b:StatusEnum">
+                    <p n="value" v="7@{duty1=1,duty2=2,duty3=3,duty4=4,duty5=5,duty6=6,duty7=7,duty8=8,duty9=9}" />
+                  </p>
+                </p>
+              </p>
+              <p n="days" t="sch:WeekdaySchedule">
+                <p n="set" t="b:EnumSet" v="5" />
+              </p>
+            </p>
+            <p n="saturday" t="sch:DailySchedule">
+              <p n="day" t="sch:DaySchedule">
+                <p n="time" t="sch:TimeSchedule">
+                  <p n="start" t="b:Time" v="02:30:00.000" />
+                  <p n="finish" t="b:Time" v="09:00:00.000" />
+                  <p n="effectiveValue" t="b:StatusEnum">
+                    <p n="value" v="8@{duty1=1,duty2=2,duty3=3,duty4=4,duty5=5,duty6=6,duty7=7,duty8=8,duty9=9}" />
+                  </p>
+                </p>
+                <p n="time1" t="sch:TimeSchedule">
+                  <p n="start" t="b:Time" v="14:30:00.000" />
+                  <p n="finish" t="b:Time" v="22:30:00.000" />
+                  <p n="effectiveValue" t="b:StatusEnum">
+                    <p n="value" v="9@{duty1=1,duty2=2,duty3=3,duty4=4,duty5=5,duty6=6,duty7=7,duty8=8,duty9=9}" />
+                  </p>
+                </p>
+              </p>
+              <p n="days" t="sch:WeekdaySchedule">
+                <p n="set" t="b:EnumSet" v="6" />
+              </p>
+            </p>
+          </p>
+        </p>
+        <p n="out" t="b:StatusEnum">
+          <p n="value" v="1@{duty1=1,duty2=2,duty3=3,duty4=4,duty5=5,duty6=6,duty7=7,duty8=8,duty9=9}" />
+        </p>
+        <p n="wsAnnotation" t="b:WsAnnotation" v="10,10,8" />
+      </p>
+      <p n="EnumWritable" t="control:EnumWritable" h="2" m="control=control">
+        <p n="facets" t="b:Facets" v="range=E:{duty1=1,duty2=2,duty3=3,duty4=4,duty5=5,duty6=6,duty7=7,duty8=8,duty9=9}" />
+        <p n="fallback" t="b:StatusEnum">
+          <p n="value" v="1@{duty1=1,duty2=2,duty3=3,duty4=4,duty5=5,duty6=6,duty7=7,duty8=8,duty9=9}" />
+        </p>
+        <p n="wsAnnotation" t="b:WsAnnotation" v="30,10,8" />
+        <p n="Link" t="b:Link">
+          <p n="sourceOrd" v="h:1" />
+          <p n="relationTags" v="" />
+          <p n="relationId" v="n:dataLink" />
+          <p n="sourceSlotName" v="out" />
+          <p n="targetSlotName" v="in16" />
+        </p>
+      </p>
+    </p>
+  </p>
+</bajaObjectGraph>

@@ -1,0 +1,388 @@
+"""Niagara kitControl type and slot ontology used by :class:`BogFolderBuilder`.
+
+Centralises COMPONENT_OUTPUT_TYPE, SLOT_TYPE_MAPPING, CONVERSION_MAP, and
+COMPONENT_SLOT_MAP so validation logic stays separate from Pydantic models.
+"""
+
+from __future__ import annotations
+
+COMPONENT_OUTPUT_TYPE = {
+    "control:NumericWritable": "StatusNumeric",
+    "control:BooleanWritable": "StatusBoolean",
+    "control:EnumWritable": "StatusEnum",
+    "kitControl:NumericConst": "StatusNumeric",
+    "kitControl:BooleanConst": "StatusBoolean",
+    "kitControl:EnumConst": "StatusEnum",
+    "kitControl:Add": "StatusNumeric",
+    "kitControl:Subtract": "StatusNumeric",
+    "kitControl:Multiply": "StatusNumeric",
+    "kitControl:Divide": "StatusNumeric",
+    "kitControl:Average": "StatusNumeric",
+    "kitControl:Minimum": "StatusNumeric",
+    "kitControl:Maximum": "StatusNumeric",
+    "kitControl:SineWave": "StatusNumeric",
+    "kitControl:Counter": "StatusNumeric",
+    "kitControl:NumericLatch": "StatusNumeric",
+    "kitControl:BooleanLatch": "StatusBoolean",
+    "kitControl:NumericSwitch": "StatusNumeric",
+    "kitControl:BooleanSwitch": "StatusBoolean",
+    "kitControl:NumericSelect": "StatusNumeric",
+    "kitControl:Reset": "StatusNumeric",
+    "kitControl:LoopPoint": "StatusNumeric",
+    "kitControl:GreaterThan": "StatusBoolean",
+    "kitControl:LessThan": "StatusBoolean",
+    "kitControl:Equal": "StatusBoolean",
+    "kitControl:NotEqual": "StatusBoolean",
+    "kitControl:GreaterThanEqual": "StatusBoolean",
+    "kitControl:LessThanEqual": "StatusBoolean",
+    "kitControl:And": "StatusBoolean",
+    "kitControl:Or": "StatusBoolean",
+    "kitControl:Xor": "StatusBoolean",
+    "kitControl:Not": "StatusBoolean",
+    "kitControl:Tstat": "StatusBoolean",
+    "kitControl:OneShot": "StatusBoolean",
+    "kitControl:MultiVibrator": "StatusBoolean",
+    "kitControl:BooleanDelay": "StatusBoolean",
+    "kitControl:NumericDelay": "StatusNumeric",
+    "sch:BooleanSchedule": "StatusBoolean",
+    "sch:NumericSchedule": "StatusNumeric",
+    "sch:EnumSchedule": "StatusEnum",
+}
+
+# Maps a (component_type, slot_name) tuple to the data type that slot EXPECTS.
+# This is the "knowledge base" of special slot requirements.
+SLOT_TYPE_MAPPING = {
+    ("kitControl:MultiVibrator", "period"): "RelTime",
+    ("kitControl:MultiVibrator", "enabled"): "Boolean",
+    ("kitControl:BooleanDelay", "onDelay"): "RelTime",
+    ("kitControl:BooleanDelay", "offDelay"): "RelTime",
+    ("kitControl:NumericDelay", "updateTime"): "RelTime",
+    ("kitControl:NumericDelay", "maxStepSize"): "Number",
+    ("kitControl:LoopPoint", "loopEnable"): "StatusBoolean",
+    ("kitControl:LoopPoint", "controlledVariable"): "StatusNumeric",
+    ("kitControl:LoopPoint", "setpoint"): "StatusNumeric",
+    ("kitControl:LoopPoint", "proportionalConstant"): "Number",
+    ("kitControl:LoopPoint", "integralConstant"): "Number",
+    ("kitControl:LoopPoint", "derivativeConstant"): "Number",
+    ("kitControl:LoopPoint", "loopAction"): "FrozenEnum",
+    ("kitControl:Counter", "countIncrement"): "Number",
+    ("kitControl:LeadLagCycles", "cycleCountA"): "Number",
+    ("kitControl:LeadLagCycles", "cycleCountB"): "Number",
+    ("kitControl:LeadLagCycles", "cycleCountC"): "Number",
+    ("kitControl:LeadLagCycles", "cycleCountD"): "Number",
+    ("kitControl:LeadLagRuntime", "runtimeA"): "RelTime",
+    ("kitControl:LeadLagRuntime", "runtimeB"): "RelTime",
+    ("kitControl:LeadLagRuntime", "runtimeC"): "RelTime",
+    ("kitControl:LeadLagRuntime", "runtimeD"): "RelTime",
+    ("kitControl:LeadLagRuntime", "maxRuntime"): "RelTime",
+    ("kitControl:NumericSelect", "select"): "StatusEnum",
+    ("kitControl:Tstat", "action"): "FrozenEnum",
+    ("kitControl:Tstat", "cv"): "StatusNumeric",
+    ("kitControl:Tstat", "sp"): "StatusNumeric",
+    ("kitControl:Tstat", "diff"): "StatusNumeric",
+    ("kitControl:Counter", "countUp"): "StatusBoolean",
+    ("kitControl:Counter", "countDown"): "StatusBoolean",
+    ("kitControl:Counter", "clear"): "StatusBoolean",
+    ("kitControl:LeadLagCycles", "in"): "StatusBoolean",
+    ("kitControl:LeadLagCycles", "feedback"): "StatusBoolean",
+    ("control:BooleanWritable", "in10"): "StatusBoolean",
+    ("control:BooleanWritable", "in16"): "StatusBoolean",
+    ("kitControl:And", "inA"): "StatusBoolean",
+    ("kitControl:And", "inB"): "StatusBoolean",
+    ("kitControl:And", "inC"): "StatusBoolean",
+    ("kitControl:And", "inD"): "StatusBoolean",
+    ("kitControl:Or", "inA"): "StatusBoolean",
+    ("kitControl:Or", "inB"): "StatusBoolean",
+    ("kitControl:Or", "inC"): "StatusBoolean",
+    ("kitControl:Or", "inD"): "StatusBoolean",
+    ("kitControl:Xor", "inA"): "StatusBoolean",
+    ("kitControl:Xor", "inB"): "StatusBoolean",
+    ("kitControl:Xor", "inC"): "StatusBoolean",
+    ("kitControl:Xor", "inD"): "StatusBoolean",
+    ("kitControl:Not", "in"): "StatusBoolean",
+    ("kitControl:LeadLagRuntime", "in"): "StatusBoolean",
+    ("kitControl:LeadLagRuntime", "feedback"): "StatusBoolean",
+    ("kitControl:OneShot", "in"): "StatusBoolean",
+    ("kitControl:NumericLatch", "clock"): "StatusBoolean",
+    ("kitControl:NumericSwitch", "inSwitch"): "StatusBoolean",
+    ("kitControl:BooleanDelay", "in"): "StatusBoolean",
+    ("kitControl:BooleanLatch", "in"): "StatusBoolean",
+    ("kitControl:BooleanLatch", "clock"): "StatusBoolean",
+    ("kitControl:BooleanSwitch", "inSwitch"): "StatusBoolean",
+}
+
+# Maps a (source_type, target_type) tuple to the required converter.
+# This is the "how-to" guide for fixing type mismatches.
+CONVERSION_MAP = {
+    ("StatusNumeric", "RelTime"): "conv:StatusNumericToRelTime",
+    ("StatusNumeric", "Number"): "conv:StatusNumericToNumber",
+    ("StatusNumeric", "StatusEnum"): "conv:StatusNumericToStatusEnum",
+    ("StatusBoolean", "Boolean"): "conv:StatusBooleanToBoolean",
+    ("StatusBoolean", "FrozenEnum"): "conv:StatusBooleanToFrozenEnum",
+    ("StatusBoolean", "StatusNumeric"): "conv:StatusBooleanToStatusNumeric",
+    ("StatusEnum", "StatusNumeric"): "conv:StatusEnumToStatusNumeric",
+}
+
+
+COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
+    "kitControl:Add": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
+    "kitControl:Subtract": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
+    "kitControl:Average": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
+    "kitControl:Minimum": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
+    "kitControl:Maximum": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
+    "kitControl:Divide": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
+    "kitControl:Subract": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
+    "kitControl:Multiply": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
+    "kitControl:GreaterThan": {"inputs": ["inA", "inB"], "outputs": ["out"]},
+    "kitControl:GreaterThanEqual": {"inputs": ["inA", "inB"], "outputs": ["out"]},
+    "kitControl:LessThan": {"inputs": ["inA", "inB"], "outputs": ["out"]},
+    "kitControl:LessThanEqual": {"inputs": ["inA", "inB"], "outputs": ["out"]},
+    "kitControl:Or": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
+    "kitControl:And": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
+    "kitControl:Xor": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
+    "kitControl:Not": {"inputs": ["in"], "outputs": ["out"]},
+    "kitControl:Equal": {"inputs": ["inA", "inB"], "outputs": ["out"]},
+    "kitControl:NotEqual": {"inputs": ["inA", "inB"], "outputs": ["out"]},
+    "kitControl:NumericSwitch": {
+        "inputs": ["inSwitch", "inTrue", "inFalse"],
+        "outputs": ["out"],
+    },
+    "kitControl:NumericSelect": {
+        "inputs": ["select"] + [f"in{chr(65 + i)}" for i in range(10)],
+        "outputs": ["out"],
+    },
+    "kitControl:BooleanLatch": {
+        "inputs": ["in", "clock"],
+        "outputs": ["out"],
+    },
+    "kitControl:NumericLatch": {
+        "inputs": ["in", "clock"],
+        "outputs": ["out"],
+    },
+    "kitControl:OneShot": {"inputs": ["in"], "outputs": ["out"]},
+    "kitControl:BooleanDelay": {
+        "inputs": ["in", "onDelay", "offDelay"],
+        "outputs": ["out"],
+    },
+    "kitControl:NumericDelay": {
+        "inputs": ["in", "updateTime", "maxStepSize"],
+        "outputs": ["out"],
+    },
+    "kitControl:Counter": {
+        "inputs": [
+            "countUp",
+            "countDown",
+            "countIncrement",
+            "clear",
+            "reset",
+            "presetValue",
+        ],
+        "outputs": ["out"],
+    },
+    "kitControl:MultiVibrator": {"inputs": ["period", "enabled"], "outputs": ["out"]},
+    "kitControl:SineWave": {"inputs": [], "outputs": ["out"]},
+    "control:NumericWritable": {"outputs": ["out"]},
+    "control:BooleanWritable": {"outputs": ["out"]},
+    "control:EnumWritable": {"outputs": ["out"]},
+    "kitControl:NumericConst": {"inputs": [], "outputs": ["out"]},
+    "kitControl:BooleanConst": {"inputs": [], "outputs": ["out"]},
+    "kitControl:EnumConst": {"inputs": [], "outputs": ["out"]},
+    "kitControl:BooleanSwitch": {
+        "inputs": ["inSwitch", "inTrue", "inFalse"],
+        "outputs": ["out"],
+    },
+    "kitControl:Reset": {
+        "inputs": [
+            "inA",
+            "inputLowLimit",
+            "inputHighLimit",
+            "outputLowLimit",
+            "outputHighLimit",
+        ],
+        "outputs": ["out"],
+    },
+    "kitControl:LeadLagCycles": {
+        "inputs": [
+            "in",
+            "feedback",
+            "cycleCountA",
+            "cycleCountB",
+            "cycleCountC",
+            "cycleCountD",
+            "cycleCountE",
+            "cycleCountF",
+            "cycleCountG",
+            "cycleCountH",
+            "cycleCountI",
+            "cycleCountJ",
+        ],
+        "outputs": [
+            "outA",
+            "outB",
+            "outC",
+            "outD",
+            "outE",
+            "outF",
+            "outG",
+            "outH",
+            "outI",
+            "outJ",
+        ],
+    },
+    "kitControl:LeadLagRuntime": {
+        "inputs": [
+            "in",
+            "maxRuntime",
+            "feedback",
+            "runtimeA",
+            "runtimeB",
+            "runtimeC",
+            "runtimeD",
+            "runtimeE",
+            "runtimeF",
+            "runtimeG",
+            "runtimeH",
+            "runtimeI",
+            "runtimeJ",
+        ],
+        "outputs": [
+            "outA",
+            "outB",
+            "outC",
+            "outD",
+            "outE",
+            "outF",
+            "outG",
+            "outH",
+            "outI",
+            "outJ",
+        ],
+    },
+    "kitControl:LoopPoint": {
+        "inputs": [
+            "loopEnable",
+            "controlledVariable",
+            "setpoint",
+            "loopAction",
+            "proportionalConstant",
+            "integralConstant",
+        ],
+        "outputs": ["out"],
+    },
+    "kitControl:Tstat": {
+        "inputs": [
+            "cv",
+            "diff",
+            "sp",
+            "action",
+            "nullOnInControl",
+            "nullOnInactive",
+        ],
+        "outputs": ["out"],
+    },
+    "sch:BooleanSchedule": {"outputs": ["out"]},
+    "sch:NumericSchedule": {"outputs": ["out"]},
+    "sch:EnumSchedule": {"outputs": ["out"]},
+    "kitControl:Psychrometric": {
+        "inputs": ["inTemp", "inHumidity"],
+        "outputs": [
+            "outDewPoint",
+            "outEnthalpy",
+            "outSatPress",
+            "outVaporPress",
+            "outWetBulbTemp",
+        ],
+    },
+}
+
+
+
+# Blocks whose *data* inputs are booleans (comparisons use numeric/enum operands).
+_BOOLEAN_INPUT_COMPONENTS = frozenset({
+    "kitControl:And",
+    "kitControl:Or",
+    "kitControl:Xor",
+    "kitControl:Not",
+    "kitControl:BooleanLatch",
+    "kitControl:BooleanSwitch",
+    "kitControl:OneShot",
+    "kitControl:BooleanDelay",
+})
+
+_BOOLEAN_COUNTER_TRIGGER_SLOTS = frozenset({
+    "countUp",
+    "countDown",
+    "clear",
+    "reset",
+    "preset",
+    "presetValue",
+})
+
+_WRITABLE_INPUT_SLOT_TYPES = {
+    ("control:NumericWritable", "in16"): "StatusNumeric",
+    ("control:NumericWritable", "in10"): "StatusNumeric",
+    ("control:BooleanWritable", "in16"): "StatusBoolean",
+    ("control:BooleanWritable", "in10"): "StatusBoolean",
+    ("control:EnumWritable", "in16"): "StatusEnum",
+}
+
+
+def expected_slot_type(component_type: str, slot_name: str) -> str | None:
+    """Return the Niagara data type expected on *slot_name*, or None if unknown."""
+    explicit = SLOT_TYPE_MAPPING.get((component_type, slot_name))
+    if explicit is not None:
+        return explicit
+
+    writable = _WRITABLE_INPUT_SLOT_TYPES.get((component_type, slot_name))
+    if writable is not None:
+        return writable
+
+    if slot_name in _BOOLEAN_COUNTER_TRIGGER_SLOTS:
+        return "StatusBoolean"
+
+    slot_info = COMPONENT_SLOT_MAP.get(component_type)
+    if not slot_info:
+        return None
+
+    if slot_name in slot_info.get("outputs", []):
+        return COMPONENT_OUTPUT_TYPE.get(component_type)
+
+    if slot_name not in slot_info.get("inputs", []):
+        return None
+
+    if component_type in _BOOLEAN_INPUT_COMPONENTS:
+        return "StatusBoolean"
+
+    # Numeric math / HVAC blocks default to status numeric on data inputs.
+    if component_type.startswith("kitControl:") or component_type.startswith("sch:"):
+        return "StatusNumeric"
+
+    return None
+
+
+def resolve_link_conversion(
+    source_data_type: str | None,
+    target_data_type: str | None,
+    *,
+    manual_converter: str | None = None,
+    manual_link_type: str | None = None,
+) -> tuple[str, str | None]:
+    """Pick link and converter types for a source→target connection."""
+    if manual_converter:
+        return "b:ConversionLink", manual_converter
+
+    link_type = manual_link_type if manual_link_type is not None else "b:Link"
+    if (
+        source_data_type
+        and target_data_type
+        and source_data_type != target_data_type
+    ):
+        converter = CONVERSION_MAP.get((source_data_type, target_data_type))
+        if converter:
+            return "b:ConversionLink", converter
+        raise TypeError(
+            f"Type mismatch: source output type '{source_data_type}' cannot connect to "
+            f"slot expecting '{target_data_type}'. No automatic converter is defined in "
+            "CONVERSION_MAP (see bog_builder.type_maps)."
+        )
+    return link_type, None

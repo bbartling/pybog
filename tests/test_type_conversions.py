@@ -4,7 +4,9 @@ of the BogFolderBuilder's add_link method.
 """
 
 from __future__ import annotations
+
 from pathlib import Path
+
 import pytest
 
 from bog_builder import BogFolderBuilder
@@ -38,7 +40,9 @@ def test_add_link_applies_automatic_converter(tmp_path: Path) -> None:
     assert out_path.exists()
 
     # Verify that the correct link data was stored internally
-    link_info = next(l for l in builder._links if l["target_slot"] == "onDelay")
+    link_info = next(
+        link for link in builder._links if link["target_slot"] == "onDelay"
+    )
     assert link_info["link_type"] == "b:ConversionLink"
     assert link_info["converter_type"] == "conv:StatusNumericToRelTime"
 
@@ -68,4 +72,4 @@ def test_add_link_raises_type_error_for_invalid_conversion() -> None:
     assert "BooleanTarget" in str(excinfo.value)
     assert "StatusNumeric" in str(excinfo.value)
     assert "StatusBoolean" in str(excinfo.value)
-    assert "No automatic converter found" in str(excinfo.value)
+    assert "No automatic converter" in str(excinfo.value)

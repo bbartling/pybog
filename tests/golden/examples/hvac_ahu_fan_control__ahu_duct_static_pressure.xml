@@ -1,0 +1,148 @@
+<bajaObjectGraph version="4.0" reversibleEncodingKeySource="none" FIPSEnabled="false" reversibleEncodingValidator="[null.1]">
+  <p t="b:UnrestrictedFolder" m="b=baja">
+    <p n="AHU_Duct_Static_Control" t="b:Folder">
+      <p n="Static_Pressure" t="control:NumericWritable" h="1" m="control=control">
+        <p n="out" f="s" t="b:StatusNumeric">
+          <p n="value" v="1.2" />
+          <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
+        </p>
+        <p n="fallback" t="b:StatusNumeric">
+          <p n="value" v="1.2" />
+        </p>
+        <p n="facets" t="b:Facets" v="units=u:null;;;;|precision=i:2|min=d:-inf|max=d:+inf" />
+        <p n="in16" f="tsL" />
+        <p n="wsAnnotation" t="b:WsAnnotation" v="10,10,8" />
+      </p>
+      <p n="Static_Pressure_Setpoint" t="control:NumericWritable" h="2" m="control=control">
+        <p n="out" f="s" t="b:StatusNumeric">
+          <p n="value" v="1.5" />
+          <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
+        </p>
+        <p n="fallback" t="b:StatusNumeric">
+          <p n="value" v="1.5" />
+        </p>
+        <p n="facets" t="b:Facets" v="units=u:null;;;;|precision=i:2|min=d:-inf|max=d:+inf" />
+        <p n="in16" f="tsL" />
+        <p n="wsAnnotation" t="b:WsAnnotation" v="10,20,8" />
+      </p>
+      <p n="Fan_Status" t="control:BooleanWritable" h="3" m="control=control">
+        <p n="fallback" t="b:StatusBoolean">
+          <p n="value" v="true" />
+        </p>
+        <p n="wsAnnotation" t="b:WsAnnotation" v="10,30,8" />
+      </p>
+      <p n="Loop_Action_Direct" t="control:BooleanWritable" h="4" m="control=control">
+        <p n="fallback" t="b:StatusBoolean">
+          <p n="value" v="false" />
+        </p>
+        <p n="wsAnnotation" t="b:WsAnnotation" v="10,40,8" />
+      </p>
+      <p n="Proportional_Band" t="control:NumericWritable" h="5" m="control=control">
+        <p n="out" f="s" t="b:StatusNumeric">
+          <p n="value" v="0.5" />
+          <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
+        </p>
+        <p n="fallback" t="b:StatusNumeric">
+          <p n="value" v="0.5" />
+        </p>
+        <p n="facets" t="b:Facets" v="units=u:null;;;;|precision=i:2|min=d:-inf|max=d:+inf" />
+        <p n="in16" f="tsL" />
+        <p n="wsAnnotation" t="b:WsAnnotation" v="10,50,8" />
+      </p>
+      <p n="Integral_Constant" t="control:NumericWritable" h="6" m="control=control">
+        <p n="out" f="s" t="b:StatusNumeric">
+          <p n="value" v="10.0" />
+          <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
+        </p>
+        <p n="fallback" t="b:StatusNumeric">
+          <p n="value" v="10.0" />
+        </p>
+        <p n="facets" t="b:Facets" v="units=u:null;;;;|precision=i:2|min=d:-inf|max=d:+inf" />
+        <p n="in16" f="tsL" />
+        <p n="wsAnnotation" t="b:WsAnnotation" v="10,60,8" />
+      </p>
+      <p n="Fan_Speed_Command" t="control:NumericWritable" h="7" m="control=control">
+        <p n="out" f="s" t="b:StatusNumeric">
+          <p n="value" v="0.0" />
+          <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
+        </p>
+        <p n="fallback" t="b:StatusNumeric">
+          <p n="value" v="0.0" />
+        </p>
+        <p n="facets" t="b:Facets" v="units=u:null;;;;|precision=i:2|min=d:-inf|max=d:+inf" />
+        <p n="in16" f="tsL" />
+        <p n="wsAnnotation" t="b:WsAnnotation" v="50,10,8" />
+        <p n="Link" t="b:Link">
+          <p n="sourceOrd" v="h:8" />
+          <p n="relationTags" v="" />
+          <p n="relationId" v="n:dataLink" />
+          <p n="sourceSlotName" v="out" />
+          <p n="targetSlotName" v="in16" />
+        </p>
+      </p>
+      <p n="Static_Pressure_PID" t="kitControl:LoopPoint" h="8" m="kitControl=kitControl">
+        <p n="loopEnable" f="L" t="b:StatusBoolean">
+          <p n="value" v="true" />
+          <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
+        </p>
+        <p n="controlledVariable" f="L" t="b:StatusNumeric">
+          <p n="value" v="0.0" />
+          <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
+        </p>
+        <p n="setpoint" f="L" t="b:StatusNumeric">
+          <p n="value" v="1.5" />
+          <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
+        </p>
+        <p n="loopAction" f="L" />
+        <p n="proportionalConstant" f="L" t="b:Double" v="0.5" />
+        <p n="integralConstant" f="L" t="b:Double" v="10.0" />
+        <p n="wsAnnotation" t="b:WsAnnotation" v="30,10,8" />
+        <p n="Link" t="b:Link">
+          <p n="sourceOrd" v="h:1" />
+          <p n="relationTags" v="" />
+          <p n="relationId" v="n:dataLink" />
+          <p n="sourceSlotName" v="out" />
+          <p n="targetSlotName" v="controlledVariable" />
+        </p>
+        <p n="Link1" t="b:Link">
+          <p n="sourceOrd" v="h:2" />
+          <p n="relationTags" v="" />
+          <p n="relationId" v="n:dataLink" />
+          <p n="sourceSlotName" v="out" />
+          <p n="targetSlotName" v="setpoint" />
+        </p>
+        <p n="Link2" t="b:Link">
+          <p n="sourceOrd" v="h:3" />
+          <p n="relationTags" v="" />
+          <p n="relationId" v="n:dataLink" />
+          <p n="sourceSlotName" v="out" />
+          <p n="targetSlotName" v="loopEnable" />
+        </p>
+        <p n="Link3" t="b:ConversionLink">
+          <p n="sourceOrd" v="h:4" />
+          <p n="relationTags" v="" />
+          <p n="relationId" v="n:dataLink" />
+          <p n="sourceSlotName" v="out" />
+          <p n="targetSlotName" v="loopAction" />
+          <p n="converter" m="conv=converters" t="conv:StatusBooleanToFrozenEnum" />
+        </p>
+        <p n="Link4" t="b:ConversionLink">
+          <p n="sourceOrd" v="h:5" />
+          <p n="relationTags" v="" />
+          <p n="relationId" v="n:dataLink" />
+          <p n="sourceSlotName" v="out" />
+          <p n="targetSlotName" v="proportionalConstant" />
+          <p n="converter" m="conv=converters" t="conv:StatusNumericToNumber" />
+        </p>
+        <p n="Link5" t="b:ConversionLink">
+          <p n="sourceOrd" v="h:6" />
+          <p n="relationTags" v="" />
+          <p n="relationId" v="n:dataLink" />
+          <p n="sourceSlotName" v="out" />
+          <p n="targetSlotName" v="integralConstant" />
+          <p n="converter" m="conv=converters" t="conv:StatusNumericToNumber" />
+        </p>
+      </p>
+    </p>
+  </p>
+</bajaObjectGraph>

@@ -9,7 +9,9 @@ from datetime import datetime
 # Make sure your MCP server is running at this address.
 MCP_SERVER_URL = "http://127.0.0.1:8000"
 
-BOG_FILE_DESTINATION = "/mnt/c/Users/ben/Niagara4.11/JENEsys"
+from bog_builder.output_paths import default_output_dir
+
+BOG_FILE_DESTINATION = default_output_dir()
 INSTRUCTIONS_PATH = "context/old/BACKUP_llm_bog_instructions.txt"
 
 # Set up the Gemini API client.
