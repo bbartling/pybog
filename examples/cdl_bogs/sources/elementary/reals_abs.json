@@ -1,0 +1,32 @@
+{
+  "name": "reals_abs",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "real",
+      "default": -2.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "a",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Abs"
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "a.u1"
+    },
+    {
+      "from": "a",
+      "to": "y"
+    }
+  ]
+}

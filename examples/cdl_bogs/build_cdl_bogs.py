@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Generate .bog wire sheets from CDL-JSON sources in ``sources/``."""
+"""Generate .bog wire sheets from CDL-JSON sources under ``sources/``."""
 
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 from bog_builder.bog_inspect import assert_valid_bog
@@ -15,17 +17,22 @@ OUTPUT = HERE
 
 
 def main() -> None:
-    json_files = sorted(SOURCES.glob("*.json"))
+    gen = HERE / "generate_elementary_sources.py"
+    subprocess.run([sys.executable, str(gen)], check=True)
+
+    json_files = sorted(SOURCES.rglob("*.json"))
     if not json_files:
-        raise SystemExit(f"No JSON sources in {SOURCES}")
+        raise SystemExit(f"No JSON sources under {SOURCES}")
 
     for path in json_files:
         document = json.loads(path.read_text(encoding="utf-8"))
+        rel = path.relative_to(SOURCES)
+        out_bog = OUTPUT / rel.with_suffix(".bog")
+        out_bog.parent.mkdir(parents=True, exist_ok=True)
         builder = import_cdl_json(document)
-        out_bog = OUTPUT / f"{path.stem}.bog"
         builder.save(str(out_bog))
         assert_valid_bog(out_bog)
-        print(f"Wrote {out_bog.name}")
+        print(f"Wrote {out_bog.relative_to(HERE)}")
 
 
 if __name__ == "__main__":

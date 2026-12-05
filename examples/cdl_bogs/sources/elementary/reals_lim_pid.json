@@ -1,0 +1,45 @@
+{
+  "name": "reals_lim_pid",
+  "inputs": [
+    {
+      "name": "y_mea",
+      "type": "real"
+    },
+    {
+      "name": "y_set",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "lp",
+      "class": "Buildings.Controls.OBC.CDL.Reals.LimPID",
+      "parameters": {
+        "k": 0.3,
+        "Ti": 90.0,
+        "yMin": 0.0,
+        "yMax": 100.0
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "y_mea",
+      "to": "lp.yMea"
+    },
+    {
+      "from": "y_set",
+      "to": "lp.ySet"
+    },
+    {
+      "from": "lp",
+      "to": "y"
+    }
+  ]
+}

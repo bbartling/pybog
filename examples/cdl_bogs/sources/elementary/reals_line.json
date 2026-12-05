@@ -1,0 +1,38 @@
+{
+  "name": "reals_line",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "real",
+      "default": 50.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ln",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+      "parameters": {
+        "x1": 0.0,
+        "x2": 100.0,
+        "f1": 32.0,
+        "f2": 68.0
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "ln.u"
+    },
+    {
+      "from": "ln",
+      "to": "y"
+    }
+  ]
+}

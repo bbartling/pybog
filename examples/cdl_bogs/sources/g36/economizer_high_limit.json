@@ -1,0 +1,41 @@
+{
+  "name": "Economizer_High_Limit",
+  "inputs": [
+    {
+      "name": "OAT_F",
+      "type": "real",
+      "default": 65.0
+    },
+    {
+      "name": "High_Limit_F",
+      "type": "real",
+      "default": 75.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Economizer_OK",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "lt",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Less"
+    }
+  ],
+  "connections": [
+    {
+      "from": "OAT_F",
+      "to": "lt.u1"
+    },
+    {
+      "from": "High_Limit_F",
+      "to": "lt.u2"
+    },
+    {
+      "from": "lt",
+      "to": "Economizer_OK"
+    }
+  ]
+}

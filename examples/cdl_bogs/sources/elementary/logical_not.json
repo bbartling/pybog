@@ -1,0 +1,31 @@
+{
+  "name": "logical_not",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "boolean"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "n",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Not"
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "n.u"
+    },
+    {
+      "from": "n",
+      "to": "y"
+    }
+  ]
+}

@@ -8,7 +8,6 @@ from bog_builder import BogFolderBuilder
 
 
 def install_gain(builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]) -> str:
-    """CDL Gain → Multiply + NumericConst scale; returns the output block id."""
     k = float(parameters.get("k", 1.0))
     const_id = f"{block_id}__k"
     builder.add_numeric_const(const_id, value=k)
@@ -20,9 +19,8 @@ def install_gain(builder: BogFolderBuilder, block_id: str, parameters: dict[str,
 def install_limiter(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
-    """CDL Limiter → Maximum(u, uMin) then Minimum(., uMax). Returns output block id."""
-    u_min = float(parameters.get("uMin", 0.0))
-    u_max = float(parameters.get("uMax", 1.0))
+    u_min = float(parameters.get("uMin", parameters.get("yMin", 0.0)))
+    u_max = float(parameters.get("uMax", parameters.get("yMax", 1.0)))
     c_min = f"{block_id}__uMin"
     c_max = f"{block_id}__uMax"
     max_id = f"{block_id}__max"
@@ -40,7 +38,6 @@ def install_limiter(
 def install_line_reset(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
-    """CDL Line → kitControl:Reset (linear interpolation schedule)."""
     props = {
         "inputLowLimit": float(parameters.get("x1", 0.0)),
         "inputHighLimit": float(parameters.get("x2", 1.0)),
@@ -54,13 +51,186 @@ def install_line_reset(
 def install_pid_loop(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
-    """CDL PID / LimPID-style block → LoopPoint (approximate)."""
     props: dict[str, Any] = {}
-    if "k" in parameters:
-        props["proportionalConstant"] = float(parameters["k"])
+    k = parameters.get("k")
+    if k is not None:
+        props["proportionalConstant"] = float(k)
     if "Ti" in parameters:
         ti = float(parameters["Ti"])
-        if ti > 0 and "k" in parameters:
-            props["integralConstant"] = float(parameters["k"]) / ti
+        if ti > 0 and k is not None:
+            props["integralConstant"] = float(k) / ti
     builder.add_loop_point(block_id, properties=props or None)
     return block_id
+
+
+def install_lim_pid(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """PID followed by output limiter (CDL LimPID-style)."""
+    pid_id = f"{block_id}__pid"
+    install_pid_loop(builder, pid_id, parameters)
+    lim_out = install_limiter(builder, block_id, parameters)
+    builder.add_link(pid_id, "out", f"{block_id}__max", "inA")
+    return lim_out
+
+
+def install_boolean_to_real(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    y_false = float(parameters.get("yFalse", 0.0))
+    y_true = float(parameters.get("yTrue", 1.0))
+    builder.add_numeric_const(f"{block_id}__false", value=y_false)
+    builder.add_numeric_const(f"{block_id}__true", value=y_true)
+    builder.add_numeric_switch(block_id)
+    builder.add_link(f"{block_id}__true", "out", block_id, "inTrue")
+    builder.add_link(f"{block_id}__false", "out", block_id, "inFalse")
+    return block_id
+
+
+def install_real_to_boolean(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    threshold = float(parameters.get("threshold", 0.5))
+    builder.add_numeric_const(f"{block_id}__thr", value=threshold)
+    builder.add_greater_than(block_id)
+    builder.add_link(f"{block_id}__thr", "out", block_id, "inB")
+    return block_id
+
+
+def install_hysteresis(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """Schmitt-style hysteresis from comparisons + boolean latch (approximate)."""
+    u_low = float(parameters.get("uLow", 0.0))
+    u_high = float(parameters.get("uHigh", 1.0))
+    builder.add_numeric_const(f"{block_id}__lo", value=u_low)
+    builder.add_numeric_const(f"{block_id}__hi", value=u_high)
+    builder.add_greater_than(f"{block_id}__gt")
+    builder.add_less_than(f"{block_id}__lt")
+    builder.add_not(f"{block_id}__ge_lo")
+    builder.add_or(f"{block_id}__set")
+    builder.add_boolean_latch(f"{block_id}__mem")
+    builder.add_link(f"{block_id}__hi", "out", f"{block_id}__gt", "inB")
+    builder.add_link(f"{block_id}__lo", "out", f"{block_id}__lt", "inB")
+    builder.add_link(f"{block_id}__lt", "out", f"{block_id}__ge_lo", "in")
+    builder.add_link(f"{block_id}__gt", "out", f"{block_id}__set", "inA")
+    builder.add_link(f"{block_id}__mem", "out", f"{block_id}__set", "inB")
+    builder.add_link(f"{block_id}__set", "out", f"{block_id}__mem", "in")
+    builder.add_link(f"{block_id}__gt", "out", f"{block_id}__mem", "clock")
+    return f"{block_id}__mem"
+
+
+def install_edge(builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]) -> str:
+    del parameters
+    builder.add_one_shot(block_id)
+    return block_id
+
+
+def install_limit_slew_rate(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    raise_rate = float(parameters.get("raisingSlewRate", 0.1))
+    sample_ms = str(int(float(parameters.get("samplePeriod_ms", 1000))))
+    max_step = float(parameters.get("maxStepSize", raise_rate))
+    props = {"updateTime": sample_ms, "maxStepSize": max_step}
+    builder.add_numeric_delay(block_id, properties=props)
+    return block_id
+
+
+def install_ramp(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """Ramp rate limit via NumericDelay maxStepSize (approximate)."""
+    step = float(parameters.get("step", parameters.get("raisingSlewRate", 0.01)))
+    builder.add_numeric_delay(block_id, properties={"maxStepSize": step})
+    return block_id
+
+
+def install_trim_and_respond(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """G36-style trim/respond accumulator (approximate, one-shot trim per pulse)."""
+    sp_trim = float(parameters.get("SPtrim", parameters.get("trim", -0.02)))
+    sp_res = float(parameters.get("SPres", parameters.get("res", 0.04)))
+    sp_res_max = float(parameters.get("SPResMax", parameters.get("resMax", 0.08)))
+    ignore = float(parameters.get("ignore", parameters.get("Ignore", 1.0)))
+    sp_min = float(parameters.get("SPmin", parameters.get("yMin", 0.4)))
+    sp_max = float(parameters.get("SPmax", parameters.get("yMax", 1.25)))
+
+    builder.add_numeric_const(f"{block_id}__trim", value=sp_trim)
+    builder.add_numeric_const(f"{block_id}__pres", value=sp_res)
+    builder.add_numeric_const(f"{block_id}__res_max", value=sp_res_max)
+    builder.add_numeric_const(f"{block_id}__ign", value=ignore)
+    builder.add_numeric_const(f"{block_id}__spmin", value=sp_min)
+    builder.add_numeric_const(f"{block_id}__spmax", value=sp_max)
+
+    builder.add_greater_than(f"{block_id}__is_resp")
+    builder.add_subtract(f"{block_id}__excess")
+    builder.add_multiply(f"{block_id}__prop")
+    builder.add_minimum(f"{block_id}__cap")
+    builder.add_numeric_switch(f"{block_id}__adj")
+
+    builder.add_numeric_latch(f"{block_id}__state")
+    builder.add_add(f"{block_id}__add")
+    builder.add_minimum(f"{block_id}__hi")
+    builder.add_maximum(f"{block_id}__out")
+
+    builder.add_link(f"{block_id}__ign", "out", f"{block_id}__is_resp", "inB")
+    builder.add_link(f"{block_id}__excess", "out", f"{block_id}__prop", "inA")
+    builder.add_link(f"{block_id}__pres", "out", f"{block_id}__prop", "inB")
+    builder.add_link(f"{block_id}__prop", "out", f"{block_id}__cap", "inA")
+    builder.add_link(f"{block_id}__res_max", "out", f"{block_id}__cap", "inB")
+    builder.add_link(f"{block_id}__is_resp", "out", f"{block_id}__adj", "inSwitch")
+    builder.add_link(f"{block_id}__cap", "out", f"{block_id}__adj", "inTrue")
+    builder.add_link(f"{block_id}__trim", "out", f"{block_id}__adj", "inFalse")
+    builder.add_link(f"{block_id}__state", "out", f"{block_id}__add", "inA")
+    builder.add_link(f"{block_id}__adj", "out", f"{block_id}__add", "inB")
+    builder.add_link(f"{block_id}__add", "out", f"{block_id}__hi", "inA")
+    builder.add_link(f"{block_id}__spmax", "out", f"{block_id}__hi", "inB")
+    builder.add_link(f"{block_id}__hi", "out", f"{block_id}__out", "inA")
+    builder.add_link(f"{block_id}__spmin", "out", f"{block_id}__out", "inB")
+    builder.add_link(f"{block_id}__out", "out", f"{block_id}__state", "in")
+    return f"{block_id}__out"
+
+
+def install_nand(builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]) -> str:
+    del parameters
+    builder.add_and(f"{block_id}__and")
+    builder.add_not(block_id)
+    builder.add_link(f"{block_id}__and", "out", block_id, "in")
+    return block_id
+
+
+def install_nor(builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]) -> str:
+    del parameters
+    builder.add_or(f"{block_id}__or")
+    builder.add_not(block_id)
+    builder.add_link(f"{block_id}__or", "out", block_id, "in")
+    return block_id
+
+
+def install_falling_edge(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    del parameters
+    builder.add_not(f"{block_id}__n")
+    builder.add_one_shot(block_id)
+    builder.add_link(f"{block_id}__n", "out", block_id, "in")
+    return block_id
+
+
+def install_integer_to_real(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    return install_gain(builder, block_id, {**parameters, "k": float(parameters.get("k", 1.0))})
+
+
+def install_integrator_with_reset(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    k = float(parameters.get("k", 1.0))
+    return install_limit_slew_rate(
+        builder,
+        block_id,
+        {"raisingSlewRate": abs(k) * 0.05, "maxStepSize": abs(k) * 0.05},
+    )

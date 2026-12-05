@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from bog_builder.cdl import import_cdl_json
 from bog_builder.cdl.mapping import coverage_summary
 
@@ -44,16 +42,23 @@ def test_import_gain_and_limiter(tmp_path) -> None:
     assert out.exists()
 
 
-def test_trim_and_respond_unsupported() -> None:
+def test_trim_and_respond_imports(tmp_path) -> None:
     doc = {
         "name": "TR",
+        "inputs": [{"name": "req", "type": "real"}, {"name": "pul", "type": "boolean"}],
+        "outputs": [{"name": "y", "type": "real"}],
         "blocks": [
             {
                 "id": "tr",
                 "class": "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond",
+                "parameters": {"SPtrim": -0.01, "SPres": 0.02},
             }
         ],
-        "connections": [],
+        "connections": [
+            {"from": "req", "to": "tr.uNumReq"},
+            {"from": "pul", "to": "tr.uTim"},
+            {"from": "tr", "to": "y"},
+        ],
     }
-    with pytest.raises(ValueError, match="TrimAndRespond|No mapping|unsupported"):
-        import_cdl_json(doc)
+    builder = import_cdl_json(doc)
+    builder.save(str(tmp_path / "tr.bog"))

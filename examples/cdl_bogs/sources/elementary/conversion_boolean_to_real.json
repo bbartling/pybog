@@ -1,0 +1,31 @@
+{
+  "name": "conversion_boolean_to_real",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "boolean"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "c",
+      "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal"
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "c.u"
+    },
+    {
+      "from": "c",
+      "to": "y"
+    }
+  ]
+}

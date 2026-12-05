@@ -1,0 +1,45 @@
+{
+  "name": "reals_pid",
+  "inputs": [
+    {
+      "name": "y_mea",
+      "type": "real",
+      "default": 55.0
+    },
+    {
+      "name": "y_set",
+      "type": "real",
+      "default": 60.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pid",
+      "class": "Buildings.Controls.OBC.CDL.Reals.PID",
+      "parameters": {
+        "k": 0.5,
+        "Ti": 120.0
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "y_mea",
+      "to": "pid.yMea"
+    },
+    {
+      "from": "y_set",
+      "to": "pid.ySet"
+    },
+    {
+      "from": "pid",
+      "to": "y"
+    }
+  ]
+}

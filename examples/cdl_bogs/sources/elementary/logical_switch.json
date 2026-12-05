@@ -1,0 +1,47 @@
+{
+  "name": "logical_switch",
+  "inputs": [
+    {
+      "name": "u1",
+      "type": "boolean"
+    },
+    {
+      "name": "u2",
+      "type": "boolean"
+    },
+    {
+      "name": "u3",
+      "type": "boolean"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "sw",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Switch"
+    }
+  ],
+  "connections": [
+    {
+      "from": "u1",
+      "to": "sw.u1"
+    },
+    {
+      "from": "u2",
+      "to": "sw.u2"
+    },
+    {
+      "from": "u3",
+      "to": "sw.u3"
+    },
+    {
+      "from": "sw",
+      "to": "y"
+    }
+  ]
+}

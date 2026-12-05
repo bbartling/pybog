@@ -1,0 +1,31 @@
+{
+  "name": "logical_edge",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "boolean"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "e",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Edge"
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "e.u"
+    },
+    {
+      "from": "e",
+      "to": "y"
+    }
+  ]
+}

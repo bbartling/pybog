@@ -1,0 +1,36 @@
+{
+  "name": "reals_hysteresis",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "real",
+      "default": 0.5
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "h",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+      "parameters": {
+        "uLow": 0.2,
+        "uHigh": 0.8
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "h.u"
+    },
+    {
+      "from": "h",
+      "to": "y"
+    }
+  ]
+}

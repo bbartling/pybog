@@ -1,0 +1,35 @@
+{
+  "name": "conversion_real_to_boolean",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "real",
+      "default": 0.7
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "c",
+      "class": "Buildings.Controls.OBC.CDL.Conversions.RealToBoolean",
+      "parameters": {
+        "threshold": 0.5
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "c.u"
+    },
+    {
+      "from": "c",
+      "to": "y"
+    }
+  ]
+}

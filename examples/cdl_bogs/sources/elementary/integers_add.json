@@ -1,0 +1,41 @@
+{
+  "name": "integers_add",
+  "inputs": [
+    {
+      "name": "u1",
+      "type": "real",
+      "default": 1
+    },
+    {
+      "name": "u2",
+      "type": "real",
+      "default": 2
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "a",
+      "class": "Buildings.Controls.OBC.CDL.Integers.Add"
+    }
+  ],
+  "connections": [
+    {
+      "from": "u1",
+      "to": "a.u1"
+    },
+    {
+      "from": "u2",
+      "to": "a.u2"
+    },
+    {
+      "from": "a",
+      "to": "y"
+    }
+  ]
+}
