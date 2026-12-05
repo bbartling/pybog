@@ -10,6 +10,7 @@ from pathlib import Path
 
 from bog_builder.bog_inspect import assert_valid_bog
 from bog_builder.cdl import import_cdl_json
+from bog_builder.cdl.validation_note import add_cross_engine_validation_note
 
 HERE = Path(__file__).resolve().parent
 SOURCES = HERE / "sources"
@@ -30,6 +31,7 @@ def main() -> None:
         out_bog = OUTPUT / rel.with_suffix(".bog")
         out_bog.parent.mkdir(parents=True, exist_ok=True)
         builder = import_cdl_json(document)
+        add_cross_engine_validation_note(builder, rel)
         builder.save(str(out_bog))
         assert_valid_bog(out_bog)
         print(f"Wrote {out_bog.relative_to(HERE)}")

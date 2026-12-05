@@ -153,7 +153,8 @@ class TimedSimulationGraph:
             deferred[f"{comp}__trig"] = trigger
             return y
         if kit_type == "cdlSim:LimitSlewRate":
-            u = float(values.get(_slot(comp, "inA"), 0.0))
+            raw = values.get(_slot(comp, "inA"), values.get(_slot(comp, "in"), 0.0))
+            u = float(raw)
             if comp not in self.state:
                 y = u
             else:
@@ -264,9 +265,14 @@ class TimedSimulationGraph:
 
 def timed_graph_from_builder(builder) -> TimedSimulationGraph:
     block_types = {name: data["type"] for name, data in builder._components.items()}
+    block_types.update(getattr(builder, "_sim_types", {}))
     block_properties = {
         name: dict(data.get("properties") or {}) for name, data in builder._components.items()
     }
+    for name, props in getattr(builder, "_sim_properties", {}).items():
+        merged = dict(block_properties.get(name, {}))
+        merged.update(props)
+        block_properties[name] = merged
     constants: dict[SlotKey, float | bool] = {}
     for name, data in builder._components.items():
         if data["type"] == "kitControl:NumericConst":

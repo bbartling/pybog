@@ -10,6 +10,7 @@ COMPONENT_OUTPUT_TYPE = {
     "control:NumericWritable": "StatusNumeric",
     "control:BooleanWritable": "StatusBoolean",
     "control:EnumWritable": "StatusEnum",
+    "control:StringWritable": "StatusString",
     "kitControl:NumericConst": "StatusNumeric",
     "kitControl:BooleanConst": "StatusBoolean",
     "kitControl:EnumConst": "StatusEnum",
@@ -216,6 +217,10 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
         "inputs": ["in10", "in16"],
         "outputs": ["out"],
     },
+    "control:StringWritable": {
+        "inputs": ["in10", "in16"],
+        "outputs": ["out"],
+    },
     "kitControl:NumericConst": {"inputs": [], "outputs": ["out"]},
     "kitControl:BooleanConst": {"inputs": [], "outputs": ["out"]},
     "kitControl:EnumConst": {"inputs": [], "outputs": ["out"]},
@@ -357,6 +362,8 @@ _WRITABLE_INPUT_SLOT_TYPES = {
     ("control:BooleanWritable", "in16"): "StatusBoolean",
     ("control:BooleanWritable", "in10"): "StatusBoolean",
     ("control:EnumWritable", "in16"): "StatusEnum",
+    ("control:StringWritable", "in16"): "StatusString",
+    ("control:StringWritable", "in10"): "StatusString",
 }
 
 

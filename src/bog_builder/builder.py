@@ -58,6 +58,9 @@ class BogFolderBuilder:
         self._component_to_folder: dict[str, tuple[str, ...]] = {}
         self._current_folder_path: tuple[str, ...] = (folder_name,)
         self._folder_handles: dict[tuple[str, ...], str] = {}
+        # Offline sim-only type/property overrides (never written to .bog files).
+        self._sim_types: dict[str, str] = {}
+        self._sim_properties: dict[str, dict] = {}
         self.START_X = 10
         self.START_Y = 10
         self.X_COLUMN_WIDTH = 20  # DONT MODIFY HUMAN VERIFY VISUALLY GOOD
@@ -350,6 +353,14 @@ class BogFolderBuilder:
             "control:BooleanWritable",
             name,
             properties={"fallback": {"value": str(default_value).lower()}},
+        )
+
+    def add_string_writable(self, name: str, default_value: str = "") -> None:
+        """Add a StringWritable (stock control point) with a default fallback value."""
+        self._add_component(
+            "control:StringWritable",
+            name,
+            properties={"defaultValue": default_value},
         )
 
     def add_enum_writable(
@@ -802,15 +813,29 @@ class BogFolderBuilder:
         td: float | None = None,
         enable: bool = True,
     ) -> None:
-        props: dict[str, float | bool] = {
-            "raisingSlewRate": raising_slew_rate,
-            "enable": enable,
+        """Emit stock kitControl:NumericDelay; keep CDL LimitSlewRate semantics offline.
+
+        Niagara 4.15 has no ``cdlSim`` module. The wire-sheet stand-in is
+        ``kitControl:NumericDelay`` (``maxStepSize`` / ``updateTime``). The
+        timed simulator still uses the CDL LimitSlewRate algorithm via
+        ``_sim_types`` / ``_sim_properties``, which are never written to the
+        ``.bog`` file.
+        """
+        self.add_numeric_delay(
+            name,
+            update_time="1000",
+            max_step_size=abs(float(raising_slew_rate)),
+        )
+        sim_props: dict[str, float | bool] = {
+            "raisingSlewRate": float(raising_slew_rate),
+            "enable": bool(enable),
         }
         if falling_slew_rate is not None:
-            props["fallingSlewRate"] = falling_slew_rate
+            sim_props["fallingSlewRate"] = float(falling_slew_rate)
         if td is not None:
-            props["Td"] = td
-        self._add_component("cdlSim:LimitSlewRate", name, properties=props)
+            sim_props["Td"] = float(td)
+        self._sim_types[name] = "cdlSim:LimitSlewRate"
+        self._sim_properties[name] = sim_props
 
     def add_not(
         self, name: str, properties: dict | None = None, actions: dict | None = None
@@ -989,6 +1014,18 @@ class BogFolderBuilder:
         if not isinstance(file_path, str) or not file_path.lower().endswith(".bog"):
             raise ValueError(
                 f"Output file '{file_path}' must have a '.bog' extension to be recognised by Niagara. Try again with a .bog in the extension name."
+            )
+        illegal = [
+            (name, data["type"])
+            for name, data in self._components.items()
+            if str(data.get("type", "")).startswith("cdlSim:")
+        ]
+        if illegal:
+            detail = ", ".join(f"{n} ({t})" for n, t in illegal)
+            raise ValueError(
+                "Refusing to write non-stock Niagara types to a .bog file: "
+                f"{detail}. Expand simulation-only types to kitControl (or another "
+                "stock 4.15 module) before save()."
             )
         final_xml_root = self._build_xml_recursive()
         rough_string = ET.tostring(final_xml_root, "utf-8")
@@ -1371,6 +1408,11 @@ class BogFolderBuilder:
                 },
             )
             """
+            if data["type"].startswith("cdlSim:"):
+                raise ValueError(
+                    f"Refusing to serialize simulation-only type {data['type']!r} "
+                    f"for component {name!r}."
+                )
             if data["type"] == "control:NumericWritable":
                 default_val = data["properties"].get("defaultValue", 0.0)
                 out_slot = ET.SubElement(
@@ -1416,6 +1458,22 @@ class BogFolderBuilder:
                 ET.SubElement(
                     fallback_slot, "p", {"n": "value", "v": str(fallback_val).lower()}
                 )
+            elif data["type"] == "control:StringWritable":
+                default_val = data["properties"].get("defaultValue", "")
+                out_slot = ET.SubElement(
+                    element, "p", {"n": "out", "f": "s", "t": "b:StatusString"}
+                )
+                ET.SubElement(out_slot, "p", {"n": "value", "v": str(default_val)})
+                ET.SubElement(
+                    out_slot,
+                    "p",
+                    {"n": "status", "v": "0;activeLevel=e:17@control:PriorityLevel"},
+                )
+                fallback_slot = ET.SubElement(
+                    element, "p", {"n": "fallback", "t": "b:StatusString"}
+                )
+                ET.SubElement(fallback_slot, "p", {"n": "value", "v": str(default_val)})
+                ET.SubElement(element, "p", {"n": "in16", "f": "tsL"})
 
             elif data["type"] == "kitControl:NumericConst":
                 out = ET.SubElement(element, "p", {"n": "out", "t": "b:StatusNumeric"})
@@ -1587,12 +1645,34 @@ class BogFolderBuilder:
                     {"n": "period", "f": "L", "t": "b:RelTime", "v": str(per)},
                 )
             elif data["type"] == "kitControl:NumericDelay":
-                # Ensure maxStepSize property is created and marked as linkable (f="L")
+                props = data.get("properties", {})
+                max_step = props.get("maxStepSize", 0.0)
+                if isinstance(max_step, dict):
+                    max_step = max_step.get("value", 0.0)
                 ET.SubElement(
                     element,
                     "p",
-                    {"n": "maxStepSize", "f": "L", "t": "b:Double", "v": "0.0"},
+                    {
+                        "n": "maxStepSize",
+                        "f": "L",
+                        "t": "b:Double",
+                        "v": str(max_step),
+                    },
                 )
+                update_time = props.get("updateTime")
+                if isinstance(update_time, dict):
+                    update_time = update_time.get("value")
+                if update_time is not None:
+                    ET.SubElement(
+                        element,
+                        "p",
+                        {
+                            "n": "updateTime",
+                            "f": "L",
+                            "t": "b:RelTime",
+                            "v": str(update_time),
+                        },
+                    )
             elif data["type"] == "kitControl:OneShot":
                 # Add the standard 'in' slot for the trigger
                 ET.SubElement(element, "p", {"n": "in", "f": "sL"})
