@@ -1,0 +1,22 @@
+{
+  "name": "CDL.Reals.Add",
+  "tolerance": 1e-9,
+  "cdl_document": {
+    "name": "AddTwo",
+    "inputs": [
+      {"name": "u1", "type": "real"},
+      {"name": "u2", "type": "real"}
+    ],
+    "outputs": [{"name": "y", "type": "real"}],
+    "blocks": [{"id": "add1", "class": "Buildings.Controls.OBC.CDL.Reals.Add"}],
+    "connections": [
+      {"from": "u1", "to": "add1.u1"},
+      {"from": "u2", "to": "add1.u2"},
+      {"from": "add1", "to": "y"}
+    ]
+  },
+  "steps": [
+    {"inputs": {"u1": 1.0, "u2": 2.0}, "expected": {"y": 3.0}},
+    {"inputs": {"u1": -1.0, "u2": 4.5}, "expected": {"y": 3.5}}
+  ]
+}
