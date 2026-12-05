@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .runners import ImplResult
@@ -28,7 +28,7 @@ def render_markdown(
     case_rows: list[tuple[str, str, dict[str, ImplResult]]],
     pins_path: Path,
 ) -> str:
-    now = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     lines = [
         "# CDL cross-engine parity",
         "",
