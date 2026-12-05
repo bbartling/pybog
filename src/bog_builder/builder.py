@@ -610,6 +610,25 @@ class BogFolderBuilder:
     def add_psychrometric(self, name: str) -> None:
         self._add_component("kitControl:Psychrometric", name)
 
+    def add_cdl_psychrometric(
+        self,
+        name: str,
+        *,
+        sim_type: str,
+        uni_con: float = 1.0,
+    ) -> None:
+        """Emit stock kitControl:Psychrometric; keep official CDL psychrometrics offline.
+
+        Niagara 4.15 has no ``cdlSim`` module. The wire-sheet stand-in uses
+        ``inTemp`` / ``inHumidity`` and the usual psychrometric outputs. The
+        timed simulator still uses the CDL Kelvin / fraction-RH formulae via
+        ``_sim_types`` / ``_sim_properties``, which are never written to the
+        ``.bog`` file.
+        """
+        self.add_psychrometric(name)
+        self._sim_types[name] = sim_type
+        self._sim_properties[name] = {"uniCon": float(uni_con)}
+
     def add_reset(
         self, name: str, properties: dict | None = None, actions: dict | None = None
     ) -> None:
@@ -836,6 +855,31 @@ class BogFolderBuilder:
             sim_props["Td"] = float(td)
         self._sim_types[name] = "cdlSim:LimitSlewRate"
         self._sim_properties[name] = sim_props
+
+    def add_cdl_time_suppression(
+        self,
+        name: str,
+        *,
+        cha_rat: float = 540.0,
+        dt_hys: float = 0.25,
+        max_tim: float = 1800.0,
+        sample_period: float = 120.0,
+    ) -> None:
+        """Emit stock kitControl:GreaterThan; keep official G36 TimeSuppression offline.
+
+        The wire-sheet stand-in compares ``TSet`` (inA) to ``TZon`` (inB). The
+        timed simulator still uses the official TimeSuppression algorithm via
+        ``_sim_types`` / ``_sim_properties``, which are never written to the
+        ``.bog`` file.
+        """
+        self.add_greater_than(name)
+        self._sim_types[name] = "cdlSim:TimeSuppression"
+        self._sim_properties[name] = {
+            "chaRat": float(cha_rat),
+            "dTHys": float(dt_hys),
+            "maxTim": float(max_tim),
+            "samplePeriod": float(sample_period),
+        }
 
     def add_not(
         self, name: str, properties: dict | None = None, actions: dict | None = None

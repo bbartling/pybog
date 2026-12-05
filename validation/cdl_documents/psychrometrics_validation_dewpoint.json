@@ -1,0 +1,65 @@
+{
+  "name": "CDL.Psychrometrics.Validation.DewPoint_TDryBulPhi",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "phi",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "height": 1,
+        "offset": 0.001
+      }
+    },
+    {
+      "id": "TDryBul",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 302.54999999999995
+      }
+    },
+    {
+      "id": "dewBulPhi",
+      "class": "Buildings.Controls.OBC.CDL.Psychrometrics.DewPoint_TDryBulPhi"
+    },
+    {
+      "id": "phi2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 0.4
+      }
+    },
+    {
+      "id": "TDryBul2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "height": 35,
+        "offset": 275.15
+      }
+    },
+    {
+      "id": "dewBulPhi1",
+      "class": "Buildings.Controls.OBC.CDL.Psychrometrics.DewPoint_TDryBulPhi"
+    }
+  ],
+  "connections": [
+    {
+      "from": "phi.y",
+      "to": "dewBulPhi.phi"
+    },
+    {
+      "from": "TDryBul.y",
+      "to": "dewBulPhi.TDryBul"
+    },
+    {
+      "from": "phi2.y",
+      "to": "dewBulPhi1.phi"
+    },
+    {
+      "from": "TDryBul2.y",
+      "to": "dewBulPhi1.TDryBul"
+    }
+  ]
+}

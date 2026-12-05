@@ -1,0 +1,65 @@
+{
+  "name": "CDL.Psychrometrics.Validation.WetBulb_TDryBulPhi",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "phi",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "height": 0.95,
+        "offset": 0.05
+      }
+    },
+    {
+      "id": "TDryBul",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 302.54999999999995
+      }
+    },
+    {
+      "id": "wetBulPhi",
+      "class": "Buildings.Controls.OBC.CDL.Psychrometrics.WetBulb_TDryBulPhi"
+    },
+    {
+      "id": "phi2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 0.6
+      }
+    },
+    {
+      "id": "TDryBul1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "height": 40,
+        "offset": 273.15
+      }
+    },
+    {
+      "id": "wetBulPhi1",
+      "class": "Buildings.Controls.OBC.CDL.Psychrometrics.WetBulb_TDryBulPhi"
+    }
+  ],
+  "connections": [
+    {
+      "from": "phi.y",
+      "to": "wetBulPhi.phi"
+    },
+    {
+      "from": "TDryBul.y",
+      "to": "wetBulPhi.TDryBul"
+    },
+    {
+      "from": "phi2.y",
+      "to": "wetBulPhi1.phi"
+    },
+    {
+      "from": "TDryBul1.y",
+      "to": "wetBulPhi1.TDryBul"
+    }
+  ]
+}

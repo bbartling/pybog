@@ -204,6 +204,30 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "No kitControl derivative block.",
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Psychrometrics.WetBulb_TDryBulPhi",
+        "kitControl:Psychrometric",
+        MappingKind.APPROXIMATE,
+        "Stock Psychrometric is the wire-sheet stand-in; CDL Kelvin / fraction-RH algorithm is used offline.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Psychrometrics.DewPoint_TDryBulPhi",
+        "kitControl:Psychrometric",
+        MappingKind.APPROXIMATE,
+        "Stock Psychrometric is the wire-sheet stand-in; CDL dew-point algorithm is used offline.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Psychrometrics.SpecificEnthalpy_TDryBulPhi",
+        "kitControl:Psychrometric",
+        MappingKind.APPROXIMATE,
+        "Stock Psychrometric is the wire-sheet stand-in; CDL enthalpy algorithm is used offline.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression",
+        "kitControl:GreaterThan",
+        MappingKind.APPROXIMATE,
+        "Stock stand-in is GreaterThan (TSet vs TZon); official TimeSuppression algorithm is used offline.",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.Switch",
         "kitControl:BooleanSwitch",
         MappingKind.EXACT,

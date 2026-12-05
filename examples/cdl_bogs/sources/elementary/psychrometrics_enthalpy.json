@@ -1,0 +1,41 @@
+{
+  "name": "psychrometrics_enthalpy",
+  "inputs": [
+    {
+      "name": "TDryBul",
+      "type": "real",
+      "default": 302.55
+    },
+    {
+      "name": "phi",
+      "type": "real",
+      "default": 0.5
+    }
+  ],
+  "outputs": [
+    {
+      "name": "h",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "hBulPhi",
+      "class": "Buildings.Controls.OBC.CDL.Psychrometrics.SpecificEnthalpy_TDryBulPhi"
+    }
+  ],
+  "connections": [
+    {
+      "from": "TDryBul",
+      "to": "hBulPhi.TDryBul"
+    },
+    {
+      "from": "phi",
+      "to": "hBulPhi.phi"
+    },
+    {
+      "from": "hBulPhi.h",
+      "to": "h"
+    }
+  ]
+}

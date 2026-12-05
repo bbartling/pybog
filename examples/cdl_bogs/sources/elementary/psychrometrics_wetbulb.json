@@ -1,0 +1,41 @@
+{
+  "name": "psychrometrics_wetbulb",
+  "inputs": [
+    {
+      "name": "TDryBul",
+      "type": "real",
+      "default": 302.55
+    },
+    {
+      "name": "phi",
+      "type": "real",
+      "default": 0.5
+    }
+  ],
+  "outputs": [
+    {
+      "name": "TWetBul",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "wetBulPhi",
+      "class": "Buildings.Controls.OBC.CDL.Psychrometrics.WetBulb_TDryBulPhi"
+    }
+  ],
+  "connections": [
+    {
+      "from": "TDryBul",
+      "to": "wetBulPhi.TDryBul"
+    },
+    {
+      "from": "phi",
+      "to": "wetBulPhi.phi"
+    },
+    {
+      "from": "wetBulPhi.TWetBul",
+      "to": "TWetBul"
+    }
+  ]
+}

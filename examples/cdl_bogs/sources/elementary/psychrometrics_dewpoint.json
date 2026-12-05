@@ -1,0 +1,41 @@
+{
+  "name": "psychrometrics_dewpoint",
+  "inputs": [
+    {
+      "name": "TDryBul",
+      "type": "real",
+      "default": 302.55
+    },
+    {
+      "name": "phi",
+      "type": "real",
+      "default": 0.5
+    }
+  ],
+  "outputs": [
+    {
+      "name": "TDewPoi",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "dewBulPhi",
+      "class": "Buildings.Controls.OBC.CDL.Psychrometrics.DewPoint_TDryBulPhi"
+    }
+  ],
+  "connections": [
+    {
+      "from": "TDryBul",
+      "to": "dewBulPhi.TDryBul"
+    },
+    {
+      "from": "phi",
+      "to": "dewBulPhi.phi"
+    },
+    {
+      "from": "dewBulPhi.TDewPoi",
+      "to": "TDewPoi"
+    }
+  ]
+}

@@ -721,6 +721,82 @@ def main() -> None:
         subdir="g36",
     )
 
+    psych = f"{CDL}.Psychrometrics"
+    write(
+        "psychrometrics_wetbulb",
+        {
+            "name": "psychrometrics_wetbulb",
+            "inputs": [
+                {"name": "TDryBul", "type": "real", "default": 302.55},
+                {"name": "phi", "type": "real", "default": 0.5},
+            ],
+            "outputs": [{"name": "TWetBul", "type": "real"}],
+            "blocks": [{"id": "wetBulPhi", "class": f"{psych}.WetBulb_TDryBulPhi"}],
+            "connections": [
+                {"from": "TDryBul", "to": "wetBulPhi.TDryBul"},
+                {"from": "phi", "to": "wetBulPhi.phi"},
+                {"from": "wetBulPhi.TWetBul", "to": "TWetBul"},
+            ],
+        },
+    )
+    write(
+        "psychrometrics_dewpoint",
+        {
+            "name": "psychrometrics_dewpoint",
+            "inputs": [
+                {"name": "TDryBul", "type": "real", "default": 302.55},
+                {"name": "phi", "type": "real", "default": 0.5},
+            ],
+            "outputs": [{"name": "TDewPoi", "type": "real"}],
+            "blocks": [{"id": "dewBulPhi", "class": f"{psych}.DewPoint_TDryBulPhi"}],
+            "connections": [
+                {"from": "TDryBul", "to": "dewBulPhi.TDryBul"},
+                {"from": "phi", "to": "dewBulPhi.phi"},
+                {"from": "dewBulPhi.TDewPoi", "to": "TDewPoi"},
+            ],
+        },
+    )
+    write(
+        "psychrometrics_enthalpy",
+        {
+            "name": "psychrometrics_enthalpy",
+            "inputs": [
+                {"name": "TDryBul", "type": "real", "default": 302.55},
+                {"name": "phi", "type": "real", "default": 0.5},
+            ],
+            "outputs": [{"name": "h", "type": "real"}],
+            "blocks": [{"id": "hBulPhi", "class": f"{psych}.SpecificEnthalpy_TDryBulPhi"}],
+            "connections": [
+                {"from": "TDryBul", "to": "hBulPhi.TDryBul"},
+                {"from": "phi", "to": "hBulPhi.phi"},
+                {"from": "hBulPhi.h", "to": "h"},
+            ],
+        },
+    )
+    write(
+        "time_suppression",
+        {
+            "name": "G36_TimeSuppression",
+            "inputs": [
+                {"name": "TSet", "type": "real", "default": 295.15},
+                {"name": "TZon", "type": "real", "default": 298.15},
+            ],
+            "outputs": [{"name": "yAftSup", "type": "boolean"}],
+            "blocks": [
+                {
+                    "id": "timSup",
+                    "class": "Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression",
+                }
+            ],
+            "connections": [
+                {"from": "TSet", "to": "timSup.TSet"},
+                {"from": "TZon", "to": "timSup.TZon"},
+                {"from": "timSup.yAftSup", "to": "yAftSup"},
+            ],
+        },
+        subdir="g36",
+    )
+
     print(f"Wrote fixtures under {ROOT}")
 
 

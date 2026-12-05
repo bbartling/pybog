@@ -10,6 +10,7 @@ from bog_builder import BogFolderBuilder
 
 from .compose import (
     install_boolean_to_real,
+    install_dewpoint_tdrybul_phi,
     install_edge,
     install_falling_edge,
     install_gain,
@@ -32,7 +33,10 @@ from .compose import (
     install_real_to_boolean,
     install_sample_trigger,
     install_sin_source,
+    install_specific_enthalpy_tdrybul_phi,
+    install_time_suppression,
     install_trim_and_respond,
+    install_wetbulb_tdrybul_phi,
 )
 from .mapping import MappingKind, lookup_cdl_mapping
 
@@ -93,6 +97,10 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Logical.Nor": install_nor,
     "Buildings.Controls.OBC.CDL.Logical.MultiAnd": install_multi_and,
     "Buildings.Controls.OBC.CDL.Logical.Sources.SampleTrigger": install_sample_trigger,
+    "Buildings.Controls.OBC.CDL.Psychrometrics.WetBulb_TDryBulPhi": install_wetbulb_tdrybul_phi,
+    "Buildings.Controls.OBC.CDL.Psychrometrics.DewPoint_TDryBulPhi": install_dewpoint_tdrybul_phi,
+    "Buildings.Controls.OBC.CDL.Psychrometrics.SpecificEnthalpy_TDryBulPhi": install_specific_enthalpy_tdrybul_phi,
+    "Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression": install_time_suppression,
 }
 
 SlotRef = tuple[str, str]
@@ -104,6 +112,7 @@ class _PortMap:
     output_component: str
     output_slot: str = "out"
     inputs: InputMap | None = None
+    output_names: tuple[str, ...] = ("y", "out")
 
 
 def import_cdl_json(
@@ -159,7 +168,7 @@ def import_cdl_json(
             builder.add_numeric_const(block_id, value=value)
             const_ids.add(block_id)
         elif kit_type == "kitControl:BooleanConst":
-            value = bool(params.get("value", False))
+            value = bool(params.get("k", params.get("value", False)))
             builder.add_boolean_const(block_id, value=value)
             const_ids.add(block_id)
         elif kit_type == "kitControl:BooleanDelay":
@@ -310,6 +319,33 @@ def _composite_port_map(
         nin = int(parameters.get("nin", 1))
         inputs = {f"u{i + 1}": (f"{block_id}__mul{i}", "inA") for i in range(nin)}
         return _PortMap(out_id, inputs=inputs)
+    if cdl_class == "Buildings.Controls.OBC.CDL.Psychrometrics.WetBulb_TDryBulPhi":
+        return _PortMap(
+            out_id,
+            output_slot="outWetBulbTemp",
+            inputs={"TDryBul": (out_id, "inTemp"), "phi": (out_id, "inHumidity")},
+            output_names=("y", "out", "TWetBul", "outWetBulbTemp"),
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Psychrometrics.DewPoint_TDryBulPhi":
+        return _PortMap(
+            out_id,
+            output_slot="outDewPoint",
+            inputs={"TDryBul": (out_id, "inTemp"), "phi": (out_id, "inHumidity")},
+            output_names=("y", "out", "TDewPoi", "outDewPoint"),
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Psychrometrics.SpecificEnthalpy_TDryBulPhi":
+        return _PortMap(
+            out_id,
+            output_slot="outEnthalpy",
+            inputs={"TDryBul": (out_id, "inTemp"), "phi": (out_id, "inHumidity")},
+            output_names=("y", "out", "h", "outEnthalpy"),
+        )
+    if cdl_class == "Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression":
+        return _PortMap(
+            out_id,
+            inputs={"TSet": (out_id, "inA"), "TZon": (out_id, "inB")},
+            output_names=("y", "out", "yAftSup"),
+        )
     return _PortMap(out_id, inputs={"u": (block_id, "inA")})
 
 
@@ -411,7 +447,7 @@ def _parse_endpoint(
         comp, slot = endpoint.split(".", 1)
         if is_source:
             pm = port_maps.get(comp)
-            if pm and slot in ("y", "out"):
+            if pm and slot in pm.output_names:
                 return pm.output_component, pm.output_slot
             if comp in const_ids:
                 return comp, "out"
