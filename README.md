@@ -4,6 +4,23 @@
 
 ![pybog wire-sheet example](https://raw.githubusercontent.com/bbartling/pybog/develop/pybog_image.png)
 
+## Project status
+
+**Today.** pybog builds typed, validated Niagara `kitControl` wire sheets and writes them to `.bog` files. Links are checked against a slot ontology, and mismatched types receive automatic converter blocks where supported. An analyzer and comparator can parse `.bog` / `.dist` archives, and the example library is covered by golden XML tests. Generated files have been validated so far by importing them into Niagara Workbench by hand.
+
+An early CDL (ASHRAE 231) front end maps elementary blocks to `kitControl`: **16 exact**, **9 approximate**, and **1 unsupported** (Trim and Respond). A Python simulator can step a subset of those blocks offline; initial parity on Add, Greater, and And is **9 / 9 signals** against bundled reference traces. Composite CDL-JSON import is limited to exact elementary blocks. Mapping detail: [docs/CDL_COVERAGE.md](docs/CDL_COVERAGE.md).
+
+**Where it left off.** Headless validation against a Niagara runtime is designed but not built. Composite CDL import for full sequences, CDL-aligned PID and timer semantics, and Guideline 36 patterns (including Trim and Respond as custom palette blocks) are not started.
+
+**Next up.** Details and checkboxes: [docs/ROADMAP.md](docs/ROADMAP.md). Immediate direction:
+
+- Headless validation via Niagara runtime decode and a test station
+- Composite CDL-JSON import
+- PID and timer semantics aligned with CDL reference behavior
+- Guideline 36 sequences, including Trim and Respond as custom palette blocks
+- Simulator parity against LBNL reference traces, cross-checked with other CDL engines
+- Testing on the latest Niagara 4, then Niagara 5
+
 ## Install
 
 ```bash
@@ -46,19 +63,6 @@ Import the `.bog` in Niagara Workbench, or run an [example script](examples/) wi
 - **Golden-tested examples** — regression tests keep example wire sheets stable across changes.
 
 More depth: [architecture](docs/architecture.md) · [API reference](docs/api-reference.md) · [analyzer](docs/analyzer.md)
-
-## Roadmap
-
-Planned evolution (not a commitment schedule):
-
-- CDL-JSON import for composite control sequences
-- PID and timer semantics aligned with CDL reference behavior
-- Guideline 36-style sequences, including trim-and-respond patterns via a small custom palette
-- Offline `kitControl` simulator parity on reference traces, cross-checked against other CDL runtimes
-- Headless validation using Niagara’s test stack (decode `.bog` under a runtime, drive a `BTestNgStation` station)
-- CI against the latest supported Niagara 4.x, then Niagara 5
-
-Details and checkboxes: [docs/ROADMAP.md](docs/ROADMAP.md). CDL mapping status: [docs/CDL_COVERAGE.md](docs/CDL_COVERAGE.md) (on the CDL foundation branch).
 
 ## Documentation
 
