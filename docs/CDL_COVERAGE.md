@@ -21,7 +21,7 @@ Composite blocks (Gain, Limiter, Line, Hysteresis, LimPID, G36 TrimAndRespond, c
 
 ## Example wire sheets
 
-- **Elementary:** `examples/cdl_bogs/elementary/*.bog` (72 sequences)
+- **Elementary:** `examples/cdl_bogs/elementary/*.bog` (75 sequences)
 - **G36 / HVAC:** `examples/cdl_bogs/g36/*.bog` (14 sequences)
 
 Regenerate: `python examples/cdl_bogs/build_cdl_bogs.py`
