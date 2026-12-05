@@ -55,6 +55,15 @@ Import the `.bog` in Niagara Workbench. Example scripts accept `-o /path/to/outp
 
 Details: [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## How the three engines split the work
+
+PyBog emits Niagara `kitControl` wire sheets (`.bog` files) from CDL-JSON. Two independent engines check the same sequences:
+
+- **obc** (the Normal Framework CDL compiler, pinned in `validation/pins.json`) is the reference compiler and structure check.
+- **Open Control Engine (OCE)** is an independent simulation check against the same reference traces.
+
+`validation/RESULTS.md` records `pass` / `fail` / `skip` / `unsupported` for each case. Each generated CDL example `.bog` (under `examples/cdl_bogs/elementary` and `examples/cdl_bogs/g36`) includes a stock `control:StringWritable` named `Validation` on the wire sheet with the three verdicts and the pinned OCE and obc revisions.
+
 ## Documentation
 
 | Topic | Guide |

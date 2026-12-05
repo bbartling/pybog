@@ -129,6 +129,7 @@ def install_edge(builder: BogFolderBuilder, block_id: str, parameters: dict[str,
 def install_limit_slew_rate(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
+    """LimitSlewRate as stock kitControl:NumericDelay plus offline CDL semantics."""
     raise_rate = float(parameters.get("raisingSlewRate", 0.1))
     fall_rate = parameters.get("fallingSlewRate")
     td = parameters.get("Td")
