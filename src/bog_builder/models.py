@@ -1,331 +1,46 @@
-"""Pydantic models and helper functions for validating components, links and reduction blocks.
-
-This module centralises all validation logic used by the BogFolderBuilder.  Separating
-the models from the builder itself makes the code easier to test and maintain, and
-avoids repeated definitions when using the builder in different contexts.
-
-python -m bog_builder.analyzer analyze \
-  "/mnt/c/Users/ben/Niagara4.11/JENEsys/lead_lag_cycles_block_playground.bog" \
-  --format json > analysis.json
-
-python -m bog_builder.analyzer analyze \
-  "/mnt/c/Users/ben/Niagara4.11/JENEsys/lead_lag_cycles_block_playground.bog" \
-  --format table
-
-python -m bog_builder.analyzer analyze "/mnt/c/Users/ben/Niagara4.11/JENEsys/lead_lag_cycles_block_playground.bog" \
-  --ignore-ws-annotations --format table
-
-"""
+"""Pydantic models and helper functions for validating components, links and reduction blocks."""
 
 from __future__ import annotations
 
 import re
-from typing import List
+from typing import Any
+
+from typing_extensions import Self
 
 try:
 
-    from pydantic import (
-        BaseModel,
-        ValidationError,
-        field_validator,
-        model_validator,
-    )
+    from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_validator
 except ImportError as exc:
     raise ImportError(
         "pydantic is required for bog_builder models. Please install pydantic>=2."
     ) from exc
 
+from .type_maps import (
+    COMPONENT_OUTPUT_TYPE,
+    COMPONENT_SLOT_MAP,
+    CONVERSION_MAP,
+    SLOT_TYPE_MAPPING,
+    expected_slot_type,
+    resolve_link_conversion,
+)
+
+# Re-exported for backward compatibility (historically defined in this module).
+__all__ = [
+    "COMPONENT_OUTPUT_TYPE",
+    "COMPONENT_SLOT_MAP",
+    "CONVERSION_MAP",
+    "SLOT_TYPE_MAPPING",
+    "ComponentDefinition",
+    "LinkDefinition",
+    "ReductionBlockDefinition",
+    "_parse_time_to_ms",
+    "expected_slot_type",
+    "resolve_link_conversion",
+]
+
 # ==========================================================================
-# Data structures for robust type checking and conversion
+# Legacy placement: type maps now live in ``bog_builder.type_maps``.
 # ==========================================================================
-
-# Maps a component type to its primary output data type.
-# This helps the builder know what type of data is coming out of a source component.
-COMPONENT_OUTPUT_TYPE = {
-    "control:NumericWritable": "StatusNumeric",
-    "control:BooleanWritable": "StatusBoolean",
-    "control:EnumWritable": "StatusEnum",
-    "kitControl:NumericConst": "StatusNumeric",
-    "kitControl:BooleanConst": "StatusBoolean",
-    "kitControl:EnumConst": "StatusEnum",
-    "kitControl:Add": "StatusNumeric",
-    "kitControl:Subtract": "StatusNumeric",
-    "kitControl:Multiply": "StatusNumeric",
-    "kitControl:Divide": "StatusNumeric",
-    "kitControl:Average": "StatusNumeric",
-    "kitControl:Minimum": "StatusNumeric",
-    "kitControl:Maximum": "StatusNumeric",
-    "kitControl:SineWave": "StatusNumeric",
-    "kitControl:Counter": "StatusNumeric",
-    "kitControl:NumericLatch": "StatusNumeric",
-    "kitControl:BooleanLatch": "StatusBoolean",
-    "kitControl:NumericSwitch": "StatusNumeric",
-    "kitControl:BooleanSwitch": "StatusBoolean",
-    "kitControl:NumericSelect": "StatusNumeric",
-    "kitControl:Reset": "StatusNumeric",
-    "kitControl:LoopPoint": "StatusNumeric",
-    "kitControl:GreaterThan": "StatusBoolean",
-    "kitControl:LessThan": "StatusBoolean",
-    "kitControl:Equal": "StatusBoolean",
-    "kitControl:NotEqual": "StatusBoolean",
-    "kitControl:GreaterThanEqual": "StatusBoolean",
-    "kitControl:LessThanEqual": "StatusBoolean",
-    "kitControl:And": "StatusBoolean",
-    "kitControl:Or": "StatusBoolean",
-    "kitControl:Xor": "StatusBoolean",
-    "kitControl:Not": "StatusBoolean",
-    "kitControl:Tstat": "StatusBoolean",
-    "kitControl:OneShot": "StatusBoolean",
-    "kitControl:MultiVibrator": "StatusBoolean",
-    "kitControl:BooleanDelay": "StatusBoolean",
-    "kitControl:NumericDelay": "StatusNumeric",
-    "sch:BooleanSchedule": "StatusBoolean",
-    "sch:NumericSchedule": "StatusNumeric",
-    "sch:EnumSchedule": "StatusEnum",
-}
-
-# Maps a (component_type, slot_name) tuple to the data type that slot EXPECTS.
-# This is the "knowledge base" of special slot requirements.
-SLOT_TYPE_MAPPING = {
-    ("kitControl:MultiVibrator", "period"): "RelTime",
-    ("kitControl:MultiVibrator", "enabled"): "Boolean",
-    ("kitControl:BooleanDelay", "onDelay"): "RelTime",
-    ("kitControl:BooleanDelay", "offDelay"): "RelTime",
-    ("kitControl:NumericDelay", "updateTime"): "RelTime",
-    ("kitControl:NumericDelay", "maxStepSize"): "Number",
-    ("kitControl:LoopPoint", "loopEnable"): "StatusBoolean",
-    ("kitControl:LoopPoint", "controlledVariable"): "StatusNumeric",
-    ("kitControl:LoopPoint", "setpoint"): "StatusNumeric",
-    ("kitControl:LoopPoint", "proportionalConstant"): "Number",
-    ("kitControl:LoopPoint", "integralConstant"): "Number",
-    ("kitControl:LoopPoint", "derivativeConstant"): "Number",
-    ("kitControl:LoopPoint", "loopAction"): "FrozenEnum",
-    ("kitControl:Counter", "countIncrement"): "Number",
-    ("kitControl:LeadLagCycles", "cycleCountA"): "Number",
-    ("kitControl:LeadLagCycles", "cycleCountB"): "Number",
-    ("kitControl:LeadLagCycles", "cycleCountC"): "Number",
-    ("kitControl:LeadLagCycles", "cycleCountD"): "Number",
-    ("kitControl:LeadLagRuntime", "runtimeA"): "RelTime",
-    ("kitControl:LeadLagRuntime", "runtimeB"): "RelTime",
-    ("kitControl:LeadLagRuntime", "runtimeC"): "RelTime",
-    ("kitControl:LeadLagRuntime", "runtimeD"): "RelTime",
-    ("kitControl:LeadLagRuntime", "maxRuntime"): "RelTime",
-    ("kitControl:NumericSelect", "select"): "StatusEnum",
-    ("kitControl:Tstat", "action"): "FrozenEnum",
-    ("kitControl:Tstat", "cv"): "StatusNumeric",
-    ("kitControl:Tstat", "sp"): "StatusNumeric",
-    ("kitControl:Tstat", "diff"): "StatusNumeric",
-    ("kitControl:Counter", "countUp"): "StatusBoolean",
-    ("kitControl:Counter", "countDown"): "StatusBoolean",
-    ("kitControl:Counter", "clear"): "StatusBoolean",
-    ("kitControl:LeadLagCycles", "in"): "StatusBoolean",
-    ("kitControl:LeadLagCycles", "feedback"): "StatusBoolean",
-    ("control:BooleanWritable", "in10"): "StatusBoolean",
-    ("control:BooleanWritable", "in16"): "StatusBoolean",
-    ("kitControl:And", "inA"): "StatusBoolean",
-    ("kitControl:And", "inB"): "StatusBoolean",
-    ("kitControl:And", "inC"): "StatusBoolean",
-    ("kitControl:And", "inD"): "StatusBoolean",
-    ("kitControl:Or", "inA"): "StatusBoolean",
-    ("kitControl:Or", "inB"): "StatusBoolean",
-    ("kitControl:Or", "inC"): "StatusBoolean",
-    ("kitControl:Or", "inD"): "StatusBoolean",
-    ("kitControl:Xor", "inA"): "StatusBoolean",
-    ("kitControl:Xor", "inB"): "StatusBoolean",
-    ("kitControl:Xor", "inC"): "StatusBoolean",
-    ("kitControl:Xor", "inD"): "StatusBoolean",
-    ("kitControl:Not", "in"): "StatusBoolean",
-    ("kitControl:LeadLagRuntime", "in"): "StatusBoolean",
-    ("kitControl:LeadLagRuntime", "feedback"): "StatusBoolean",
-    ("kitControl:OneShot", "in"): "StatusBoolean",
-    ("kitControl:NumericLatch", "clock"): "StatusBoolean",
-    ("kitControl:NumericSwitch", "inSwitch"): "StatusBoolean",
-    ("kitControl:BooleanDelay", "in"): "StatusBoolean",
-    ("kitControl:BooleanLatch", "in"): "StatusBoolean",
-    ("kitControl:BooleanLatch", "clock"): "StatusBoolean",
-    ("kitControl:LeadLagRuntime", "in"): "StatusBoolean",
-    ("kitControl:LeadLagRuntime", "feedback"): "StatusBoolean",
-    ("kitControl:OneShot", "in"): "StatusBoolean",
-    ("kitControl:NumericLatch", "clock"): "StatusBoolean",
-    ("kitControl:NumericSwitch", "inSwitch"): "StatusBoolean",
-}
-
-# Maps a (source_type, target_type) tuple to the required converter.
-# This is the "how-to" guide for fixing type mismatches.
-CONVERSION_MAP = {
-    ("StatusNumeric", "RelTime"): "conv:StatusNumericToRelTime",
-    ("StatusNumeric", "Number"): "conv:StatusNumericToNumber",
-    ("StatusNumeric", "StatusEnum"): "conv:StatusNumericToStatusEnum",
-    ("StatusBoolean", "Boolean"): "conv:StatusBooleanToBoolean",
-    ("StatusBoolean", "FrozenEnum"): "conv:StatusBooleanToFrozenEnum",
-    ("StatusBoolean", "StatusNumeric"): "conv:StatusBooleanToStatusNumeric",
-    ("StatusEnum", "StatusNumeric"): "conv:StatusEnumToStatusNumeric",
-}
-
-
-COMPONENT_SLOT_MAP: dict[str, dict[str, List[str]]] = {
-    "kitControl:Add": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
-    "kitControl:Subtract": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
-    "kitControl:Average": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
-    "kitControl:Minimum": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
-    "kitControl:Maximum": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
-    "kitControl:Divide": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
-    "kitControl:Subract": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
-    "kitControl:Multiply": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
-    "kitControl:GreaterThan": {"inputs": ["inA", "inB"], "outputs": ["out"]},
-    "kitControl:GreaterThanEqual": {"inputs": ["inA", "inB"], "outputs": ["out"]},
-    "kitControl:LessThan": {"inputs": ["inA", "inB"], "outputs": ["out"]},
-    "kitControl:LessThanEqual": {"inputs": ["inA", "inB"], "outputs": ["out"]},
-    "kitControl:Or": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
-    "kitControl:And": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
-    "kitControl:Xor": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
-    "kitControl:Not": {"inputs": ["in"], "outputs": ["out"]},
-    "kitControl:Equal": {"inputs": ["inA", "inB"], "outputs": ["out"]},
-    "kitControl:NumericSwitch": {
-        "inputs": ["inSwitch", "inTrue", "inFalse"],
-        "outputs": ["out"],
-    },
-    "kitControl:NumericSelect": {
-        "inputs": ["select"] + [f"in{chr(65 + i)}" for i in range(10)],
-        "outputs": ["out"],
-    },
-    "kitControl:BooleanLatch": {
-        "inputs": ["in", "clock"],
-        "outputs": ["out"],
-    },
-    "kitControl:NumericLatch": {
-        "inputs": ["in", "clock"],
-        "outputs": ["out"],
-    },
-    "kitControl:OneShot": {"inputs": ["in"], "outputs": ["out"]},
-    "kitControl:BooleanDelay": {
-        "inputs": ["in", "onDelay", "offDelay"],
-        "outputs": ["out"],
-    },
-    "kitControl:NumericDelay": {
-        "inputs": ["in", "updateTime", "maxStepSize"],
-        "outputs": ["out"],
-    },
-    "kitControl:Counter": {
-        "inputs": ["countUp", "countDown", "countIncrement", "clear", "presetValue"],
-        "outputs": ["out"],
-    },
-    "kitControl:MultiVibrator": {"inputs": ["period", "enabled"], "outputs": ["out"]},
-    "kitControl:SineWave": {"inputs": [], "outputs": ["out"]},
-    "control:NumericWritable": {"outputs": ["out"]},
-    "control:BooleanWritable": {"outputs": ["out"]},
-    "control:EnumWritable": {"outputs": ["out"]},
-    "kitControl:NumericConst": {"inputs": [], "outputs": ["out"]},
-    "kitControl:BooleanConst": {"inputs": [], "outputs": ["out"]},
-    "kitControl:EnumConst": {"inputs": [], "outputs": ["out"]},
-    "kitControl:BooleanSwitch": {
-        "inputs": ["inSwitch", "inTrue", "inFalse"],
-        "outputs": ["out"],
-    },
-    "kitControl:Reset": {
-        "inputs": [
-            "inA",
-            "inputLowLimit",
-            "inputHighLimit",
-            "outputLowLimit",
-            "outputHighLimit",
-        ],
-        "outputs": ["out"],
-    },
-    "kitControl:LeadLagCycles": {
-        "inputs": [
-            "in",
-            "feedback",
-            "cycleCountA",
-            "cycleCountB",
-            "cycleCountC",
-            "cycleCountD",
-            "cycleCountE",
-            "cycleCountF",
-            "cycleCountG",
-            "cycleCountH",
-            "cycleCountI",
-            "cycleCountJ",
-        ],
-        "outputs": [
-            "outA",
-            "outB",
-            "outC",
-            "outD",
-            "outE",
-            "outF",
-            "outG",
-            "outH",
-            "outI",
-            "outJ",
-        ],
-    },
-    "kitControl:LeadLagRuntime": {
-        "inputs": [
-            "in",
-            "maxRuntime",
-            "feedback",
-            "runtimeA",
-            "runtimeB",
-            "runtimeC",
-            "runtimeD",
-            "runtimeE",
-            "runtimeF",
-            "runtimeG",
-            "runtimeH",
-            "runtimeI",
-            "runtimeJ",
-        ],
-        "outputs": [
-            "outA",
-            "outB",
-            "outC",
-            "outD",
-            "outE",
-            "outF",
-            "outG",
-            "outH",
-            "outI",
-            "outJ",
-        ],
-    },
-    "kitControl:LoopPoint": {
-        "inputs": [
-            "loopEnable",
-            "controlledVariable",
-            "setpoint",
-            "loopAction",
-            "proportionalConstant",
-            "integralConstant",
-        ],
-        "outputs": ["out"],
-    },
-    "kitControl:Tstat": {
-        "inputs": [
-            "cv",
-            "diff",
-            "sp",
-            "action",
-            "nullOnInControl",
-            "nullOnInactive",
-        ],
-        "outputs": ["out"],
-    },
-    "sch:BooleanSchedule": {"outputs": ["out"]},
-    "sch:NumericSchedule": {"outputs": ["out"]},
-    "sch:EnumSchedule": {"outputs": ["out"]},
-    "kitControl:Psychrometric": {
-        "inputs": ["inTemp", "inHumidity"],
-        "outputs": [
-            "outDewPoint",
-            "outEnthalpy",
-            "outSatPress",
-            "outVaporPress",
-            "outWetBulbTemp",
-        ],
-    },
-    "sch:BooleanSchedule": {"outputs": ["out"]},
-}
 
 
 def _parse_time_to_ms(value) -> str:
@@ -370,12 +85,12 @@ class ComponentDefinition(BaseModel):
 
     comp_type: str
     name: str
-    properties: dict = {}
-    actions: dict = {}
+    properties: dict[str, Any] = Field(default_factory=dict)
+    actions: dict[str, Any] = Field(default_factory=dict)
 
     @field_validator("name")
+    @classmethod
     def name_is_valid(cls, v: str) -> str:
-        # ... (this validator remains the same)
         if not isinstance(v, str) or not v:
             raise ValueError("Component name must be a non‑empty string.")
         if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", v):
@@ -387,8 +102,8 @@ class ComponentDefinition(BaseModel):
         return v
 
     @field_validator("comp_type")
+    @classmethod
     def comp_type_format(cls, v: str) -> str:
-        # ... (this validator remains the same)
         if not isinstance(v, str) or ":" not in v:
             raise ValueError(
                 f"Invalid component type '{v}'. Component types must be of the form 'palette:TypeName', "
@@ -397,8 +112,8 @@ class ComponentDefinition(BaseModel):
         return v
 
     @field_validator("properties")
-    def properties_must_be_dict(cls, v):
-        # ... (this validator remains the same)
+    @classmethod
+    def properties_must_be_dict(cls, v: Any) -> dict[str, Any]:
         if v is None:
             return {}
         if not isinstance(v, dict):
@@ -406,8 +121,8 @@ class ComponentDefinition(BaseModel):
         return v
 
     @field_validator("actions")
-    def actions_must_be_dict(cls, v):
-        # ... (this validator remains the same)
+    @classmethod
+    def actions_must_be_dict(cls, v: Any) -> dict[str, Any]:
         if v is None:
             return {}
         if not isinstance(v, dict):
@@ -415,15 +130,11 @@ class ComponentDefinition(BaseModel):
         return v
 
     @model_validator(mode="after")
-    def validate_enum_properties(
-        cls, model: "ComponentDefinition"
-    ) -> "ComponentDefinition":
-        """
-        Applies strict validation for EnumWritable and EnumConst components.
-        """
-        props = model.properties
+    def validate_enum_properties(self) -> Self:
+        """Applies strict validation for EnumWritable and EnumConst components."""
+        props = self.properties
 
-        if model.comp_type == "control:EnumWritable":
+        if self.comp_type == "control:EnumWritable":
             if "facets" not in props:
                 raise ValueError(
                     "EnumWritable requires a 'facets' property (e.g., 'range=E:{...}')."
@@ -446,7 +157,7 @@ class ComponentDefinition(BaseModel):
                     f"EnumWritable fallback value must be a valid integer index, but got '{fallback_val}'."
                 ) from e
 
-        if model.comp_type == "kitControl:EnumConst":
+        if self.comp_type == "kitControl:EnumConst":
             if "facets" not in props:
                 raise ValueError(
                     "kitControl:EnumConst requires a 'facets' property (e.g., 'range=E:{...}')."
@@ -462,7 +173,7 @@ class ComponentDefinition(BaseModel):
                     f"kitControl:EnumConst 'value' property must be a pre-formatted DynamicEnum string containing '@' (e.g., '3@{{...}}'), but got '{val}'."
                 )
 
-        return model
+        return self
 
 
 class LinkDefinition(BaseModel):
@@ -474,32 +185,23 @@ class LinkDefinition(BaseModel):
     target_slot: str
 
     @field_validator("source_name", "source_slot", "target_name", "target_slot")
-    def non_empty(cls, v: str, info):  # type: ignore[override]
-        """
-        Ensure that each part of the link definition is a non‑empty string.  The
-        `info` parameter (available in pydantic v2) provides the field name so we
-        can craft meaningful error messages.
-        """
+    @classmethod
+    def non_empty(cls, v: str, info: ValidationInfo) -> str:
+        """Ensure each part of the link definition is a non‑empty string."""
         if not isinstance(v, str) or not v.strip():
-            raise ValueError(f"The '{info.field_name}' must be a non‑empty string.")
+            field = info.field_name or "field"
+            raise ValueError(f"The '{field}' must be a non‑empty string.")
         return v.strip()
 
     @model_validator(mode="after")
-    def no_self_link(cls, model: "LinkDefinition") -> "LinkDefinition":
-        """
-        Prevent linking a component to the exact same slot on itself.  This
-        validator triggers after all fields have been validated and constructed
-        into a model instance.
-        """
-        if (
-            model.source_name == model.target_name
-            and model.source_slot == model.target_slot
-        ):
+    def no_self_link(self) -> Self:
+        """Prevent linking a component to the exact same slot on itself."""
+        if self.source_name == self.target_name and self.source_slot == self.target_slot:
             raise ValueError(
-                f"Invalid link: source ({model.source_name}:{model.source_slot}) and target "
-                f"({model.target_name}:{model.target_slot}) are identical."
+                f"Invalid link: source ({self.source_name}:{self.source_slot}) and target "
+                f"({self.target_name}:{self.target_slot}) are identical."
             )
-        return model
+        return self
 
 
 class ReductionBlockDefinition(BaseModel):
@@ -507,9 +209,10 @@ class ReductionBlockDefinition(BaseModel):
 
     block_type: str
     final_output_name: str
-    input_names: List[str]
+    input_names: list[str]
 
     @field_validator("block_type")
+    @classmethod
     def block_type_allowed(cls, v: str) -> str:
         allowed = {"Average", "Minimum", "Maximum"}
         if v not in allowed:
@@ -519,6 +222,7 @@ class ReductionBlockDefinition(BaseModel):
         return v
 
     @field_validator("final_output_name")
+    @classmethod
     def output_name_valid(cls, v: str) -> str:
         if not isinstance(v, str) or not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", v):
             suggestion = f"Calc_{re.sub(r'[^A-Za-z0-9_]', '_', v)}"
@@ -529,7 +233,8 @@ class ReductionBlockDefinition(BaseModel):
         return v
 
     @field_validator("input_names")
-    def inputs_must_be_nonempty(cls, v: List[str]) -> List[str]:
+    @classmethod
+    def inputs_must_be_nonempty(cls, v: list[str]) -> list[str]:
         if not isinstance(v, (list, tuple)) or len(v) < 2:
             raise ValueError("Input names must be a list with at least two entries.")
         for name in v:

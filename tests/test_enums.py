@@ -3,6 +3,7 @@ Tests the high-level Enum handling API of the BogFolderBuilder.
 """
 
 from __future__ import annotations
+
 from pathlib import Path
 
 from bog_builder import BogFolderBuilder

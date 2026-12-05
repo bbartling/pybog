@@ -5,7 +5,6 @@ The goal is to ensure that no exceptions are raised during construction and that
 the resulting `.bog` file is created successfully in a temporary directory.
 """
 
-import os
 from pathlib import Path
 
 from bog_builder import BogFolderBuilder
@@ -304,7 +303,7 @@ def test_numeric_select(tmp_path: Path) -> None:
     builder.end_sub_folder()
     # Wiring
     slots = ["inA", "inB", "inC", "inD", "inE"]
-    for (name, _), slot in zip(values.items(), slots):
+    for (name, _), slot in zip(values.items(), slots, strict=True):
         builder.add_link(name, "out", "MySelect", slot)
     builder.add_link("Selector", "out", "MySelect", "select")
     builder.add_link("MySelect", "out", "Selected_Value", "in16")

@@ -139,7 +139,7 @@ def main():
     # Timer
     b.add_link("UpdateMinutes", "out", "Update_ms_Calc", "inA")
     b.add_link("Const_60000", "out", "Update_ms_Calc", "inB")
-    b.add_link("Update_ms_Calc", "out", "UpdateTimer", "Period")
+    b.add_link("Update_ms_Calc", "out", "UpdateTimer", "period")
     b.add_link("UpdateTimer", "out", "UpdatePulse", "in")
     b.add_link("UpdatePulse", "out", "PulseGate", "inA")
     b.add_link("RunLogicEnable", "out", "PulseGate", "inB")

@@ -1,0 +1,376 @@
+<bajaObjectGraph version="4.0" reversibleEncodingKeySource="none" FIPSEnabled="false" reversibleEncodingValidator="[null.1]">
+  <p t="b:UnrestrictedFolder" m="b=baja">
+    <p n="G36_VAV_Pressure_Req" t="b:Folder">
+      <p n="VavDamperCmd" t="control:NumericWritable" h="1" m="control=control">
+        <p n="out" f="s" t="b:StatusNumeric">
+          <p n="value" v="96.0" />
+          <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
+        </p>
+        <p n="fallback" t="b:StatusNumeric">
+          <p n="value" v="96.0" />
+        </p>
+        <p n="facets" t="b:Facets" v="units=u:null;;;;|precision=i:2|min=d:-inf|max=d:+inf" />
+        <p n="in16" f="tsL" />
+        <p n="wsAnnotation" t="b:WsAnnotation" v="10,10,8" />
+      </p>
+      <p n="VavDamperSpt" t="control:NumericWritable" h="2" m="control=control">
+        <p n="out" f="s" t="b:StatusNumeric">
+          <p n="value" v="95.0" />
+          <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
+        </p>
+        <p n="fallback" t="b:StatusNumeric">
+          <p n="value" v="95.0" />
+        </p>
+        <p n="facets" t="b:Facets" v="units=u:null;;;;|precision=i:2|min=d:-inf|max=d:+inf" />
+        <p n="in16" f="tsL" />
+        <p n="wsAnnotation" t="b:WsAnnotation" v="10,20,8" />
+      </p>
+      <p n="VavFlow" t="control:NumericWritable" h="3" m="control=control">
+        <p n="out" f="s" t="b:StatusNumeric">
+          <p n="value" v="580.0" />
+          <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
+        </p>
+        <p n="fallback" t="b:StatusNumeric">
+          <p n="value" v="580.0" />
+        </p>
+        <p n="facets" t="b:Facets" v="units=u:null;;;;|precision=i:2|min=d:-inf|max=d:+inf" />
+        <p n="in16" f="tsL" />
+        <p n="wsAnnotation" t="b:WsAnnotation" v="10,30,8" />
+      </p>
+      <p n="VavFlowSpt" t="control:NumericWritable" h="4" m="control=control">
+        <p n="out" f="s" t="b:StatusNumeric">
+          <p n="value" v="970.0" />
+          <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
+        </p>
+        <p n="fallback" t="b:StatusNumeric">
+          <p n="value" v="970.0" />
+        </p>
+        <p n="facets" t="b:Facets" v="units=u:null;;;;|precision=i:2|min=d:-inf|max=d:+inf" />
+        <p n="in16" f="tsL" />
+        <p n="wsAnnotation" t="b:WsAnnotation" v="10,40,8" />
+      </p>
+      <p n="VAVrequestsTotal" t="control:NumericWritable" h="5" m="control=control">
+        <p n="out" f="s" t="b:StatusNumeric">
+          <p n="value" v="0.0" />
+          <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
+        </p>
+        <p n="fallback" t="b:StatusNumeric">
+          <p n="value" v="0.0" />
+        </p>
+        <p n="facets" t="b:Facets" v="units=u:null;;;;|precision=i:2|min=d:-inf|max=d:+inf" />
+        <p n="in16" f="tsL" />
+        <p n="wsAnnotation" t="b:WsAnnotation" v="130,10,8" />
+        <p n="Link" t="b:Link">
+          <p n="sourceOrd" v="h:1d" />
+          <p n="relationTags" v="" />
+          <p n="relationId" v="n:dataLink" />
+          <p n="sourceSlotName" v="out" />
+          <p n="targetSlotName" v="in16" />
+        </p>
+      </p>
+      <p n="PercentageCalculations" t="b:Folder">
+        <p n="Calc_50_percent" t="kitControl:Multiply" h="7" m="kitControl=kitControl">
+          <p n="wsAnnotation" t="b:WsAnnotation" v="30,10,8" />
+          <p n="Link" t="b:Link">
+            <p n="sourceOrd" v="h:4" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inA" />
+          </p>
+          <p n="Link1" t="b:Link">
+            <p n="sourceOrd" v="h:9" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inB" />
+          </p>
+        </p>
+        <p n="Calc_70_percent" t="kitControl:Multiply" h="8" m="kitControl=kitControl">
+          <p n="wsAnnotation" t="b:WsAnnotation" v="30,20,8" />
+          <p n="Link" t="b:Link">
+            <p n="sourceOrd" v="h:4" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inA" />
+          </p>
+          <p n="Link1" t="b:Link">
+            <p n="sourceOrd" v="h:a" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inB" />
+          </p>
+        </p>
+        <p n="Const_0_5" t="kitControl:NumericConst" h="9" m="kitControl=kitControl">
+          <p n="out" t="b:StatusNumeric">
+            <p n="value" v="0.5" />
+          </p>
+          <p n="wsAnnotation" t="b:WsAnnotation" v="10,10,8" />
+        </p>
+        <p n="Const_0_7" t="kitControl:NumericConst" h="a" m="kitControl=kitControl">
+          <p n="out" t="b:StatusNumeric">
+            <p n="value" v="0.7" />
+          </p>
+          <p n="wsAnnotation" t="b:WsAnnotation" v="10,20,8" />
+        </p>
+      </p>
+      <p n="Generate3RequestsLogic" t="b:Folder">
+        <p n="LessThan_Flow_50pct" t="kitControl:LessThan" h="c" m="kitControl=kitControl">
+          <p n="wsAnnotation" t="b:WsAnnotation" v="10,10,8" />
+          <p n="Link" t="b:Link">
+            <p n="sourceOrd" v="h:3" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inA" />
+          </p>
+          <p n="Link1" t="b:Link">
+            <p n="sourceOrd" v="h:7" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inB" />
+          </p>
+        </p>
+        <p n="GreaterThan_Damper_95" t="kitControl:GreaterThan" h="d" m="kitControl=kitControl">
+          <p n="wsAnnotation" t="b:WsAnnotation" v="10,20,8" />
+          <p n="Link" t="b:Link">
+            <p n="sourceOrd" v="h:1" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inA" />
+          </p>
+          <p n="Link1" t="b:Link">
+            <p n="sourceOrd" v="h:2" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inB" />
+          </p>
+        </p>
+        <p n="Generate3requests" t="kitControl:And" h="e" m="kitControl=kitControl">
+          <p n="wsAnnotation" t="b:WsAnnotation" v="30,10,8" />
+          <p n="Link" t="b:Link">
+            <p n="sourceOrd" v="h:c" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inA" />
+          </p>
+          <p n="Link1" t="b:Link">
+            <p n="sourceOrd" v="h:d" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inB" />
+          </p>
+        </p>
+        <p n="Timer_1min_Delay1" t="kitControl:BooleanDelay" h="f" m="kitControl=kitControl">
+          <p n="in" f="sL" />
+          <p n="onDelay" f="L" t="b:RelTime" v="60000" />
+          <p n="offDelay" f="L" t="b:RelTime" v="0" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="50,10,8" />
+          <p n="Link" t="b:Link">
+            <p n="sourceOrd" v="h:e" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="in" />
+          </p>
+        </p>
+        <p n="NumericSwitch_3_Req" t="kitControl:NumericSwitch" h="10" m="kitControl=kitControl">
+          <p n="inSwitch" f="sL" t="b:StatusBoolean">
+            <p n="value" v="false" />
+            <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
+          </p>
+          <p n="inTrue" f="sL" t="b:StatusNumeric">
+            <p n="value" v="0.0" />
+          </p>
+          <p n="inFalse" f="sL" t="b:StatusNumeric">
+            <p n="value" v="0.0" />
+          </p>
+          <p n="wsAnnotation" t="b:WsAnnotation" v="70,10,8" />
+          <p n="Link" t="b:Link">
+            <p n="sourceOrd" v="h:f" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inSwitch" />
+          </p>
+          <p n="Link1" t="b:Link">
+            <p n="sourceOrd" v="h:11" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inTrue" />
+          </p>
+        </p>
+        <p n="Const_3" t="kitControl:NumericConst" h="11" m="kitControl=kitControl">
+          <p n="out" t="b:StatusNumeric">
+            <p n="value" v="3.0" />
+          </p>
+          <p n="wsAnnotation" t="b:WsAnnotation" v="10,30,8" />
+        </p>
+      </p>
+      <p n="Generate2RequestsLogic" t="b:Folder">
+        <p n="LessThan_Flow_70pct" t="kitControl:LessThan" h="13" m="kitControl=kitControl">
+          <p n="wsAnnotation" t="b:WsAnnotation" v="10,10,8" />
+          <p n="Link" t="b:Link">
+            <p n="sourceOrd" v="h:3" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inA" />
+          </p>
+          <p n="Link1" t="b:Link">
+            <p n="sourceOrd" v="h:8" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inB" />
+          </p>
+        </p>
+        <p n="Generate2requests" t="kitControl:And" h="14" m="kitControl=kitControl">
+          <p n="wsAnnotation" t="b:WsAnnotation" v="30,10,8" />
+          <p n="Link" t="b:Link">
+            <p n="sourceOrd" v="h:13" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inA" />
+          </p>
+          <p n="Link1" t="b:Link">
+            <p n="sourceOrd" v="h:d" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inB" />
+          </p>
+        </p>
+        <p n="Timer_1min_Delay2" t="kitControl:BooleanDelay" h="15" m="kitControl=kitControl">
+          <p n="in" f="sL" />
+          <p n="onDelay" f="L" t="b:RelTime" v="60000" />
+          <p n="offDelay" f="L" t="b:RelTime" v="0" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="50,10,8" />
+          <p n="Link" t="b:Link">
+            <p n="sourceOrd" v="h:14" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="in" />
+          </p>
+        </p>
+        <p n="NumericSwitch_2_Req" t="kitControl:NumericSwitch" h="16" m="kitControl=kitControl">
+          <p n="inSwitch" f="sL" t="b:StatusBoolean">
+            <p n="value" v="false" />
+            <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
+          </p>
+          <p n="inTrue" f="sL" t="b:StatusNumeric">
+            <p n="value" v="0.0" />
+          </p>
+          <p n="inFalse" f="sL" t="b:StatusNumeric">
+            <p n="value" v="0.0" />
+          </p>
+          <p n="wsAnnotation" t="b:WsAnnotation" v="70,10,8" />
+          <p n="Link" t="b:Link">
+            <p n="sourceOrd" v="h:15" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inSwitch" />
+          </p>
+          <p n="Link1" t="b:Link">
+            <p n="sourceOrd" v="h:17" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inTrue" />
+          </p>
+        </p>
+        <p n="Const_2" t="kitControl:NumericConst" h="17" m="kitControl=kitControl">
+          <p n="out" t="b:StatusNumeric">
+            <p n="value" v="2.0" />
+          </p>
+          <p n="wsAnnotation" t="b:WsAnnotation" v="10,20,8" />
+        </p>
+      </p>
+      <p n="Generate1RequestLogic" t="b:Folder">
+        <p n="Timer_1min_Delay" t="kitControl:BooleanDelay" h="19" m="kitControl=kitControl">
+          <p n="in" f="sL" />
+          <p n="onDelay" f="L" t="b:RelTime" v="60000" />
+          <p n="offDelay" f="L" t="b:RelTime" v="0" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="10,10,8" />
+          <p n="Link" t="b:Link">
+            <p n="sourceOrd" v="h:d" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="in" />
+          </p>
+        </p>
+        <p n="NumericSwitch_1_Req" t="kitControl:NumericSwitch" h="1a" m="kitControl=kitControl">
+          <p n="inSwitch" f="sL" t="b:StatusBoolean">
+            <p n="value" v="false" />
+            <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
+          </p>
+          <p n="inTrue" f="sL" t="b:StatusNumeric">
+            <p n="value" v="0.0" />
+          </p>
+          <p n="inFalse" f="sL" t="b:StatusNumeric">
+            <p n="value" v="0.0" />
+          </p>
+          <p n="wsAnnotation" t="b:WsAnnotation" v="30,10,8" />
+          <p n="Link" t="b:Link">
+            <p n="sourceOrd" v="h:19" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inSwitch" />
+          </p>
+          <p n="Link1" t="b:Link">
+            <p n="sourceOrd" v="h:1b" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inTrue" />
+          </p>
+        </p>
+        <p n="Const_1" t="kitControl:NumericConst" h="1b" m="kitControl=kitControl">
+          <p n="out" t="b:StatusNumeric">
+            <p n="value" v="1.0" />
+          </p>
+          <p n="wsAnnotation" t="b:WsAnnotation" v="10,20,8" />
+        </p>
+      </p>
+      <p n="Prioritization" t="b:Folder">
+        <p n="Maximum" t="kitControl:Maximum" h="1d" m="kitControl=kitControl">
+          <p n="wsAnnotation" t="b:WsAnnotation" v="10,10,8" />
+          <p n="Link" t="b:Link">
+            <p n="sourceOrd" v="h:10" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inA" />
+          </p>
+          <p n="Link1" t="b:Link">
+            <p n="sourceOrd" v="h:16" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inB" />
+          </p>
+          <p n="Link2" t="b:Link">
+            <p n="sourceOrd" v="h:1a" />
+            <p n="relationTags" v="" />
+            <p n="relationId" v="n:dataLink" />
+            <p n="sourceSlotName" v="out" />
+            <p n="targetSlotName" v="inC" />
+          </p>
+        </p>
+      </p>
+    </p>
+  </p>
+</bajaObjectGraph>

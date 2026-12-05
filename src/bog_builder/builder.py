@@ -9,25 +9,23 @@ Pydantic models defined in :mod:`bog_builder.models`.
 
 from __future__ import annotations
 
+import re
 import xml.etree.ElementTree as ET
-from xml.dom import minidom
 import zipfile
 from collections import defaultdict, deque
-import os
-import re
-from typing import Any, Dict, List, Literal, Tuple
+from typing import Any, Literal
+from xml.dom import minidom
 
 from pydantic import ValidationError
 
 from .models import (
-    COMPONENT_SLOT_MAP,
     COMPONENT_OUTPUT_TYPE,
-    SLOT_TYPE_MAPPING,
-    CONVERSION_MAP,
-    _parse_time_to_ms,
+    COMPONENT_SLOT_MAP,
     ComponentDefinition,
-    LinkDefinition,
     ReductionBlockDefinition,
+    _parse_time_to_ms,
+    expected_slot_type,
+    resolve_link_conversion,
 )
 
 
@@ -50,15 +48,15 @@ class BogFolderBuilder:
     def __init__(self, folder_name: str, debug: bool = True):
         self.debug = debug
         self.folder_name = folder_name
-        self._components: Dict[str, Dict] = {}
-        self._links: List[Dict] = []
+        self._components: dict[str, dict] = {}
+        self._links: list[dict] = []
         self._next_handle = 1
-        self._handle_map: Dict[str, str] = {}
-        self._enum_ranges: Dict[str, Dict[str, int]] = {}
-        self._sub_folders: Dict[Tuple[str, ...], List[str]] = defaultdict(list)
-        self._component_to_folder: Dict[str, Tuple[str, ...]] = {}
-        self._current_folder_path: Tuple[str, ...] = (folder_name,)
-        self._folder_handles: Dict[Tuple[str, ...], str] = {}
+        self._handle_map: dict[str, str] = {}
+        self._enum_ranges: dict[str, dict[str, int]] = {}
+        self._sub_folders: dict[tuple[str, ...], list[str]] = defaultdict(list)
+        self._component_to_folder: dict[str, tuple[str, ...]] = {}
+        self._current_folder_path: tuple[str, ...] = (folder_name,)
+        self._folder_handles: dict[tuple[str, ...], str] = {}
         self.START_X = 10
         self.START_Y = 10
         self.X_COLUMN_WIDTH = 20  # DONT MODIFY HUMAN VERIFY VISUALLY GOOD
@@ -140,7 +138,7 @@ class BogFolderBuilder:
     # ------------------------------------------------------------------
     # ENUM point handling
     # ------------------------------------------------------------------
-    def define_enum_range(self, name: str, mapping: Dict[str, int]) -> None:
+    def define_enum_range(self, name: str, mapping: dict[str, int]) -> None:
         """
         Registers a named enum range for reuse. This avoids having to
         re-create facets strings for multiple components.
@@ -719,53 +717,40 @@ class BogFolderBuilder:
 
         # --- 2. Determine Source and Target Data Types ---
         source_data_type = COMPONENT_OUTPUT_TYPE.get(s_type)
-        target_data_type = SLOT_TYPE_MAPPING.get((t_type, target_slot))
-
-        # If target isn't in our special map, infer its type.
-        if not target_data_type:
-            # If the target slot is a known boolean trigger, explicitly set its type
-            if target_slot in ("countUp", "countDown", "clear", "preset"):
+        target_data_type = expected_slot_type(t_type, target_slot)
+        if target_data_type is None:
+            # Legacy fallback retained for uncommon kitControl slots not yet catalogued.
+            if target_slot in ("countUp", "countDown", "clear", "reset", "preset"):
                 target_data_type = "StatusBoolean"
-            # Fallback for other unknown types remains numeric
             else:
                 target_data_type = "StatusNumeric"
+            if self.debug:
+                print(
+                    f"[BOG BUILDER WARNING] Inferring slot type '{target_data_type}' for "
+                    f"{target_comp_name}.{target_slot} ({t_type}). "
+                    "Consider adding an explicit entry to bog_builder.type_maps."
+                )
 
         # --- 3. Check for Mismatch and Find Converter ---
-        # Set a default link_type if none was provided
-        final_link_type = link_type if link_type is not None else "b:Link"
-        final_converter_type = converter_type
+        try:
+            final_link_type, final_converter_type = resolve_link_conversion(
+                source_data_type,
+                target_data_type,
+                manual_converter=converter_type,
+                manual_link_type=link_type,
+            )
+        except TypeError as exc:
+            raise TypeError(
+                f"{exc} Link: '{source_comp_name}.{source_slot}' -> "
+                f"'{target_comp_name}.{target_slot}'."
+            ) from exc
 
-        # If a manual converter was provided, use it.
-        if final_converter_type:
-            final_link_type = "b:ConversionLink"
-        # Otherwise, if types are known and different, try to find an automatic converter.
-        elif (
-            source_data_type
-            and target_data_type
-            and source_data_type != target_data_type
-        ):
-            converter_key = (source_data_type, target_data_type)
-            found_converter = CONVERSION_MAP.get(converter_key)
-
-            if found_converter:
-                final_link_type = "b:ConversionLink"
-                final_converter_type = found_converter
-                if self.debug:
-                    print(
-                        f"[BOG BUILDER DEBUG] Auto-applying '{final_converter_type}' for link "
-                        f"{source_comp_name}.{source_slot} ({source_data_type}) -> "
-                        f"{target_comp_name}.{target_slot} ({target_data_type})."
-                    )
-            else:
-                # EXCEPTION HANDLING: If types mismatch and no converter is found, raise an error.
-                raise TypeError(
-                    (
-                        f"Type mismatch: Cannot link '{source_comp_name}' (output: {source_data_type}) "
-                        f"to '{target_comp_name}.{target_slot}' (expects: {target_data_type}). "
-                        f"No automatic converter found in CONVERSION_MAP.",
-                        "Check models.py for the CONVERSION_MAP and SLOT_TYPE_MAPPING.",
-                    )
-                )
+        if final_converter_type and self.debug:
+            print(
+                f"[BOG BUILDER DEBUG] Auto-applying '{final_converter_type}' for link "
+                f"{source_comp_name}.{source_slot} ({source_data_type}) -> "
+                f"{target_comp_name}.{target_slot} ({target_data_type})."
+            )
 
         # --- 4. Store the Link ---
         link_data = {
@@ -785,7 +770,7 @@ class BogFolderBuilder:
         self,
         block_type: str,
         final_output_name: str,
-        input_names: List[str],
+        input_names: list[str],
     ) -> None:
         """Constructs a reduction tree (Average/Minimum/Maximum) from multiple inputs.
 
@@ -823,7 +808,7 @@ class BogFolderBuilder:
         current_inputs = list(red_def.input_names)
         self.start_sub_folder(f"{red_def.block_type}Calc")
         while len(current_inputs) > MAX_INPUTS:
-            tier_outputs: List[str] = []
+            tier_outputs: list[str] = []
             for i in range(0, len(current_inputs), MAX_INPUTS):
                 chunk = current_inputs[i : i + MAX_INPUTS]
                 node_name = f"{red_def.block_type}_T{tier}_{i // MAX_INPUTS}"
@@ -895,7 +880,7 @@ class BogFolderBuilder:
         return root
 
     def _build_folder_contents(
-        self, parent_xml_element: ET.Element, folder_path_tuple: Tuple[str, ...]
+        self, parent_xml_element: ET.Element, folder_path_tuple: tuple[str, ...]
     ) -> None:
         """Build XML for a single folder. Top-level:
         - no subfolders  -> tiered layout (place all logic)
@@ -954,16 +939,16 @@ class BogFolderBuilder:
             )
 
     def _position_top_level_interface(
-        self, components: Dict[str, Dict], sub_folders: List[str]
-    ) -> Dict[str, Tuple[int, int]]:
+        self, components: dict[str, dict], sub_folders: list[str]
+    ) -> dict[str, tuple[int, int]]:
         """
         Special layout for the root folder with column wrapping.
         Layout: Outputs (left, wraps) | Folders (center) | Inputs (right, wraps).
         """
         self.log("Using TOP‑LEVEL interface layout.", is_layout_log=True)
-        coords: Dict[str, Tuple[int, int]] = {}
-        inputs: List[str] = []
-        outputs: List[str] = []
+        coords: dict[str, tuple[int, int]] = {}
+        inputs: list[str] = []
+        outputs: list[str] = []
         MAX_ITEMS_PER_COLUMN = 150
 
         all_links_sources = {l["source_name"] for l in self._links}
@@ -1028,14 +1013,14 @@ class BogFolderBuilder:
         return coords
 
     def _position_components_normally(
-        self, levels: List[List[str]]
-    ) -> Dict[str, Tuple[int, int]]:
+        self, levels: list[list[str]]
+    ) -> dict[str, tuple[int, int]]:
         """Calculates X,Y coordinates for components inside a logic folder."""
         self.log(
             f"Using NORMAL component layout across {len(levels)} tiers.",
             is_layout_log=True,
         )
-        comp_coords: Dict[str, Tuple[int, int]] = {}
+        comp_coords: dict[str, tuple[int, int]] = {}
         current_x = self.START_X
         for i, level in enumerate(levels):
             y_pos = self.START_Y
@@ -1050,8 +1035,8 @@ class BogFolderBuilder:
         return comp_coords
 
     def _calculate_levels(
-        self, components_in_scope: Dict[str, Dict]
-    ) -> List[List[str]]:
+        self, components_in_scope: dict[str, dict]
+    ) -> list[list[str]]:
         """
         Perform a rudimentary topological sort to group components into tiers.
 
@@ -1062,8 +1047,8 @@ class BogFolderBuilder:
         from all being placed at the same coordinates (0,0) and at least
         separates them vertically.
         """
-        in_degree: Dict[str, int] = {name: 0 for name in components_in_scope}
-        adj: Dict[str, List[str]] = defaultdict(list)
+        in_degree: dict[str, int] = {name: 0 for name in components_in_scope}
+        adj: dict[str, list[str]] = defaultdict(list)
         # Build adjacency and in‑degree counts for links internal to this scope
         for link in self._links:
             source, target = link["source_name"], link["target_name"]
@@ -1072,11 +1057,11 @@ class BogFolderBuilder:
                 in_degree[target] += 1
         # Initialise queue with nodes that have no inbound edges
         queue: deque[str] = deque([name for name, deg in in_degree.items() if deg == 0])
-        levels: List[List[str]] = []
+        levels: list[list[str]] = []
         visited: set[str] = set()
         while queue:
             level_size = len(queue)
-            current_level: List[str] = []
+            current_level: list[str] = []
             for _ in range(level_size):
                 u = queue.popleft()
                 if u in visited:
@@ -1189,8 +1174,8 @@ class BogFolderBuilder:
     def _add_component_xml_tags(
         self,
         folder_element: ET.Element,
-        components: Dict[str, Dict],
-        coords: Dict[str, Tuple[int, int]],
+        components: dict[str, dict],
+        coords: dict[str, tuple[int, int]],
     ) -> None:
 
         def _write_facets_if_enum(element, enum_range):
@@ -1790,7 +1775,7 @@ class BogFolderBuilder:
         self,
         element: ET.Element,
         name: str,
-        data: Dict,
+        data: dict,
         value_type: Literal["Numeric", "Enum", "Boolean"],
         default_value: Any,
     ) -> None:
@@ -2001,7 +1986,7 @@ class BogFolderBuilder:
         self.log(f"  + Added out with value: {final_out_val_str}")
         self.log(f"Finished building sch:{value_type}Schedule '{name}'.")
 
-    def _add_link_xml_tags(self, folder_element: ET.Element, links: List[Dict]) -> None:
+    def _add_link_xml_tags(self, folder_element: ET.Element, links: list[dict]) -> None:
         """Adds nested link tags for all links targeting components in this folder.
 
         Niagara Workbench expects links to be represented as child ``<p>`` elements
@@ -2025,7 +2010,7 @@ class BogFolderBuilder:
         """
         from collections import defaultdict
 
-        link_counters: Dict[str, int] = defaultdict(int)
+        link_counters: dict[str, int] = defaultdict(int)
         for link in links:
             target_name = link["target_name"]
             target_handle = self._handle_map.get(target_name)

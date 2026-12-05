@@ -87,7 +87,7 @@ def build_pid_loop(output_directory: str) -> str:
     )
 
     # Connect the LoopPoint output to the output writable
-    builder.add_link("LoopPoint", "out", "Output", "in10")
+    builder.add_link("LoopPoint", "out", "Output", "in16")
 
     # Write the .bog file
     os.makedirs(output_directory, exist_ok=True)

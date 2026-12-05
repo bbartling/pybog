@@ -17,7 +17,6 @@ refactorings do not inadvertently diverge from the reference scripts.
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 from bog_builder import BogFolderBuilder

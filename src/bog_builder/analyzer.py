@@ -29,16 +29,16 @@ Notes
 """
 
 from __future__ import annotations
+
 import argparse
 import json
 import sys
-import zipfile
-from dataclasses import dataclass, asdict
-from pathlib import Path
-from typing import Dict, List, Optional, Tuple, Iterable
 import xml.etree.ElementTree as ET
-from collections import defaultdict, Counter
-
+import zipfile
+from collections import Counter
+from collections.abc import Iterable
+from dataclasses import asdict, dataclass
+from pathlib import Path
 
 # ----------------------------- Data structures ------------------------------
 
@@ -52,31 +52,31 @@ class NodeKey:
 @dataclass
 class Node:
     key: NodeKey
-    handle: Optional[str]
-    attrs: Dict[str, str]
+    handle: str | None
+    attrs: dict[str, str]
     # links recorded as tuples of (src, dst) using canonical "path.pin" form if resolvable
-    outgoing_links: List[Tuple[str, str]]
-    incoming_links: List[Tuple[str, str]]
+    outgoing_links: list[tuple[str, str]]
+    incoming_links: list[tuple[str, str]]
 
 
 @dataclass
 class CompareOptions:
     ignore_handles: bool = False
     ignore_ws_annotations: bool = False
-    ignore_attr_keys: Tuple[str, ...] = (
+    ignore_attr_keys: tuple[str, ...] = (
         "h",
     )  # always ignores "h" when ignore_handles=True
 
 
 @dataclass
 class CompareReport:
-    added: List[NodeKey]
-    removed: List[NodeKey]
-    modified: List[Dict[str, object]]
+    added: list[NodeKey]
+    removed: list[NodeKey]
+    modified: list[dict[str, object]]
     # structural/quality checks:
-    problems_left: Dict[str, object]
-    problems_right: Dict[str, object]
-    summary: Dict[str, object]
+    problems_left: dict[str, object]
+    problems_right: dict[str, object]
+    summary: dict[str, object]
 
 
 # ----------------------------- Parsing helpers -----------------------------
@@ -111,7 +111,7 @@ def _read_xml_from_bog_or_xml(path: Path) -> ET.Element:
 
 def _walk_graph(
     p_elem: ET.Element, current_path: str = "/"
-) -> Iterable[Tuple[str, ET.Element]]:
+) -> Iterable[tuple[str, ET.Element]]:
     """Yield (path, element) for every <p> component."""
     name = p_elem.attrib.get("n", "")
     path = current_path
@@ -123,13 +123,13 @@ def _walk_graph(
             yield from _walk_graph(c, path)
 
 
-def _collect_links(root: ET.Element) -> List[ET.Element]:
+def _collect_links(root: ET.Element) -> list[ET.Element]:
     # Links can appear as <l ...> under the root or elsewhere
     # We'll gather all <l> elements in doc
     return list(root.iterfind(".//l"))
 
 
-def _handle_map_by_handle(nodes: Dict[NodeKey, Node]) -> Dict[str, NodeKey]:
+def _handle_map_by_handle(nodes: dict[NodeKey, Node]) -> dict[str, NodeKey]:
     m = {}
     for nk, node in nodes.items():
         if node.handle:
@@ -137,7 +137,7 @@ def _handle_map_by_handle(nodes: Dict[NodeKey, Node]) -> Dict[str, NodeKey]:
     return m
 
 
-def _pin_to_canonical(handle_pin: str, handle_map: Dict[str, NodeKey]) -> Optional[str]:
+def _pin_to_canonical(handle_pin: str, handle_map: dict[str, NodeKey]) -> str | None:
     # formats are like "3.out" meaning handle 3, pin "out"
     if "." not in handle_pin:
         return None
@@ -151,10 +151,10 @@ def _pin_to_canonical(handle_pin: str, handle_map: Dict[str, NodeKey]) -> Option
 # ----------------------------- Build Node index ----------------------------
 
 
-def build_index(path: Path, ignore_ws_annotations: bool) -> Dict[NodeKey, Node]:
+def build_index(path: Path, ignore_ws_annotations: bool) -> dict[NodeKey, Node]:
     root = _read_xml_from_bog_or_xml(path)
     # find all top-level <p> under bajaObjectGraph
-    nodes: Dict[NodeKey, Node] = {}
+    nodes: dict[NodeKey, Node] = {}
     for p in _iter_root_p_elems(root):
         for apath, elem in _walk_graph(p, "/"):
             if ignore_ws_annotations and _is_ws_annotation(elem):
@@ -195,7 +195,7 @@ def build_index(path: Path, ignore_ws_annotations: bool) -> Dict[NodeKey, Node]:
 # ----------------------------- Quality checks ------------------------------
 
 
-def diagnose(nodes: Dict[NodeKey, Node]) -> Dict[str, object]:
+def diagnose(nodes: dict[NodeKey, Node]) -> dict[str, object]:
     # handle presence / uniqueness
     missing_handles = [asdict(n.key) for n in nodes.values() if not n.handle]
     dup_counter = Counter([n.handle for n in nodes.values() if n.handle])
@@ -232,7 +232,7 @@ def diagnose(nodes: Dict[NodeKey, Node]) -> Dict[str, object]:
 # ----------------------------- Comparison ----------------------------------
 
 
-def _norm_attrs(attrs: Dict[str, str], opts: CompareOptions) -> Dict[str, str]:
+def _norm_attrs(attrs: dict[str, str], opts: CompareOptions) -> dict[str, str]:
     if not opts.ignore_handles:
         return dict(attrs)
     return {k: v for k, v in attrs.items() if k not in opts.ignore_attr_keys}
@@ -250,7 +250,7 @@ def compare(left_path: Path, right_path: Path, opts: CompareOptions) -> CompareR
     added = sorted(list(right_keys - left_keys), key=lambda k: (k.path, k.type))
     removed = sorted(list(left_keys - right_keys), key=lambda k: (k.path, k.type))
 
-    modified: List[Dict[str, object]] = []
+    modified: list[dict[str, object]] = []
     for k in sorted(list(left_keys & right_keys), key=lambda k: (k.path, k.type)):
         ln = left_idx[k]
         rn = right_idx[k]
@@ -486,7 +486,7 @@ def _cmd_compare(args: argparse.Namespace) -> int:
     return 0
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         prog="bog_builder.analyzer",
         description="Analyze or compare Niagara .bog/.dist or raw XML.",

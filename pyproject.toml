@@ -35,10 +35,32 @@ dependencies = [
 # Dependencies for development, testing, and analysis
 dev = [
     "pytest",
+    "ruff",
     "black",
     "matplotlib",
-    "pydantic"
+    "pydantic>=2.12",
 ]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E741"]
+"src/bog_builder/analyzer.py" = ["E741", "F841"]
+"src/bog_builder/builder.py" = ["E741"]
+"src/bog_builder/models.py" = ["UP035"]
 
 [project.urls]
 Homepage = "https://github.com/bbartling/pybog"
