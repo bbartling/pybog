@@ -60,6 +60,7 @@ ignore = ["B008", "E501"]
 "tests/**" = ["E741"]
 "src/bog_builder/analyzer.py" = ["E741", "F841"]
 "src/bog_builder/builder.py" = ["E741"]
+"src/bog_builder/models.py" = ["UP035"]
 
 [project.urls]
 Homepage = "https://github.com/bbartling/pybog"
