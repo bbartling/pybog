@@ -1,0 +1,26 @@
+{
+  "name": "G36_SAT_OAT_Reset",
+  "description": "Supply air temperature setpoint from outdoor air via CDL Line (kitControl Reset). Trim-and-respond engine omitted (unsupported CDL.Reals.G36.TrimAndRespond).",
+  "inputs": [
+    {"name": "OAT_F", "type": "real", "default": 50.0},
+    {"name": "SAT_max_at_low_OAT", "type": "real", "default": 60.0},
+    {"name": "SAT_min_at_high_OAT", "type": "real", "default": 55.0}
+  ],
+  "outputs": [{"name": "SAT_setpoint_F", "type": "real"}],
+  "blocks": [
+    {
+      "id": "sat_reset",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+      "parameters": {
+        "x1": 20.0,
+        "x2": 75.0,
+        "f1": 60.0,
+        "f2": 55.0
+      }
+    }
+  ],
+  "connections": [
+    {"from": "OAT_F", "to": "sat_reset.u"},
+    {"from": "sat_reset", "to": "SAT_setpoint_F"}
+  ]
+}

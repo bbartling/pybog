@@ -1,0 +1,25 @@
+{
+  "name": "VAV_Min_Flow_Enable",
+  "description": "Simplified VAV minimum-flow enable: zone calls for cooling AND damper above minimum.",
+  "inputs": [
+    {"name": "Cooling_Request", "type": "boolean", "default": false},
+    {"name": "Damper_Pos", "type": "real", "default": 0.0}
+  ],
+  "outputs": [{"name": "Min_Flow_Enable", "type": "boolean"}],
+  "blocks": [
+    {
+      "id": "min_pos",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {"k": 0.3}
+    },
+    {"id": "above_min", "class": "Buildings.Controls.OBC.CDL.Reals.GreaterEqual"},
+    {"id": "gate", "class": "Buildings.Controls.OBC.CDL.Logical.And"}
+  ],
+  "connections": [
+    {"from": "Damper_Pos", "to": "above_min.u1"},
+    {"from": "min_pos", "to": "above_min.u2"},
+    {"from": "Cooling_Request", "to": "gate.u1"},
+    {"from": "above_min", "to": "gate.u2"},
+    {"from": "gate", "to": "Min_Flow_Enable"}
+  ]
+}

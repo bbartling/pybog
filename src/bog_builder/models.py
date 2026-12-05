@@ -22,6 +22,7 @@ from .type_maps import (
     SLOT_TYPE_MAPPING,
     expected_slot_type,
     resolve_link_conversion,
+    validate_link_slot,
 )
 
 # Re-exported for backward compatibility (historically defined in this module).
@@ -36,6 +37,7 @@ __all__ = [
     "_parse_time_to_ms",
     "expected_slot_type",
     "resolve_link_conversion",
+    "validate_link_slot",
 ]
 
 # ==========================================================================

@@ -328,7 +328,7 @@
             <p n="relationTags" v="" />
             <p n="relationId" v="n:dataLink" />
             <p n="sourceSlotName" v="out" />
-            <p n="targetSlotName" v="reset" />
+            <p n="targetSlotName" v="clear" />
           </p>
         </p>
         <p n="Temp_Normal" t="kitControl:Not" h="20" m="kitControl=kitControl">
@@ -757,7 +757,7 @@
             <p n="relationTags" v="" />
             <p n="relationId" v="n:dataLink" />
             <p n="sourceSlotName" v="out" />
-            <p n="targetSlotName" v="reset" />
+            <p n="targetSlotName" v="clear" />
           </p>
         </p>
         <p n="Const_8_Total_Chillers" t="kitControl:NumericConst" h="37" m="kitControl=kitControl">

@@ -80,7 +80,7 @@ def main():
     print(
         "Adding the dynamic link from the calculation to the MultiVibrator's Period..."
     )
-    builder.add_link("Update_ms_Calc", "out", "TestMultiVibrator", "Period")
+    builder.add_link("Update_ms_Calc", "out", "TestMultiVibrator", "period")
 
     # 4. Wire the final output for visualization.
     builder.add_link("TestMultiVibrator", "out", "PulseOutput", "in16")

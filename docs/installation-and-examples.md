@@ -1,27 +1,33 @@
 # Installation and running examples
 
-## PyPI
+## Install from source
+
+PyBog is installed from this repository, not from a package index.
 
 ```bash
-pip install pybog
-pip install pybog --upgrade   # frequent updates during active development
-```
-
-Package page: [https://pypi.org/project/pybog/](https://pypi.org/project/pybog/)
-
-## Editable install for contributors
-
-Development targets **Python 3.14** (see CI). **Python 3.10–3.13** remain in the compatibility matrix; PyPI declares `requires-python >= 3.8`.
-
-```bash
-python3.14 -m venv .venv
+git clone https://github.com/bbartling/pybog.git
+cd pybog
+python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-pytest
-ruff check .
 ```
 
-To remove an editable install: `pip uninstall bog_builder`
+CI runs on **Python 3.10–3.14** (3.14 is primary). The package declares `requires-python >= 3.10` in `pyproject.toml`.
+
+With [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv pip install -e ".[dev]"
+```
+
+Run tests and lint (same as CI):
+
+```bash
+pytest -q
+ruff check src tests run_all_examples.py run_all_playgrounds.py
+```
+
+To remove an editable install: `pip uninstall pybog` (the importable package is `bog_builder`).
 
 ## Output directory for generated `.bog` files
 
@@ -44,6 +50,12 @@ On WSL, use `/mnt/c/...` paths to reach a Windows Workbench tree. Open the gener
 
 ```bash
 python run_all_examples.py
+```
+
+CDL-generated examples:
+
+```bash
+python examples/cdl_bogs/build_cdl_bogs.py
 ```
 
 See the [examples/](../examples/) directory for HVAC, scheduling, PID, and playground scripts.

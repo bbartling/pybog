@@ -86,6 +86,7 @@ SLOT_TYPE_MAPPING = {
     ("kitControl:Counter", "countUp"): "StatusBoolean",
     ("kitControl:Counter", "countDown"): "StatusBoolean",
     ("kitControl:Counter", "clear"): "StatusBoolean",
+    ("kitControl:Counter", "preset"): "StatusBoolean",
     ("kitControl:LeadLagCycles", "in"): "StatusBoolean",
     ("kitControl:LeadLagCycles", "feedback"): "StatusBoolean",
     ("control:BooleanWritable", "in10"): "StatusBoolean",
@@ -179,17 +180,25 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
             "countUp",
             "countDown",
             "countIncrement",
-            "clear",
-            "reset",
             "presetValue",
         ],
+        "actions": ["clear", "preset"],
         "outputs": ["out"],
     },
     "kitControl:MultiVibrator": {"inputs": ["period", "enabled"], "outputs": ["out"]},
     "kitControl:SineWave": {"inputs": [], "outputs": ["out"]},
-    "control:NumericWritable": {"outputs": ["out"]},
-    "control:BooleanWritable": {"outputs": ["out"]},
-    "control:EnumWritable": {"outputs": ["out"]},
+    "control:NumericWritable": {
+        "inputs": ["in10", "in16"],
+        "outputs": ["out"],
+    },
+    "control:BooleanWritable": {
+        "inputs": ["in10", "in16"],
+        "outputs": ["out"],
+    },
+    "control:EnumWritable": {
+        "inputs": ["in10", "in16"],
+        "outputs": ["out"],
+    },
     "kitControl:NumericConst": {"inputs": [], "outputs": ["out"]},
     "kitControl:BooleanConst": {"inputs": [], "outputs": ["out"]},
     "kitControl:EnumConst": {"inputs": [], "outputs": ["out"]},
@@ -319,10 +328,11 @@ _BOOLEAN_COUNTER_TRIGGER_SLOTS = frozenset({
     "countUp",
     "countDown",
     "clear",
-    "reset",
     "preset",
     "presetValue",
 })
+
+_WRITABLE_INPUT_SLOTS = frozenset({"in10", "in16"})
 
 _WRITABLE_INPUT_SLOT_TYPES = {
     ("control:NumericWritable", "in16"): "StatusNumeric",
@@ -331,6 +341,65 @@ _WRITABLE_INPUT_SLOT_TYPES = {
     ("control:BooleanWritable", "in10"): "StatusBoolean",
     ("control:EnumWritable", "in16"): "StatusEnum",
 }
+
+
+def link_target_slots(component_type: str) -> frozenset[str]:
+    """Slot names that may be the target of a data link for *component_type*."""
+    info = COMPONENT_SLOT_MAP.get(component_type)
+    if info is None:
+        return frozenset()
+    allowed: set[str] = set(info.get("inputs", []))
+    allowed.update(info.get("actions", []))
+    return frozenset(allowed)
+
+
+def link_source_slots(component_type: str) -> frozenset[str]:
+    """Slot names that may be the source of a data link for *component_type*."""
+    info = COMPONENT_SLOT_MAP.get(component_type)
+    if info is None:
+        return frozenset({"out"}) if component_type in COMPONENT_OUTPUT_TYPE else frozenset()
+    outputs = info.get("outputs", [])
+    return frozenset(outputs) if outputs else frozenset()
+
+
+def validate_link_slot(
+    component_type: str,
+    slot_name: str,
+    *,
+    as_source: bool,
+    component_name: str = "",
+) -> None:
+    """Raise :class:`ValueError` when *slot_name* is not valid for *component_type*."""
+    label = f"{component_name}." if component_name else ""
+    if component_type not in COMPONENT_SLOT_MAP:
+        return
+
+    allowed = link_source_slots(component_type) if as_source else link_target_slots(component_type)
+    if slot_name in allowed:
+        return
+
+    role = "source" if as_source else "target"
+    hint = _slot_name_hint(component_type, slot_name, allowed)
+    raise ValueError(
+        f"Invalid link {role} slot {label}{slot_name!r} on {component_type}. "
+        f"Known slots: {', '.join(sorted(allowed))}.{hint}"
+    )
+
+
+def _slot_name_hint(component_type: str, slot_name: str, allowed: frozenset[str]) -> str:
+    """Suggest case-correct slot names when the name differs only by case."""
+    lower_map = {s.lower(): s for s in allowed}
+    canonical = lower_map.get(slot_name.lower())
+    if canonical is not None and canonical != slot_name:
+        return f" Did you mean {canonical!r}?"
+    wrong: list[str] = []
+    if component_type == "kitControl:Counter" and slot_name == "reset":
+        wrong.append("use action slot 'clear' (Niagara 4.15 Counter has clear and preset, not reset)")
+    if component_type == "kitControl:MultiVibrator" and slot_name == "Period":
+        wrong.append("use property slot 'period' (slot names are case-sensitive)")
+    if wrong:
+        return " " + "; ".join(wrong) + "."
+    return ""
 
 
 def expected_slot_type(component_type: str, slot_name: str) -> str | None:
@@ -352,6 +421,11 @@ def expected_slot_type(component_type: str, slot_name: str) -> str | None:
 
     if slot_name in slot_info.get("outputs", []):
         return COMPONENT_OUTPUT_TYPE.get(component_type)
+
+    if slot_name in slot_info.get("actions", []):
+        if slot_name in _BOOLEAN_COUNTER_TRIGGER_SLOTS:
+            return "StatusBoolean"
+        return None
 
     if slot_name not in slot_info.get("inputs", []):
         return None

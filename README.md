@@ -1,43 +1,30 @@
 # pybog
 
-**pybog** is a Python toolkit for building Niagara `kitControl` wire sheets as a typed, validated component graph and writing them to `.bog` files. The longer-term direction is a compiler pipeline from CDL (ASHRAE Standard 231) representations into Niagara wire-sheet logic, with validation and parity testing along the way.
+PyBog is a Python library for building Niagara `kitControl` wire sheets as a typed component graph and writing them to `.bog` files. It validates links against a slot ontology, can import ASHRAE Standard 231 (CDL) JSON into `kitControl` blocks, and is intended to grow into a full CDL-to-Niagara compiler with offline parity checks.
 
 ![pybog wire-sheet example](https://raw.githubusercontent.com/bbartling/pybog/develop/pybog_image.png)
 
-## Status
-
-pybog builds typed, validated Niagara `kitControl` wire sheets and writes them to `.bog` files. Links are checked against a slot ontology, with automatic converters where types differ; an analyzer and comparator parse `.bog` / `.dist` archives, and the example library is golden-tested. Generated files have been checked so far by importing them into Niagara Workbench by hand; an early CDL (ASHRAE 231) front end maps elementary blocks to `kitControl` (16 exact, 9 approximate, 1 unsupported) and includes an offline simulator with initial parity on Add, Greater, and And (9 / 9 signals). See [docs/CDL_COVERAGE.md](docs/CDL_COVERAGE.md).
-
-## Roadmap
-
-| Item | Status |
-| --- | --- |
-| **ASHRAE 231 (CDL) to Niagara wire-sheet compiler** — CDL-JSON import of full sequences, PID/timer semantics, Guideline 36 including Trim and Respond | Planned |
-| **Headless Niagara validation** — check a generated `.bog` from the command line; [docs/headless-validation.md](docs/headless-validation.md) | Planned |
-| CDL block mapping and offline simulator | In progress |
-| Simulator parity against LBNL reference traces, cross-checked with other CDL engines | Planned |
-| Test on the latest Niagara 4, then Niagara 5 | Planned |
-
-Full list: [docs/ROADMAP.md](docs/ROADMAP.md).
-
 ## Install
 
-```bash
-pip install pybog
-```
-
-For development (matches CI; also tested on Python 3.10–3.13):
+Clone the repository and install in editable mode. Python **3.10–3.14** is tested in CI (3.14 is the primary dev version).
 
 ```bash
-python3.14 -m venv .venv
-source .venv/bin/activate
+git clone https://github.com/bbartling/pybog.git
+cd pybog
+python3 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 pytest
 ```
 
-PyPI: [https://pypi.org/project/pybog/](https://pypi.org/project/pybog/)
+With [uv](https://docs.astral.sh/uv/):
 
-## Quick start
+```bash
+uv pip install -e ".[dev]"
+# or, if you add a uv.lock: uv sync
+```
+
+## Example
 
 ```python
 from bog_builder.builder import BogFolderBuilder
@@ -53,31 +40,32 @@ builder.add_link("Subtract", "out", "Difference", "in16")
 builder.save("SubtractionLogic.bog")
 ```
 
-Import the `.bog` in Niagara Workbench, or run an [example script](examples/) with `-o /path/to/station` or `PYBOG_OUTPUT_DIR` set. See [docs/installation-and-examples.md](docs/installation-and-examples.md).
+Import the `.bog` in Niagara Workbench. Example scripts accept `-o /path/to/output` or `PYBOG_OUTPUT_DIR`; see [docs/installation-and-examples.md](docs/installation-and-examples.md).
 
-## Features
+## Status and roadmap
 
-- **Typed slot validation** — links are checked against a slot ontology; mismatched types get automatic Niagara converter blocks where supported.
-- **Analyzer & comparator** — parse `.bog`/`.dist` archives to JSON, chart `kitControl` usage, and diff two graphs.
-- **Golden-tested examples** — regression tests keep example wire sheets stable across changes.
+| Item | Status |
+| --- | --- |
+| Typed `kitControl` graph, slot validation, converters | Done |
+| CDL-JSON import (21 exact / 15 approximate / 2 unsupported mappings) | In progress — [CDL_COVERAGE.md](docs/CDL_COVERAGE.md), [examples/cdl_bogs/](examples/cdl_bogs/README.md) |
+| Offline CDL parity simulator (Add, Greater, And traces) | In progress |
+| Full CDL sequences, G36 trim/respond, PID semantics | Planned |
+| Headless Niagara `.bog` validation — [headless-validation.md](docs/headless-validation.md) | Planned |
+| Niagara 4.x / 5.x field testing | Planned |
 
-More depth: [architecture](docs/architecture.md) · [API reference](docs/api-reference.md) · [analyzer](docs/analyzer.md)
+Details: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Documentation
 
 | Topic | Guide |
 | --- | --- |
-| Install, env vars, running examples | [installation-and-examples.md](docs/installation-and-examples.md) |
-| Builder tutorial & raw XML | [builder-tutorial.md](docs/builder-tutorial.md) |
-| Typed graph & converters | [architecture.md](docs/architecture.md) |
-| `BogFolderBuilder` API | [api-reference.md](docs/api-reference.md) |
-| Graph traversal | [graph-traversal.md](docs/graph-traversal.md) |
+| Install and examples | [installation-and-examples.md](docs/installation-and-examples.md) |
+| Builder tutorial | [builder-tutorial.md](docs/builder-tutorial.md) |
+| Architecture and types | [architecture.md](docs/architecture.md) |
+| API reference | [api-reference.md](docs/api-reference.md) |
 | Analyzer / comparator | [analyzer.md](docs/analyzer.md) |
-| `kitControl` coverage checklist | [kitcontrol-components.md](docs/kitcontrol-components.md) |
-| Headless Niagara validation | [headless-validation.md](docs/headless-validation.md) |
-| LLM context bundles | [llm-context.md](docs/llm-context.md) |
-| Conversational agent workflow | [ai-agent-workflow.md](docs/ai-agent-workflow.md) |
-| Community | [community.md](docs/community.md) |
+| `kitControl` checklist | [kitcontrol-components.md](docs/kitcontrol-components.md) |
+| CDL mapping | [CDL_COVERAGE.md](docs/CDL_COVERAGE.md) |
 
 ## License
 
