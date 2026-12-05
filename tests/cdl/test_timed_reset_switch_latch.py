@@ -70,3 +70,27 @@ def test_numeric_latch_captures_on_rising_edge() -> None:
     graph.advance(1.0)
     fifth = graph.evaluate({"x": 1.0, "clk": True})
     assert float(fifth["mem"]["out"]) == 1.0
+
+
+def test_numeric_latch_feedback_increments_once_per_edge() -> None:
+    builder = BogFolderBuilder("latch_fb", debug=False)
+    builder.add_boolean_writable("clk", default_value=False)
+    builder.add_numeric_const("one", value=1.0)
+    builder.add_numeric_latch("mem")
+    builder.add_add("inc")
+    builder.add_link("mem", "out", "inc", "inA")
+    builder.add_link("one", "out", "inc", "inB")
+    builder.add_link("inc", "out", "mem", "in")
+    builder.add_link("clk", "out", "mem", "clock")
+    graph = timed_graph_from_builder(builder)
+    graph.reset(0.0)
+    assert float(graph.evaluate({"clk": False})["mem"]["out"]) == 0.0
+    graph.advance(1.0)
+    assert float(graph.evaluate({"clk": True})["mem"]["out"]) == 1.0
+    graph.advance(1.0)
+    assert float(graph.evaluate({"clk": True})["mem"]["out"]) == 1.0
+    graph.advance(1.0)
+    assert float(graph.evaluate({"clk": False})["mem"]["out"]) == 1.0
+    graph.advance(1.0)
+    assert float(graph.evaluate({"clk": True})["mem"]["out"]) == 2.0
+

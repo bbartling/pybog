@@ -66,6 +66,8 @@ class TimedSimulationGraph:
                 if tgt_slot == "in16":
                     values[_slot(tgt, "out")] = values[src_key]
 
+        self._capture_numeric_latches(values, numeric_next, deferred)
+
         for comp, y in hysteresis_next.items():
             self.state[comp] = y
         for comp, y in numeric_next.items():
@@ -299,6 +301,28 @@ class TimedSimulationGraph:
                 return raw
             return float(raw)
         if kit_type == "kitControl:NumericLatch":
+            # Hold the previous sample during settling. Rising-edge capture
+            # happens once after the relaxer finishes (see evaluate).
+            held = self.state.get(comp)
+            if held is None:
+                return float(props.get("out", props.get("defaultValue", 0.0)))
+            return float(held)
+        if _slot(comp, "out") in values:
+            return values[_slot(comp, "out")]
+        raise NotImplementedError(f"Timed simulation does not implement {kit_type!r} ({comp})")
+
+
+    def _capture_numeric_latches(
+        self,
+        values: dict[SlotKey, float | bool],
+        numeric_next: dict[str, float],
+        deferred: dict[str, Any],
+    ) -> None:
+        """Sample each NumericLatch input once after combinational settling."""
+        for comp, kit_type in self.block_types.items():
+            if kit_type != "kitControl:NumericLatch":
+                continue
+            props = self.block_properties.get(comp, {})
             clock = bool(values.get(_slot(comp, "clock"), False))
             prev_clock = bool(self.state.get(f"{comp}__clk", False))
             held = self.state.get(comp)
@@ -307,13 +331,10 @@ class TimedSimulationGraph:
             else:
                 y = float(held)
             if clock and not prev_clock:
-                y = float(values.get(_slot(comp, "in"), 0.0))
+                y = float(values.get(_slot(comp, "in"), y))
+            values[_slot(comp, "out")] = y
             numeric_next[comp] = y
             deferred[f"{comp}__clk"] = clock
-            return y
-        if _slot(comp, "out") in values:
-            return values[_slot(comp, "out")]
-        raise NotImplementedError(f"Timed simulation does not implement {kit_type!r} ({comp})")
 
 
 def timed_graph_from_builder(builder) -> TimedSimulationGraph:

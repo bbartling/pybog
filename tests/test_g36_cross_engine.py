@@ -25,6 +25,8 @@ def test_values_agree_documented_tolerance() -> None:
     assert abs(err - 0.002) < 1e-15
     assert values_agree(True, True, 0.001)[0]
     assert not values_agree(True, False, 0.001)[0]
+    assert not values_agree(True, 2, 0.001)[0]
+    assert not values_agree(1.0, False, 0.001)[0]
 
 
 def test_normalize_aliases_and_greater_equal() -> None:
@@ -109,3 +111,31 @@ def test_pybog_line_matches_official_interpolation() -> None:
     assert len(values) == len(expected)
     for actual, want in zip(values, expected, strict=True):
         assert abs(actual - want) <= 1e-12
+
+
+def test_normalize_avoids_source_id_collisions() -> None:
+    doc = {
+        "blocks": [
+            {
+                "id": "ln",
+                "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+                "parameters": {"x1": 0.0, "x2": 1.0, "f1": 0.0, "f2": 1.0},
+            },
+            {
+                "id": "ln__x1",
+                "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+                "parameters": {"k": 99.0},
+            },
+        ],
+        "connections": [{"from": "ln__x1", "to": "ln.u"}],
+        "inputs": [],
+        "outputs": [],
+    }
+    norm = normalize_cdl_document(doc)
+    ids = [b["id"] for b in norm["blocks"]]
+    assert len(ids) == len(set(ids))
+    by_id = {b["id"]: b for b in norm["blocks"]}
+    assert by_id["ln__x1"]["parameters"]["k"] == 99.0
+    promoted = [b for b in norm["blocks"] if b["id"] != "ln" and b["id"] != "ln__x1"]
+    assert any(b["parameters"]["k"] == 0.0 for b in promoted)
+

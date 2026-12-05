@@ -30,7 +30,9 @@ def values_agree(left: Any, right: Any, tol: float) -> tuple[bool, float]:
     if left is None or right is None:
         return False, 1.0
     if isinstance(left, bool) or isinstance(right, bool):
-        ok = bool(left) is bool(right)
+        if not isinstance(left, bool) or not isinstance(right, bool):
+            return False, 1.0
+        ok = left is right
         return ok, 0.0 if ok else 1.0
     fa = float(left)
     fb = float(right)
@@ -393,6 +395,23 @@ def compare_engine_traces(
             }
     return results
 
+
+def _manifest_default_tol() -> float:
+    """Read cases.json defaults.lbnl_tol, falling back to DEFAULT_TOL."""
+    path = VALIDATION_ROOT / "cases.json"
+    if not path.is_file():
+        return DEFAULT_TOL
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return DEFAULT_TOL
+    defaults = doc.get("defaults") or {}
+    try:
+        return float(defaults.get("lbnl_tol", DEFAULT_TOL))
+    except (TypeError, ValueError):
+        return DEFAULT_TOL
+
+
 def run_cdl_import_pairwise(
     case: dict[str, Any],
     *,
@@ -405,9 +424,22 @@ def run_cdl_import_pairwise(
     Engines that cannot officially run a block are `unsupported` (never `skip`).
     `skip` is reserved for a missing local toolchain.
     """
-    document = load_document(case)
-    fixture = load_fixture(case, document)
-    tol = float(case.get("tol", case.get("lbnl_tol", DEFAULT_TOL)))
+    try:
+        document = load_document(case)
+        fixture = load_fixture(case, document)
+    except Exception as exc:  # noqa: BLE001 — keep the harness running
+        detail = str(exc)[:400]
+        return {
+            name: {
+                "status": "error",
+                "max_error": None,
+                "matched": None,
+                "points": None,
+                "detail": detail,
+            }
+            for name in ("pybog", "open_control_engine", "obc_nf_compiler")
+        }
+    tol = float(case.get("tol", case.get("lbnl_tol", _manifest_default_tol())))
     outputs = list(fixture["outputs"])
     results: dict[str, dict[str, Any]] = {}
     traces: dict[str, list[SampleTrace]] = {}

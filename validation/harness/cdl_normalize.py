@@ -29,6 +29,20 @@ LOGICAL_NOT = "Buildings.Controls.OBC.CDL.Logical.Not"
 LINE_PORTS = ("x1", "x2", "f1", "f2")
 
 
+def _fresh_id(base: str, used: set[str]) -> str:
+    """Return base, or a suffixed id, that is not already in used."""
+    if base not in used:
+        used.add(base)
+        return base
+    index = 2
+    while f"{base}__{index}" in used:
+        index += 1
+    ident = f"{base}__{index}"
+    used.add(ident)
+    return ident
+
+
+
 def unsupported_engine_reason(document: dict[str, Any]) -> str | None:
     """Return a reason if OCE/obc cannot officially run this document, else None."""
     for block in document.get("blocks") or []:
@@ -64,6 +78,7 @@ def normalize_cdl_document(document: dict[str, Any]) -> dict[str, Any]:
     blocks_out: list[dict[str, Any]] = []
     conns = [dict(c) for c in (doc.get("connections") or [])]
     rewrites: dict[str, str] = {}
+    used_ids = {str(block["id"]) for block in (doc.get("blocks") or [])}
 
     for block in doc.get("blocks") or []:
         block = dict(block)
@@ -75,7 +90,7 @@ def normalize_cdl_document(document: dict[str, Any]) -> dict[str, Any]:
             for pname in LINE_PORTS:
                 if pname not in params:
                     continue
-                const_id = f"{block['id']}__{pname}"
+                const_id = _fresh_id(f"{block['id']}__{pname}", used_ids)
                 blocks_out.append(
                     {
                         "id": const_id,
@@ -89,8 +104,8 @@ def normalize_cdl_document(document: dict[str, Any]) -> dict[str, Any]:
             continue
 
         if cls == GREATER_EQUAL:
-            lt_id = f"{block['id']}__lt"
-            not_id = f"{block['id']}__not"
+            lt_id = _fresh_id(f"{block['id']}__lt", used_ids)
+            not_id = _fresh_id(f"{block['id']}__not", used_ids)
             blocks_out.append({"id": lt_id, "class": LESS})
             blocks_out.append({"id": not_id, "class": LOGICAL_NOT})
             rewrites[block["id"]] = not_id

@@ -33,8 +33,13 @@ def main() -> int:
             and case["id"] not in _PYBOG_KNOWN_FAIL_IDS
         ):
             blocking = True
-        if kind == "cdl_import" and pybog and pybog.status != "pass":
-            blocking = True
+        if kind == "cdl_import":
+            if pybog and pybog.status != "pass":
+                blocking = True
+            for key in ("open_control_engine", "obc_nf_compiler"):
+                impl = results.get(key)
+                if impl and impl.status in {"fail", "error"}:
+                    blocking = True
         if kind == "step_trace":
             oce = results.get("open_control_engine")
             if oce and oce.status in {"fail", "error"}:
