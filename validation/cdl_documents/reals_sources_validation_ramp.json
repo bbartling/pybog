@@ -1,0 +1,13 @@
+{
+  "name": "CDL.Reals.Sources.Validation.Ramp",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "ram",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": { "duration": 3, "height": 2, "offset": 0.5, "startTime": 1 }
+    }
+  ],
+  "connections": []
+}

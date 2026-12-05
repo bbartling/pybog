@@ -1,0 +1,191 @@
+{
+  "name": "CDL.Reals.Validation.LimitSlewRate",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 20,
+        "height": 1.5,
+        "offset": 0,
+        "startTime": 10
+      }
+    },
+    {
+      "id": "ramp2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 20,
+        "height": -1.5,
+        "offset": 0,
+        "startTime": 60
+      }
+    },
+    {
+      "id": "add",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+      "parameters": {}
+    },
+    {
+      "id": "ramp4",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 30,
+        "height": 1.5,
+        "offset": 0,
+        "startTime": 120
+      }
+    },
+    {
+      "id": "ramp3",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 30,
+        "height": -1.5,
+        "offset": 0,
+        "startTime": 180
+      }
+    },
+    {
+      "id": "add1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+      "parameters": {}
+    },
+    {
+      "id": "add4",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+      "parameters": {}
+    },
+    {
+      "id": "ramp6",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 40,
+        "height": 1.5,
+        "offset": 0,
+        "startTime": 240
+      }
+    },
+    {
+      "id": "ramp5",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 40,
+        "height": -1.5,
+        "offset": 0,
+        "startTime": 300
+      }
+    },
+    {
+      "id": "add2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+      "parameters": {}
+    },
+    {
+      "id": "ramp8",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 50,
+        "height": 1.5,
+        "offset": 0,
+        "startTime": 360
+      }
+    },
+    {
+      "id": "ramp7",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 50,
+        "height": -1.5,
+        "offset": 0,
+        "startTime": 420
+      }
+    },
+    {
+      "id": "add3",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+      "parameters": {}
+    },
+    {
+      "id": "add5",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+      "parameters": {}
+    },
+    {
+      "id": "add6",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+      "parameters": {}
+    },
+    {
+      "id": "sleRatLim",
+      "class": "Buildings.Controls.OBC.CDL.Reals.LimitSlewRate",
+      "parameters": {
+        "raisingSlewRate": 0.03333333333333333
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1",
+      "to": "add.u1"
+    },
+    {
+      "from": "ramp2",
+      "to": "add.u2"
+    },
+    {
+      "from": "ramp4",
+      "to": "add1.u1"
+    },
+    {
+      "from": "ramp3",
+      "to": "add1.u2"
+    },
+    {
+      "from": "add",
+      "to": "add4.u1"
+    },
+    {
+      "from": "add1",
+      "to": "add4.u2"
+    },
+    {
+      "from": "ramp6",
+      "to": "add2.u1"
+    },
+    {
+      "from": "ramp5",
+      "to": "add2.u2"
+    },
+    {
+      "from": "ramp8",
+      "to": "add3.u1"
+    },
+    {
+      "from": "ramp7",
+      "to": "add3.u2"
+    },
+    {
+      "from": "add2",
+      "to": "add5.u1"
+    },
+    {
+      "from": "add3",
+      "to": "add5.u2"
+    },
+    {
+      "from": "add4",
+      "to": "add6.u1"
+    },
+    {
+      "from": "add5",
+      "to": "add6.u2"
+    },
+    {
+      "from": "add6",
+      "to": "sleRatLim.u"
+    }
+  ]
+}

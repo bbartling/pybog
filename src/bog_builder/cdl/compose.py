@@ -130,10 +130,15 @@ def install_limit_slew_rate(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
     raise_rate = float(parameters.get("raisingSlewRate", 0.1))
-    sample_ms = str(int(float(parameters.get("samplePeriod_ms", 1000))))
-    max_step = float(parameters.get("maxStepSize", raise_rate))
-    props = {"updateTime": sample_ms, "maxStepSize": max_step}
-    builder.add_numeric_delay(block_id, properties=props)
+    fall_rate = parameters.get("fallingSlewRate")
+    td = parameters.get("Td")
+    builder.add_cdl_limit_slew_rate(
+        block_id,
+        raising_slew_rate=raise_rate,
+        falling_slew_rate=float(fall_rate) if fall_rate is not None else None,
+        td=float(td) if td is not None else None,
+        enable=bool(parameters.get("enable", True)),
+    )
     return block_id
 
 
@@ -229,11 +234,37 @@ def install_integrator_with_reset(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
     k = float(parameters.get("k", 1.0))
-    return install_limit_slew_rate(
-        builder,
+    y_start = float(parameters.get("y_start", parameters.get("yStart", 0.0)))
+    builder.add_cdl_integrator_with_reset(block_id, k=k, y_start=y_start)
+    return block_id
+
+
+def install_sample_trigger(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    builder.add_cdl_sample_trigger(
         block_id,
-        {"raisingSlewRate": abs(k) * 0.05, "maxStepSize": abs(k) * 0.05},
+        period=float(parameters.get("period", 1.0)),
+        shift=float(parameters.get("shift", 0.0)),
     )
+    return block_id
+
+
+def install_multi_and(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    nin = int(parameters.get("nin", 1))
+    if nin <= 0:
+        builder.add_boolean_const(block_id, value=False)
+        return block_id
+    if nin == 1:
+        builder.add_and(f"{block_id}__pas")
+        return f"{block_id}__pas"
+    for i in range(nin - 1):
+        builder.add_and(f"{block_id}__and{i}")
+        if i > 0:
+            builder.add_link(f"{block_id}__and{i - 1}", "out", f"{block_id}__and{i}", "inA")
+    return f"{block_id}__and{nin - 2}"
 
 
 def install_ramp_source(

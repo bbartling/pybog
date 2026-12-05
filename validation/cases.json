@@ -88,55 +88,55 @@
       "name": "CDL.Reals.Validation.Modulo",
       "kind": "lbnl_reference",
       "reference": "references/CDL_Reals_Validation_Modulo.txt",
+      "cdl_document": "cdl_documents/reals_validation_modulo.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Modulo",
       "signals": ["mod1.y"],
       "dt": 0.01,
-      "tol": 0.001,
-      "pybog_unsupported": "validation CDL document not bundled yet (Ramp source wiring)"
+      "tol": 0.001
     },
     {
       "id": "lbnl.reals.limit_slew",
       "name": "CDL.Reals.Validation.LimitSlewRate",
       "kind": "lbnl_reference",
       "reference": "references/CDL_Reals_Validation_LimitSlewRate.txt",
+      "cdl_document": "cdl_documents/reals_validation_limit_slew.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/LimitSlewRate",
       "signals": ["sleRatLim.y"],
       "dt": 0.01,
-      "tol": 0.001,
-      "pybog_unsupported": "LimitSlewRate sample-period semantics differ in kitControl approximation"
+      "tol": 0.001
     },
     {
       "id": "lbnl.reals.integrator_reset",
       "name": "CDL.Reals.Validation.IntegratorWithReset",
       "kind": "lbnl_reference",
       "reference": "references/CDL_Reals_Validation_IntegratorWithReset.txt",
+      "cdl_document": "cdl_documents/reals_validation_integrator_reset.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/IntegratorWithReset",
       "signals": ["intWitRes1.y"],
       "dt": 0.01,
-      "tol": 0.001,
-      "pybog_unsupported": "IntegratorWithReset reset semantics not replayed in offline simulator"
+      "tol": 0.001
     },
     {
       "id": "lbnl.reals.sources.ramp",
       "name": "CDL.Reals.Sources.Validation.Ramp",
       "kind": "lbnl_reference",
       "reference": "references/CDL_Reals_Sources_Validation_Ramp.txt",
+      "cdl_document": "cdl_documents/reals_sources_validation_ramp.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Reals/Sources/Validation/Ramp",
       "signals": ["ram.y"],
       "dt": 0.01,
-      "tol": 0.001,
-      "pybog_unsupported": "validation CDL document not bundled yet"
+      "tol": 0.001
     },
     {
       "id": "lbnl.logical.multi_and",
       "name": "CDL.Logical.Validation.MultiAnd",
       "kind": "lbnl_reference",
       "reference": "references/CDL_Logical_Validation_MultiAnd.txt",
+      "cdl_document": "cdl_documents/logical_validation_multi_and.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/MultiAnd",
       "signals": ["mulAnd2.y"],
       "dt": 0.1,
-      "tol": 0.001,
-      "pybog_unsupported": "MultiAnd vector inputs not modeled in PyBog replay"
+      "tol": 0.001
     },
     {
       "id": "lbnl.psychrometrics.wetbulb",

@@ -1,0 +1,173 @@
+"""Convert PyBog CDL-JSON validation documents to flat OCE CXF subjects."""
+
+from __future__ import annotations
+
+from typing import Any
+
+_CONTEXT = {"@context": {"S231": "http://data.ashrae.org/S231#"}}
+
+
+def _bid(case_id: str, *parts: str) -> str:
+    return f"urn:pybog:validation#{case_id}." + ".".join(parts)
+
+
+def boundary_output_id(case_id: str, signal: str) -> str:
+    """Root-level OCE observable id (distinct from internal block connectors)."""
+    compact = signal.replace(" ", "")
+    return _bid(case_id, "out", compact.replace(".", "_"))
+
+
+def output_urn(case_id: str, signal: str) -> str:
+    """OCE vector `expect.output` id matching the subject boundary output."""
+    return boundary_output_id(case_id, signal)
+
+
+_BOOL_OUTPUT_CLASSES = (
+    ".Logical.",
+    "Logical.Sources.Pulse",
+    "Logical.Sources.SampleTrigger",
+    "Logical.MultiAnd",
+    "Logical.And",
+    "Logical.Or",
+    "Logical.Xor",
+    "Logical.Not",
+)
+_REAL_COMPARE_OUTPUTS = (
+    ".Reals.Greater",
+    ".Reals.Less",
+    ".Reals.Equal",
+    ".Reals.NotEqual",
+    ".Reals.GreaterEqual",
+    ".Reals.LessEqual",
+)
+
+
+def _is_bool_port(cdl_class: str, port: str, *, is_output: bool) -> bool:
+    if port == "trigger":
+        return True
+    if port.startswith("u") and "Logical" in cdl_class:
+        if "MultiAnd" in cdl_class or "Logical" in cdl_class:
+            return True
+    if is_output:
+        if any(token in cdl_class for token in _BOOL_OUTPUT_CLASSES):
+            return True
+        if any(cdl_class.endswith(suffix) for suffix in _REAL_COMPARE_OUTPUTS):
+            return True
+        if ".Reals.Greater" in cdl_class and port == "y":
+            return True
+    return False
+
+
+def cdl_document_to_cxf(document: dict[str, Any], *, case_id: str) -> dict[str, Any]:
+    graph: list[dict[str, Any]] = []
+    blocks = document.get("blocks", [])
+    graph.append(
+        {
+            "@id": _bid(case_id, "root"),
+            "@type": "S231:Block",
+            "S231:containsBlock": [{"@id": _bid(case_id, b["id"])} for b in blocks],
+        }
+    )
+
+    incoming: dict[str, list[tuple[str, str]]] = {}
+    for conn in document.get("connections", []):
+        tgt = conn["to"]
+        src = conn["from"]
+        if "." not in tgt:
+            continue
+        comp, port = tgt.split(".", 1)
+        incoming.setdefault(comp, []).append((port, src))
+
+    for block in blocks:
+        block_id = block["id"]
+        cdl_class = block["class"]
+        params = block.get("parameters") or {}
+        node: dict[str, Any] = {
+            "@id": _bid(case_id, block_id),
+            "@type": f"http://example.org#{cdl_class}",
+        }
+        if params:
+            node["S231:hasParameter"] = []
+            for key, val in params.items():
+                if isinstance(val, (list, dict)):
+                    continue
+                pid = _bid(case_id, block_id, key)
+                node["S231:hasParameter"].append({"@id": pid})
+                graph.append(
+                    {
+                        "@id": pid,
+                        "S231:value": {
+                            "@value": str(val),
+                            "@type": "http://www.w3.org/2001/XMLSchema#double",
+                        },
+                    }
+                )
+        y_id = _bid(case_id, block_id, "y")
+        node["S231:hasOutput"] = {"@id": y_id}
+        bool_out = _is_bool_port(cdl_class, "y", is_output=True)
+        graph.append(
+            {
+                "@id": y_id,
+                "@type": "S231:BooleanOutput" if bool_out else "S231:RealOutput",
+                "S231:isOfDataType": {
+                    "@id": "S231:Boolean" if bool_out else "S231:Real"
+                },
+            }
+        )
+        if incoming.get(block_id):
+            node["S231:hasInput"] = []
+            for port, src in incoming[block_id]:
+                pin = _bid(case_id, block_id, port)
+                node["S231:hasInput"].append({"@id": pin})
+                is_bool = _is_bool_port(cdl_class, port, is_output=False)
+                pin_node: dict[str, Any] = {
+                    "@id": pin,
+                    "@type": "S231:BooleanInput" if is_bool else "S231:RealInput",
+                    "S231:isOfDataType": {
+                        "@id": "S231:Boolean" if is_bool else "S231:Real"
+                    },
+                }
+                if "." in src:
+                    s_comp, s_port = src.split(".", 1)
+                    target = _bid(case_id, s_comp, s_port)
+                else:
+                    target = _bid(case_id, src, "y")
+                pin_node["S231:isConnectedTo"] = {"@id": target}
+                graph.append(pin_node)
+        graph.append(node)
+
+    return {**_CONTEXT, "@graph": graph}
+
+
+def expose_outputs(cxf: dict[str, Any], *, signals: list[str], case_id: str) -> dict[str, Any]:
+    """Attach root-level outputs so OCE verify can observe internal block ports."""
+    graph = list(cxf["@graph"])
+    by_id = {n["@id"]: n for n in graph if "@id" in n}
+    root_id = _bid(case_id, "root")
+    root = next(n for n in graph if n.get("@id") == root_id)
+    outs = []
+    for signal in signals:
+        compact = signal.replace(" ", "")
+        if "." not in compact:
+            continue
+        block_id, port = compact.split(".", 1)
+        internal_id = _bid(case_id, block_id, port)
+        boundary_id = boundary_output_id(case_id, signal)
+        internal = by_id.get(internal_id)
+        if internal is None:
+            continue
+        dtype = internal.get("S231:isOfDataType", {"@id": "S231:Real"})
+        out_type = internal.get("@type", "S231:RealOutput")
+        if "S231:isConnectedTo" not in internal:
+            internal["S231:isConnectedTo"] = {"@id": boundary_id}
+        graph.append(
+            {
+                "@id": boundary_id,
+                "@type": out_type,
+                "S231:isOfDataType": dtype,
+            }
+        )
+        outs.append({"@id": boundary_id})
+    if outs:
+        root["S231:hasOutput"] = outs
+    return {**_CONTEXT, "@graph": graph}

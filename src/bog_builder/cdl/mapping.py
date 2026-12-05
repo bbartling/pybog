@@ -289,6 +289,18 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         MappingKind.EXACT,
         "Boolean pulse source for offline replay (cdl.compose.install_pulse_source).",
     ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.Sources.SampleTrigger",
+        "cdlSim:SampleTrigger",
+        MappingKind.EXACT,
+        "Sample trigger aligned to simulation dt (cdl.compose.install_sample_trigger).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.MultiAnd",
+        "kitControl:And",
+        MappingKind.APPROXIMATE,
+        "Chained AND for vector inputs u1..uN (cdl.compose.install_multi_and).",
+    ),
     # Conversions
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",

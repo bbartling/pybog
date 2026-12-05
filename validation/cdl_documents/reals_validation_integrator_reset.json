@@ -1,0 +1,53 @@
+{
+  "name": "CDL.Reals.Validation.IntegratorWithReset",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "sampleTrigger",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.SampleTrigger",
+      "parameters": { "period": 0.2 }
+    },
+    {
+      "id": "cons",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": { "k": 10 }
+    },
+    {
+      "id": "ramp",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": { "duration": 1, "height": -1, "offset": -2 }
+    },
+    {
+      "id": "intDef",
+      "class": "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset",
+      "parameters": { "y_start": -2 }
+    },
+    {
+      "id": "intWitRes1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset",
+      "parameters": { "k": 0.5, "y_start": -2 }
+    },
+    {
+      "id": "booleanPulse",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": { "period": 0.2, "width": 0.5 }
+    },
+    {
+      "id": "intWitRes2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset",
+      "parameters": { "k": 0.5, "y_start": -5 }
+    }
+  ],
+  "connections": [
+    { "from": "cons", "to": "intDef.u" },
+    { "from": "sampleTrigger", "to": "intDef.trigger" },
+    { "from": "ramp", "to": "intDef.y_reset_in" },
+    { "from": "cons", "to": "intWitRes1.u" },
+    { "from": "sampleTrigger", "to": "intWitRes1.trigger" },
+    { "from": "ramp", "to": "intWitRes1.y_reset_in" },
+    { "from": "cons", "to": "intWitRes2.u" },
+    { "from": "booleanPulse", "to": "intWitRes2.trigger" },
+    { "from": "ramp", "to": "intWitRes2.y_reset_in" }
+  ]
+}

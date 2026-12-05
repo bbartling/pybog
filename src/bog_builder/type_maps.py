@@ -54,6 +54,9 @@ COMPONENT_OUTPUT_TYPE = {
     "cdlSim:SinSource": "StatusNumeric",
     "cdlSim:PulseSource": "StatusBoolean",
     "cdlSim:GreaterHysteresis": "StatusBoolean",
+    "cdlSim:SampleTrigger": "StatusBoolean",
+    "cdlSim:IntegratorWithReset": "StatusNumeric",
+    "cdlSim:LimitSlewRate": "StatusNumeric",
 }
 
 # Maps a (component_type, slot_name) tuple to the data type that slot EXPECTS.
@@ -195,6 +198,12 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
     "cdlSim:SinSource": {"inputs": [], "outputs": ["out"]},
     "cdlSim:PulseSource": {"inputs": [], "outputs": ["out"]},
     "cdlSim:GreaterHysteresis": {"inputs": ["inA", "inB"], "outputs": ["out"]},
+    "cdlSim:SampleTrigger": {"inputs": [], "outputs": ["out"]},
+    "cdlSim:IntegratorWithReset": {
+        "inputs": ["inA", "inB", "inC"],
+        "outputs": ["out"],
+    },
+    "cdlSim:LimitSlewRate": {"inputs": ["inA"], "outputs": ["out"]},
     "control:NumericWritable": {
         "inputs": ["in10", "in16"],
         "outputs": ["out"],
@@ -445,7 +454,15 @@ def expected_slot_type(component_type: str, slot_name: str) -> str | None:
     if component_type.startswith("kitControl:") or component_type.startswith("sch:"):
         return "StatusNumeric"
 
-    if component_type == "cdlSim:GreaterHysteresis":
+    if component_type.startswith("cdlSim:"):
+        if slot_name == "inB" and component_type == "cdlSim:IntegratorWithReset":
+            return "StatusBoolean"
+        if component_type in (
+            "cdlSim:PulseSource",
+            "cdlSim:SampleTrigger",
+            "cdlSim:GreaterHysteresis",
+        ):
+            return "StatusNumeric" if slot_name in ("inA", "inB", "inC") else "StatusBoolean"
         return "StatusNumeric"
 
     return None

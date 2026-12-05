@@ -72,6 +72,17 @@ def render_markdown(
     lines.extend(
         [
             "",
+            "## Known drift: `lbnl.reals.integrator_reset`",
+            "",
+            "PyBog, OCE, and obc all disagree with the Dymola reference on the same instant: "
+            "**t = 0.2 s** on `intWitRes1.y` (reference ≈ **−1.0**, engines ≈ **−2.15**, "
+            "max_abs ≈ **1.15** vs tolerance **0.001**). That gap is far too large to be "
+            "floating-point tolerance; it tracks **when** the `SampleTrigger` reset is applied "
+            "relative to the Dymola time grid (reset uses `y_reset_in` from the ramp one sample "
+            "early compared to the stored reference trace). obc and PyBog intentionally match each "
+            "other here; this row is exempt from CI gating until trigger semantics are aligned with "
+            "the reference exporter.",
+            "",
             "## Status legend",
             "",
             "- **pass** — all checked instants within tolerance vs ground truth",

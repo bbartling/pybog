@@ -767,6 +767,51 @@ class BogFolderBuilder:
             properties={"h": h, "pre_y_start": pre_y_start},
         )
 
+    def add_cdl_sample_trigger(
+        self,
+        name: str,
+        *,
+        period: float,
+        shift: float = 0.0,
+    ) -> None:
+        self._add_component(
+            "cdlSim:SampleTrigger",
+            name,
+            properties={"period": period, "shift": shift},
+        )
+
+    def add_cdl_integrator_with_reset(
+        self,
+        name: str,
+        *,
+        k: float = 1.0,
+        y_start: float = 0.0,
+    ) -> None:
+        self._add_component(
+            "cdlSim:IntegratorWithReset",
+            name,
+            properties={"k": k, "y_start": y_start},
+        )
+
+    def add_cdl_limit_slew_rate(
+        self,
+        name: str,
+        *,
+        raising_slew_rate: float,
+        falling_slew_rate: float | None = None,
+        td: float | None = None,
+        enable: bool = True,
+    ) -> None:
+        props: dict[str, float | bool] = {
+            "raisingSlewRate": raising_slew_rate,
+            "enable": enable,
+        }
+        if falling_slew_rate is not None:
+            props["fallingSlewRate"] = falling_slew_rate
+        if td is not None:
+            props["Td"] = td
+        self._add_component("cdlSim:LimitSlewRate", name, properties=props)
+
     def add_not(
         self, name: str, properties: dict | None = None, actions: dict | None = None
     ) -> None:
