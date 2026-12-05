@@ -104,7 +104,74 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond",
         None,
         MappingKind.UNSUPPORTED,
-        "ASHRAE Guideline 36 trim/respond logic has no kitControl equivalent.",
+        "ASHRAE Guideline 36 trim/respond logic has no kitControl equivalent; "
+        "compose manually with Counter and BooleanDelay (see examples/hvac_g36_*).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Abs",
+        "kitControl:AbsValue",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Max",
+        "kitControl:Maximum",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Min",
+        "kitControl:Minimum",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Modulo",
+        "kitControl:Modulus",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Switch",
+        "kitControl:NumericSwitch",
+        MappingKind.APPROXIMATE,
+        "CDL real switch maps to NumericSwitch (u2 → inSwitch, u1/u3 → inTrue/inFalse).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Line",
+        "kitControl:Reset",
+        MappingKind.APPROXIMATE,
+        "CDL Line parameters x1/f1/x2/f2 map to Reset limit slots.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Limiter",
+        "kitControl:Minimum",
+        MappingKind.APPROXIMATE,
+        "Composed from Maximum + Minimum with parameter constants (see cdl.compose).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+        None,
+        MappingKind.UNSUPPORTED,
+        "No kitControl hysteresis block; compose with comparisons and latches.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.Switch",
+        "kitControl:BooleanSwitch",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.Latch",
+        "kitControl:BooleanLatch",
+        MappingKind.APPROXIMATE,
+        "CDL Latch semantics differ slightly from BooleanLatch clock handling.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+        "kitControl:NumericDelay",
+        MappingKind.APPROXIMATE,
+        "Sample interval must be wired to updateTime separately.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Discrete.ZeroOrderHold",
+        "kitControl:NumericDelay",
+        MappingKind.APPROXIMATE,
     ),
     # Integers
     CdlKitMapping(

@@ -176,7 +176,7 @@ def main():
     builder.add_link("Temp_GT_SP_plus_1C", "out", "Stage1_Temp_Delay", "in")
     builder.add_link("Stage1_Temp_Delay", "out", "Temp_Stage_Counter", "countUp")
     builder.add_link("Temp_GT_SP_plus_1C", "out", "Temp_Normal", "in")
-    builder.add_link("Temp_Normal", "out", "Temp_Stage_Counter", "reset")
+    builder.add_link("Temp_Normal", "out", "Temp_Stage_Counter", "clear")
     builder.add_link("Temp_Stage_Counter", "out", "Calculated_Chillers_By_Temp", "in16")
 
     # Blade Room Wiring
@@ -225,7 +225,7 @@ def main():
     builder.add_link("Combined_Rotate_Pulse", "out", "Week_Counter", "countUp")
     builder.add_link("Week_Counter", "out", "Week_GT_8", "inA")
     builder.add_link("Const_8_Total_Chillers", "out", "Week_GT_8", "inB")
-    builder.add_link("Week_GT_8", "out", "Week_Counter", "reset")
+    builder.add_link("Week_GT_8", "out", "Week_Counter", "clear")
     builder.add_link("Week_Counter", "out", "Current_Week_Number", "in16")
 
     # Wire the logic for each of the 8 chillers

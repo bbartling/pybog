@@ -26,6 +26,7 @@ from .models import (
     _parse_time_to_ms,
     expected_slot_type,
     resolve_link_conversion,
+    validate_link_slot,
 )
 
 
@@ -736,21 +737,22 @@ class BogFolderBuilder:
         s_type = self._components[source_comp_name].get("type", "")
         t_type = self._components[target_comp_name].get("type", "")
 
+        validate_link_slot(
+            s_type, source_slot, as_source=True, component_name=source_comp_name
+        )
+        validate_link_slot(
+            t_type, target_slot, as_source=False, component_name=target_comp_name
+        )
+
         # --- 2. Determine Source and Target Data Types ---
         source_data_type = COMPONENT_OUTPUT_TYPE.get(s_type)
         target_data_type = expected_slot_type(t_type, target_slot)
         if target_data_type is None:
-            # Legacy fallback retained for uncommon kitControl slots not yet catalogued.
-            if target_slot in ("countUp", "countDown", "clear", "reset", "preset"):
-                target_data_type = "StatusBoolean"
-            else:
-                target_data_type = "StatusNumeric"
-            if self.debug:
-                print(
-                    f"[BOG BUILDER WARNING] Inferring slot type '{target_data_type}' for "
-                    f"{target_comp_name}.{target_slot} ({t_type}). "
-                    "Consider adding an explicit entry to bog_builder.type_maps."
-                )
+            raise ValueError(
+                f"Cannot determine data type for link target "
+                f"'{target_comp_name}.{target_slot}' ({t_type}). "
+                "Add the slot to bog_builder.type_maps."
+            )
 
         # --- 3. Check for Mismatch and Find Converter ---
         try:

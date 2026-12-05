@@ -1,0 +1,22 @@
+{
+  "name": "G36_Duct_Static_OAT_Reset",
+  "description": "Duct static pressure setpoint reset from OAT using CDL Line. Trim-and-respond not modeled (see hvac_g36_ahu_duct_static_reset.py for full G36).",
+  "inputs": [{"name": "OAT_F", "type": "real", "default": 40.0}],
+  "outputs": [{"name": "Duct_Static_SP_inWC", "type": "real"}],
+  "blocks": [
+    {
+      "id": "dsp_reset",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+      "parameters": {
+        "x1": 20.0,
+        "x2": 70.0,
+        "f1": 0.15,
+        "f2": 0.05
+      }
+    }
+  ],
+  "connections": [
+    {"from": "OAT_F", "to": "dsp_reset.u"},
+    {"from": "dsp_reset", "to": "Duct_Static_SP_inWC"}
+  ]
+}

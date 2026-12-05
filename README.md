@@ -6,7 +6,7 @@
 
 ## Status
 
-pybog builds typed, validated Niagara `kitControl` wire sheets and writes them to `.bog` files. Links are checked against a slot ontology, with automatic converters where types differ; an analyzer and comparator parse `.bog` / `.dist` archives, and the example library is golden-tested. Generated files have been checked so far by importing them into Niagara Workbench by hand; an early CDL (ASHRAE 231) front end maps elementary blocks to `kitControl` (16 exact, 9 approximate, 1 unsupported) and includes an offline simulator with initial parity on Add, Greater, and And (9 / 9 signals). See [docs/CDL_COVERAGE.md](docs/CDL_COVERAGE.md).
+pybog builds typed, validated Niagara `kitControl` wire sheets and writes them to `.bog` files. Links are checked against a slot ontology (including case-sensitive kitControl slot names at build time), with automatic converters where types differ; an analyzer and comparator parse `.bog` / `.dist` archives, and the example library is golden-tested. Generated files have been checked so far by importing them into Niagara Workbench by hand; a CDL (ASHRAE 231) front end maps elementary blocks to `kitControl` (21 exact, 15 approximate, 2 unsupported) with example sequences under [examples/cdl_bogs/](examples/cdl_bogs/README.md) and an offline simulator with initial parity on Add, Greater, and And (9 / 9 signals). See [docs/CDL_COVERAGE.md](docs/CDL_COVERAGE.md).
 
 ## Roadmap
 

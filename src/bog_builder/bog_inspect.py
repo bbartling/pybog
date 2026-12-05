@@ -8,7 +8,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from .type_maps import COMPONENT_SLOT_MAP
+from .type_maps import COMPONENT_SLOT_MAP, link_target_slots
 
 
 @dataclass(frozen=True)
@@ -118,8 +118,7 @@ def validate_bog_archive(archive_path: str | Path) -> list[str]:
         comp_type = name_to_type.get(link.target_name)
         if not comp_type or comp_type not in COMPONENT_SLOT_MAP:
             continue
-        allowed = set(COMPONENT_SLOT_MAP[comp_type].get("inputs", []))
-        allowed.update(COMPONENT_SLOT_MAP[comp_type].get("outputs", []))
+        allowed = link_target_slots(comp_type)
         if link.target_slot not in allowed:
             errors.append(
                 f"Link targets unknown slot {link.target_name}.{link.target_slot} "
