@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -36,11 +37,13 @@ def render_markdown(
     case_rows: list[tuple[str, str, dict[str, ImplResult]]],
     pins_path: Path,
 ) -> str:
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    stamp = os.environ.get("VALIDATION_RESULTS_STAMP")
+    if not stamp:
+        stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     lines = [
         "# CDL cross-engine parity",
         "",
-        f"_Generated {now}. Pinned dependencies: `{pins_path.name}`._",
+        f"_Generated {stamp}. Pinned dependencies: `{pins_path.name}`._",
         "",
         "| Case | PyBog | Open Control Engine | obc (NF CDL compiler JS) |",
         "| --- | --- | --- | --- |",

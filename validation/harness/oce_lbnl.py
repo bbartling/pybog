@@ -10,6 +10,7 @@ from typing import Any
 
 from bog_builder.cdl import import_cdl_json
 
+from .oce_errors import format_oce_error
 from .cdl_to_cxf import (
     _is_bool_port,
     cdl_document_to_cxf,
@@ -137,11 +138,11 @@ def run_oce_lbnl(
             check=False,
         )
     if proc.returncode == 2:
-        return "error", (proc.stdout or proc.stderr)[:800]
+        return "error", format_oce_error(proc.stdout, proc.stderr)
     try:
         report = json.loads(proc.stdout)
     except json.JSONDecodeError:
-        return "error", (proc.stdout or proc.stderr)[:800]
+        return "error", format_oce_error(proc.stdout, proc.stderr)
     body = report.get("body", report)
     scenarios = body.get("scenarios", [])
     failed = sum(int(s.get("failures_total", 0)) for s in scenarios)

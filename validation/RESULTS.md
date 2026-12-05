@@ -1,6 +1,6 @@
 # CDL cross-engine parity
 
-_Generated 2026-12-05 17:56 UTC. Pinned dependencies: `pins.json`._
+_Generated pins.json pinned toolchains (full cross-engine run). Pinned dependencies: `pins.json`._
 
 | Case | PyBog | Open Control Engine | obc (NF CDL compiler JS) |
 | --- | --- | --- | --- |
@@ -10,57 +10,13 @@ _Generated 2026-12-05 17:56 UTC. Pinned dependencies: `pins.json`._
 | `lbnl.reals.add` — CDL.Reals.Validation.Add | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
 | `lbnl.reals.greater` — CDL.Reals.Validation.Greater | pass; max_err=0; 202/202 | fail; verify failures_total=2 (200/202 passed) | pass; max_err=0; 202/202 |
 | `lbnl.logical.and` — CDL.Logical.Validation.And | pass; max_err=0; 101/101 | fail; verify failures_total=3 (98/101 passed) | pass; max_err=0; 101/101 |
-| `lbnl.reals.multisum` — CDL.Reals.Validation.MultiSum | pass; max_err=0; 303/303 | error; {
-  "command": "verify",
-  "errors": [
-    {
-      "at": "subject",
-      "code": "subject-load-failed",
-      "detail": "the engine refused to load the subject: CXF ingest error: CXF validation failed with 3 diagnostic(s)",
-      "diagnostic_codes": [
-        "malformed-document",
-        "malformed-document",
-        "malformed-document"
-      ],
-      "span": null
-    }
-  ],
-  "findings": [],
-  "input": "/tmp/tmpn7lcwgyi/vectors.json",
-  "ok": false,
-  "schema": "oce-report/1",
-  "subject": "/tmp/tmpn7lcwgyi/subject.cxf.json",
-  "tool": "oce"
-}
- | pass; max_err=0; 303/303 |
+| `lbnl.reals.multisum` — CDL.Reals.Validation.MultiSum | pass; max_err=0; 303/303 | error; subject-load-failed [malformed-document, malformed-document, malformed-document] | pass; max_err=0; 303/303 |
 | `lbnl.logical.xor` — CDL.Logical.Validation.Xor | pass; max_err=0; 101/101 | fail; verify failures_total=45 (56/101 passed) | pass; max_err=0; 101/101 |
 | `lbnl.reals.modulo` — CDL.Reals.Validation.Modulo | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
 | `lbnl.reals.limit_slew` — CDL.Reals.Validation.LimitSlewRate | pass; max_err=0; 101/101 | fail; verify failures_total=41797 (6204/48001 passed) | pass; max_err=0; 101/101 |
 | `lbnl.reals.integrator_reset` — CDL.Reals.Validation.IntegratorWithReset | fail; max_err=1.15; 100/101; intWitRes1.y @ t=0.2 ref=-1 model=-2.15 | fail; verify failures_total=9 (92/101 passed) | fail; max_err=1.15; 100/101; match ratio 0.9901 |
 | `lbnl.reals.sources.ramp` — CDL.Reals.Sources.Validation.Ramp | pass; max_err=0; 101/101 | fail; verify failures_total=378 (123/501 passed) | pass; max_err=0; 101/101 |
-| `lbnl.logical.multi_and` — CDL.Logical.Validation.MultiAnd | pass; max_err=0; 101/101 | error; {
-  "command": "verify",
-  "errors": [
-    {
-      "at": "subject",
-      "code": "subject-load-failed",
-      "detail": "the engine refused to load the subject: CXF ingest error: CXF validation failed with 3 diagnostic(s)",
-      "diagnostic_codes": [
-        "malformed-document",
-        "malformed-document",
-        "malformed-document"
-      ],
-      "span": null
-    }
-  ],
-  "findings": [],
-  "input": "/tmp/tmpd7om_a7a/vectors.json",
-  "ok": false,
-  "schema": "oce-report/1",
-  "subject": "/tmp/tmpd7om_a7a/subject.cxf.json",
-  "tool": "oce"
-}
- | pass; max_err=0; 101/101 |
+| `lbnl.logical.multi_and` — CDL.Logical.Validation.MultiAnd | pass; max_err=0; 101/101 | error; subject-load-failed [malformed-document, malformed-document, malformed-document] | pass; max_err=0; 101/101 |
 | `lbnl.psychrometrics.wetbulb` — CDL.Psychrometrics.Validation.WetBulb | unsupported; Psychrometrics blocks are outside kitControl CDL import surface | unsupported; No CDL document or flat CXF for OCE on this case. | pass; max_err=0; 101/101 |
 | `lbnl.g36.time_suppression_pos` — G36 Generic.Validation.TimeSuppressionPositiveStartTime | unsupported; G36 TimeSuppression composite not in offline PyBog replay harness | unsupported; No CDL document or flat CXF for OCE on this case. | pass; max_err=0; 202/202 |
 | `lbnl.g36.time_suppression_neg` — G36 Generic.Validation.TimeSuppressionNegativeStartTime | unsupported; G36 TimeSuppression composite not in offline PyBog replay harness | unsupported; No CDL document or flat CXF for OCE on this case. | pass; max_err=0; 202/202 |
