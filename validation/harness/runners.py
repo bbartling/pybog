@@ -97,9 +97,15 @@ def _run_obc_lbnl(
     proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
     if proc.returncode == 2:
         return ImplResult("error", detail=proc.stderr.strip() or proc.stdout.strip())
-    try:
-        report = json.loads(proc.stdout)
-    except json.JSONDecodeError:
+    report = None
+    # Official validation models may print Utilities.Assert messages before the JSON report.
+    for line in reversed(proc.stdout.strip().splitlines()):
+        try:
+            report = json.loads(line)
+            break
+        except json.JSONDecodeError:
+            continue
+    if not isinstance(report, dict):
         return ImplResult("error", detail=proc.stdout[:500] or proc.stderr[:500])
     matched = 0
     points = 0

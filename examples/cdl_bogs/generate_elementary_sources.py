@@ -797,6 +797,82 @@ def main() -> None:
         subdir="g36",
     )
 
+    one_in = [
+        ("reals_sin", f"{r}.Sin"),
+        ("reals_cos", f"{r}.Cos"),
+        ("reals_tan", f"{r}.Tan"),
+        ("reals_asin", f"{r}.Asin"),
+        ("reals_acos", f"{r}.Acos"),
+        ("reals_atan", f"{r}.Atan"),
+        ("reals_exp", f"{r}.Exp"),
+        ("reals_log", f"{r}.Log"),
+        ("reals_log10", f"{r}.Log10"),
+        ("reals_sqrt", f"{r}.Sqrt"),
+    ]
+    for stem, cls in one_in:
+        write(
+            stem,
+            {
+                "name": stem,
+                "inputs": [{"name": "u", "type": "real", "default": 0.5}],
+                "outputs": [{"name": "y", "type": "real"}],
+                "blocks": [{"id": "b1", "class": cls}],
+                "connections": [{"from": "u", "to": "b1.u"}, {"from": "b1", "to": "y"}],
+            },
+        )
+    write(
+        "reals_atan2",
+        {
+            "name": "reals_atan2",
+            "inputs": [
+                {"name": "u1", "type": "real", "default": 1.0},
+                {"name": "u2", "type": "real", "default": 2.0},
+            ],
+            "outputs": [{"name": "y", "type": "real"}],
+            "blocks": [{"id": "b1", "class": f"{r}.Atan2"}],
+            "connections": [
+                {"from": "u1", "to": "b1.u1"},
+                {"from": "u2", "to": "b1.u2"},
+                {"from": "b1", "to": "y"},
+            ],
+        },
+    )
+    write(
+        "reals_derivative",
+        {
+            "name": "reals_derivative",
+            "inputs": [{"name": "u", "type": "real", "default": 1.0}],
+            "outputs": [{"name": "y", "type": "real"}],
+            "blocks": [
+                {
+                    "id": "der1",
+                    "class": f"{r}.Derivative",
+                    "parameters": {"y_start": 0},
+                }
+            ],
+            "connections": [{"from": "u", "to": "der1.u"}, {"from": "der1", "to": "y"}],
+        },
+    )
+    write(
+        "logical_multi_or",
+        {
+            "name": "logical_multi_or",
+            "inputs": [
+                {"name": "u1", "type": "boolean", "default": True},
+                {"name": "u2", "type": "boolean", "default": False},
+            ],
+            "outputs": [{"name": "y", "type": "boolean"}],
+            "blocks": [
+                {"id": "b1", "class": f"{lo}.MultiOr", "parameters": {"nin": 2}}
+            ],
+            "connections": [
+                {"from": "u1", "to": "b1.u1"},
+                {"from": "u2", "to": "b1.u2"},
+                {"from": "b1", "to": "y"},
+            ],
+        },
+    )
+
     print(f"Wrote fixtures under {ROOT}")
 
 

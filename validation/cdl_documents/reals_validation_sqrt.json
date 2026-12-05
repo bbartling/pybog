@@ -1,0 +1,27 @@
+{
+  "name": "CDL.Reals.Validation.Sqrt",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "height": 9,
+        "offset": 0
+      }
+    },
+    {
+      "id": "sqrt1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sqrt",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1",
+      "to": "sqrt1.u"
+    }
+  ]
+}

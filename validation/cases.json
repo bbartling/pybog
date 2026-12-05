@@ -231,6 +231,176 @@
       "cdl_document": "cdl_documents/g36_time_suppression_validation.json"
     },
     {
+      "id": "lbnl.logical.multi_or",
+      "name": "CDL.Logical.Validation.MultiOr",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Logical_Validation_MultiOr.txt",
+      "cdl_document": "cdl_documents/logical_validation_multi_or.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/MultiOr",
+      "signals": [
+        "mulOr2.y"
+      ],
+      "dt": 0.1,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.sin",
+      "name": "CDL.Reals.Validation.Sin",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Sin.txt",
+      "cdl_document": "cdl_documents/reals_validation_sin.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Sin",
+      "signals": [
+        "sin1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.cos",
+      "name": "CDL.Reals.Validation.Cos",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Cos.txt",
+      "cdl_document": "cdl_documents/reals_validation_cos.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Cos",
+      "signals": [
+        "cos1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.tan",
+      "name": "CDL.Reals.Validation.Tan",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Tan.txt",
+      "cdl_document": "cdl_documents/reals_validation_tan.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Tan",
+      "signals": [
+        "tan1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.asin",
+      "name": "CDL.Reals.Validation.Asin",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Asin.txt",
+      "cdl_document": "cdl_documents/reals_validation_asin.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Asin",
+      "signals": [
+        "arcSin.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.acos",
+      "name": "CDL.Reals.Validation.Acos",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Acos.txt",
+      "cdl_document": "cdl_documents/reals_validation_acos.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Acos",
+      "signals": [
+        "arcCos.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.atan",
+      "name": "CDL.Reals.Validation.Atan",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Atan.txt",
+      "cdl_document": "cdl_documents/reals_validation_atan.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Atan",
+      "signals": [
+        "atan1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.atan2",
+      "name": "CDL.Reals.Validation.Atan2",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Atan2.txt",
+      "cdl_document": "cdl_documents/reals_validation_atan2.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Atan2",
+      "signals": [
+        "atan2_1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.exp",
+      "name": "CDL.Reals.Validation.Exp",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Exp.txt",
+      "cdl_document": "cdl_documents/reals_validation_exp.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Exp",
+      "signals": [
+        "Exp1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.log",
+      "name": "CDL.Reals.Validation.Log",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Log.txt",
+      "cdl_document": "cdl_documents/reals_validation_log.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Log",
+      "signals": [
+        "log1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.log10",
+      "name": "CDL.Reals.Validation.Log10",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Log10.txt",
+      "cdl_document": "cdl_documents/reals_validation_log10.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Log10",
+      "signals": [
+        "log10_1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.sqrt",
+      "name": "CDL.Reals.Validation.Sqrt",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Sqrt.txt",
+      "cdl_document": "cdl_documents/reals_validation_sqrt.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Sqrt",
+      "signals": [
+        "sqrt1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.derivative",
+      "name": "CDL.Reals.Validation.Derivative",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Derivative.txt",
+      "cdl_document": "cdl_documents/reals_validation_derivative.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Derivative",
+      "signals": [
+        "der1.y",
+        "der2.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
       "id": "g36.import.boiler_staging",
       "name": "G36 boiler_staging CDL import",
       "kind": "cdl_import",

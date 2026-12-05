@@ -22,6 +22,19 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 | `lbnl.psychrometrics.enthalpy` — CDL.Psychrometrics.Validation.SpecificEnthalpy | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
 | `lbnl.g36.time_suppression_pos` — G36 Generic.Validation.TimeSuppressionPositiveStartTime | pass; max_err=0; 202/202 | pass | pass; max_err=0; 202/202 |
 | `lbnl.g36.time_suppression_neg` — G36 Generic.Validation.TimeSuppressionNegativeStartTime | pass; max_err=0; 202/202 | pass | pass; max_err=0; 202/202 |
+| `lbnl.logical.multi_or` — CDL.Logical.Validation.MultiOr | pass; max_err=0; 101/101 | fail; verify failures_total=10 (91/101 passed) | pass; max_err=0; 101/101 |
+| `lbnl.reals.sin` — CDL.Reals.Validation.Sin | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.reals.cos` — CDL.Reals.Validation.Cos | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.reals.tan` — CDL.Reals.Validation.Tan | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.reals.asin` — CDL.Reals.Validation.Asin | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.reals.acos` — CDL.Reals.Validation.Acos | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.reals.atan` — CDL.Reals.Validation.Atan | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.reals.atan2` — CDL.Reals.Validation.Atan2 | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.reals.exp` — CDL.Reals.Validation.Exp | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.reals.log` — CDL.Reals.Validation.Log | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.reals.log10` — CDL.Reals.Validation.Log10 | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.reals.sqrt` — CDL.Reals.Validation.Sqrt | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.reals.derivative` — CDL.Reals.Validation.Derivative | fail; max_err=0.0379338; 197/202; der2.y @ t=0.1 ref=1.26157 model=1.29951 | fail; verify failures_total=1454 (548/2002 passed) | fail; max_err=0.0379338; 197/202; match ratio 0.9752 |
 | `g36.import.boiler_staging` — G36 boiler_staging CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
 | `g36.import.chiller_staging` — G36 chiller_staging CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
 | `g36.import.duct_static_oat_reset` — G36 duct_static_oat_reset CDL import | pass; max_err=0; 10/10 | pass; max_err=0; 10/10 | pass; max_err=0; 10/10 |
@@ -38,13 +51,17 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 
 ## Parity summary (case counts)
 
-- **PyBog:** fail=1, pass=30
-- **Open Control Engine:** fail=4, pass=25, unsupported=2
-- **obc (NF CDL compiler JS):** fail=1, pass=25, skip=3, unsupported=2
+- **PyBog:** fail=2, pass=42
+- **Open Control Engine:** fail=6, pass=36, unsupported=2
+- **obc (NF CDL compiler JS):** fail=2, pass=37, skip=3, unsupported=2
 
 ## Known drift: `lbnl.reals.integrator_reset`
 
 PyBog, OCE, and obc all disagree with the Dymola reference on the same instant: **t = 0.2 s** on `intWitRes1.y` (reference ≈ **−1.0**, model ≈ **−2.15**, max_abs ≈ **1.15** vs tolerance **0.001**). This is **not** a harness comparison bug: the same instant and magnitudes appear in the obc JS replay (also ~1.15 max error). The stored Dymola trace keeps integrating through **t = 0.2 s** and only applies the `SampleTrigger` reset on the **next** output sample (**t = 0.21 s** with `dt = 0.01`), while obc/PyBog/OCE apply a rising-edge reset when the trigger pulse is true at the **0.2 s** grid point—loading `y_reset_in` from the ramp one step early. The reference file is ground truth for parity bookkeeping but reflects Modelica event scheduling, not the discrete `SampleTrigger` semantics shared by the JS and PyBog simulators. Row is CI-exempt until trigger timing is aligned with the exporter or the reference is regenerated.
+
+## Known drift: `lbnl.reals.derivative`
+
+PyBog and obc run the official discrete `Reals.Derivative` update (explicit Euler on the filter state at the case `dt`) and agree with each other exactly. Both miss the continuous-time Dymola trace during the startup transient of `der2.y` (time constant `T = 0.1 s`), first at **t = 0.1 s**. Shrinking `dt` shrinks the error, which is the expected signature of time discretization rather than a mapping bug. OCE uses an implicit Euler filter and lands further from the reference. Row is CI-exempt for PyBog and obc.
 
 ## Status legend
 

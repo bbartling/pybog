@@ -507,6 +507,90 @@ class BogFolderBuilder:
             "kitControl:AbsValue", name, properties=properties, actions=actions
         )
 
+    def add_sine(
+        self, name: str, properties: dict | None = None, actions: dict | None = None
+    ) -> None:
+        self._add_component(
+            "kitControl:Sine", name, properties=properties, actions=actions
+        )
+
+    def add_cosine(
+        self, name: str, properties: dict | None = None, actions: dict | None = None
+    ) -> None:
+        self._add_component(
+            "kitControl:Cosine", name, properties=properties, actions=actions
+        )
+
+    def add_tangent(
+        self, name: str, properties: dict | None = None, actions: dict | None = None
+    ) -> None:
+        self._add_component(
+            "kitControl:Tangent", name, properties=properties, actions=actions
+        )
+
+    def add_arc_sine(
+        self, name: str, properties: dict | None = None, actions: dict | None = None
+    ) -> None:
+        self._add_component(
+            "kitControl:ArcSine", name, properties=properties, actions=actions
+        )
+
+    def add_arc_cosine(
+        self, name: str, properties: dict | None = None, actions: dict | None = None
+    ) -> None:
+        self._add_component(
+            "kitControl:ArcCosine", name, properties=properties, actions=actions
+        )
+
+    def add_arc_tangent(
+        self, name: str, properties: dict | None = None, actions: dict | None = None
+    ) -> None:
+        self._add_component(
+            "kitControl:ArcTangent", name, properties=properties, actions=actions
+        )
+
+    def add_arc_tangent2(
+        self, name: str, properties: dict | None = None, actions: dict | None = None
+    ) -> None:
+        self._add_component(
+            "kitControl:ArcTangent2", name, properties=properties, actions=actions
+        )
+
+    def add_exponential(
+        self, name: str, properties: dict | None = None, actions: dict | None = None
+    ) -> None:
+        self._add_component(
+            "kitControl:Exponential", name, properties=properties, actions=actions
+        )
+
+    def add_log_natural(
+        self, name: str, properties: dict | None = None, actions: dict | None = None
+    ) -> None:
+        self._add_component(
+            "kitControl:LogNatural", name, properties=properties, actions=actions
+        )
+
+    def add_log_base10(
+        self, name: str, properties: dict | None = None, actions: dict | None = None
+    ) -> None:
+        self._add_component(
+            "kitControl:LogBase10", name, properties=properties, actions=actions
+        )
+
+    def add_square_root(
+        self, name: str, properties: dict | None = None, actions: dict | None = None
+    ) -> None:
+        self._add_component(
+            "kitControl:SquareRoot", name, properties=properties, actions=actions
+        )
+
+    def add_derivative(
+        self, name: str, properties: dict | None = None, actions: dict | None = None
+    ) -> None:
+        self._add_component(
+            "kitControl:Derivative", name, properties=properties, actions=actions
+        )
+
     def add_modulus(
         self, name: str, properties: dict | None = None, actions: dict | None = None
     ) -> None:
@@ -880,6 +964,29 @@ class BogFolderBuilder:
             "maxTim": float(max_tim),
             "samplePeriod": float(sample_period),
         }
+
+    def add_cdl_derivative(
+        self,
+        name: str,
+        *,
+        y_start: float = 0.0,
+        k: float = 1.0,
+    ) -> None:
+        """Emit stock kitControl:Derivative; keep official CDL filtered derivative offline.
+
+        The wire-sheet stand-in has input ``inA`` (u) and property ``k``. Inputs
+        ``k`` and ``T`` used by the official algorithm are simulation-only
+        (``inB`` / ``inC``) and are not written as Niagara slots. The timed
+        simulator uses ``_sim_types`` / ``_sim_properties``, never written to
+        the ``.bog`` file.
+        """
+        self.add_derivative(name, properties={"k": float(k)})
+        self._sim_types[name] = "cdlSim:Derivative"
+        self._sim_properties[name] = {"y_start": float(y_start)}
+
+    def add_cdl_civil_time(self, name: str) -> None:
+        """Civil time source for offline replay (simulation time). Not stock-saveable."""
+        self._add_component("cdlSim:CivilTime", name)
 
     def add_not(
         self, name: str, properties: dict | None = None, actions: dict | None = None

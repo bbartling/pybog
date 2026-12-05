@@ -1,0 +1,27 @@
+{
+  "name": "CDL.Reals.Validation.Asin",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "height": 2,
+        "offset": -1
+      }
+    },
+    {
+      "id": "arcSin",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Asin",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1",
+      "to": "arcSin.u"
+    }
+  ]
+}

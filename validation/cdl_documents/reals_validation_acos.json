@@ -1,0 +1,27 @@
+{
+  "name": "CDL.Reals.Validation.Acos",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "height": 2,
+        "offset": -1
+      }
+    },
+    {
+      "id": "arcCos",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Acos",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1",
+      "to": "arcCos.u"
+    }
+  ]
+}

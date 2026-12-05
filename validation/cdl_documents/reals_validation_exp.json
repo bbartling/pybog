@@ -1,0 +1,27 @@
+{
+  "name": "CDL.Reals.Validation.Exp",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "height": 2,
+        "offset": 0
+      }
+    },
+    {
+      "id": "Exp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Exp",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1",
+      "to": "Exp1.u"
+    }
+  ]
+}

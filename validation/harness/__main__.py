@@ -13,8 +13,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Documented obc vs LBNL drift (see validation/RESULTS.md); do not gate CI on this row alone.
 _KNOWN_INTEGRATOR_RESET_ID = "lbnl.reals.integrator_reset"
-_OBC_KNOWN_FAIL_IDS = frozenset({_KNOWN_INTEGRATOR_RESET_ID})
-_PYBOG_KNOWN_FAIL_IDS = frozenset({_KNOWN_INTEGRATOR_RESET_ID})
+# Explicit-Euler startup transient vs continuous Dymola (PyBog and obc agree exactly).
+_KNOWN_DERIVATIVE_ID = "lbnl.reals.derivative"
+_OBC_KNOWN_FAIL_IDS = frozenset({_KNOWN_INTEGRATOR_RESET_ID, _KNOWN_DERIVATIVE_ID})
+_PYBOG_KNOWN_FAIL_IDS = frozenset({_KNOWN_INTEGRATOR_RESET_ID, _KNOWN_DERIVATIVE_ID})
 
 
 def main() -> int:
