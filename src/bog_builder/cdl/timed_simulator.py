@@ -210,7 +210,7 @@ class TimedSimulationGraph:
         if kit_type == "cdlSim:IntegratorWithReset":
             y = float(self.state.get(comp, props.get("y_start", 0.0)))
             trigger = bool(values.get(_slot(comp, "inB"), False))
-            prev_trig = self.state.get(f"{comp}__trig")
+            prev_trig = self.state.get(f"{comp}#trig")
             if prev_trig is not None and trigger and not prev_trig:
                 y = float(values.get(_slot(comp, "inC"), 0.0))
             u = float(values.get(_slot(comp, "inA"), 0.0))
@@ -218,7 +218,7 @@ class TimedSimulationGraph:
             if abs(self.time - self.t0) > 1e-12:
                 y += k * u * dt_step
             numeric_next[comp] = y
-            deferred[f"{comp}__trig"] = trigger
+            deferred[f"{comp}#trig"] = trigger
             return y
         if kit_type in (
             "kitControl:Psychrometric",
@@ -444,8 +444,8 @@ class TimedSimulationGraph:
             # CDL edge(u): true for the one step where ``in`` rises. ``pre_in``
             # seeds pre(u) (CDL ``pre_u_start``).
             u = bool(values.get(_slot(comp, "in"), False))
-            prev = bool(self.state.get(f"{comp}__in", props.get("pre_in", False)))
-            deferred[f"{comp}__in"] = u
+            prev = bool(self.state.get(f"{comp}#in", props.get("pre_in", False)))
+            deferred[f"{comp}#in"] = u
             return u and not prev
         if kit_type == "kitControl:NumericLatch":
             # Hold the previous sample during settling. Rising-edge capture
@@ -524,7 +524,7 @@ class TimedSimulationGraph:
                 continue
             props = self.block_properties.get(comp, {})
             clock = bool(values.get(_slot(comp, "clock"), False))
-            clk_key = f"{comp}__clk"
+            clk_key = f"{comp}#clk"
             if clk_key in self.state:
                 prev_clock = bool(self.state[clk_key])
             else:
@@ -540,7 +540,7 @@ class TimedSimulationGraph:
                 y = float(values.get(_slot(comp, "in"), y))
             values[_slot(comp, "out")] = y
             numeric_next[comp] = y
-            deferred[f"{comp}__clk"] = clock
+            deferred[f"{comp}#clk"] = clock
 
 
     def _capture_derivatives(

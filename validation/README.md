@@ -124,3 +124,11 @@ and also for engines that a case kind does not compare — the three elementary
 step-trace rows skip obc even when `OBC_ROOT` is set, because those fixtures
 use explicit expected tables rather than official JS replay.
 
+
+## Known offline-simulator limits (event-style blocks)
+
+These follow from how the emitted wire sheet behaves on the controller, so the simulator mirrors them instead of hiding them:
+
+- **Back-to-back `Change` events.** `Logical.Change` is emitted as two stock `OneShot` blocks joined by an `Or`. Two transitions on consecutive steps keep the `Or` output high for both steps, so a downstream `TriggeredSampler` (a rising-edge `NumericLatch`) sees one edge, not two. A boolean line cannot carry two distinct events without a gap.
+- **Sampler-to-edge chains.** A `TriggeredSampler` whose output feeds an edge detector that clocks a second sampler resolves in one evaluation pass: the second sampler sees the new edge one step later. The simulator settles combinational logic twice per step, not to a fixed point, to match the scan-order latency of the controller.
+- **State keys.** Edge and sampler history is stored under `<block>#in`, `<block>#clk`, and `<block>#trig`, so a block id such as `e__in` cannot overwrite another block's state.
