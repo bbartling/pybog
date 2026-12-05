@@ -50,7 +50,8 @@ def _vectors_from_reference(
     ref = parse_reference(reference)
     t0, t1 = ref["time"][0], ref["time"][-1]
     n = max(len(ref[ref_key(s)]) for s in signals)
-    step_s = (t1 - t0) / max(1, round((t1 - t0) / dt))
+    # Match Dymola output grid (same as pybog_lbnl), not the integrator step `dt`.
+    step_s = (t1 - t0) / max(1, n - 1)
     expects: list[dict] = []
     for signal in signals:
         series = ref[ref_key(signal)]
@@ -59,12 +60,16 @@ def _vectors_from_reference(
             for i in range(n):
                 t = t0 + i * step_s
                 val = series[min(i, len(series) - 1)]
+                if isinstance(val, bool):
+                    bval = val
+                else:
+                    bval = float(val) >= 0.5
                 expects.append(
                     {
                         "output": output_id,
                         "from_s": t,
                         "to_s": t,
-                        "equals": bool(val) if not isinstance(val, bool) else val,
+                        "equals": bval,
                     }
                 )
             continue

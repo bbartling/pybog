@@ -58,6 +58,44 @@ def _is_bool_port(cdl_class: str, port: str, *, is_output: bool) -> bool:
     return False
 
 
+_INTEGER_PARAM_NAMES = frozenset({"nin", "nIn", "nOut", "nSta"})
+
+
+def _iter_cxf_parameters(
+    params: dict[str, Any],
+    *,
+    cdl_class: str,
+) -> list[tuple[str, int | float | str, str]]:
+    """Expand CDL parameters to OCE CXF nodes (flatten Real arrays as k_1, k_2, …)."""
+    vector_k = "MultiSum" in cdl_class or "MultiAnd" in cdl_class
+    out: list[tuple[str, int | float | str, str]] = []
+    for key, val in params.items():
+        if isinstance(val, list):
+            for idx, elem in enumerate(val, start=1):
+                out.append((f"{key}_{idx}", elem, "real"))
+        elif isinstance(val, dict):
+            continue
+        elif key == "k" and vector_k and isinstance(val, (int, float)) and not isinstance(val, bool):
+            out.append(("k_1", val, "real"))
+        elif key in _INTEGER_PARAM_NAMES:
+            out.append((key, int(val), "integer"))
+        else:
+            out.append((key, val, "real"))
+    return out
+
+
+def _param_value_node(val: int | float | str, *, kind: str) -> dict[str, Any]:
+    if kind == "integer":
+        return {
+            "@value": str(int(val)),
+            "@type": "http://www.w3.org/2001/XMLSchema#integer",
+        }
+    return {
+        "@value": str(val),
+        "@type": "http://www.w3.org/2001/XMLSchema#double",
+    }
+
+
 def cdl_document_to_cxf(document: dict[str, Any], *, case_id: str) -> dict[str, Any]:
     graph: list[dict[str, Any]] = []
     blocks = document.get("blocks", [])
@@ -88,18 +126,13 @@ def cdl_document_to_cxf(document: dict[str, Any], *, case_id: str) -> dict[str, 
         }
         if params:
             node["S231:hasParameter"] = []
-            for key, val in params.items():
-                if isinstance(val, (list, dict)):
-                    continue
-                pid = _bid(case_id, block_id, key)
+            for pname, pval, pkind in _iter_cxf_parameters(params, cdl_class=cdl_class):
+                pid = _bid(case_id, block_id, pname)
                 node["S231:hasParameter"].append({"@id": pid})
                 graph.append(
                     {
                         "@id": pid,
-                        "S231:value": {
-                            "@value": str(val),
-                            "@type": "http://www.w3.org/2001/XMLSchema#double",
-                        },
+                        "S231:value": _param_value_node(pval, kind=pkind),
                     }
                 )
         y_id = _bid(case_id, block_id, "y")

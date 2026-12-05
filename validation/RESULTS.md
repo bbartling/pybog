@@ -8,15 +8,15 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 | `step.reals.greater` — CDL.Reals.Greater | pass; max_err=0; 4/4 | pass; max_err=0; 4/4 | skip; step fixtures use explicit expected tables; obc compared on lbnl_reference cases |
 | `step.logical.and` — CDL.Logical.And | pass; max_err=0; 3/3 | pass; max_err=0; 3/3 | skip; step fixtures use explicit expected tables; obc compared on lbnl_reference cases |
 | `lbnl.reals.add` — CDL.Reals.Validation.Add | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
-| `lbnl.reals.greater` — CDL.Reals.Validation.Greater | pass; max_err=0; 202/202 | fail; verify failures_total=2 (200/202 passed) | pass; max_err=0; 202/202 |
+| `lbnl.reals.greater` — CDL.Reals.Validation.Greater | pass; max_err=0; 202/202 | pass | pass; max_err=0; 202/202 |
 | `lbnl.logical.and` — CDL.Logical.Validation.And | pass; max_err=0; 101/101 | fail; verify failures_total=3 (98/101 passed) | pass; max_err=0; 101/101 |
-| `lbnl.reals.multisum` — CDL.Reals.Validation.MultiSum | pass; max_err=0; 303/303 | error; subject-load-failed [malformed-document, malformed-document, malformed-document] | pass; max_err=0; 303/303 |
-| `lbnl.logical.xor` — CDL.Logical.Validation.Xor | pass; max_err=0; 101/101 | fail; verify failures_total=45 (56/101 passed) | pass; max_err=0; 101/101 |
+| `lbnl.reals.multisum` — CDL.Reals.Validation.MultiSum | pass; max_err=0; 303/303 | pass | pass; max_err=0; 303/303 |
+| `lbnl.logical.xor` — CDL.Logical.Validation.Xor | pass; max_err=0; 101/101 | fail; verify failures_total=8 (93/101 passed) | pass; max_err=0; 101/101 |
 | `lbnl.reals.modulo` — CDL.Reals.Validation.Modulo | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
-| `lbnl.reals.limit_slew` — CDL.Reals.Validation.LimitSlewRate | pass; max_err=0; 101/101 | fail; verify failures_total=41797 (6204/48001 passed) | pass; max_err=0; 101/101 |
+| `lbnl.reals.limit_slew` — CDL.Reals.Validation.LimitSlewRate | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
 | `lbnl.reals.integrator_reset` — CDL.Reals.Validation.IntegratorWithReset | fail; max_err=1.15; 100/101; intWitRes1.y @ t=0.2 ref=-1 model=-2.15 | fail; verify failures_total=9 (92/101 passed) | fail; max_err=1.15; 100/101; match ratio 0.9901 |
-| `lbnl.reals.sources.ramp` — CDL.Reals.Sources.Validation.Ramp | pass; max_err=0; 101/101 | fail; verify failures_total=378 (123/501 passed) | pass; max_err=0; 101/101 |
-| `lbnl.logical.multi_and` — CDL.Logical.Validation.MultiAnd | pass; max_err=0; 101/101 | error; subject-load-failed [malformed-document, malformed-document, malformed-document] | pass; max_err=0; 101/101 |
+| `lbnl.reals.sources.ramp` — CDL.Reals.Sources.Validation.Ramp | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.logical.multi_and` — CDL.Logical.Validation.MultiAnd | pass; max_err=0; 101/101 | fail; verify failures_total=10 (91/101 passed) | pass; max_err=0; 101/101 |
 | `lbnl.psychrometrics.wetbulb` — CDL.Psychrometrics.Validation.WetBulb | unsupported; Psychrometrics blocks are outside kitControl CDL import surface | unsupported; No CDL document or flat CXF for OCE on this case. | pass; max_err=0; 101/101 |
 | `lbnl.g36.time_suppression_pos` — G36 Generic.Validation.TimeSuppressionPositiveStartTime | unsupported; G36 TimeSuppression composite not in offline PyBog replay harness | unsupported; No CDL document or flat CXF for OCE on this case. | pass; max_err=0; 202/202 |
 | `lbnl.g36.time_suppression_neg` — G36 Generic.Validation.TimeSuppressionNegativeStartTime | unsupported; G36 TimeSuppression composite not in offline PyBog replay harness | unsupported; No CDL document or flat CXF for OCE on this case. | pass; max_err=0; 202/202 |
@@ -37,7 +37,7 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 ## Parity summary (case counts)
 
 - **PyBog:** fail=1, pass=25, unsupported=3
-- **Open Control Engine:** error=2, fail=6, pass=5, skip=13, unsupported=3
+- **Open Control Engine:** fail=4, pass=9, skip=13, unsupported=3
 - **obc (NF CDL compiler JS):** fail=1, pass=12, skip=16
 
 ## Known drift: `lbnl.reals.integrator_reset`
