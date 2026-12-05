@@ -61,10 +61,7 @@ ignore = ["B008", "E501"]
 "src/bog_builder/analyzer.py" = ["E741", "F841"]
 "src/bog_builder/builder.py" = ["E741"]
 "src/bog_builder/models.py" = ["UP035"]
-<<<<<<< HEAD
-=======
 "src/bog_builder/cdl/mapping.py" = ["UP042"]
->>>>>>> 73835b8 (Ruff: keep 3.10-safe Self import and MappingKind enum under py314 target.)
 
 [project.urls]
 Homepage = "https://github.com/bbartling/pybog"
