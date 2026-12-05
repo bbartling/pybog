@@ -1,0 +1,35 @@
+{
+  "name": "reals_limit_slew_rate",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "real",
+      "default": 0.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "sr",
+      "class": "Buildings.Controls.OBC.CDL.Reals.LimitSlewRate",
+      "parameters": {
+        "raisingSlewRate": 0.05
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "sr.u"
+    },
+    {
+      "from": "sr",
+      "to": "y"
+    }
+  ]
+}

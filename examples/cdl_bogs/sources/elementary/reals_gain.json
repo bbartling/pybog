@@ -1,0 +1,34 @@
+{
+  "name": "reals_gain",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "g",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Gain",
+      "parameters": {
+        "k": 3.0
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "g.u"
+    },
+    {
+      "from": "g",
+      "to": "y"
+    }
+  ]
+}

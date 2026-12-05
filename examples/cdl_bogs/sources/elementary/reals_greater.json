@@ -1,0 +1,42 @@
+{
+  "name": "reals_greater",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "thr",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 55.0
+      }
+    },
+    {
+      "id": "gt",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Greater"
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "gt.u1"
+    },
+    {
+      "from": "thr",
+      "to": "gt.u2"
+    },
+    {
+      "from": "gt",
+      "to": "y"
+    }
+  ]
+}

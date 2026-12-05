@@ -1,0 +1,39 @@
+{
+  "name": "logical_latch",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "boolean"
+    },
+    {
+      "name": "clk",
+      "type": "boolean"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "lat",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Latch"
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "lat.u"
+    },
+    {
+      "from": "clk",
+      "to": "lat.clock"
+    },
+    {
+      "from": "lat",
+      "to": "y"
+    }
+  ]
+}

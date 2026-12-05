@@ -1,0 +1,31 @@
+{
+  "name": "discrete_zero_order_hold",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "z",
+      "class": "Buildings.Controls.OBC.CDL.Discrete.ZeroOrderHold"
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "z.u"
+    },
+    {
+      "from": "z",
+      "to": "y"
+    }
+  ]
+}

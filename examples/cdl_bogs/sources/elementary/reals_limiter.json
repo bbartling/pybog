@@ -1,0 +1,36 @@
+{
+  "name": "reals_limiter",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "real",
+      "default": 5.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "lim",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Limiter",
+      "parameters": {
+        "uMin": 0.0,
+        "uMax": 10.0
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "lim.u"
+    },
+    {
+      "from": "lim",
+      "to": "y"
+    }
+  ]
+}

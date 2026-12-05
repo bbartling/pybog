@@ -22,7 +22,7 @@ class CdlKitMapping:
 
     @property
     def supported(self) -> bool:
-        return self.kind != MappingKind.UNSUPPORTED and self.kitcontrol_type is not None
+        return self.kind != MappingKind.UNSUPPORTED
 
 
 CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
@@ -102,10 +102,9 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond",
-        None,
-        MappingKind.UNSUPPORTED,
-        "ASHRAE Guideline 36 trim/respond logic has no kitControl equivalent; "
-        "compose manually with Counter and BooleanDelay (see examples/hvac_g36_*).",
+        "kitControl:NumericLatch",
+        MappingKind.APPROXIMATE,
+        "Composed trim/respond stack (see cdl.compose.install_trim_and_respond).",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.Abs",
@@ -147,9 +146,44 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+        "kitControl:BooleanLatch",
+        MappingKind.APPROXIMATE,
+        "Composed Schmitt trigger (comparisons + BooleanLatch).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Average",
+        "kitControl:Average",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.LimitSlewRate",
+        "kitControl:NumericDelay",
+        MappingKind.APPROXIMATE,
+        "Rate limit via NumericDelay maxStepSize (sample period required).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Ramp",
+        "kitControl:NumericDelay",
+        MappingKind.APPROXIMATE,
+        "Ramp via delay-limited integration (cdl.compose.install_ramp).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.LimPID",
+        "kitControl:LoopPoint",
+        MappingKind.APPROXIMATE,
+        "PID + limiter chain (install_lim_pid).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset",
+        "kitControl:NumericDelay",
+        MappingKind.APPROXIMATE,
+        "Leaky integrator approximation only; reset semantics differ.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Derivative",
         None,
         MappingKind.UNSUPPORTED,
-        "No kitControl hysteresis block; compose with comparisons and latches.",
+        "No kitControl derivative block.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.Switch",
@@ -185,6 +219,26 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "kitControl:NumericConst",
         MappingKind.APPROXIMATE,
     ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.Subtract",
+        "kitControl:Subtract",
+        MappingKind.APPROXIMATE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.Product",
+        "kitControl:Multiply",
+        MappingKind.APPROXIMATE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.Greater",
+        "kitControl:GreaterThan",
+        MappingKind.APPROXIMATE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.Switch",
+        "kitControl:NumericSwitch",
+        MappingKind.APPROXIMATE,
+    ),
     # Logical
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.And",
@@ -214,15 +268,55 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
     # Conversions
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
-        None,
+        "kitControl:NumericSwitch",
         MappingKind.APPROXIMATE,
-        "Requires explicit converter blocks on the wiresheet.",
+        "NumericSwitch with 0/1 (or parameter) constants.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Conversions.RealToBoolean",
-        None,
+        "kitControl:GreaterThan",
         MappingKind.APPROXIMATE,
-        "Typically composed from comparison blocks in Niagara.",
+        "Compare to threshold constant.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
+        "kitControl:Multiply",
+        MappingKind.APPROXIMATE,
+        "Pass-through multiply by 1.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.Edge",
+        "kitControl:OneShot",
+        MappingKind.APPROXIMATE,
+        "Rising edge approximated with OneShot.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.FallingEdge",
+        "kitControl:OneShot",
+        MappingKind.APPROXIMATE,
+        "Falling edge via Not + OneShot (approximate).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.Nand",
+        "kitControl:Not",
+        MappingKind.APPROXIMATE,
+        "And + Not composition.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.Nor",
+        "kitControl:Not",
+        MappingKind.APPROXIMATE,
+        "Or + Not composition.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Discrete.Sampler",
+        "kitControl:NumericDelay",
+        MappingKind.APPROXIMATE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Discrete.FirstOrderHold",
+        "kitControl:NumericDelay",
+        MappingKind.APPROXIMATE,
     ),
     # Timers (common in sequences)
     CdlKitMapping(

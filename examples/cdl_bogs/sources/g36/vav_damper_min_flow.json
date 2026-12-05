@@ -1,0 +1,58 @@
+{
+  "name": "VAV_Min_Flow_Enable",
+  "inputs": [
+    {
+      "name": "Cooling_Request",
+      "type": "boolean"
+    },
+    {
+      "name": "Damper_Pos",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Min_Flow_Enable",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "min_pos",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 0.3
+      }
+    },
+    {
+      "id": "ge",
+      "class": "Buildings.Controls.OBC.CDL.Reals.GreaterEqual"
+    },
+    {
+      "id": "and1",
+      "class": "Buildings.Controls.OBC.CDL.Logical.And"
+    }
+  ],
+  "connections": [
+    {
+      "from": "Damper_Pos",
+      "to": "ge.u1"
+    },
+    {
+      "from": "min_pos",
+      "to": "ge.u2"
+    },
+    {
+      "from": "Cooling_Request",
+      "to": "and1.u1"
+    },
+    {
+      "from": "ge",
+      "to": "and1.u2"
+    },
+    {
+      "from": "and1",
+      "to": "Min_Flow_Enable"
+    }
+  ]
+}

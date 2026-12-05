@@ -1,0 +1,50 @@
+{
+  "name": "reals_switch",
+  "inputs": [
+    {
+      "name": "u_true",
+      "type": "real",
+      "default": 10.0
+    },
+    {
+      "name": "u_sel",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "name": "u_false",
+      "type": "real",
+      "default": 0.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "sw",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Switch"
+    }
+  ],
+  "connections": [
+    {
+      "from": "u_true",
+      "to": "sw.u1"
+    },
+    {
+      "from": "u_sel",
+      "to": "sw.u2"
+    },
+    {
+      "from": "u_false",
+      "to": "sw.u3"
+    },
+    {
+      "from": "sw",
+      "to": "y"
+    }
+  ]
+}

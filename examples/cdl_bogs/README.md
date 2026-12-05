@@ -1,22 +1,65 @@
 # CDL-generated kitControl wire sheets
 
-`.bog` files here are compiled from [CDL-JSON](sources/README.md) sequences via `bog_builder.cdl.import_cdl_json`. Open them in Niagara Workbench to review left-to-right layout (inputs → logic → outputs).
+`.bog` files are compiled from [CDL-JSON](sources/README.md) via `bog_builder.cdl.import_cdl_json`. Layout is left-to-right (inputs → logic → outputs) from `BogFolderBuilder`.
 
-Regenerate:
+Regenerate fixtures and bogs:
 
 ```bash
-python examples/cdl_bogs/build_cdl_bogs.py
+python examples/cdl_bogs/generate_elementary_sources.py   # writes sources/elementary/ and sources/g36/
+python examples/cdl_bogs/build_cdl_bogs.py                # runs generator, then imports every sources/**/*.json
 ```
 
-| File | Source JSON | Sequence | Gaps |
-|------|-------------|----------|------|
-| `reals_add.bog` | `sources/reals_add.json` | CDL `Reals.Add` elementary | — |
-| `reals_greater.bog` | `sources/reals_greater.json` | CDL `Reals.Greater` vs constant | — |
-| `logical_and.bog` | `sources/logical_and.json` | CDL `Logical.And` | — |
-| `g36_sat_oat_reset.bog` | `sources/g36_sat_oat_reset.json` | G36-style SAT reset from OAT (`Reals.Line` → `Reset`) | No **Trim and Respond** (`CDL.Reals.G36.TrimAndRespond` unsupported) |
-| `duct_static_oat_reset.bog` | `sources/duct_static_oat_reset.json` | G36-style duct static reset from OAT | No trim/respond; no rate limiting |
-| `vav_damper_min_flow.bog` | `sources/vav_damper_min_flow.json` | VAV minimum-flow enable | Simplified cooling/damper logic only |
-| `economizer_free_cool.bog` | `sources/economizer_free_cool.json` | Economizer free-cooling compare | No mixed-air/enthalpy logic |
-| `min_outdoor_air_enable.bog` | `sources/min_outdoor_air_enable.json` | Minimum OA when fan + schedule | No airflow measurement |
+## Elementary library (`elementary/`)
 
-Full block mapping: [docs/CDL_COVERAGE.md](../../docs/CDL_COVERAGE.md).
+| Bog | CDL focus |
+|-----|-----------|
+| `elementary/reals_add.bog` | `Reals.Add` |
+| `elementary/reals_subtract.bog` | `Reals.Subtract` |
+| `elementary/reals_multiply.bog` | `Reals.Product` |
+| `elementary/reals_divide.bog` | `Reals.Division` |
+| `elementary/reals_gain.bog` | `Reals.Gain` (composite) |
+| `elementary/reals_abs.bog` | `Reals.Abs` |
+| `elementary/reals_max.bog` / `reals_min.bog` | `Reals.Max` / `Min` |
+| `elementary/reals_modulo.bog` | `Reals.Modulo` |
+| `elementary/reals_average.bog` | `Reals.Average` |
+| `elementary/reals_equal.bog` | `Reals.Equal` |
+| `elementary/reals_greater.bog` | `Reals.Greater` + constant |
+| `elementary/reals_limiter.bog` | `Reals.Limiter` (composite) |
+| `elementary/reals_line.bog` | `Reals.Line` → `Reset` |
+| `elementary/reals_switch.bog` | `Reals.Switch` |
+| `elementary/reals_hysteresis.bog` | `Reals.Hysteresis` (composite) |
+| `elementary/reals_limit_slew_rate.bog` | `Reals.LimitSlewRate` |
+| `elementary/reals_pid.bog` | `Reals.PID` |
+| `elementary/reals_lim_pid.bog` | `Reals.LimPID` (composite) |
+| `elementary/logical_and.bog` | `Logical.And` |
+| `elementary/logical_or.bog` / `xor.bog` / `not.bog` | `Or` / `Xor` / `Not` |
+| `elementary/logical_switch.bog` | `Logical.Switch` |
+| `elementary/logical_latch.bog` | `Logical.Latch` |
+| `elementary/logical_timer.bog` | `Logical.Timer` |
+| `elementary/logical_edge.bog` | `Logical.Edge` |
+| `elementary/logical_nand.bog` | `Logical.Nand` (composite) |
+| `elementary/conversion_boolean_to_real.bog` | `Conversions.BooleanToReal` |
+| `elementary/conversion_real_to_boolean.bog` | `Conversions.RealToBoolean` |
+| `elementary/discrete_unit_delay.bog` | `Discrete.UnitDelay` |
+| `elementary/discrete_zero_order_hold.bog` | `Discrete.ZeroOrderHold` |
+| `elementary/integers_add.bog` | `Integers.Add` |
+
+## G36 / HVAC sequences (`g36/`)
+
+| Bog | Description | Gaps |
+|-----|-------------|------|
+| `g36/g36_duct_static_trim_respond.bog` | Duct static SP trim & respond | No fan enable/startup/OAT reset (see hand `hvac_g36_ahu_duct_static_reset.py`) |
+| `g36/g36_sat_trim_respond.bog` | SAT max trim & respond + OAT line min | Simplified vs full G36 SAT sequence |
+| `g36/duct_static_oat_reset.bog` | OAT → duct static line reset only | No trim/respond |
+| `g36/economizer_free_cool.bog` | OAT vs RAT − Δ | No enthalpy / damper modulation |
+| `g36/economizer_high_limit.bog` | OAT high limit interlock | — |
+| `g36/min_outdoor_air_enable.bog` | Min OA when fan + schedule | No airflow trim |
+| `g36/vav_damper_min_flow.bog` | Cooling + minimum damper | — |
+| `g36/vav_cooling_only.bog` | Zone cooling call | — |
+| `g36/vav_reheat_terminal.bog` | Reheat when cold and not cooling | — |
+| `g36/single_zone_vav.bog` | Occ-based SP + PI-ish damper | Approximate gain/limit only |
+| `g36/plant_enable.bog` | Plant enable interlocks | — |
+| `g36/chiller_staging.bog` | Load ÷ capacity, clamped | No lead/lag |
+| `g36/boiler_staging.bog` | Heating load staging | Same |
+
+Mapping table and counts: [docs/CDL_COVERAGE.md](../../docs/CDL_COVERAGE.md).

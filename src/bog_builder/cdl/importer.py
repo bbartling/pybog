@@ -8,7 +8,25 @@ from typing import Any
 
 from bog_builder import BogFolderBuilder
 
-from .compose import install_gain, install_limiter, install_line_reset, install_pid_loop
+from .compose import (
+    install_boolean_to_real,
+    install_edge,
+    install_falling_edge,
+    install_gain,
+    install_hysteresis,
+    install_integer_to_real,
+    install_integrator_with_reset,
+    install_lim_pid,
+    install_limit_slew_rate,
+    install_limiter,
+    install_line_reset,
+    install_nand,
+    install_nor,
+    install_pid_loop,
+    install_ramp,
+    install_real_to_boolean,
+    install_trim_and_respond,
+)
 from .mapping import MappingKind, lookup_cdl_mapping
 
 _BUILDER_HOOKS = {
@@ -16,6 +34,7 @@ _BUILDER_HOOKS = {
     "kitControl:Subtract": "add_subtract",
     "kitControl:Multiply": "add_multiply",
     "kitControl:Divide": "add_divide",
+    "kitControl:Average": "add_average",
     "kitControl:GreaterThan": "add_greater_than",
     "kitControl:GreaterThanEqual": "add_greater_than_equal",
     "kitControl:LessThan": "add_less_than",
@@ -26,6 +45,7 @@ _BUILDER_HOOKS = {
     "kitControl:Or": "add_or",
     "kitControl:Xor": "add_xor",
     "kitControl:Not": "add_not",
+    "kitControl:OneShot": "add_one_shot",
     "kitControl:NumericConst": "add_numeric_const",
     "kitControl:BooleanConst": "add_boolean_const",
     "kitControl:AbsValue": "add_abs_value",
@@ -47,16 +67,30 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Reals.Line": install_line_reset,
     "Buildings.Controls.OBC.CDL.Reals.PID": install_pid_loop,
     "Buildings.Controls.OBC.CDL.Reals.PIDWithReset": install_pid_loop,
+    "Buildings.Controls.OBC.CDL.Reals.LimPID": install_lim_pid,
+    "Buildings.Controls.OBC.CDL.Reals.Hysteresis": install_hysteresis,
+    "Buildings.Controls.OBC.CDL.Reals.LimitSlewRate": install_limit_slew_rate,
+    "Buildings.Controls.OBC.CDL.Reals.Ramp": install_ramp,
+    "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond": install_trim_and_respond,
+    "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset": install_integrator_with_reset,
+    "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal": install_boolean_to_real,
+    "Buildings.Controls.OBC.CDL.Conversions.RealToBoolean": install_real_to_boolean,
+    "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal": install_integer_to_real,
+    "Buildings.Controls.OBC.CDL.Logical.Edge": install_edge,
+    "Buildings.Controls.OBC.CDL.Logical.FallingEdge": install_falling_edge,
+    "Buildings.Controls.OBC.CDL.Logical.Nand": install_nand,
+    "Buildings.Controls.OBC.CDL.Logical.Nor": install_nor,
 }
+
+SlotRef = tuple[str, str]
+InputMap = dict[str, SlotRef | list[SlotRef]]
 
 
 @dataclass
 class _PortMap:
-    """Maps CDL block ports to kitControl component slots."""
-
     output_component: str
     output_slot: str = "out"
-    inputs: dict[str, tuple[str, str]] | None = None
+    inputs: InputMap | None = None
 
 
 def import_cdl_json(
@@ -64,12 +98,6 @@ def import_cdl_json(
     *,
     allow_approximate: bool = True,
 ) -> BogFolderBuilder:
-    """Import a CDL-JSON sequence document into a wire-sheet builder.
-
-    Only blocks with a known CDL→kitControl mapping are supported. Blocks marked
-    *unsupported* in :mod:`mapping` raise :class:`ValueError`. Approximate mappings
-    are accepted when *allow_approximate* is true (default).
-    """
     name = document.get("name", "CDL_Sequence")
     builder = BogFolderBuilder(name, debug=False)
 
@@ -98,21 +126,7 @@ def import_cdl_json(
         params = block.get("parameters", {})
         if cdl_class in _COMPOSITE_BY_CLASS:
             out_id = _COMPOSITE_BY_CLASS[cdl_class](builder, block_id, params)
-            if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Limiter":
-                port_maps[block_id] = _PortMap(
-                    output_component=out_id,
-                    inputs={"u": (f"{block_id}__max", "inA")},
-                )
-            elif cdl_class == "Buildings.Controls.OBC.CDL.Reals.Gain":
-                port_maps[block_id] = _PortMap(
-                    output_component=out_id,
-                    inputs={"u": (block_id, "inA"), "u1": (block_id, "inA")},
-                )
-            else:
-                port_maps[block_id] = _PortMap(
-                    output_component=out_id,
-                    inputs={"u": (block_id, "inA"), "yMea": (block_id, "controlledVariable")},
-                )
+            port_maps[block_id] = _composite_port_map(cdl_class, block_id, out_id)
             continue
 
         kit_type = mapping.kitcontrol_type
@@ -145,27 +159,94 @@ def import_cdl_json(
         src, src_slot = _parse_endpoint(
             conn["from"], const_ids, port_maps, is_source=True
         )
-        tgt, tgt_slot = _parse_endpoint(
-            conn["to"], const_ids, port_maps, is_source=False
-        )
-        builder.add_link(src, src_slot, tgt, tgt_slot)
+        for tgt, tgt_slot in _parse_target_endpoints(
+            conn["to"], const_ids, port_maps
+        ):
+            builder.add_link(src, src_slot, tgt, tgt_slot)
 
     return builder
 
 
-def _default_port_map(cdl_class: str, kit_type: str, block_id: str) -> _PortMap:
-    if kit_type == "kitControl:NumericSwitch":
+def _composite_port_map(cdl_class: str, block_id: str, out_id: str) -> _PortMap:
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Limiter":
+        return _PortMap(out_id, inputs={"u": (f"{block_id}__max", "inA")})
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Gain":
+        return _PortMap(out_id, inputs={"u": (block_id, "inA"), "u1": (block_id, "inA")})
+    if cdl_class in (
+        "Buildings.Controls.OBC.CDL.Reals.PID",
+        "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+    ):
         return _PortMap(
-            output_component=block_id,
+            out_id,
             inputs={
-                "u1": (block_id, "inTrue"),
-                "u2": (block_id, "inSwitch"),
-                "u3": (block_id, "inFalse"),
+                "u": (block_id, "controlledVariable"),
+                "yMea": (block_id, "controlledVariable"),
+                "ySet": (block_id, "setpoint"),
             },
         )
-    if kit_type == "kitControl:BooleanSwitch":
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.LimPID":
+        pid = f"{block_id}__pid"
         return _PortMap(
-            output_component=block_id,
+            out_id,
+            inputs={
+                "u": (pid, "controlledVariable"),
+                "yMea": (pid, "controlledVariable"),
+                "ySet": (pid, "setpoint"),
+            },
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Hysteresis":
+        return _PortMap(
+            out_id,
+            inputs={
+                "u": [
+                    (f"{block_id}__gt", "inA"),
+                    (f"{block_id}__lt", "inA"),
+                ]
+            },
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond":
+        return _PortMap(
+            out_id,
+            inputs={
+                "uNumReq": (f"{block_id}__is_resp", "inA"),
+                "uTim": (f"{block_id}__state", "clock"),
+            },
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal":
+        return _PortMap(out_id, inputs={"u": (block_id, "inSwitch")})
+    if cdl_class == "Buildings.Controls.OBC.CDL.Conversions.RealToBoolean":
+        return _PortMap(out_id, inputs={"u": (block_id, "inA")})
+    if cdl_class == "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal":
+        return _PortMap(out_id, inputs={"u": (block_id, "inA"), "u1": (block_id, "inA")})
+    if cdl_class in (
+        "Buildings.Controls.OBC.CDL.Logical.Nand",
+        "Buildings.Controls.OBC.CDL.Logical.Nor",
+    ):
+        gate = "and" if "Nand" in cdl_class else "or"
+        return _PortMap(
+            out_id,
+            inputs={
+                "u1": (f"{block_id}__{gate}", "inA"),
+                "u2": (f"{block_id}__{gate}", "inB"),
+            },
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.Edge":
+        return _PortMap(out_id, inputs={"u": (out_id, "in")})
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.FallingEdge":
+        return _PortMap(out_id, inputs={"u": (f"{block_id}__n", "in")})
+    if cdl_class in (
+        "Buildings.Controls.OBC.CDL.Reals.LimitSlewRate",
+        "Buildings.Controls.OBC.CDL.Reals.Ramp",
+        "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset",
+    ):
+        return _PortMap(out_id, inputs={"u": (out_id, "in")})
+    return _PortMap(out_id, inputs={"u": (block_id, "inA")})
+
+
+def _default_port_map(cdl_class: str, kit_type: str, block_id: str) -> _PortMap:
+    if kit_type in ("kitControl:NumericSwitch", "kitControl:BooleanSwitch"):
+        return _PortMap(
+            block_id,
             inputs={
                 "u1": (block_id, "inTrue"),
                 "u2": (block_id, "inSwitch"),
@@ -174,7 +255,7 @@ def _default_port_map(cdl_class: str, kit_type: str, block_id: str) -> _PortMap:
         )
     if kit_type == "kitControl:LoopPoint":
         return _PortMap(
-            output_component=block_id,
+            block_id,
             inputs={
                 "u": (block_id, "controlledVariable"),
                 "yMea": (block_id, "controlledVariable"),
@@ -185,15 +266,32 @@ def _default_port_map(cdl_class: str, kit_type: str, block_id: str) -> _PortMap:
         )
     if kit_type == "kitControl:BooleanLatch":
         return _PortMap(
-            output_component=block_id,
+            block_id,
             inputs={"u": (block_id, "in"), "clock": (block_id, "clock")},
         )
-    if kit_type == "kitControl:NumericDelay":
+    if kit_type in ("kitControl:NumericDelay", "kitControl:OneShot", "kitControl:BooleanDelay"):
+        return _PortMap(block_id, inputs={"u": (block_id, "in")})
+    if kit_type in ("kitControl:And", "kitControl:Or", "kitControl:Xor"):
         return _PortMap(
-            output_component=block_id,
-            inputs={"u": (block_id, "in")},
+            block_id,
+            inputs={
+                "u1": (block_id, "inA"),
+                "u2": (block_id, "inB"),
+                "u3": (block_id, "inC"),
+                "u4": (block_id, "inD"),
+            },
         )
-    return _PortMap(output_component=block_id, inputs={"u": (block_id, "inA")})
+    if kit_type == "kitControl:Not":
+        return _PortMap(block_id, inputs={"u": (block_id, "in")})
+    return _PortMap(
+        block_id,
+        inputs={
+            "u": (block_id, "inA"),
+            "u1": (block_id, "inA"),
+            "u2": (block_id, "inB"),
+            "u3": (block_id, "inC"),
+        },
+    )
 
 
 def _add_interface_point(builder: BogFolderBuilder, entry: dict, *, writable: bool) -> None:
@@ -213,6 +311,25 @@ def _add_interface_point(builder: BogFolderBuilder, entry: dict, *, writable: bo
         raise ValueError(f"Unsupported interface type {io_type!r}")
 
 
+def _parse_target_endpoints(
+    endpoint: str,
+    const_ids: set[str],
+    port_maps: dict[str, _PortMap],
+) -> list[SlotRef]:
+    if "." not in endpoint:
+        return [(endpoint, "in16")]
+    comp, slot = endpoint.split(".", 1)
+    pm = port_maps.get(comp)
+    if pm and pm.inputs and slot in pm.inputs:
+        target = pm.inputs[slot]
+        if isinstance(target, list):
+            return target
+        return [target]
+    if comp in const_ids:
+        return [(comp, "out")]
+    return [(comp, _cdl_slot_to_kit(slot, comp in const_ids, as_target=True))]
+
+
 def _parse_endpoint(
     endpoint: str,
     const_ids: set[str],
@@ -229,13 +346,8 @@ def _parse_endpoint(
             if comp in const_ids:
                 return comp, "out"
             return comp, _cdl_slot_to_kit(slot, comp in const_ids)
-        pm = port_maps.get(comp)
-        if pm and pm.inputs and slot in pm.inputs:
-            target_comp, target_slot = pm.inputs[slot]
-            return target_comp, target_slot
-        if comp in const_ids:
-            return comp, "out"
-        return comp, _cdl_slot_to_kit(slot, comp in const_ids, as_target=True)
+        targets = _parse_target_endpoints(endpoint, const_ids, port_maps)
+        return targets[0]
     if is_source:
         pm = port_maps.get(endpoint)
         if pm:
@@ -259,6 +371,8 @@ def _cdl_slot_to_kit(slot: str, is_const: bool, *, as_target: bool = False) -> s
         "ySet": "setpoint",
         "sp": "setpoint",
         "enable": "loopEnable",
+        "uNumReq": "inA",
+        "uTim": "clock",
     }
     if as_target and slot == "y":
         return "in16"
