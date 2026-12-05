@@ -12,6 +12,7 @@ from .compose import (
     install_add_parameter,
     install_boolean_to_integer,
     install_boolean_to_real,
+    install_change,
     install_civil_time,
     install_derivative,
     install_dewpoint_tdrybul_phi,
@@ -50,6 +51,7 @@ from .compose import (
     install_specific_enthalpy_tdrybul_phi,
     install_time_suppression,
     install_time_table,
+    install_triggered_sampler,
     install_trim_and_respond,
     install_wetbulb_tdrybul_phi,
     round_scale,
@@ -125,6 +127,8 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal": install_integer_to_real,
     "Buildings.Controls.OBC.CDL.Logical.Edge": install_edge,
     "Buildings.Controls.OBC.CDL.Logical.FallingEdge": install_falling_edge,
+    "Buildings.Controls.OBC.CDL.Logical.Change": install_change,
+    "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler": install_triggered_sampler,
     "Buildings.Controls.OBC.CDL.Logical.Nand": install_nand,
     "Buildings.Controls.OBC.CDL.Logical.Nor": install_nor,
     "Buildings.Controls.OBC.CDL.Logical.MultiAnd": install_multi_and,
@@ -333,6 +337,14 @@ def _composite_port_map(
         return _PortMap(out_id, inputs={"u": (out_id, "in")})
     if cdl_class == "Buildings.Controls.OBC.CDL.Logical.FallingEdge":
         return _PortMap(out_id, inputs={"u": (f"{block_id}__n", "in")})
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.Change":
+        return _PortMap(
+            out_id, inputs={"u": [(f"{block_id}__r", "in"), (f"{block_id}__n", "in")]}
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler":
+        return _PortMap(
+            out_id, inputs={"u": (block_id, "in"), "trigger": (block_id, "clock")}
+        )
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset":
         return _PortMap(
             out_id,

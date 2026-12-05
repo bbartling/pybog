@@ -737,6 +737,59 @@
       "tol": 0.001
     },
     {
+      "id": "lbnl.discrete.triggered_sampler",
+      "name": "CDL.Discrete.Validation.TriggeredSampler",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Discrete_Validation_TriggeredSampler.txt",
+      "cdl_document": "cdl_documents/discrete_validation_triggered_sampler.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Discrete/Validation/TriggeredSampler",
+      "signals": [
+        "triSam.y",
+        "triSam1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.logical.edge",
+      "name": "CDL.Logical.Validation.Edge",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Logical_Validation_Edge.txt",
+      "cdl_document": "cdl_documents/logical_validation_edge.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/Edge",
+      "signals": [
+        "triggeredSampler.y"
+      ],
+      "dt": 0.015625,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.logical.falling_edge",
+      "name": "CDL.Logical.Validation.FallingEdge",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Logical_Validation_FallingEdge.txt",
+      "cdl_document": "cdl_documents/logical_validation_falling_edge.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/FallingEdge",
+      "signals": [
+        "triggeredSampler.y"
+      ],
+      "dt": 0.015625,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.logical.change",
+      "name": "CDL.Logical.Validation.Change",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Logical_Validation_Change.txt",
+      "cdl_document": "cdl_documents/logical_validation_change.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/Change",
+      "signals": [
+        "triggeredSampler.y"
+      ],
+      "dt": 0.015625,
+      "tol": 0.001
+    },
+    {
       "id": "g36.import.boiler_staging",
       "name": "G36 boiler_staging CDL import",
       "kind": "cdl_import",

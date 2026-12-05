@@ -1,0 +1,63 @@
+{
+  "name": "CDL.Discrete.Validation.TriggeredSampler",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "offset": 0,
+        "height": 6.2831852
+      }
+    },
+    {
+      "id": "sin1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sin",
+      "parameters": {}
+    },
+    {
+      "id": "booPul",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": {
+        "width": 0.5,
+        "period": 0.2
+      }
+    },
+    {
+      "id": "triSam",
+      "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+      "parameters": {}
+    },
+    {
+      "id": "triSam1",
+      "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+      "parameters": {
+        "y_start": 1
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1.y",
+      "to": "sin1.u"
+    },
+    {
+      "from": "sin1.y",
+      "to": "triSam.u"
+    },
+    {
+      "from": "sin1.y",
+      "to": "triSam1.u"
+    },
+    {
+      "from": "booPul.y",
+      "to": "triSam.trigger"
+    },
+    {
+      "from": "booPul.y",
+      "to": "triSam1.trigger"
+    }
+  ]
+}

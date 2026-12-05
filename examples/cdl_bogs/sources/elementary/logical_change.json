@@ -1,0 +1,31 @@
+{
+  "name": "logical_change",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "boolean"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "c",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Change"
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "c.u"
+    },
+    {
+      "from": "c",
+      "to": "y"
+    }
+  ]
+}

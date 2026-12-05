@@ -116,6 +116,22 @@ def render_markdown(
             "models against the Dymola traces and passes. These obc rows are CI-exempt; obc "
             "errors still block.",
             "",
+            "## Known obc gap: trigger that starts true",
+            "",
+            "In `lbnl.discrete.triggered_sampler` the trigger pulse is true at t = 0. A Modelica "
+            "`when trigger` clause does not fire at initialization, so `triSam1` keeps "
+            "`y_start = 1` until the first rising edge at t = 0.2. The pinned obc rising-edge "
+            "helper starts from `false` and samples `u = 0` at t = 0, so `triSam1.y` is 0 "
+            "instead of 1 for the first 21 instants. PyBog passes. The obc row is CI-exempt.",
+            "",
+            "## Edge, FallingEdge, and Change rows",
+            "",
+            "The Dymola traces store the edge outputs as zero at every sample because they are "
+            "true only at event instants. These rows compare the `TriggeredSampler` that the "
+            "official model drives from the edge, which records when each edge fired. They use "
+            "`dt = 1/64` so pulse edges at multiples of 0.5 s land exactly on a step; with "
+            "`dt = 0.05` accumulated float time puts some edges one step late in both PyBog and obc.",
+            "",
             "## Status legend",
             "",
             "- **pass** — checked instants are within tolerance. LBNL replay scales "

@@ -1,0 +1,42 @@
+{
+  "name": "discrete_triggered_sampler",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "real"
+    },
+    {
+      "name": "trigger",
+      "type": "boolean"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "triSam",
+      "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+      "parameters": {
+        "y_start": 0
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "triSam.u"
+    },
+    {
+      "from": "trigger",
+      "to": "triSam.trigger"
+    },
+    {
+      "from": "triSam",
+      "to": "y"
+    }
+  ]
+}

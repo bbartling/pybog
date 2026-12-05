@@ -67,6 +67,10 @@ ELEMENTARY_CASE_IDS = {
     "integers_min": "lbnl.integers.min",
     "integers_multiply": "lbnl.integers.multiply",
     "integers_multi_sum": "lbnl.integers.multi_sum",
+    "logical_edge": "lbnl.logical.edge",
+    "logical_falling_edge": "lbnl.logical.falling_edge",
+    "logical_change": "lbnl.logical.change",
+    "discrete_triggered_sampler": "lbnl.discrete.triggered_sampler",
 }
 
 _STATUS_WORDS = frozenset({"pass", "fail", "skip", "unsupported", "error"})

@@ -1,0 +1,48 @@
+{
+  "name": "CDL.Logical.Validation.FallingEdge",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "booPul",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": {
+        "width": 0.5,
+        "period": 1
+      }
+    },
+    {
+      "id": "falEdg",
+      "class": "Buildings.Controls.OBC.CDL.Logical.FallingEdge",
+      "parameters": {}
+    },
+    {
+      "id": "ramp2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 5,
+        "offset": 0,
+        "height": 20
+      }
+    },
+    {
+      "id": "triggeredSampler",
+      "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "booPul.y",
+      "to": "falEdg.u"
+    },
+    {
+      "from": "ramp2.y",
+      "to": "triggeredSampler.u"
+    },
+    {
+      "from": "falEdg.y",
+      "to": "triggeredSampler.trigger"
+    }
+  ]
+}

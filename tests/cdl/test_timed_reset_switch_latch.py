@@ -94,3 +94,24 @@ def test_numeric_latch_feedback_increments_once_per_edge() -> None:
     graph.advance(1.0)
     assert float(graph.evaluate({"clk": True})["mem"]["out"]) == 2.0
 
+
+
+def test_edge_history_does_not_collide_with_component_named_like_state_key() -> None:
+    """A block named ``e__in`` must not share state with OneShot ``e`` history."""
+    builder = BogFolderBuilder("edge_names", debug=False)
+    builder.add_boolean_writable("trig", default_value=False)
+    builder.add_numeric_writable("x", default_value=7.0)
+    builder.add_cdl_edge("e")
+    builder.add_cdl_triggered_sampler("e__in", y_start=1.0)
+    builder.add_link("trig", "out", "e", "in")
+    builder.add_link("trig", "out", "e__in", "clock")
+    builder.add_link("x", "out", "e__in", "in")
+    graph = timed_graph_from_builder(builder)
+    graph.reset(0.0)
+    first = graph.evaluate({"trig": False, "x": 7.0})
+    assert float(first["e__in"]["out"]) == 1.0
+    second = graph.evaluate({"trig": True, "x": 7.0})
+    assert bool(second["e"]["out"]) is True
+    assert float(second["e__in"]["out"]) == 7.0
+    third = graph.evaluate({"trig": True, "x": 9.0})
+    assert float(third["e__in"]["out"]) == 7.0

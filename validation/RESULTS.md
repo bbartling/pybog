@@ -60,6 +60,10 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 | `lbnl.integers.min` — CDL.Integers.Validation.Min | pass; max_err=0; 101/101 | fail; verify failures_total=4 (97/101 passed) | pass; max_err=0; 101/101 |
 | `lbnl.integers.multiply` — CDL.Integers.Validation.Multiply | pass; max_err=0; 101/101 | unsupported; Harness does not emit Reals.Sources.TimeTable (table parameter, vector output) to OCE CXF. | fail; max_err=1; 56/101; match ratio 0.5545 |
 | `lbnl.integers.multi_sum` — CDL.Integers.Validation.MultiSum | pass; max_err=0; 101/101 | fail; verify failures_total=1 (100/101 passed) | pass; max_err=0; 101/101 |
+| `lbnl.discrete.triggered_sampler` — CDL.Discrete.Validation.TriggeredSampler | pass; max_err=0; 202/202 | fail; verify failures_total=40 (162/202 passed) | fail; max_err=1; 181/202; match ratio 0.8960 |
+| `lbnl.logical.edge` — CDL.Logical.Validation.Edge | pass; max_err=0; 101/101 | fail; verify failures_total=1 (320/321 passed) | pass; max_err=0; 101/101 |
+| `lbnl.logical.falling_edge` — CDL.Logical.Validation.FallingEdge | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.logical.change` — CDL.Logical.Validation.Change | pass; max_err=0; 101/101 | fail; verify failures_total=1 (320/321 passed) | pass; max_err=0; 101/101 |
 | `g36.import.boiler_staging` — G36 boiler_staging CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
 | `g36.import.chiller_staging` — G36 chiller_staging CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
 | `g36.import.duct_static_oat_reset` — G36 duct_static_oat_reset CDL import | pass; max_err=0; 10/10 | pass; max_err=0; 10/10 | pass; max_err=0; 10/10 |
@@ -76,9 +80,9 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 
 ## Parity summary (case counts)
 
-- **PyBog:** fail=2, pass=67
-- **Open Control Engine:** fail=19, pass=44, unsupported=6
-- **obc (NF CDL compiler JS):** fail=7, pass=57, skip=3, unsupported=2
+- **PyBog:** fail=2, pass=71
+- **Open Control Engine:** fail=22, pass=45, unsupported=6
+- **obc (NF CDL compiler JS):** fail=8, pass=60, skip=3, unsupported=2
 
 ## Known drift: `lbnl.reals.integrator_reset`
 
@@ -91,6 +95,14 @@ PyBog and obc run the official discrete `Reals.Derivative` update (explicit Eule
 ## Known obc gap: vector connections in official validation models
 
 In `lbnl.integers.equal`, `lbnl.integers.greater_equal`, `lbnl.integers.less`, and `lbnl.integers.multiply`, the official models feed `RealToInteger` from a `TimeTable` vector element (`timTabLin.y[1]`). The pinned obc translation emits the `TimeTable` and `RealToInteger` blocks but not that connection, so `reaToInt.y` stays 0 for the whole run while `timTabLin.y` switches as expected. In `lbnl.reals.multi_min` the whole-vector connection `con.y` to `minVal.u` is missing, so `MultiMin` sees an empty input and returns no finite value. PyBog replays the same models against the Dymola traces and passes. These obc rows are CI-exempt; obc errors still block.
+
+## Known obc gap: trigger that starts true
+
+In `lbnl.discrete.triggered_sampler` the trigger pulse is true at t = 0. A Modelica `when trigger` clause does not fire at initialization, so `triSam1` keeps `y_start = 1` until the first rising edge at t = 0.2. The pinned obc rising-edge helper starts from `false` and samples `u = 0` at t = 0, so `triSam1.y` is 0 instead of 1 for the first 21 instants. PyBog passes. The obc row is CI-exempt.
+
+## Edge, FallingEdge, and Change rows
+
+The Dymola traces store the edge outputs as zero at every sample because they are true only at event instants. These rows compare the `TriggeredSampler` that the official model drives from the edge, which records when each edge fired. They use `dt = 1/64` so pulse edges at multiples of 0.5 s land exactly on a step; with `dt = 0.05` accumulated float time puts some edges one step late in both PyBog and obc.
 
 ## Status legend
 
