@@ -11,6 +11,9 @@ from .runners import env_paths, run_case
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Documented obc vs LBNL drift (see validation/RESULTS.md); do not gate CI on this row alone.
+_OBC_KNOWN_FAIL_IDS = frozenset({"lbnl.reals.integrator_reset"})
+
 
 def main() -> int:
     cases_doc = json.loads((ROOT / "cases.json").read_text(encoding="utf-8"))
@@ -29,6 +32,14 @@ def main() -> int:
         if kind == "step_trace":
             oce = results.get("open_control_engine")
             if oce and oce.status in {"fail", "error"}:
+                blocking = True
+        if kind == "lbnl_reference":
+            obc = results.get("obc_nf_compiler")
+            if (
+                obc
+                and obc.status in {"fail", "error"}
+                and case["id"] not in _OBC_KNOWN_FAIL_IDS
+            ):
                 blocking = True
     md = render_markdown(case_rows=rows, pins_path=ROOT / "pins.json")
     write_results(ROOT / "RESULTS.md", md)

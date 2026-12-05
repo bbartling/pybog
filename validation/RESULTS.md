@@ -1,6 +1,6 @@
 # CDL cross-engine parity
 
-_Generated 2026-12-05 17:15 UTC. Pinned dependencies: `pins.json`._
+_Generated 2026-12-05 17:29 UTC. Pinned dependencies: `pins.json`._
 
 | Case | PyBog | Open Control Engine | obc (NF CDL compiler JS) |
 | --- | --- | --- | --- |

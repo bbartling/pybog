@@ -41,9 +41,10 @@ class TimedSimulationGraph:
                 values[_slot(name, "out")] = value
 
         kit_blocks = dict(self.block_types)
+        hysteresis_next: dict[str, bool] = {}
         for _ in range(max(1, len(kit_blocks) * 4)):
             for comp, kit_type in kit_blocks.items():
-                out = self._eval_block(comp, kit_type, values)
+                out = self._eval_block(comp, kit_type, values, hysteresis_next)
                 values[_slot(comp, "out")] = out
             for src, src_slot, tgt, tgt_slot in self.links:
                 src_key = _slot(src, src_slot)
@@ -52,6 +53,9 @@ class TimedSimulationGraph:
                 values[_slot(tgt, tgt_slot)] = values[src_key]
                 if tgt_slot == "in16":
                     values[_slot(tgt, "out")] = values[src_key]
+
+        for comp, y in hysteresis_next.items():
+            self.state[comp] = y
 
         nested: dict[str, dict[str, float | bool]] = {}
         for comp in self.block_types:
@@ -65,7 +69,11 @@ class TimedSimulationGraph:
         return nested
 
     def _eval_block(
-        self, comp: str, kit_type: str, values: dict[SlotKey, float | bool]
+        self,
+        comp: str,
+        kit_type: str,
+        values: dict[SlotKey, float | bool],
+        hysteresis_next: dict[str, bool],
     ) -> float | bool:
         props = self.block_properties.get(comp, {})
         if kit_type == "cdlSim:RampSource":
@@ -104,15 +112,16 @@ class TimedSimulationGraph:
             h = float(props.get("h", 0.0))
             prev = bool(self.state.get(comp, props.get("pre_y_start", False)))
             y = (not prev and u1 > u2) or (prev and u1 > u2 - h)
-            self.state[comp] = y
+            hysteresis_next[comp] = y
             return y
         if kit_type == "kitControl:NumericConst":
             return float(values.get(_slot(comp, "out"), float(props.get("value", 0.0))))
         if kit_type == "kitControl:BooleanConst":
             return bool(values.get(_slot(comp, "out"), bool(props.get("value", False))))
         if kit_type == "kitControl:Add":
-            return float(values.get(_slot(comp, "inA"), 0.0)) + float(
-                values.get(_slot(comp, "inB"), 0.0)
+            return sum(
+                float(values.get(_slot(comp, slot), 0.0))
+                for slot in ("inA", "inB", "inC", "inD")
             )
         if kit_type == "kitControl:Subtract":
             return float(values.get(_slot(comp, "inA"), 0.0)) - float(
@@ -131,8 +140,16 @@ class TimedSimulationGraph:
             return float(values.get(_slot(comp, "inA"), 0.0)) > float(
                 values.get(_slot(comp, "inB"), 0.0)
             )
+        if kit_type == "kitControl:GreaterThanEqual":
+            return float(values.get(_slot(comp, "inA"), 0.0)) >= float(
+                values.get(_slot(comp, "inB"), 0.0)
+            )
         if kit_type == "kitControl:LessThan":
             return float(values.get(_slot(comp, "inA"), 0.0)) < float(
+                values.get(_slot(comp, "inB"), 0.0)
+            )
+        if kit_type == "kitControl:LessThanEqual":
+            return float(values.get(_slot(comp, "inA"), 0.0)) <= float(
                 values.get(_slot(comp, "inB"), 0.0)
             )
         if kit_type == "kitControl:Equal":
@@ -179,7 +196,15 @@ class TimedSimulationGraph:
                 float(values.get(_slot(comp, "inA"), 0.0)),
                 float(values.get(_slot(comp, "inB"), 0.0)),
             )
-        return float(values.get(_slot(comp, "out"), 0.0))
+        if kit_type == "control:NumericWritable":
+            default = float(props.get("defaultValue", props.get("value", 0.0)))
+            return float(values.get(_slot(comp, "out"), default))
+        if kit_type == "control:BooleanWritable":
+            default = bool(props.get("defaultValue", props.get("value", False)))
+            return bool(values.get(_slot(comp, "out"), default))
+        if _slot(comp, "out") in values:
+            return values[_slot(comp, "out")]
+        raise NotImplementedError(f"Timed simulation does not implement {kit_type!r} ({comp})")
 
 
 def timed_graph_from_builder(builder) -> TimedSimulationGraph:
@@ -196,6 +221,12 @@ def timed_graph_from_builder(builder) -> TimedSimulationGraph:
         if data["type"] == "kitControl:BooleanConst":
             props = data.get("properties", {})
             constants[_slot(name, "out")] = bool(props.get("value", False))
+        if data["type"] == "control:NumericWritable":
+            props = data.get("properties", {})
+            constants[_slot(name, "out")] = float(props.get("defaultValue", 0.0))
+        if data["type"] == "control:BooleanWritable":
+            props = data.get("properties", {})
+            constants[_slot(name, "out")] = bool(props.get("defaultValue", False))
     links = [
         (link["source_name"], link["source_slot"], link["target_name"], link["target_slot"])
         for link in builder._links

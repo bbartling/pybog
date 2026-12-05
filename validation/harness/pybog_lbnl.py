@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 from bog_builder.cdl import import_cdl_json
@@ -31,6 +32,8 @@ def run_pybog_lbnl(
     dt: float,
     tol: float,
 ) -> tuple[str, float | None, int, int, str]:
+    if not math.isfinite(dt) or dt <= 0:
+        return "error", None, 0, 0, f"invalid dt={dt!r}"
     document = json.loads(cdl_path.read_text(encoding="utf-8"))
     builder = import_cdl_json(document)
     graph: TimedSimulationGraph = timed_graph_from_builder(builder)
@@ -70,6 +73,15 @@ def run_pybog_lbnl(
         graph.advance(dt)
         t = graph.time
 
+    expected = len(grid) * len(signals)
+    if points != expected:
+        return (
+            "fail",
+            worst,
+            matched,
+            points,
+            f"compared {points} of {expected} grid points",
+        )
     ratio = summarize_signal_match(matched, points)
     if ratio >= 1.0:
         return "pass", worst, matched, points, ""
