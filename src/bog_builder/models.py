@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import re
+from typing import Any
+
+from typing_extensions import Self
 
 try:
 
-    from pydantic import BaseModel, field_validator, model_validator
+    from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_validator
 except ImportError as exc:
     raise ImportError(
         "pydantic is required for bog_builder models. Please install pydantic>=2."
@@ -38,6 +41,7 @@ __all__ = [
 # ==========================================================================
 # Legacy placement: type maps now live in ``bog_builder.type_maps``.
 # ==========================================================================
+
 
 def _parse_time_to_ms(value) -> str:
     """
@@ -81,12 +85,12 @@ class ComponentDefinition(BaseModel):
 
     comp_type: str
     name: str
-    properties: dict = {}
-    actions: dict = {}
+    properties: dict[str, Any] = Field(default_factory=dict)
+    actions: dict[str, Any] = Field(default_factory=dict)
 
     @field_validator("name")
+    @classmethod
     def name_is_valid(cls, v: str) -> str:
-        # ... (this validator remains the same)
         if not isinstance(v, str) or not v:
             raise ValueError("Component name must be a non‑empty string.")
         if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", v):
@@ -98,8 +102,8 @@ class ComponentDefinition(BaseModel):
         return v
 
     @field_validator("comp_type")
+    @classmethod
     def comp_type_format(cls, v: str) -> str:
-        # ... (this validator remains the same)
         if not isinstance(v, str) or ":" not in v:
             raise ValueError(
                 f"Invalid component type '{v}'. Component types must be of the form 'palette:TypeName', "
@@ -108,8 +112,8 @@ class ComponentDefinition(BaseModel):
         return v
 
     @field_validator("properties")
-    def properties_must_be_dict(cls, v):
-        # ... (this validator remains the same)
+    @classmethod
+    def properties_must_be_dict(cls, v: Any) -> dict[str, Any]:
         if v is None:
             return {}
         if not isinstance(v, dict):
@@ -117,8 +121,8 @@ class ComponentDefinition(BaseModel):
         return v
 
     @field_validator("actions")
-    def actions_must_be_dict(cls, v):
-        # ... (this validator remains the same)
+    @classmethod
+    def actions_must_be_dict(cls, v: Any) -> dict[str, Any]:
         if v is None:
             return {}
         if not isinstance(v, dict):
@@ -126,7 +130,7 @@ class ComponentDefinition(BaseModel):
         return v
 
     @model_validator(mode="after")
-    def validate_enum_properties(self) -> ComponentDefinition:
+    def validate_enum_properties(self) -> Self:
         """Applies strict validation for EnumWritable and EnumConst components."""
         props = self.properties
 
@@ -181,18 +185,16 @@ class LinkDefinition(BaseModel):
     target_slot: str
 
     @field_validator("source_name", "source_slot", "target_name", "target_slot")
-    def non_empty(cls, v: str, info):  # type: ignore[override]
-        """
-        Ensure that each part of the link definition is a non‑empty string.  The
-        `info` parameter (available in pydantic v2) provides the field name so we
-        can craft meaningful error messages.
-        """
+    @classmethod
+    def non_empty(cls, v: str, info: ValidationInfo) -> str:
+        """Ensure each part of the link definition is a non‑empty string."""
         if not isinstance(v, str) or not v.strip():
-            raise ValueError(f"The '{info.field_name}' must be a non‑empty string.")
+            field = info.field_name or "field"
+            raise ValueError(f"The '{field}' must be a non‑empty string.")
         return v.strip()
 
     @model_validator(mode="after")
-    def no_self_link(self) -> LinkDefinition:
+    def no_self_link(self) -> Self:
         """Prevent linking a component to the exact same slot on itself."""
         if self.source_name == self.target_name and self.source_slot == self.target_slot:
             raise ValueError(
@@ -210,6 +212,7 @@ class ReductionBlockDefinition(BaseModel):
     input_names: list[str]
 
     @field_validator("block_type")
+    @classmethod
     def block_type_allowed(cls, v: str) -> str:
         allowed = {"Average", "Minimum", "Maximum"}
         if v not in allowed:
@@ -219,6 +222,7 @@ class ReductionBlockDefinition(BaseModel):
         return v
 
     @field_validator("final_output_name")
+    @classmethod
     def output_name_valid(cls, v: str) -> str:
         if not isinstance(v, str) or not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", v):
             suggestion = f"Calc_{re.sub(r'[^A-Za-z0-9_]', '_', v)}"
@@ -229,6 +233,7 @@ class ReductionBlockDefinition(BaseModel):
         return v
 
     @field_validator("input_names")
+    @classmethod
     def inputs_must_be_nonempty(cls, v: list[str]) -> list[str]:
         if not isinstance(v, (list, tuple)) or len(v) < 2:
             raise ValueError("Input names must be a list with at least two entries.")

@@ -15,7 +15,7 @@ When you call `builder.add_link()`, the builder consults this mapping to determi
 
 In short, the knowledge graph that pybog produces is both **structural** and **semantic**: structural in that it captures the exact topology of components and links, and semantic in that every edge has been validated against an ontology of slot types and conversion rules. This layered validation gives developers confidence that their automatically generated graphs are not only well-formed but also meaningful in Niagara’s execution model.
 
-The project has been tested on **WSL (Windows Subsystem for Linux)** using a Python **3.12.x** environment with a standard virtual environment (`venv`) and `pip`, ensuring compatibility across modern development setups.
+Development targets **Python 3.14** (see CI). The project is also tested on **3.10–3.13** for existing installs (`requires-python >= 3.8` on PyPI). Use a standard virtual environment (`venv`) and `pip` — including on **WSL (Windows Subsystem for Linux)** when generating `.bog` files locally.
 
 ---
 
@@ -37,9 +37,15 @@ The project may get frequent updates so try:
 >
 
 ### Contribute to `pybog` via developing a local Python package
+
+Use **Python 3.14** for day-to-day development (matches CI). Older 3.10–3.13 releases remain tested for compatibility.
+
 >
 > ```bash
-> pip install .
+> python3.14 -m venv .venv
+> source .venv/bin/activate
+> pip install -e ".[dev]"
+> pytest
 > ```
 >
 
