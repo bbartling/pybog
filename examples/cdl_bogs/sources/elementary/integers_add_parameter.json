@@ -1,0 +1,35 @@
+{
+  "name": "integers_add_parameter",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "real",
+      "default": 1.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "b1",
+      "class": "Buildings.Controls.OBC.CDL.Integers.AddParameter",
+      "parameters": {
+        "p": 5
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "b1.u"
+    },
+    {
+      "from": "b1",
+      "to": "y"
+    }
+  ]
+}

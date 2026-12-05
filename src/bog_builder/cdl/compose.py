@@ -430,3 +430,219 @@ def install_multisum(
         builder.add_link(terms[i], "out", add_id, "inB")
         acc = add_id
     return acc
+
+
+def install_add_parameter(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """``y = u + p`` as stock Add with a NumericConst on ``inB``."""
+    builder.add_numeric_const(f"{block_id}__p", value=float(parameters.get("p", 0.0)))
+    builder.add_add(block_id)
+    builder.add_link(f"{block_id}__p", "out", block_id, "inB")
+    return block_id
+
+
+_THRESHOLD_ADDERS = {
+    "greater": "add_greater_than",
+    "greater_equal": "add_greater_than_equal",
+    "less": "add_less_than",
+    "less_equal": "add_less_than_equal",
+}
+
+
+def _install_threshold(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any], op: str
+) -> str:
+    """Compare ``u`` with parameter ``t``; optional CDL hysteresis ``h`` offline."""
+    builder.add_numeric_const(f"{block_id}__t", value=float(parameters.get("t", 0.0)))
+    h = float(parameters.get("h", 0.0))
+    if h >= 1e-10 and op in ("greater", "less"):
+        builder.add_cdl_compare_hysteresis(
+            block_id, op=op, h=h, pre_y_start=bool(parameters.get("pre_y_start", False))
+        )
+    else:
+        getattr(builder, _THRESHOLD_ADDERS[op])(block_id)
+    builder.add_link(f"{block_id}__t", "out", block_id, "inB")
+    return block_id
+
+
+def install_greater_threshold(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    return _install_threshold(builder, block_id, parameters, "greater")
+
+
+def install_greater_equal_threshold(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    return _install_threshold(builder, block_id, parameters, "greater_equal")
+
+
+def install_less_threshold(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    return _install_threshold(builder, block_id, parameters, "less")
+
+
+def install_less_equal_threshold(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    return _install_threshold(builder, block_id, parameters, "less_equal")
+
+
+def install_less_hysteresis(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Reals.Less`` with ``h > 0``: stock LessThan plus offline hysteresis."""
+    builder.add_cdl_compare_hysteresis(
+        block_id,
+        op="less",
+        h=float(parameters.get("h", 0.0)),
+        pre_y_start=bool(parameters.get("pre_y_start", False)),
+    )
+    return block_id
+
+
+def _install_multi_extreme(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any], kind: str
+) -> str:
+    add = builder.add_maximum if kind == "max" else builder.add_minimum
+    nin = int(parameters.get("nin", 1))
+    if nin <= 1:
+        add(f"{block_id}__pas")
+        return f"{block_id}__pas"
+    for i in range(nin - 1):
+        add(f"{block_id}__{kind}{i}")
+        if i > 0:
+            builder.add_link(f"{block_id}__{kind}{i - 1}", "out", f"{block_id}__{kind}{i}", "inA")
+    return f"{block_id}__{kind}{nin - 2}"
+
+
+def install_multi_max(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Reals.MultiMax`` as a chain of stock Maximum blocks."""
+    return _install_multi_extreme(builder, block_id, parameters, "max")
+
+
+def install_multi_min(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Reals.MultiMin`` as a chain of stock Minimum blocks."""
+    return _install_multi_extreme(builder, block_id, parameters, "min")
+
+
+def round_scale(parameters: dict[str, Any]) -> float | None:
+    """Scale factor ``10**n`` for ``Reals.Round``; ``None`` when no scaling is needed."""
+    n = int(parameters.get("n", 0))
+    return None if n == 0 else 10.0 ** n
+
+
+def _install_round_half_away(
+    builder: BogFolderBuilder, block_id: str, fac: float | None
+) -> str:
+    """Round half away from zero from stock blocks.
+
+    ``y = sign(a) * (b - mod(b, 1)) / fac`` with ``a = u * fac`` and
+    ``b = |a| + 0.5``. ``Modulus`` only sees non-negative inputs, so the result
+    does not depend on the sign convention of the remainder.
+    """
+    p = block_id
+    if fac is not None:
+        builder.add_numeric_const(f"{p}__fac", value=fac)
+        builder.add_multiply(f"{p}__scl")
+        builder.add_link(f"{p}__fac", "out", f"{p}__scl", "inB")
+    builder.add_abs_value(f"{p}__abs")
+    builder.add_numeric_const(f"{p}__half", value=0.5)
+    builder.add_add(f"{p}__b")
+    builder.add_link(f"{p}__abs", "out", f"{p}__b", "inA")
+    builder.add_link(f"{p}__half", "out", f"{p}__b", "inB")
+    builder.add_numeric_const(f"{p}__one", value=1.0)
+    builder.add_modulus(f"{p}__frac")
+    builder.add_link(f"{p}__b", "out", f"{p}__frac", "inA")
+    builder.add_link(f"{p}__one", "out", f"{p}__frac", "inB")
+    builder.add_subtract(f"{p}__trunc")
+    builder.add_link(f"{p}__b", "out", f"{p}__trunc", "inA")
+    builder.add_link(f"{p}__frac", "out", f"{p}__trunc", "inB")
+    builder.add_numeric_const(f"{p}__zero", value=0.0)
+    builder.add_greater_than(f"{p}__pos")
+    builder.add_link(f"{p}__zero", "out", f"{p}__pos", "inB")
+    builder.add_numeric_const(f"{p}__p1", value=1.0)
+    builder.add_numeric_const(f"{p}__m1", value=-1.0)
+    builder.add_numeric_switch(f"{p}__sgn")
+    builder.add_link(f"{p}__pos", "out", f"{p}__sgn", "inSwitch")
+    builder.add_link(f"{p}__p1", "out", f"{p}__sgn", "inTrue")
+    builder.add_link(f"{p}__m1", "out", f"{p}__sgn", "inFalse")
+    if fac is None:
+        builder.add_multiply(block_id)
+        builder.add_link(f"{p}__trunc", "out", block_id, "inA")
+        builder.add_link(f"{p}__sgn", "out", block_id, "inB")
+        return block_id
+    builder.add_multiply(f"{p}__sig")
+    builder.add_link(f"{p}__trunc", "out", f"{p}__sig", "inA")
+    builder.add_link(f"{p}__sgn", "out", f"{p}__sig", "inB")
+    builder.add_link(f"{p}__scl", "out", f"{p}__abs", "inA")
+    builder.add_link(f"{p}__scl", "out", f"{p}__pos", "inA")
+    builder.add_divide(block_id)
+    builder.add_link(f"{p}__sig", "out", block_id, "inA")
+    builder.add_link(f"{p}__fac", "out", block_id, "inB")
+    return block_id
+
+
+def install_round(builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]) -> str:
+    """CDL ``Reals.Round`` (``n`` digits) composed from stock kitControl math."""
+    return _install_round_half_away(builder, block_id, round_scale(parameters))
+
+
+def install_real_to_integer(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Conversions.RealToInteger``: round half away from zero."""
+    del parameters
+    return _install_round_half_away(builder, block_id, None)
+
+
+def install_boolean_to_integer(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Conversions.BooleanToInteger`` as NumericSwitch over two constants."""
+    return install_boolean_to_real(
+        builder,
+        block_id,
+        {
+            "yTrue": parameters.get("integerTrue", 1),
+            "yFalse": parameters.get("integerFalse", 0),
+        },
+    )
+
+
+def _parse_table(value: Any) -> list[list[float]]:
+    if isinstance(value, str):
+        body = value.strip().strip("[]")
+        return [[float(x) for x in row.split(",")] for row in body.split(";") if row.strip()]
+    return [[float(x) for x in row] for row in value]
+
+
+def _enum_tail(value: Any, default: str) -> str:
+    return str(value if value is not None else default).rsplit(".", 1)[-1]
+
+
+def install_time_table(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Reals.Sources.TimeTable`` (single output) for offline replay only."""
+    import json
+
+    offset = parameters.get("offset", 0.0)
+    if isinstance(offset, list):
+        offset = offset[0] if offset else 0.0
+    builder.add_cdl_time_table(
+        block_id,
+        table=json.dumps(_parse_table(parameters.get("table", [[0.0, 0.0]]))),
+        smoothness=_enum_tail(parameters.get("smoothness"), "LinearSegments"),
+        extrapolation=_enum_tail(parameters.get("extrapolation"), "Periodic"),
+        offset=float(offset),
+        time_scale=float(parameters.get("timeScale", 1.0)),
+    )
+    return block_id
+

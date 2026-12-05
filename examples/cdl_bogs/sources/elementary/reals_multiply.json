@@ -21,7 +21,7 @@
   "blocks": [
     {
       "id": "b1",
-      "class": "Buildings.Controls.OBC.CDL.Reals.Product",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
       "parameters": {}
     }
   ],

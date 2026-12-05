@@ -117,8 +117,11 @@ def _run_obc_lbnl(
         mismatch = stats.get("firstMismatch")
         if mismatch:
             ref_v = float(mismatch.get("reference", 0))
-            mod_v = float(mismatch.get("model", 0))
-            worst = max(worst, abs(mod_v - ref_v))
+            model = mismatch.get("model")
+            # obc reports null when a block produced no finite value (NaN/Infinity).
+            mod_v = float("nan") if model is None else float(model)
+            err = abs(mod_v - ref_v)
+            worst = float("inf") if err != err else max(worst, err)
     ratio = summarize_signal_match(matched, points)
     if ratio >= 1.0:
         return ImplResult("pass", max_error=worst, matched=matched, points=points)
@@ -254,7 +257,11 @@ def run_case(case: dict[str, Any], *, obc_root: Path | None, oce_bin: Path | Non
                 "skip", detail="OBC_ROOT not set (clone normalframework/obc at pins.json commit)"
             )
 
-        if oce_bin and case.get("oce_subject"):
+        if oce_bin and case.get("oce_unsupported"):
+            results["open_control_engine"] = ImplResult(
+                "unsupported", detail=str(case["oce_unsupported"])
+            )
+        elif oce_bin and case.get("oce_subject"):
             subject = VALIDATION_ROOT / case["oce_subject"]
             vectors = VALIDATION_ROOT / case["oce_vectors"]
             results["open_control_engine"] = _run_oce_verify(

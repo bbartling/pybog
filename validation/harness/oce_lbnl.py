@@ -13,6 +13,7 @@ from bog_builder.cdl import import_cdl_json
 from .cdl_normalize import normalize_cdl_document
 from .cdl_to_cxf import (
     _is_bool_port,
+    _port_kind,
     cdl_document_to_cxf,
     expose_outputs,
     output_urn,
@@ -43,6 +44,21 @@ def _signal_is_boolean(document: dict[str, Any], signal: str) -> bool:
     if not cdl_class:
         return False
     return _is_bool_port(cdl_class, port, is_output=True)
+
+
+def _signal_is_integer(document: dict[str, Any], signal: str) -> bool:
+    compact = signal.replace(" ", "")
+    if "." not in compact:
+        return False
+    block_id, port = compact.split(".", 1)
+    aliases = document.get("output_aliases") or {}
+    target = aliases.get(compact, aliases.get(signal))
+    if target and target != compact:
+        return _signal_is_integer(document, target)
+    cdl_class = _block_class(document, block_id)
+    if not cdl_class:
+        return False
+    return _port_kind(cdl_class, port, is_output=True) == "integer"
 
 
 _TIME_SOURCE_MARKERS = (
@@ -115,6 +131,15 @@ def _vectors_from_reference(
                     }
                 )
             continue
+        if _signal_is_integer(document, signal):
+            # OCE rejects tolerance windows on Integer outputs; compare exactly.
+            for i in range(n):
+                t = _on_clock(i * grid_s, clock_s)
+                val = series[min(i, len(series) - 1)]
+                expects.append(
+                    {"output": output_id, "from_s": t, "to_s": t, "equals": int(round(val))}
+                )
+            continue
         steps = [
             {
                 "t": _on_clock(i * grid_s, clock_s),
@@ -142,7 +167,10 @@ def _vectors_from_reference(
             }
         ],
     }
-    if tol > 0 and any(not _signal_is_boolean(document, s) for s in signals):
+    if tol > 0 and any(
+        not _signal_is_boolean(document, s) and not _signal_is_integer(document, s)
+        for s in signals
+    ):
         doc["envelope"] = "funnel"
     return doc
 

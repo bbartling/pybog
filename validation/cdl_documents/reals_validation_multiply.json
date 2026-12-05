@@ -1,0 +1,40 @@
+{
+  "name": "CDL.Reals.Validation.Multiply",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "product1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+      "parameters": {}
+    },
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "offset": -2,
+        "height": 4
+      }
+    },
+    {
+      "id": "ramp2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "offset": -1,
+        "height": 3
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1.y",
+      "to": "product1.u1"
+    },
+    {
+      "from": "ramp2.y",
+      "to": "product1.u2"
+    }
+  ]
+}

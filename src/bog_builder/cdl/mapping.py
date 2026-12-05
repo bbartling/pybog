@@ -322,6 +322,148 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "kitControl:NumericDelay",
         MappingKind.APPROXIMATE,
     ),
+    # Added: current CDL names, thresholds, rounding, integer math
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Multiply",
+        "kitControl:Multiply",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Divide",
+        "kitControl:Divide",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+        "kitControl:Add",
+        MappingKind.APPROXIMATE,
+        "Add with a NumericConst parameter (cdl.compose.install_add_parameter).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+        "kitControl:GreaterThan",
+        MappingKind.APPROXIMATE,
+        "GreaterThan vs NumericConst t; hysteresis h simulated offline.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+        "kitControl:LessThan",
+        MappingKind.APPROXIMATE,
+        "LessThan vs NumericConst t; hysteresis h simulated offline.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.MultiMax",
+        "kitControl:Maximum",
+        MappingKind.APPROXIMATE,
+        "Chained Maximum for u1..uN (cdl.compose.install_multi_max).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.MultiMin",
+        "kitControl:Minimum",
+        MappingKind.APPROXIMATE,
+        "Chained Minimum for u1..uN (cdl.compose.install_multi_min).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Round",
+        "kitControl:Modulus",
+        MappingKind.APPROXIMATE,
+        "Round half away from zero from stock Multiply/AbsValue/Add/Modulus/Subtract/GreaterThan/NumericSwitch/Divide.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Sources.TimeTable",
+        "cdlSim:TimeTable",
+        MappingKind.APPROXIMATE,
+        "Offline replay source only (single output); no stock table source, so it cannot be saved to a .bog.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+        "kitControl:NumericSwitch",
+        MappingKind.APPROXIMATE,
+        "NumericSwitch with integerTrue/integerFalse constants.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+        "kitControl:Modulus",
+        MappingKind.APPROXIMATE,
+        "Round half away from zero composed from stock math (same as Reals.Round with n=0).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.Abs",
+        "kitControl:AbsValue",
+        MappingKind.APPROXIMATE,
+        "Numeric wire-sheet block; integer overflow rules differ.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.AddParameter",
+        "kitControl:Add",
+        MappingKind.APPROXIMATE,
+        "Add with a NumericConst parameter.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.Multiply",
+        "kitControl:Multiply",
+        MappingKind.APPROXIMATE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.MultiSum",
+        "kitControl:Add",
+        MappingKind.APPROXIMATE,
+        "Weighted multiply-add chain (cdl.compose.install_multisum).",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.Max",
+        "kitControl:Maximum",
+        MappingKind.APPROXIMATE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.Min",
+        "kitControl:Minimum",
+        MappingKind.APPROXIMATE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.Equal",
+        "kitControl:Equal",
+        MappingKind.APPROXIMATE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.GreaterEqual",
+        "kitControl:GreaterThanEqual",
+        MappingKind.APPROXIMATE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.Less",
+        "kitControl:LessThan",
+        MappingKind.APPROXIMATE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.LessEqual",
+        "kitControl:LessThanEqual",
+        MappingKind.APPROXIMATE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.GreaterThreshold",
+        "kitControl:GreaterThan",
+        MappingKind.APPROXIMATE,
+        "GreaterThan vs NumericConst t.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.GreaterEqualThreshold",
+        "kitControl:GreaterThanEqual",
+        MappingKind.APPROXIMATE,
+        "GreaterThanEqual vs NumericConst t.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.LessThreshold",
+        "kitControl:LessThan",
+        MappingKind.APPROXIMATE,
+        "LessThan vs NumericConst t.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold",
+        "kitControl:LessThanEqual",
+        MappingKind.APPROXIMATE,
+        "LessThanEqual vs NumericConst t.",
+    ),
     # Integers
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Integers.Add",

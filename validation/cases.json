@@ -403,6 +403,340 @@
       "tol": 0.001
     },
     {
+      "id": "lbnl.reals.multiply",
+      "name": "CDL.Reals.Validation.Multiply",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Multiply.txt",
+      "cdl_document": "cdl_documents/reals_validation_multiply.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Multiply",
+      "signals": [
+        "product1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.divide",
+      "name": "CDL.Reals.Validation.Divide",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Divide.txt",
+      "cdl_document": "cdl_documents/reals_validation_divide.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Divide",
+      "signals": [
+        "div1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.add_parameter",
+      "name": "CDL.Reals.Validation.AddParameter",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_AddParameter.txt",
+      "cdl_document": "cdl_documents/reals_validation_add_parameter.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/AddParameter",
+      "signals": [
+        "addPar.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.greater_threshold",
+      "name": "CDL.Reals.Validation.GreaterThreshold",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_GreaterThreshold.txt",
+      "cdl_document": "cdl_documents/reals_validation_greater_threshold.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/GreaterThreshold",
+      "signals": [
+        "gre.y",
+        "greHys.y"
+      ],
+      "dt": 0.1,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.less_threshold",
+      "name": "CDL.Reals.Validation.LessThreshold",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_LessThreshold.txt",
+      "cdl_document": "cdl_documents/reals_validation_less_threshold.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/LessThreshold",
+      "signals": [
+        "les.y",
+        "lesHys.y"
+      ],
+      "dt": 0.1,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.less",
+      "name": "CDL.Reals.Validation.Less",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Less.txt",
+      "cdl_document": "cdl_documents/reals_validation_less.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Less",
+      "signals": [
+        "les.y",
+        "lesHys.y"
+      ],
+      "dt": 0.1,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.multi_max",
+      "name": "CDL.Reals.Validation.MultiMax",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_MultiMax.txt",
+      "cdl_document": "cdl_documents/reals_validation_multi_max.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/MultiMax",
+      "signals": [
+        "maxVal.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.multi_min",
+      "name": "CDL.Reals.Validation.MultiMin",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_MultiMin.txt",
+      "cdl_document": "cdl_documents/reals_validation_multi_min.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/MultiMin",
+      "signals": [
+        "minVal.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.round",
+      "name": "CDL.Reals.Validation.Round",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Round.txt",
+      "cdl_document": "cdl_documents/reals_validation_round.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Round",
+      "signals": [
+        "round1.y",
+        "round2.y",
+        "round3.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.conversions.boolean_to_integer",
+      "name": "CDL.Conversions.Validation.BooleanToInteger",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Conversions_Validation_BooleanToInteger.txt",
+      "cdl_document": "cdl_documents/conversions_validation_boolean_to_integer.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Conversions/Validation/BooleanToInteger",
+      "signals": [
+        "booToInt.y"
+      ],
+      "dt": 0.04,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.conversions.real_to_integer",
+      "name": "CDL.Conversions.Validation.RealToInteger",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Conversions_Validation_RealToInteger.txt",
+      "cdl_document": "cdl_documents/conversions_validation_real_to_integer.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Conversions/Validation/RealToInteger",
+      "signals": [
+        "reaToInt.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.integers.abs",
+      "name": "CDL.Integers.Validation.Abs",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Integers_Validation_Abs.txt",
+      "cdl_document": "cdl_documents/integers_validation_abs.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Integers/Validation/Abs",
+      "signals": [
+        "abs1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.integers.add_parameter",
+      "name": "CDL.Integers.Validation.AddParameter",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Integers_Validation_AddParameter.txt",
+      "cdl_document": "cdl_documents/integers_validation_add_parameter.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Integers/Validation/AddParameter",
+      "signals": [
+        "addPar.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.integers.equal",
+      "name": "CDL.Integers.Validation.Equal",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Integers_Validation_Equal.txt",
+      "cdl_document": "cdl_documents/integers_validation_equal.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Integers/Validation/Equal",
+      "signals": [
+        "intEqu.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001,
+      "oce_unsupported": "Harness does not emit Reals.Sources.TimeTable (table parameter, vector output) to OCE CXF."
+    },
+    {
+      "id": "lbnl.integers.greater_equal",
+      "name": "CDL.Integers.Validation.GreaterEqual",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Integers_Validation_GreaterEqual.txt",
+      "cdl_document": "cdl_documents/integers_validation_greater_equal.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Integers/Validation/GreaterEqual",
+      "signals": [
+        "intGreEqu.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001,
+      "oce_unsupported": "Harness does not emit Reals.Sources.TimeTable (table parameter, vector output) to OCE CXF."
+    },
+    {
+      "id": "lbnl.integers.greater_threshold",
+      "name": "CDL.Integers.Validation.GreaterThreshold",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Integers_Validation_GreaterThreshold.txt",
+      "cdl_document": "cdl_documents/integers_validation_greater_threshold.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Integers/Validation/GreaterThreshold",
+      "signals": [
+        "intGreThr.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.integers.greater_equal_threshold",
+      "name": "CDL.Integers.Validation.GreaterEqualThreshold",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Integers_Validation_GreaterEqualThreshold.txt",
+      "cdl_document": "cdl_documents/integers_validation_greater_equal_threshold.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Integers/Validation/GreaterEqualThreshold",
+      "signals": [
+        "intGreEquThr.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.integers.less",
+      "name": "CDL.Integers.Validation.Less",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Integers_Validation_Less.txt",
+      "cdl_document": "cdl_documents/integers_validation_less.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Integers/Validation/Less",
+      "signals": [
+        "intLes.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001,
+      "oce_unsupported": "Harness does not emit Reals.Sources.TimeTable (table parameter, vector output) to OCE CXF."
+    },
+    {
+      "id": "lbnl.integers.less_equal",
+      "name": "CDL.Integers.Validation.LessEqual",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Integers_Validation_LessEqual.txt",
+      "cdl_document": "cdl_documents/integers_validation_less_equal.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Integers/Validation/LessEqual",
+      "signals": [
+        "intLesEqu.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.integers.less_threshold",
+      "name": "CDL.Integers.Validation.LessThreshold",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Integers_Validation_LessThreshold.txt",
+      "cdl_document": "cdl_documents/integers_validation_less_threshold.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Integers/Validation/LessThreshold",
+      "signals": [
+        "intLesThr.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.integers.less_equal_threshold",
+      "name": "CDL.Integers.Validation.LessEqualThreshold",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Integers_Validation_LessEqualThreshold.txt",
+      "cdl_document": "cdl_documents/integers_validation_less_equal_threshold.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Integers/Validation/LessEqualThreshold",
+      "signals": [
+        "intLesEquThr.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.integers.max",
+      "name": "CDL.Integers.Validation.Max",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Integers_Validation_Max.txt",
+      "cdl_document": "cdl_documents/integers_validation_max.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Integers/Validation/Max",
+      "signals": [
+        "max1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.integers.min",
+      "name": "CDL.Integers.Validation.Min",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Integers_Validation_Min.txt",
+      "cdl_document": "cdl_documents/integers_validation_min.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Integers/Validation/Min",
+      "signals": [
+        "min1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.integers.multiply",
+      "name": "CDL.Integers.Validation.Multiply",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Integers_Validation_Multiply.txt",
+      "cdl_document": "cdl_documents/integers_validation_multiply.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Integers/Validation/Multiply",
+      "signals": [
+        "product.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001,
+      "oce_unsupported": "Harness does not emit Reals.Sources.TimeTable (table parameter, vector output) to OCE CXF."
+    },
+    {
+      "id": "lbnl.integers.multi_sum",
+      "name": "CDL.Integers.Validation.MultiSum",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Integers_Validation_MultiSum.txt",
+      "cdl_document": "cdl_documents/integers_validation_multi_sum.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Integers/Validation/MultiSum",
+      "signals": [
+        "add1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
       "id": "g36.import.boiler_staging",
       "name": "G36 boiler_staging CDL import",
       "kind": "cdl_import",

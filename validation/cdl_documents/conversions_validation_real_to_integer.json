@@ -1,0 +1,27 @@
+{
+  "name": "CDL.Conversions.Validation.RealToInteger",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "reaToInt",
+      "class": "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+      "parameters": {}
+    },
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "offset": -3.5,
+        "height": 7
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1.y",
+      "to": "reaToInt.u"
+    }
+  ]
+}

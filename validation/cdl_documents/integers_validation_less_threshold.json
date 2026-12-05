@@ -1,0 +1,49 @@
+{
+  "name": "CDL.Integers.Validation.LessThreshold",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "offset": -3.5,
+        "height": 10
+      }
+    },
+    {
+      "id": "intLesThr",
+      "class": "Buildings.Controls.OBC.CDL.Integers.LessThreshold",
+      "parameters": {
+        "t": 2
+      }
+    },
+    {
+      "id": "round1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Round",
+      "parameters": {
+        "n": 0
+      }
+    },
+    {
+      "id": "reaToInt",
+      "class": "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1.y",
+      "to": "round1.u"
+    },
+    {
+      "from": "round1.y",
+      "to": "reaToInt.u"
+    },
+    {
+      "from": "reaToInt.y",
+      "to": "intLesThr.u"
+    }
+  ]
+}

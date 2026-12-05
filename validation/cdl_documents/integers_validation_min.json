@@ -1,0 +1,80 @@
+{
+  "name": "CDL.Integers.Validation.Min",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "min1",
+      "class": "Buildings.Controls.OBC.CDL.Integers.Min",
+      "parameters": {}
+    },
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "offset": -3.5,
+        "height": 10
+      }
+    },
+    {
+      "id": "ramp2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "offset": -1.5,
+        "height": 5
+      }
+    },
+    {
+      "id": "round1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Round",
+      "parameters": {
+        "n": 0
+      }
+    },
+    {
+      "id": "reaToInt",
+      "class": "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+      "parameters": {}
+    },
+    {
+      "id": "round2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Round",
+      "parameters": {
+        "n": 0
+      }
+    },
+    {
+      "id": "reaToInt1",
+      "class": "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1.y",
+      "to": "round1.u"
+    },
+    {
+      "from": "round1.y",
+      "to": "reaToInt.u"
+    },
+    {
+      "from": "reaToInt.y",
+      "to": "min1.u1"
+    },
+    {
+      "from": "ramp2.y",
+      "to": "round2.u"
+    },
+    {
+      "from": "round2.y",
+      "to": "reaToInt1.u"
+    },
+    {
+      "from": "reaToInt1.y",
+      "to": "min1.u2"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "integers_max",
+  "inputs": [
+    {
+      "name": "u1",
+      "type": "real",
+      "default": 1.0
+    },
+    {
+      "name": "u2",
+      "type": "real",
+      "default": 2.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "b1",
+      "class": "Buildings.Controls.OBC.CDL.Integers.Max",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "u1",
+      "to": "b1.u1"
+    },
+    {
+      "from": "u2",
+      "to": "b1.u2"
+    },
+    {
+      "from": "b1",
+      "to": "y"
+    }
+  ]
+}

@@ -104,6 +104,18 @@ def render_markdown(
             "implicit Euler filter and lands further from the reference. Row is "
             "CI-exempt for PyBog and obc.",
             "",
+            "## Known obc gap: vector connections in official validation models",
+            "",
+            "In `lbnl.integers.equal`, `lbnl.integers.greater_equal`, `lbnl.integers.less`, and "
+            "`lbnl.integers.multiply`, the official models feed `RealToInteger` from a "
+            "`TimeTable` vector element (`timTabLin.y[1]`). The pinned obc translation emits the "
+            "`TimeTable` and `RealToInteger` blocks but not that connection, so `reaToInt.y` "
+            "stays 0 for the whole run while `timTabLin.y` switches as expected. In "
+            "`lbnl.reals.multi_min` the whole-vector connection `con.y` to `minVal.u` is missing, "
+            "so `MultiMin` sees an empty input and returns no finite value. PyBog replays the same "
+            "models against the Dymola traces and passes. These obc rows are CI-exempt; obc "
+            "errors still block.",
+            "",
             "## Status legend",
             "",
             "- **pass** — checked instants are within tolerance. LBNL replay scales "

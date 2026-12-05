@@ -63,8 +63,8 @@ def main() -> None:
     )
     two_in_one_out("logical_and", f"{lo}.And", out_type="boolean")
     two_in_one_out("reals_subtract", f"{r}.Subtract")
-    two_in_one_out("reals_multiply", f"{r}.Product")
-    two_in_one_out("reals_divide", f"{r}.Division")
+    two_in_one_out("reals_multiply", f"{r}.Multiply")
+    two_in_one_out("reals_divide", f"{r}.Divide")
     two_in_one_out("reals_max", f"{r}.Max")
     two_in_one_out("reals_min", f"{r}.Min")
     two_in_one_out("reals_modulo", f"{r}.Modulo")
@@ -870,6 +870,73 @@ def main() -> None:
                 {"from": "u2", "to": "b1.u2"},
                 {"from": "b1", "to": "y"},
             ],
+        },
+    )
+
+    def one_in(stem: str, cdl_class: str, params: dict, *, out_type: str = "real",
+               in_type: str = "real", default: float | bool = 1.0) -> None:
+        write(
+            stem,
+            {
+                "name": stem,
+                "inputs": [{"name": "u", "type": in_type, "default": default}],
+                "outputs": [{"name": "y", "type": out_type}],
+                "blocks": [{"id": "b1", "class": cdl_class, "parameters": params}],
+                "connections": [{"from": "u", "to": "b1.u"}, {"from": "b1", "to": "y"}],
+            },
+        )
+
+    one_in("reals_add_parameter", f"{r}.AddParameter", {"p": 0.5})
+    one_in("reals_greater_threshold", f"{r}.GreaterThreshold", {"t": 2, "h": 1},
+           out_type="boolean")
+    one_in("reals_less_threshold", f"{r}.LessThreshold", {"t": 2, "h": 1}, out_type="boolean")
+    two_in_one_out("reals_less", f"{r}.Less", out_type="boolean", params={"h": 1})
+    one_in("reals_round", f"{r}.Round", {"n": 1}, default=2.46)
+    one_in("conversion_real_to_integer", f"{conv}.RealToInteger", {}, default=-2.5)
+    one_in("conversion_boolean_to_integer", f"{conv}.BooleanToInteger",
+           {"integerTrue": 3, "integerFalse": -1}, in_type="boolean", default=True)
+    for stem, cls in (("reals_multi_max", f"{r}.MultiMax"), ("reals_multi_min", f"{r}.MultiMin")):
+        write(
+            stem,
+            {
+                "name": stem,
+                "inputs": [
+                    {"name": f"u{i}", "type": "real", "default": float(i)} for i in (1, 2, 3)
+                ],
+                "outputs": [{"name": "y", "type": "real"}],
+                "blocks": [{"id": "b1", "class": cls, "parameters": {"nin": 3}}],
+                "connections": [{"from": f"u{i}", "to": f"b1.u{i}"} for i in (1, 2, 3)]
+                + [{"from": "b1", "to": "y"}],
+            },
+        )
+    one_in("integers_abs", f"{ing}.Abs", {}, default=-3.0)
+    one_in("integers_add_parameter", f"{ing}.AddParameter", {"p": 5})
+    for stem, cls in (
+        ("integers_greater_threshold", "GreaterThreshold"),
+        ("integers_greater_equal_threshold", "GreaterEqualThreshold"),
+        ("integers_less_threshold", "LessThreshold"),
+        ("integers_less_equal_threshold", "LessEqualThreshold"),
+    ):
+        one_in(stem, f"{ing}.{cls}", {"t": 2}, out_type="boolean")
+    for stem, cls, out in (
+        ("integers_equal", "Equal", "boolean"),
+        ("integers_greater_equal", "GreaterEqual", "boolean"),
+        ("integers_less", "Less", "boolean"),
+        ("integers_less_equal", "LessEqual", "boolean"),
+        ("integers_max", "Max", "real"),
+        ("integers_min", "Min", "real"),
+        ("integers_multiply", "Multiply", "real"),
+    ):
+        two_in_one_out(stem, f"{ing}.{cls}", out_type=out)
+    write(
+        "integers_multi_sum",
+        {
+            "name": "integers_multi_sum",
+            "inputs": [{"name": f"u{i}", "type": "real", "default": float(i)} for i in (1, 2, 3)],
+            "outputs": [{"name": "y", "type": "real"}],
+            "blocks": [{"id": "b1", "class": f"{ing}.MultiSum", "parameters": {"nin": 3}}],
+            "connections": [{"from": f"u{i}", "to": f"b1.u{i}"} for i in (1, 2, 3)]
+            + [{"from": "b1", "to": "y"}],
         },
     )
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -22,6 +23,40 @@ BlockFn = Callable[..., float | bool]
 
 def _slot(component: str, slot: str) -> SlotKey:
     return component, slot
+
+
+def time_table_value(props: dict[str, Any], time: float) -> float:
+    """Evaluate a single-output CDL ``Reals.Sources.TimeTable`` at ``time``."""
+    rows = props.get("table", "[[0, 0]]")
+    if isinstance(rows, str):
+        rows = json.loads(rows)
+    scale = float(props.get("timeScale", 1.0))
+    offset = float(props.get("offset", 0.0))
+    ts = [float(r[0]) * scale for r in rows]
+    ys = [float(r[1]) for r in rows]
+    t = float(time)
+    span = ts[-1] - ts[0]
+    extrap = str(props.get("extrapolation", "Periodic"))
+    if extrap == "Periodic" and span > 0 and (t < ts[0] or t > ts[-1]):
+        t = ts[0] + math.fmod(t - ts[0], span)
+        if t < ts[0]:
+            t += span
+    eps = 1e-9 * max(1.0, abs(t))
+    if t < ts[0] - eps:
+        return ys[0] + offset
+    if t >= ts[-1] - eps:
+        return ys[-1] + offset
+    idx = 0
+    for i, ti in enumerate(ts):
+        if ti <= t + eps:
+            idx = i
+    if str(props.get("smoothness", "LinearSegments")) == "ConstantSegments":
+        return ys[idx] + offset
+    j = min(idx + 1, len(ts) - 1)
+    if ts[j] == ts[idx]:
+        return ys[j] + offset
+    frac = (t - ts[idx]) / (ts[j] - ts[idx])
+    return ys[idx] + frac * (ys[j] - ys[idx]) + offset
 
 
 # Blocks advanced once per evaluate by a ``_capture_*`` pass.
@@ -155,6 +190,16 @@ class TimedSimulationGraph:
             y = (not prev and u1 > u2) or (prev and u1 > u2 - h)
             hysteresis_next[comp] = y
             return y
+        if kit_type == "cdlSim:LessHysteresis":
+            u1 = float(values.get(_slot(comp, "inA"), 0.0))
+            u2 = float(values.get(_slot(comp, "inB"), 0.0))
+            h = float(props.get("h", 0.0))
+            prev = bool(self.state.get(comp, props.get("pre_y_start", False)))
+            y = (not prev and u1 < u2) or (prev and u1 < u2 + h)
+            hysteresis_next[comp] = y
+            return y
+        if kit_type == "cdlSim:TimeTable":
+            return time_table_value(props, self.time)
         if kit_type == "cdlSim:SampleTrigger":
             period = float(props.get("period", 1.0))
             if period <= 0:

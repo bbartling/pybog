@@ -1,0 +1,73 @@
+{
+  "name": "CDL.Reals.Validation.Round",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "round1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Round",
+      "parameters": {
+        "n": 0
+      }
+    },
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "offset": -3.5,
+        "height": 7
+      }
+    },
+    {
+      "id": "round2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Round",
+      "parameters": {
+        "n": 1
+      }
+    },
+    {
+      "id": "round3",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Round",
+      "parameters": {
+        "n": -1
+      }
+    },
+    {
+      "id": "gai",
+      "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "parameters": {
+        "k": 0.1
+      }
+    },
+    {
+      "id": "gai1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "parameters": {
+        "k": 10
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1.y",
+      "to": "round1.u"
+    },
+    {
+      "from": "ramp1.y",
+      "to": "gai.u"
+    },
+    {
+      "from": "ramp1.y",
+      "to": "gai1.u"
+    },
+    {
+      "from": "gai.y",
+      "to": "round2.u"
+    },
+    {
+      "from": "gai1.y",
+      "to": "round3.u"
+    }
+  ]
+}

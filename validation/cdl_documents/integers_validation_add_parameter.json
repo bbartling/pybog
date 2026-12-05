@@ -1,0 +1,49 @@
+{
+  "name": "CDL.Integers.Validation.AddParameter",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "addPar",
+      "class": "Buildings.Controls.OBC.CDL.Integers.AddParameter",
+      "parameters": {
+        "p": 5
+      }
+    },
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "offset": -3.5,
+        "height": 7
+      }
+    },
+    {
+      "id": "round1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Round",
+      "parameters": {
+        "n": 0
+      }
+    },
+    {
+      "id": "reaToInt",
+      "class": "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1.y",
+      "to": "round1.u"
+    },
+    {
+      "from": "round1.y",
+      "to": "reaToInt.u"
+    },
+    {
+      "from": "reaToInt.y",
+      "to": "addPar.u"
+    }
+  ]
+}

@@ -47,7 +47,7 @@ Import the `.bog` in Niagara Workbench. Example scripts accept `-o /path/to/outp
 | Item | Status |
 | --- | --- |
 | Typed `kitControl` graph, slot validation, converters | Done |
-| CDL-JSON import (39 exact / 40 approximate / 0 unsupported) | In progress — [CDL_COVERAGE.md](docs/CDL_COVERAGE.md), [examples/cdl_bogs/](examples/cdl_bogs/README.md) |
+| CDL-JSON import (41 exact / 63 approximate / 0 unsupported) | In progress — [CDL_COVERAGE.md](docs/CDL_COVERAGE.md), [examples/cdl_bogs/](examples/cdl_bogs/README.md) |
 | Offline CDL parity simulator (Add, Greater, And traces) | In progress |
 | Full CDL sequences, G36 trim/respond, PID semantics | Planned |
 | Headless Niagara `.bog` validation — [headless-validation.md](docs/headless-validation.md) | Planned |

@@ -9,6 +9,8 @@ from typing import Any
 from bog_builder import BogFolderBuilder
 
 from .compose import (
+    install_add_parameter,
+    install_boolean_to_integer,
     install_boolean_to_real,
     install_civil_time,
     install_derivative,
@@ -16,15 +18,22 @@ from .compose import (
     install_edge,
     install_falling_edge,
     install_gain,
+    install_greater_equal_threshold,
     install_greater_hysteresis,
+    install_greater_threshold,
     install_hysteresis,
     install_integer_to_real,
     install_integrator_with_reset,
+    install_less_equal_threshold,
+    install_less_hysteresis,
+    install_less_threshold,
     install_lim_pid,
     install_limit_slew_rate,
     install_limiter,
     install_line_reset,
     install_multi_and,
+    install_multi_max,
+    install_multi_min,
     install_multi_or,
     install_multisum,
     install_nand,
@@ -34,12 +43,16 @@ from .compose import (
     install_ramp,
     install_ramp_source,
     install_real_to_boolean,
+    install_real_to_integer,
+    install_round,
     install_sample_trigger,
     install_sin_source,
     install_specific_enthalpy_tdrybul_phi,
     install_time_suppression,
+    install_time_table,
     install_trim_and_respond,
     install_wetbulb_tdrybul_phi,
+    round_scale,
 )
 from .mapping import MappingKind, lookup_cdl_mapping
 
@@ -120,6 +133,21 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Psychrometrics.DewPoint_TDryBulPhi": install_dewpoint_tdrybul_phi,
     "Buildings.Controls.OBC.CDL.Psychrometrics.SpecificEnthalpy_TDryBulPhi": install_specific_enthalpy_tdrybul_phi,
     "Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression": install_time_suppression,
+    "Buildings.Controls.OBC.CDL.Reals.AddParameter": install_add_parameter,
+    "Buildings.Controls.OBC.CDL.Integers.AddParameter": install_add_parameter,
+    "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold": install_greater_threshold,
+    "Buildings.Controls.OBC.CDL.Reals.LessThreshold": install_less_threshold,
+    "Buildings.Controls.OBC.CDL.Integers.GreaterThreshold": install_greater_threshold,
+    "Buildings.Controls.OBC.CDL.Integers.GreaterEqualThreshold": install_greater_equal_threshold,
+    "Buildings.Controls.OBC.CDL.Integers.LessThreshold": install_less_threshold,
+    "Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold": install_less_equal_threshold,
+    "Buildings.Controls.OBC.CDL.Reals.MultiMax": install_multi_max,
+    "Buildings.Controls.OBC.CDL.Reals.MultiMin": install_multi_min,
+    "Buildings.Controls.OBC.CDL.Reals.Round": install_round,
+    "Buildings.Controls.OBC.CDL.Conversions.RealToInteger": install_real_to_integer,
+    "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger": install_boolean_to_integer,
+    "Buildings.Controls.OBC.CDL.Integers.MultiSum": install_multisum,
+    "Buildings.Controls.OBC.CDL.Reals.Sources.TimeTable": install_time_table,
 }
 
 SlotRef = tuple[str, str]
@@ -172,6 +200,15 @@ def import_cdl_json(
             out_id = install_greater_hysteresis(builder, block_id, params)
             port_maps[block_id] = _composite_port_map(
                 "cdlSim:GreaterHysteresis", block_id, out_id, params
+            )
+            continue
+        if (
+            cdl_class == "Buildings.Controls.OBC.CDL.Reals.Less"
+            and float(params.get("h", 0.0)) >= 1e-10
+        ):
+            out_id = install_less_hysteresis(builder, block_id, params)
+            port_maps[block_id] = _composite_port_map(
+                "cdlSim:LessHysteresis", block_id, out_id, params
             )
             continue
         if cdl_class in _COMPOSITE_BY_CLASS:
@@ -358,12 +395,47 @@ def _composite_port_map(
         return _PortMap(out_id)
     if cdl_class in ("cdlSim:RampSource", "cdlSim:SinSource", "cdlSim:PulseSource"):
         return _PortMap(out_id)
-    if cdl_class == "cdlSim:GreaterHysteresis":
+    if cdl_class in ("cdlSim:GreaterHysteresis", "cdlSim:LessHysteresis"):
         return _PortMap(
             out_id,
             inputs={"u1": (block_id, "inA"), "u2": (block_id, "inB")},
         )
-    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.MultiSum":
+    if cdl_class in (
+        "Buildings.Controls.OBC.CDL.Reals.MultiMax",
+        "Buildings.Controls.OBC.CDL.Reals.MultiMin",
+    ):
+        kind = "max" if cdl_class.endswith("MultiMax") else "min"
+        nin = int(parameters.get("nin", 1))
+        if nin <= 1:
+            pas = f"{block_id}__pas"
+            both = [(pas, "inA"), (pas, "inB")]
+            return _PortMap(pas, inputs={"u1": both, "u": both})
+        port_inputs: InputMap = {
+            "u1": (f"{block_id}__{kind}0", "inA"),
+            "u2": (f"{block_id}__{kind}0", "inB"),
+        }
+        for i in range(2, nin):
+            port_inputs[f"u{i + 1}"] = (f"{block_id}__{kind}{i - 1}", "inB")
+        return _PortMap(out_id, inputs=port_inputs)
+    if cdl_class in (
+        "Buildings.Controls.OBC.CDL.Reals.Round",
+        "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+    ):
+        scaled = cdl_class.endswith("Round") and round_scale(parameters) is not None
+        if scaled:
+            return _PortMap(out_id, inputs={"u": (f"{block_id}__scl", "inA")})
+        return _PortMap(
+            out_id,
+            inputs={"u": [(f"{block_id}__abs", "inA"), (f"{block_id}__pos", "inA")]},
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger":
+        return _PortMap(out_id, inputs={"u": (block_id, "inSwitch")})
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Sources.TimeTable":
+        return _PortMap(out_id, output_names=("y", "out", "y1"))
+    if cdl_class in (
+        "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+        "Buildings.Controls.OBC.CDL.Integers.MultiSum",
+    ):
         nin = int(parameters.get("nin", 1))
         inputs = {f"u{i + 1}": (f"{block_id}__mul{i}", "inA") for i in range(nin)}
         return _PortMap(out_id, inputs=inputs)

@@ -1,0 +1,42 @@
+{
+  "name": "CDL.Reals.Validation.GreaterThreshold",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "gre",
+      "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "parameters": {
+        "t": 2
+      }
+    },
+    {
+      "id": "greHys",
+      "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "parameters": {
+        "t": 2,
+        "h": 1
+      }
+    },
+    {
+      "id": "sin",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Sin",
+      "parameters": {
+        "amplitude": 8,
+        "freqHz": 0.1,
+        "offset": -2,
+        "startTime": 1
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "sin.y",
+      "to": "gre.u"
+    },
+    {
+      "from": "sin.y",
+      "to": "greHys.u"
+    }
+  ]
+}

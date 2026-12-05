@@ -984,6 +984,57 @@ class BogFolderBuilder:
         self._sim_types[name] = "cdlSim:Derivative"
         self._sim_properties[name] = {"y_start": float(y_start)}
 
+    def add_cdl_compare_hysteresis(
+        self,
+        name: str,
+        *,
+        op: str,
+        h: float,
+        pre_y_start: bool = False,
+    ) -> None:
+        """Emit stock GreaterThan/LessThan; keep the CDL hysteresis rule offline.
+
+        ``op`` is ``"greater"`` or ``"less"``. The wire sheet carries the stock
+        comparison (``inA`` vs ``inB``); the timed simulator applies the official
+        ``pre(y)`` hysteresis from ``_sim_types`` / ``_sim_properties``, which are
+        never written to the ``.bog`` file.
+        """
+        if op == "greater":
+            self.add_greater_than(name)
+            self._sim_types[name] = "cdlSim:GreaterHysteresis"
+        elif op == "less":
+            self.add_less_than(name)
+            self._sim_types[name] = "cdlSim:LessHysteresis"
+        else:
+            raise ValueError(f"Unknown hysteresis comparison {op!r}")
+        self._sim_properties[name] = {"h": float(h), "pre_y_start": bool(pre_y_start)}
+
+    def add_cdl_time_table(
+        self,
+        name: str,
+        *,
+        table: str,
+        smoothness: str = "LinearSegments",
+        extrapolation: str = "Periodic",
+        offset: float = 0.0,
+        time_scale: float = 1.0,
+    ) -> None:
+        """Single-output CDL TimeTable source for offline replay. Not stock-saveable.
+
+        ``table`` is a JSON list of ``[time, value]`` rows.
+        """
+        self._add_component(
+            "cdlSim:TimeTable",
+            name,
+            properties={
+                "table": table,
+                "smoothness": smoothness,
+                "extrapolation": extrapolation,
+                "offset": float(offset),
+                "timeScale": float(time_scale),
+            },
+        )
+
     def add_cdl_civil_time(self, name: str) -> None:
         """Civil time source for offline replay (simulation time). Not stock-saveable."""
         self._add_component("cdlSim:CivilTime", name)
