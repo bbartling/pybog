@@ -35,6 +35,31 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 | `lbnl.reals.log10` — CDL.Reals.Validation.Log10 | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
 | `lbnl.reals.sqrt` — CDL.Reals.Validation.Sqrt | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
 | `lbnl.reals.derivative` — CDL.Reals.Validation.Derivative | fail; max_err=0.0379338; 197/202; der2.y @ t=0.1 ref=1.26157 model=1.29951 | fail; verify failures_total=1454 (548/2002 passed) | fail; max_err=0.0379338; 197/202; match ratio 0.9752 |
+| `lbnl.reals.multiply` — CDL.Reals.Validation.Multiply | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.reals.divide` — CDL.Reals.Validation.Divide | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.reals.add_parameter` — CDL.Reals.Validation.AddParameter | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.reals.greater_threshold` — CDL.Reals.Validation.GreaterThreshold | pass; max_err=0; 202/202 | pass | pass; max_err=0; 202/202 |
+| `lbnl.reals.less_threshold` — CDL.Reals.Validation.LessThreshold | pass; max_err=0; 202/202 | pass | pass; max_err=0; 202/202 |
+| `lbnl.reals.less` — CDL.Reals.Validation.Less | pass; max_err=0; 202/202 | pass | pass; max_err=0; 202/202 |
+| `lbnl.reals.multi_max` — CDL.Reals.Validation.MultiMax | pass; max_err=0; 2/2 | pass | pass; max_err=0; 2/2 |
+| `lbnl.reals.multi_min` — CDL.Reals.Validation.MultiMin | pass; max_err=0; 2/2 | pass | fail; max_err=inf; 0/2; match ratio 0.0000 |
+| `lbnl.reals.round` — CDL.Reals.Validation.Round | pass; max_err=0; 303/303 | fail; verify failures_total=3 (300/303 passed) | pass; max_err=0; 303/303 |
+| `lbnl.conversions.boolean_to_integer` — CDL.Conversions.Validation.BooleanToInteger | pass; max_err=0; 101/101 | fail; verify failures_total=4 (97/101 passed) | pass; max_err=0; 101/101 |
+| `lbnl.conversions.real_to_integer` — CDL.Conversions.Validation.RealToInteger | pass; max_err=0; 101/101 | fail; verify failures_total=1 (100/101 passed) | pass; max_err=0; 101/101 |
+| `lbnl.integers.abs` — CDL.Integers.Validation.Abs | pass; max_err=0; 101/101 | fail; verify failures_total=1 (100/101 passed) | pass; max_err=0; 101/101 |
+| `lbnl.integers.add_parameter` — CDL.Integers.Validation.AddParameter | pass; max_err=0; 101/101 | fail; verify failures_total=1 (100/101 passed) | pass; max_err=0; 101/101 |
+| `lbnl.integers.equal` — CDL.Integers.Validation.Equal | pass; max_err=0; 101/101 | unsupported; Harness does not emit Reals.Sources.TimeTable (table parameter, vector output) to OCE CXF. | fail; max_err=1; 91/101; match ratio 0.9010 |
+| `lbnl.integers.greater_equal` — CDL.Integers.Validation.GreaterEqual | pass; max_err=0; 101/101 | unsupported; Harness does not emit Reals.Sources.TimeTable (table parameter, vector output) to OCE CXF. | fail; max_err=1; 65/101; match ratio 0.6436 |
+| `lbnl.integers.greater_threshold` — CDL.Integers.Validation.GreaterThreshold | pass; max_err=0; 101/101 | fail; verify failures_total=1 (100/101 passed) | pass; max_err=0; 101/101 |
+| `lbnl.integers.greater_equal_threshold` — CDL.Integers.Validation.GreaterEqualThreshold | pass; max_err=0; 101/101 | fail; verify failures_total=1 (100/101 passed) | pass; max_err=0; 101/101 |
+| `lbnl.integers.less` — CDL.Integers.Validation.Less | pass; max_err=0; 101/101 | unsupported; Harness does not emit Reals.Sources.TimeTable (table parameter, vector output) to OCE CXF. | fail; max_err=1; 65/101; match ratio 0.6436 |
+| `lbnl.integers.less_equal` — CDL.Integers.Validation.LessEqual | pass; max_err=0; 101/101 | fail; verify failures_total=1 (100/101 passed) | pass; max_err=0; 101/101 |
+| `lbnl.integers.less_threshold` — CDL.Integers.Validation.LessThreshold | pass; max_err=0; 101/101 | fail; verify failures_total=1 (100/101 passed) | pass; max_err=0; 101/101 |
+| `lbnl.integers.less_equal_threshold` — CDL.Integers.Validation.LessEqualThreshold | pass; max_err=0; 101/101 | fail; verify failures_total=1 (100/101 passed) | pass; max_err=0; 101/101 |
+| `lbnl.integers.max` — CDL.Integers.Validation.Max | pass; max_err=0; 101/101 | fail; verify failures_total=7 (94/101 passed) | pass; max_err=0; 101/101 |
+| `lbnl.integers.min` — CDL.Integers.Validation.Min | pass; max_err=0; 101/101 | fail; verify failures_total=4 (97/101 passed) | pass; max_err=0; 101/101 |
+| `lbnl.integers.multiply` — CDL.Integers.Validation.Multiply | pass; max_err=0; 101/101 | unsupported; Harness does not emit Reals.Sources.TimeTable (table parameter, vector output) to OCE CXF. | fail; max_err=1; 56/101; match ratio 0.5545 |
+| `lbnl.integers.multi_sum` — CDL.Integers.Validation.MultiSum | pass; max_err=0; 101/101 | fail; verify failures_total=1 (100/101 passed) | pass; max_err=0; 101/101 |
 | `g36.import.boiler_staging` — G36 boiler_staging CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
 | `g36.import.chiller_staging` — G36 chiller_staging CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
 | `g36.import.duct_static_oat_reset` — G36 duct_static_oat_reset CDL import | pass; max_err=0; 10/10 | pass; max_err=0; 10/10 | pass; max_err=0; 10/10 |
@@ -51,9 +76,9 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 
 ## Parity summary (case counts)
 
-- **PyBog:** fail=2, pass=42
-- **Open Control Engine:** fail=6, pass=36, unsupported=2
-- **obc (NF CDL compiler JS):** fail=2, pass=37, skip=3, unsupported=2
+- **PyBog:** fail=2, pass=67
+- **Open Control Engine:** fail=19, pass=44, unsupported=6
+- **obc (NF CDL compiler JS):** fail=7, pass=57, skip=3, unsupported=2
 
 ## Known drift: `lbnl.reals.integrator_reset`
 
@@ -62,6 +87,10 @@ PyBog, OCE, and obc all disagree with the Dymola reference on the same instant: 
 ## Known drift: `lbnl.reals.derivative`
 
 PyBog and obc run the official discrete `Reals.Derivative` update (explicit Euler on the filter state at the case `dt`) and agree with each other exactly. Both miss the continuous-time Dymola trace during the startup transient of `der2.y` (time constant `T = 0.1 s`), first at **t = 0.1 s**. Shrinking `dt` shrinks the error, which is the expected signature of time discretization rather than a mapping bug. OCE uses an implicit Euler filter and lands further from the reference. Row is CI-exempt for PyBog and obc.
+
+## Known obc gap: vector connections in official validation models
+
+In `lbnl.integers.equal`, `lbnl.integers.greater_equal`, `lbnl.integers.less`, and `lbnl.integers.multiply`, the official models feed `RealToInteger` from a `TimeTable` vector element (`timTabLin.y[1]`). The pinned obc translation emits the `TimeTable` and `RealToInteger` blocks but not that connection, so `reaToInt.y` stays 0 for the whole run while `timTabLin.y` switches as expected. In `lbnl.reals.multi_min` the whole-vector connection `con.y` to `minVal.u` is missing, so `MultiMin` sees an empty input and returns no finite value. PyBog replays the same models against the Dymola traces and passes. These obc rows are CI-exempt; obc errors still block.
 
 ## Status legend
 

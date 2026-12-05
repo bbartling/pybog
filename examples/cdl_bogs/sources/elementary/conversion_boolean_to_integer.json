@@ -1,0 +1,36 @@
+{
+  "name": "conversion_boolean_to_integer",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "boolean",
+      "default": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "b1",
+      "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+      "parameters": {
+        "integerTrue": 3,
+        "integerFalse": -1
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "b1.u"
+    },
+    {
+      "from": "b1",
+      "to": "y"
+    }
+  ]
+}

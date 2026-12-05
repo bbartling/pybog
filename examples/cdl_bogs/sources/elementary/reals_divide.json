@@ -21,7 +21,7 @@
   "blocks": [
     {
       "id": "b1",
-      "class": "Buildings.Controls.OBC.CDL.Reals.Division",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
       "parameters": {}
     }
   ],

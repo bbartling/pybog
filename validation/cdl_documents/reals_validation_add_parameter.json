@@ -1,0 +1,29 @@
+{
+  "name": "CDL.Reals.Validation.AddParameter",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "addPar",
+      "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+      "parameters": {
+        "p": 0.5
+      }
+    },
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "duration": 1,
+        "offset": -2,
+        "height": 4
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "ramp1.y",
+      "to": "addPar.u"
+    }
+  ]
+}

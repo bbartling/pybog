@@ -1,0 +1,71 @@
+{
+  "name": "CDL.Reals.Validation.MultiMin",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "minVal",
+      "class": "Buildings.Controls.OBC.CDL.Reals.MultiMin",
+      "parameters": {
+        "nin": 5
+      }
+    },
+    {
+      "id": "con1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 1
+      }
+    },
+    {
+      "id": "con2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 2
+      }
+    },
+    {
+      "id": "con3",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 3
+      }
+    },
+    {
+      "id": "con4",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 4
+      }
+    },
+    {
+      "id": "con5",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 5
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "con1.y",
+      "to": "minVal.u1"
+    },
+    {
+      "from": "con2.y",
+      "to": "minVal.u2"
+    },
+    {
+      "from": "con3.y",
+      "to": "minVal.u3"
+    },
+    {
+      "from": "con4.y",
+      "to": "minVal.u4"
+    },
+    {
+      "from": "con5.y",
+      "to": "minVal.u5"
+    }
+  ]
+}

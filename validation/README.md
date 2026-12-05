@@ -70,6 +70,31 @@ same pattern as `MultiAnd`.
 All of these rows replay vendored LBNL Dymola reference traces
 (`references/CDL_Reals_Validation_*.txt`, `CDL_Logical_Validation_MultiOr.txt`).
 
+## Integers, thresholds, rounding, and current CDL names
+
+Current official names `Reals.Multiply` and `Reals.Divide` map to stock
+`kitControl:Multiply` / `Divide`. `AddParameter`, `GreaterThreshold`,
+`LessThreshold`, and the integer threshold blocks wire a `NumericConst` into
+the stock comparison or `Add`; CDL hysteresis (`h > 0`, also on `Reals.Less`)
+is applied offline on top of stock `GreaterThan` / `LessThan`. `MultiMax` /
+`MultiMin` are chained `Maximum` / `Minimum`. `Reals.Round` and
+`Conversions.RealToInteger` round half away from zero using only stock
+`Multiply`, `AbsValue`, `Add`, `Modulus`, `Subtract`, `GreaterThan`,
+`NumericSwitch`, and `Divide` (the remainder only ever sees non-negative input).
+Integer blocks use the numeric wire-sheet blocks (approximate: no integer
+overflow semantics).
+
+`Reals.Sources.TimeTable` is supported only as an offline replay source for
+the official integer validation models; there is no stock table source, so a
+sequence that contains it cannot be saved to a `.bog`.
+
+Validation documents are converted from the obc CXF export of the official
+validation models. Dymola traces are vendored as
+`references/CDL_{Reals,Integers,Conversions}_Validation_<Name>.txt`. OCE
+receives Integer connectors and exact expectations for Integer outputs; the
+TimeTable rows are marked unsupported for OCE because the harness does not
+emit TimeTable to CXF.
+
 ## CI
 
 See `.github/workflows/cdl-validation.yml`.

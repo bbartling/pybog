@@ -1,0 +1,56 @@
+{
+  "name": "CDL.Integers.Validation.GreaterEqual",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "intGreEqu",
+      "class": "Buildings.Controls.OBC.CDL.Integers.GreaterEqual",
+      "parameters": {}
+    },
+    {
+      "id": "reaToInt",
+      "class": "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+      "parameters": {}
+    },
+    {
+      "id": "reaToInt1",
+      "class": "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+      "parameters": {}
+    },
+    {
+      "id": "timTabLin",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.TimeTable",
+      "parameters": {
+        "smoothness": "Buildings.Controls.OBC.CDL.Types.Smoothness.ConstantSegments",
+        "table": "[0,-1;0.3,0.5;0.5,0;0.7,1;1,0]"
+      }
+    },
+    {
+      "id": "timTabLin1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.TimeTable",
+      "parameters": {
+        "smoothness": "Buildings.Controls.OBC.CDL.Types.Smoothness.ConstantSegments",
+        "table": "[0,0;0.35,1;0.55,0;0.7,1;1,0]"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "reaToInt.y",
+      "to": "intGreEqu.u1"
+    },
+    {
+      "from": "reaToInt1.y",
+      "to": "intGreEqu.u2"
+    },
+    {
+      "from": "timTabLin.y1",
+      "to": "reaToInt.u"
+    },
+    {
+      "from": "timTabLin1.y1",
+      "to": "reaToInt1.u"
+    }
+  ]
+}

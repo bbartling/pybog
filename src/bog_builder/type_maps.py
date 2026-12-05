@@ -72,6 +72,7 @@ COMPONENT_OUTPUT_TYPE = {
     "kitControl:Derivative": "StatusNumeric",
     "cdlSim:Derivative": "StatusNumeric",
     "cdlSim:CivilTime": "StatusNumeric",
+    "cdlSim:TimeTable": "StatusNumeric",
 }
 
 # Maps a (component_type, slot_name) tuple to the data type that slot EXPECTS.
@@ -220,6 +221,7 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
     },
     "cdlSim:LimitSlewRate": {"inputs": ["inA"], "outputs": ["out"]},
     "cdlSim:CivilTime": {"inputs": [], "outputs": ["out"]},
+    "cdlSim:TimeTable": {"inputs": [], "outputs": ["out"]},
     "cdlSim:Derivative": {"inputs": ["inA", "inB", "inC"], "outputs": ["out"]},
     "kitControl:Sine": {"inputs": ["inA"], "outputs": ["out"]},
     "kitControl:Cosine": {"inputs": ["inA"], "outputs": ["out"]},

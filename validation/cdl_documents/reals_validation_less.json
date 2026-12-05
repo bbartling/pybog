@@ -1,0 +1,56 @@
+{
+  "name": "CDL.Reals.Validation.Less",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "les",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Less",
+      "parameters": {}
+    },
+    {
+      "id": "lesHys",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Less",
+      "parameters": {
+        "h": 1
+      }
+    },
+    {
+      "id": "sin",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Sin",
+      "parameters": {
+        "amplitude": 3,
+        "freqHz": 0.1,
+        "offset": -2,
+        "startTime": 1
+      }
+    },
+    {
+      "id": "ram1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": {
+        "height": 5,
+        "duration": 10,
+        "offset": -2
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "sin.y",
+      "to": "les.u1"
+    },
+    {
+      "from": "sin.y",
+      "to": "lesHys.u1"
+    },
+    {
+      "from": "ram1.y",
+      "to": "les.u2"
+    },
+    {
+      "from": "ram1.y",
+      "to": "lesHys.u2"
+    }
+  ]
+}

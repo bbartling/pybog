@@ -15,7 +15,20 @@ ROOT = Path(__file__).resolve().parent.parent
 _KNOWN_INTEGRATOR_RESET_ID = "lbnl.reals.integrator_reset"
 # Explicit-Euler startup transient vs continuous Dymola (PyBog and obc agree exactly).
 _KNOWN_DERIVATIVE_ID = "lbnl.reals.derivative"
-_OBC_KNOWN_FAIL_IDS = frozenset({_KNOWN_INTEGRATOR_RESET_ID, _KNOWN_DERIVATIVE_ID})
+# obc translation drops vector-element / whole-vector connections in these
+# official validation models (input stays unset); PyBog matches Dymola.
+_OBC_VECTOR_CONNECTION_IDS = frozenset(
+    {
+        "lbnl.integers.equal",
+        "lbnl.integers.greater_equal",
+        "lbnl.integers.less",
+        "lbnl.integers.multiply",
+        "lbnl.reals.multi_min",
+    }
+)
+_OBC_KNOWN_FAIL_IDS = frozenset(
+    {_KNOWN_INTEGRATOR_RESET_ID, _KNOWN_DERIVATIVE_ID} | _OBC_VECTOR_CONNECTION_IDS
+)
 _PYBOG_KNOWN_FAIL_IDS = frozenset({_KNOWN_INTEGRATOR_RESET_ID, _KNOWN_DERIVATIVE_ID})
 
 

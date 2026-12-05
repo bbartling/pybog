@@ -1,0 +1,33 @@
+{
+  "name": "integers_abs",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "real",
+      "default": -3.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "b1",
+      "class": "Buildings.Controls.OBC.CDL.Integers.Abs",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "b1.u"
+    },
+    {
+      "from": "b1",
+      "to": "y"
+    }
+  ]
+}

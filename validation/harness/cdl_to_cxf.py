@@ -47,9 +47,41 @@ _REAL_COMPARE_OUTPUTS = (
 )
 
 
+_INTEGER_COMPARE_SUFFIXES = (
+    ".Integers.Equal",
+    ".Integers.Greater",
+    ".Integers.GreaterEqual",
+    ".Integers.Less",
+    ".Integers.LessEqual",
+)
+_INTEGER_OUTPUT_SUFFIXES = (
+    ".Integers.Abs",
+    ".Integers.Add",
+    ".Integers.AddParameter",
+    ".Integers.Max",
+    ".Integers.Min",
+    ".Integers.Multiply",
+    ".Integers.MultiSum",
+    ".Integers.Product",
+    ".Integers.Subtract",
+    ".Integers.Switch",
+    ".Integers.Sources.Constant",
+    ".Conversions.RealToInteger",
+    ".Conversions.BooleanToInteger",
+)
+
+
 def _is_bool_port(cdl_class: str, port: str, *, is_output: bool) -> bool:
     if "Logical.Timer" in cdl_class and port == "y":
         return False
+    if is_output and port == "y" and (
+        "Threshold" in cdl_class or cdl_class.endswith(_INTEGER_COMPARE_SUFFIXES)
+    ):
+        return True
+    if (not is_output) and port == "u" and cdl_class.endswith(".Conversions.BooleanToInteger"):
+        return True
+    if (not is_output) and port == "u2" and cdl_class.endswith(".Integers.Switch"):
+        return True
     if port in {"trigger", "clr"}:
         return True
     if (not is_output) and port == "u2" and cdl_class.endswith(".Reals.Switch"):
@@ -77,7 +109,41 @@ def _is_bool_port(cdl_class: str, port: str, *, is_output: bool) -> bool:
     return False
 
 
-_INTEGER_PARAM_NAMES = frozenset({"nin", "nIn", "nOut", "nSta"})
+def _port_kind(cdl_class: str, port: str, *, is_output: bool) -> str:
+    """CXF connector kind for a CDL port: ``boolean``, ``integer``, or ``real``."""
+    if _is_bool_port(cdl_class, port, is_output=is_output):
+        return "boolean"
+    if is_output:
+        return "integer" if cdl_class.endswith(_INTEGER_OUTPUT_SUFFIXES) else "real"
+    if ".Integers." in cdl_class and port.startswith("u"):
+        return "integer"
+    if cdl_class.endswith(".Conversions.IntegerToReal") and port == "u":
+        return "integer"
+    return "real"
+
+
+_KIND_TYPES = {
+    ("boolean", False): ("S231:BooleanInput", "S231:Boolean"),
+    ("boolean", True): ("S231:BooleanOutput", "S231:Boolean"),
+    ("integer", False): ("S231:IntegerInput", "S231:Integer"),
+    ("integer", True): ("S231:IntegerOutput", "S231:Integer"),
+    ("real", False): ("S231:RealInput", "S231:Real"),
+    ("real", True): ("S231:RealOutput", "S231:Real"),
+}
+
+
+_INTEGER_PARAM_NAMES = frozenset({"nin", "nIn", "nOut", "nSta", "n"})
+
+
+def _integer_param(cdl_class: str, key: str) -> bool:
+    if key in _INTEGER_PARAM_NAMES:
+        return True
+    if ".Integers." in cdl_class and key in {"k", "p", "t"}:
+        return True
+    return cdl_class.endswith(".Conversions.BooleanToInteger") and key in {
+        "integerTrue",
+        "integerFalse",
+    }
 
 
 def _iter_cxf_parameters(
@@ -90,15 +156,16 @@ def _iter_cxf_parameters(
     out: list[tuple[str, int | float | str, str]] = []
     for key, val in params.items():
         if isinstance(val, list):
+            elem_kind = "integer" if _integer_param(cdl_class, key) else "real"
             for idx, elem in enumerate(val, start=1):
-                out.append((f"{key}_{idx}", elem, "real"))
+                out.append((f"{key}_{idx}", elem, elem_kind))
         elif isinstance(val, dict):
             continue
         elif isinstance(val, bool):
             out.append((key, val, "boolean"))
         elif key == "k" and vector_k and isinstance(val, (int, float)) and not isinstance(val, bool):
-            out.append(("k_1", val, "real"))
-        elif key in _INTEGER_PARAM_NAMES:
+            out.append(("k_1", val, "integer" if _integer_param(cdl_class, key) else "real"))
+        elif _integer_param(cdl_class, key):
             out.append((key, int(val), "integer"))
         else:
             out.append((key, val, "real"))
@@ -123,19 +190,19 @@ def _param_value_node(val: int | float | str | bool, *, kind: str) -> dict[str, 
 
 
 
-def _output_ports(cdl_class: str) -> list[tuple[str, bool]]:
-    """Named CDL outputs that OCE should observe (port, is_boolean)."""
+def _output_ports(cdl_class: str) -> list[tuple[str, str]]:
+    """Named CDL outputs that OCE should observe (port, kind)."""
     if cdl_class.endswith("WetBulb_TDryBulPhi"):
-        return [("TWetBul", False)]
+        return [("TWetBul", "real")]
     if cdl_class.endswith("DewPoint_TDryBulPhi"):
-        return [("TDewPoi", False)]
+        return [("TDewPoi", "real")]
     if cdl_class.endswith("SpecificEnthalpy_TDryBulPhi"):
-        return [("h", False)]
+        return [("h", "real")]
     if cdl_class.endswith("TimeSuppression"):
-        return [("yAftSup", True)]
+        return [("yAftSup", "boolean")]
     if "Logical.Timer" in cdl_class:
-        return [("y", False), ("passed", True)]
-    return [("y", _is_bool_port(cdl_class, "y", is_output=True))]
+        return [("y", "real"), ("passed", "boolean")]
+    return [("y", _port_kind(cdl_class, "y", is_output=True))]
 
 
 def _source_connector_id(src: str, *, case_id: str, block_ids: set[str]) -> str:
@@ -190,16 +257,15 @@ def cdl_document_to_cxf(document: dict[str, Any], *, case_id: str) -> dict[str, 
                 )
         out_ports = _output_ports(cdl_class)
         output_refs = []
-        for port, bool_out in out_ports:
+        for port, out_kind in out_ports:
             pid = _bid(case_id, block_id, port)
             output_refs.append({"@id": pid})
+            out_type, out_dtype = _KIND_TYPES[(out_kind, True)]
             graph.append(
                 {
                     "@id": pid,
-                    "@type": "S231:BooleanOutput" if bool_out else "S231:RealOutput",
-                    "S231:isOfDataType": {
-                        "@id": "S231:Boolean" if bool_out else "S231:Real"
-                    },
+                    "@type": out_type,
+                    "S231:isOfDataType": {"@id": out_dtype},
                 }
             )
         node["S231:hasOutput"] = output_refs[0] if len(output_refs) == 1 else output_refs
@@ -208,13 +274,13 @@ def cdl_document_to_cxf(document: dict[str, Any], *, case_id: str) -> dict[str, 
             for port, src in incoming[block_id]:
                 pin = _bid(case_id, block_id, port)
                 node["S231:hasInput"].append({"@id": pin})
-                is_bool = _is_bool_port(cdl_class, port, is_output=False)
+                in_type, in_dtype = _KIND_TYPES[
+                    (_port_kind(cdl_class, port, is_output=False), False)
+                ]
                 pin_node: dict[str, Any] = {
                     "@id": pin,
-                    "@type": "S231:BooleanInput" if is_bool else "S231:RealInput",
-                    "S231:isOfDataType": {
-                        "@id": "S231:Boolean" if is_bool else "S231:Real"
-                    },
+                    "@type": in_type,
+                    "S231:isOfDataType": {"@id": in_dtype},
                 }
                 target = _source_connector_id(src, case_id=case_id, block_ids=block_ids)
                 pin_node["S231:isConnectedTo"] = {"@id": target}

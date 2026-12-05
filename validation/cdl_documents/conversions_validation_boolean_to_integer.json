@@ -1,0 +1,25 @@
+{
+  "name": "CDL.Conversions.Validation.BooleanToInteger",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "booToInt",
+      "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+      "parameters": {}
+    },
+    {
+      "id": "booPul",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": {
+        "period": 1
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "booPul.y",
+      "to": "booToInt.u"
+    }
+  ]
+}

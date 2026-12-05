@@ -83,6 +83,18 @@ Harness fixes in PR `cursor/oce-harness-fixes-d7d3` (merged separately) addresse
 
 ---
 
+## 7. Integer, rounding, and threshold rows — single-instant edges (likely no engine ticket)
+
+| Field | Detail |
+| --- | --- |
+| **Cases** | `lbnl.reals.round`, `lbnl.conversions.{real_to_integer,boolean_to_integer}`, `lbnl.integers.{abs,add_parameter,max,min,multi_sum,greater_threshold,greater_equal_threshold,less_equal,less_threshold,less_equal_threshold}` |
+| **Symptom** | 1–7 mismatches per row, each at a single instant |
+| **Pattern** | Every miss sits where a ramp crosses an exact `k + 0.5` rounding boundary (e.g. `Integers.Max` at t = 0.4, 0.5, …: ref 0, 1, …; OCE 1, 2, …) or on a pulse edge at the end of a period (`BooleanToInteger` at t = 1, 2, 3, 4). OCE takes the post-event / exact-arithmetic value; the stored Dymola trace has the pre-event value or a float just below the boundary. |
+| **obc / PyBog** | Pass; both harness comparators also accept the previous-step value at an instant |
+| **Note** | Same event-instant class as findings 1–3. Exact `equals` expectations are used for Integer outputs because OCE rejects tolerance windows on Integer connectors. |
+
+---
+
 ## Cases fixed on harness side (no OCE engine ticket)
 
 | Case | Cause | Fix |

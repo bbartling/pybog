@@ -1,0 +1,36 @@
+{
+  "name": "reals_less_threshold",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "real",
+      "default": 1.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "b1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+      "parameters": {
+        "t": 2,
+        "h": 1
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "b1.u"
+    },
+    {
+      "from": "b1",
+      "to": "y"
+    }
+  ]
+}

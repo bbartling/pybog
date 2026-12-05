@@ -1,0 +1,53 @@
+{
+  "name": "reals_multi_max",
+  "inputs": [
+    {
+      "name": "u1",
+      "type": "real",
+      "default": 1.0
+    },
+    {
+      "name": "u2",
+      "type": "real",
+      "default": 2.0
+    },
+    {
+      "name": "u3",
+      "type": "real",
+      "default": 3.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "b1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.MultiMax",
+      "parameters": {
+        "nin": 3
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "u1",
+      "to": "b1.u1"
+    },
+    {
+      "from": "u2",
+      "to": "b1.u2"
+    },
+    {
+      "from": "u3",
+      "to": "b1.u3"
+    },
+    {
+      "from": "b1",
+      "to": "y"
+    }
+  ]
+}
