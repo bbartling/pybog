@@ -45,7 +45,11 @@ def test_parse_results_and_pins() -> None:
     rows = parse_results_table(RESULTS.read_text(encoding="utf-8"))
     assert "lbnl.reals.limit_slew" in rows
     assert rows["lbnl.reals.limit_slew"]["pybog"] == "pass"
-    assert rows["g36.import.boiler_staging"]["oce"] == "skip"
+    assert rows["g36.import.boiler_staging"]["oce"] == "pass"
+    assert rows["g36.import.boiler_staging"]["obc"] == "pass"
+    assert rows["g36.import.g36_duct_static_trim_respond"]["oce"] == "unsupported"
+    assert rows["g36.import.g36_duct_static_trim_respond"]["obc"] == "unsupported"
+    assert rows["g36.import.g36_duct_static_trim_respond"]["pybog"] == "pass"
     oce_label, obc_label = pin_labels()
     assert "v0.7.0" in oce_label
     assert "75386ae" in oce_label
