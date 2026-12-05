@@ -84,6 +84,9 @@ Create `EnumWritable` or `EnumConst` using a range registered with `define_enum_
 | `add_minimum(name)` | `kitControl:Minimum` |
 | `add_maximum(name)` | `kitControl:Maximum` |
 | `add_reset(name)` | `kitControl:Reset` |
+| `add_abs_value(name)` | `kitControl:AbsValue` |
+| `add_modulus(name)` | `kitControl:Modulus` |
+| `add_power(name)` | `kitControl:Power` |
 | `add_sine_wave(name)` | `kitControl:SineWave` |
 
 ## 5. Logic and comparison
