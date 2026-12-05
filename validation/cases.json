@@ -33,50 +33,121 @@
       "name": "CDL.Reals.Validation.Add",
       "kind": "lbnl_reference",
       "reference": "references/CDL_Reals_Validation_Add.txt",
+      "cdl_document": "cdl_documents/reals_validation_add.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Add",
       "signals": ["add1.y"],
       "dt": 0.01,
-      "pybog_unsupported": "Validation model uses internal Ramp sources; PyBog CDL importer does not compile composite sequences yet."
+      "tol": 0.001
     },
     {
       "id": "lbnl.reals.greater",
       "name": "CDL.Reals.Validation.Greater",
       "kind": "lbnl_reference",
       "reference": "references/CDL_Reals_Validation_Greater.txt",
+      "cdl_document": "cdl_documents/reals_validation_greater.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Greater",
       "signals": ["gre.y", "greHys.y"],
       "dt": 0.1,
-      "pybog_unsupported": "Composite validation model (Ramp/Sin sources, hysteresis)."
+      "tol": 0.001
     },
     {
       "id": "lbnl.logical.and",
       "name": "CDL.Logical.Validation.And",
       "kind": "lbnl_reference",
       "reference": "references/CDL_Logical_Validation_And.txt",
+      "cdl_document": "cdl_documents/logical_validation_and.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/And",
       "signals": ["and1.y"],
       "dt": 0.1,
-      "pybog_unsupported": "Composite validation model with internal pulse sources."
+      "tol": 0.001
     },
     {
       "id": "lbnl.reals.multisum",
       "name": "CDL.Reals.Validation.MultiSum",
       "kind": "lbnl_reference",
       "reference": "references/CDL_Reals_Validation_MultiSum.txt",
+      "cdl_document": "cdl_documents/reals_validation_multisum.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/MultiSum",
       "signals": ["mulSum_1.y", "mulSum_2.y", "mulSum_5.y"],
       "dt": 0.005,
-      "pybog_unsupported": "MultiSum block is not mapped in PyBog CDL importer."
+      "tol": 0.001
     },
     {
       "id": "lbnl.logical.xor",
       "name": "CDL.Logical.Validation.Xor",
       "kind": "lbnl_reference",
       "reference": "references/CDL_Logical_Validation_Xor.txt",
+      "cdl_document": "cdl_documents/logical_validation_xor.json",
       "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/Xor",
       "signals": ["xor1.y"],
       "dt": 0.005,
-      "pybog_unsupported": "Xor is mapped but composite validation harness not wired for PyBog."
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.reals.modulo",
+      "name": "CDL.Reals.Validation.Modulo",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Modulo.txt",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Modulo",
+      "signals": ["mod1.y"],
+      "dt": 0.01,
+      "tol": 0.001,
+      "pybog_unsupported": "validation CDL document not bundled yet (Ramp source wiring)"
+    },
+    {
+      "id": "lbnl.reals.limit_slew",
+      "name": "CDL.Reals.Validation.LimitSlewRate",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_LimitSlewRate.txt",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/LimitSlewRate",
+      "signals": ["sleRatLim.y"],
+      "dt": 0.01,
+      "tol": 0.001,
+      "pybog_unsupported": "LimitSlewRate sample-period semantics differ in kitControl approximation"
+    },
+    {
+      "id": "lbnl.reals.integrator_reset",
+      "name": "CDL.Reals.Validation.IntegratorWithReset",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_IntegratorWithReset.txt",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/IntegratorWithReset",
+      "signals": ["intWitRes1.y"],
+      "dt": 0.01,
+      "tol": 0.001,
+      "pybog_unsupported": "IntegratorWithReset reset semantics not replayed in offline simulator"
+    },
+    {
+      "id": "lbnl.reals.sources.ramp",
+      "name": "CDL.Reals.Sources.Validation.Ramp",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Sources_Validation_Ramp.txt",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Sources/Validation/Ramp",
+      "signals": ["ram.y"],
+      "dt": 0.01,
+      "tol": 0.001,
+      "pybog_unsupported": "validation CDL document not bundled yet"
+    },
+    {
+      "id": "lbnl.logical.multi_and",
+      "name": "CDL.Logical.Validation.MultiAnd",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Logical_Validation_MultiAnd.txt",
+      "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/MultiAnd",
+      "signals": ["mulAnd2.y"],
+      "dt": 0.1,
+      "tol": 0.001,
+      "pybog_unsupported": "MultiAnd vector inputs not modeled in PyBog replay"
+    },
+    {
+      "id": "lbnl.psychrometrics.wetbulb",
+      "name": "CDL.Psychrometrics.Validation.WetBulb",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Psychrometrics_Validation_WetBulb_TDryBulPhi.txt",
+      "obc_model": "Buildings/Controls/OBC/CDL/Psychrometrics/Validation/WetBulb_TDryBulPhi",
+      "signals": ["wetBulPhi.TWetBul"],
+      "dt": 0.01,
+      "tol": 0.001,
+      "pybog_unsupported": "Psychrometrics blocks are outside kitControl CDL import surface"
     },
     {
       "id": "lbnl.g36.time_suppression_pos",
@@ -86,9 +157,98 @@
       "obc_model": "Buildings/Controls/OBC/ASHRAE/G36/Generic/Validation/TimeSuppressionPositiveStartTime",
       "signals": ["timSupCooReq.yAftSup", "timSupAla.yAftSup"],
       "dt": 1.0,
-      "pybog_unsupported": "Guideline 36 composite sequence not in PyBog CDL importer.",
-      "oce_subject": "cxf/g36_time_suppression.cxf.json",
-      "oce_note": "OCE uses authored flat CXF (generic time suppression), not the obc translation path; compared via lbnl replay when OCE binary is available."
+      "tol": 0.001,
+      "pybog_unsupported": "G36 TimeSuppression composite not in offline PyBog replay harness",
+      "oce_note": "LBNL CXF uses composite model; OCE needs flat CXF replay (not bundled for this case)."
+    },
+    {
+      "id": "lbnl.g36.time_suppression_neg",
+      "name": "G36 Generic.Validation.TimeSuppressionNegativeStartTime",
+      "kind": "lbnl_reference",
+      "reference": "references/Generic_Validation_TimeSuppressionNegativeStartTime.txt",
+      "obc_model": "Buildings/Controls/OBC/ASHRAE/G36/Generic/Validation/TimeSuppressionNegativeStartTime",
+      "signals": ["timSupCooReq.yAftSup", "timSupAla.yAftSup"],
+      "dt": 1.0,
+      "tol": 0.001,
+      "pybog_unsupported": "G36 TimeSuppression composite not in offline PyBog replay harness"
+    },
+    {
+      "id": "g36.import.boiler_staging",
+      "name": "G36 boiler_staging CDL import",
+      "kind": "cdl_import",
+      "cdl_document": "examples/cdl_bogs/sources/g36/boiler_staging.json"
+    },
+    {
+      "id": "g36.import.chiller_staging",
+      "name": "G36 chiller_staging CDL import",
+      "kind": "cdl_import",
+      "cdl_document": "examples/cdl_bogs/sources/g36/chiller_staging.json"
+    },
+    {
+      "id": "g36.import.duct_static_oat_reset",
+      "name": "G36 duct_static_oat_reset CDL import",
+      "kind": "cdl_import",
+      "cdl_document": "examples/cdl_bogs/sources/g36/duct_static_oat_reset.json"
+    },
+    {
+      "id": "g36.import.economizer_free_cool",
+      "name": "G36 economizer_free_cool CDL import",
+      "kind": "cdl_import",
+      "cdl_document": "examples/cdl_bogs/sources/g36/economizer_free_cool.json"
+    },
+    {
+      "id": "g36.import.economizer_high_limit",
+      "name": "G36 economizer_high_limit CDL import",
+      "kind": "cdl_import",
+      "cdl_document": "examples/cdl_bogs/sources/g36/economizer_high_limit.json"
+    },
+    {
+      "id": "g36.import.g36_duct_static_trim_respond",
+      "name": "G36 duct static trim/respond CDL import",
+      "kind": "cdl_import",
+      "cdl_document": "examples/cdl_bogs/sources/g36/g36_duct_static_trim_respond.json"
+    },
+    {
+      "id": "g36.import.g36_sat_trim_respond",
+      "name": "G36 SAT trim/respond CDL import",
+      "kind": "cdl_import",
+      "cdl_document": "examples/cdl_bogs/sources/g36/g36_sat_trim_respond.json"
+    },
+    {
+      "id": "g36.import.min_outdoor_air_enable",
+      "name": "G36 min_outdoor_air_enable CDL import",
+      "kind": "cdl_import",
+      "cdl_document": "examples/cdl_bogs/sources/g36/min_outdoor_air_enable.json"
+    },
+    {
+      "id": "g36.import.plant_enable",
+      "name": "G36 plant_enable CDL import",
+      "kind": "cdl_import",
+      "cdl_document": "examples/cdl_bogs/sources/g36/plant_enable.json"
+    },
+    {
+      "id": "g36.import.single_zone_vav",
+      "name": "G36 single_zone_vav CDL import",
+      "kind": "cdl_import",
+      "cdl_document": "examples/cdl_bogs/sources/g36/single_zone_vav.json"
+    },
+    {
+      "id": "g36.import.vav_cooling_only",
+      "name": "G36 vav_cooling_only CDL import",
+      "kind": "cdl_import",
+      "cdl_document": "examples/cdl_bogs/sources/g36/vav_cooling_only.json"
+    },
+    {
+      "id": "g36.import.vav_damper_min_flow",
+      "name": "G36 vav_damper_min_flow CDL import",
+      "kind": "cdl_import",
+      "cdl_document": "examples/cdl_bogs/sources/g36/vav_damper_min_flow.json"
+    },
+    {
+      "id": "g36.import.vav_reheat_terminal",
+      "name": "G36 vav_reheat_terminal CDL import",
+      "kind": "cdl_import",
+      "cdl_document": "examples/cdl_bogs/sources/g36/vav_reheat_terminal.json"
     }
   ]
 }

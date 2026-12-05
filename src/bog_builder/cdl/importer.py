@@ -13,6 +13,7 @@ from .compose import (
     install_edge,
     install_falling_edge,
     install_gain,
+    install_greater_hysteresis,
     install_hysteresis,
     install_integer_to_real,
     install_integrator_with_reset,
@@ -20,11 +21,15 @@ from .compose import (
     install_limit_slew_rate,
     install_limiter,
     install_line_reset,
+    install_multisum,
     install_nand,
     install_nor,
     install_pid_loop,
+    install_pulse_source,
     install_ramp,
+    install_ramp_source,
     install_real_to_boolean,
+    install_sin_source,
     install_trim_and_respond,
 )
 from .mapping import MappingKind, lookup_cdl_mapping
@@ -71,6 +76,10 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Reals.Hysteresis": install_hysteresis,
     "Buildings.Controls.OBC.CDL.Reals.LimitSlewRate": install_limit_slew_rate,
     "Buildings.Controls.OBC.CDL.Reals.Ramp": install_ramp,
+    "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp": install_ramp_source,
+    "Buildings.Controls.OBC.CDL.Reals.Sources.Sin": install_sin_source,
+    "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse": install_pulse_source,
+    "Buildings.Controls.OBC.CDL.Reals.MultiSum": install_multisum,
     "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond": install_trim_and_respond,
     "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset": install_integrator_with_reset,
     "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal": install_boolean_to_real,
@@ -124,9 +133,18 @@ def import_cdl_json(
             )
 
         params = block.get("parameters", {})
+        if (
+            cdl_class == "Buildings.Controls.OBC.CDL.Reals.Greater"
+            and float(params.get("h", 0.0)) >= 1e-10
+        ):
+            out_id = install_greater_hysteresis(builder, block_id, params)
+            port_maps[block_id] = _composite_port_map(
+                "cdlSim:GreaterHysteresis", block_id, out_id, params
+            )
+            continue
         if cdl_class in _COMPOSITE_BY_CLASS:
             out_id = _COMPOSITE_BY_CLASS[cdl_class](builder, block_id, params)
-            port_maps[block_id] = _composite_port_map(cdl_class, block_id, out_id)
+            port_maps[block_id] = _composite_port_map(cdl_class, block_id, out_id, params)
             continue
 
         kit_type = mapping.kitcontrol_type
@@ -164,10 +182,16 @@ def import_cdl_json(
         ):
             builder.add_link(src, src_slot, tgt, tgt_slot)
 
+    builder._cdl_output_alias = {
+        block_id: pm.output_component for block_id, pm in port_maps.items()
+    }
     return builder
 
 
-def _composite_port_map(cdl_class: str, block_id: str, out_id: str) -> _PortMap:
+def _composite_port_map(
+    cdl_class: str, block_id: str, out_id: str, parameters: dict[str, Any] | None = None
+) -> _PortMap:
+    parameters = parameters or {}
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Limiter":
         return _PortMap(out_id, inputs={"u": (f"{block_id}__max", "inA")})
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Gain":
@@ -240,6 +264,17 @@ def _composite_port_map(cdl_class: str, block_id: str, out_id: str) -> _PortMap:
         "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset",
     ):
         return _PortMap(out_id, inputs={"u": (out_id, "in")})
+    if cdl_class in ("cdlSim:RampSource", "cdlSim:SinSource", "cdlSim:PulseSource"):
+        return _PortMap(out_id)
+    if cdl_class == "cdlSim:GreaterHysteresis":
+        return _PortMap(
+            out_id,
+            inputs={"u1": (block_id, "inA"), "u2": (block_id, "inB")},
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.MultiSum":
+        nin = int(parameters.get("nin", 1))
+        inputs = {f"u{i + 1}": (f"{block_id}__mul{i}", "inA") for i in range(nin)}
+        return _PortMap(out_id, inputs=inputs)
     return _PortMap(out_id, inputs={"u": (block_id, "inA")})
 
 

@@ -234,3 +234,85 @@ def install_integrator_with_reset(
         block_id,
         {"raisingSlewRate": abs(k) * 0.05, "maxStepSize": abs(k) * 0.05},
     )
+
+
+def install_ramp_source(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    builder.add_cdl_ramp_source(
+        block_id,
+        height=float(parameters.get("height", 1.0)),
+        duration=float(parameters.get("duration", 1.0)),
+        offset=float(parameters.get("offset", 0.0)),
+        start_time=float(parameters.get("startTime", 0.0)),
+    )
+    return block_id
+
+
+def install_sin_source(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    builder.add_cdl_sin_source(
+        block_id,
+        amplitude=float(parameters.get("amplitude", 1.0)),
+        freq_hz=float(parameters.get("freqHz", 1.0)),
+        phase=float(parameters.get("phase", 0.0)),
+        offset=float(parameters.get("offset", 0.0)),
+        start_time=float(parameters.get("startTime", 0.0)),
+    )
+    return block_id
+
+
+def install_pulse_source(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    builder.add_cdl_pulse_source(
+        block_id,
+        width=float(parameters.get("width", 0.5)),
+        period=float(parameters.get("period", 1.0)),
+        shift=float(parameters.get("shift", 0.0)),
+    )
+    return block_id
+
+
+def install_greater_hysteresis(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    builder.add_cdl_greater_hysteresis(
+        block_id,
+        h=float(parameters.get("h", 1.0)),
+        pre_y_start=bool(parameters.get("pre_y_start", False)),
+    )
+    return block_id
+
+
+def _gain_list(k: Any, nin: int) -> list[float]:
+    if isinstance(k, list):
+        return [float(x) for x in k]
+    return [float(k)] * nin
+
+
+def install_multisum(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    nin = int(parameters.get("nin", 1))
+    gains = _gain_list(parameters.get("k", 1.0), nin)
+    if nin <= 0:
+        builder.add_numeric_const(f"{block_id}__zero", value=0.0)
+        return f"{block_id}__zero"
+    terms: list[str] = []
+    for i in range(nin):
+        mul_id = f"{block_id}__mul{i}"
+        k_id = f"{block_id}__k{i}"
+        builder.add_numeric_const(k_id, value=gains[i] if i < len(gains) else 1.0)
+        builder.add_multiply(mul_id)
+        builder.add_link(k_id, "out", mul_id, "inB")
+        terms.append(mul_id)
+    acc = terms[0]
+    for i in range(1, len(terms)):
+        add_id = f"{block_id}__add{i}"
+        builder.add_add(add_id)
+        builder.add_link(acc, "out", add_id, "inA")
+        builder.add_link(terms[i], "out", add_id, "inB")
+        acc = add_id
+    return acc

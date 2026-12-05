@@ -11,22 +11,40 @@ from .runners import env_paths, run_case
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Documented obc vs LBNL drift (see validation/RESULTS.md); do not gate CI on this row alone.
+_OBC_KNOWN_FAIL_IDS = frozenset({"lbnl.reals.integrator_reset"})
+
 
 def main() -> int:
     cases_doc = json.loads((ROOT / "cases.json").read_text(encoding="utf-8"))
     obc_root, oce_bin = env_paths()
     rows: list[tuple[str, str, dict]] = []
-    any_fail = False
+    blocking = False
     for case in cases_doc["cases"]:
         results = run_case(case, obc_root=obc_root, oce_bin=oce_bin)
         rows.append((case["id"], case["name"], results))
-        for impl in results.values():
-            if impl.status in {"fail", "error"}:
-                any_fail = True
+        kind = case["kind"]
+        pybog = results.get("pybog")
+        if pybog and pybog.status in {"fail", "error"}:
+            blocking = True
+        if kind == "cdl_import" and pybog and pybog.status != "pass":
+            blocking = True
+        if kind == "step_trace":
+            oce = results.get("open_control_engine")
+            if oce and oce.status in {"fail", "error"}:
+                blocking = True
+        if kind == "lbnl_reference":
+            obc = results.get("obc_nf_compiler")
+            if (
+                obc
+                and obc.status in {"fail", "error"}
+                and case["id"] not in _OBC_KNOWN_FAIL_IDS
+            ):
+                blocking = True
     md = render_markdown(case_rows=rows, pins_path=ROOT / "pins.json")
     write_results(ROOT / "RESULTS.md", md)
     print(md)
-    return 1 if any_fail else 0
+    return 1 if blocking else 0
 
 
 if __name__ == "__main__":

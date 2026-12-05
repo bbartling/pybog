@@ -1,0 +1,240 @@
+"""Time-stepped CDL offline simulator for LBNL validation replay."""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
+
+SlotKey = tuple[str, str]
+BlockFn = Callable[..., float | bool]
+
+
+def _slot(component: str, slot: str) -> SlotKey:
+    return component, slot
+
+
+@dataclass
+class TimedSimulationGraph:
+    """Evaluate kitControl + cdlSim wiring at simulation time `time`."""
+
+    block_types: dict[str, str]
+    block_properties: dict[str, dict[str, Any]]
+    links: list[tuple[str, str, str, str]]
+    constants: dict[SlotKey, float | bool] = field(default_factory=dict)
+    output_aliases: dict[str, str] = field(default_factory=dict)
+    time: float = 0.0
+    state: dict[str, Any] = field(default_factory=dict)
+
+    def reset(self, t0: float) -> None:
+        self.time = t0
+        self.state.clear()
+
+    def advance(self, dt: float) -> None:
+        self.time += dt
+
+    def evaluate(self, external: dict[str, float | bool] | None = None) -> dict[str, dict[str, float | bool]]:
+        values: dict[SlotKey, float | bool] = dict(self.constants)
+        if external:
+            for name, value in external.items():
+                values[_slot(name, "out")] = value
+
+        kit_blocks = dict(self.block_types)
+        hysteresis_next: dict[str, bool] = {}
+        for _ in range(max(1, len(kit_blocks) * 4)):
+            for comp, kit_type in kit_blocks.items():
+                out = self._eval_block(comp, kit_type, values, hysteresis_next)
+                values[_slot(comp, "out")] = out
+            for src, src_slot, tgt, tgt_slot in self.links:
+                src_key = _slot(src, src_slot)
+                if src_key not in values:
+                    continue
+                values[_slot(tgt, tgt_slot)] = values[src_key]
+                if tgt_slot == "in16":
+                    values[_slot(tgt, "out")] = values[src_key]
+
+        for comp, y in hysteresis_next.items():
+            self.state[comp] = y
+
+        nested: dict[str, dict[str, float | bool]] = {}
+        for comp in self.block_types:
+            key = _slot(comp, "out")
+            if key in values:
+                val = values[key]
+                nested[comp] = {"y": val, "out": val}
+        for block_id, comp in self.output_aliases.items():
+            if comp in nested:
+                nested[block_id] = nested[comp]
+        return nested
+
+    def _eval_block(
+        self,
+        comp: str,
+        kit_type: str,
+        values: dict[SlotKey, float | bool],
+        hysteresis_next: dict[str, bool],
+    ) -> float | bool:
+        props = self.block_properties.get(comp, {})
+        if kit_type == "cdlSim:RampSource":
+            height = float(props.get("height", 1.0))
+            duration = float(props.get("duration", 1.0))
+            offset = float(props.get("offset", 0.0))
+            start = float(props.get("startTime", 0.0))
+            t = self.time
+            if t < start:
+                return offset
+            if t < start + duration:
+                return offset + (t - start) * height / duration
+            return offset + height
+        if kit_type == "cdlSim:SinSource":
+            amp = float(props.get("amplitude", 1.0))
+            freq = float(props.get("freqHz", 1.0))
+            phase = float(props.get("phase", 0.0))
+            offset = float(props.get("offset", 0.0))
+            start = float(props.get("startTime", 0.0))
+            if self.time < start:
+                return offset
+            return offset + amp * math.sin(
+                2 * math.pi * freq * (self.time - start) + phase
+            )
+        if kit_type == "cdlSim:PulseSource":
+            width = max(0.0, min(1.0, float(props.get("width", 0.5))))
+            period = float(props.get("period", 1.0))
+            shift = float(props.get("shift", 0.0))
+            if period <= 0:
+                return False
+            phase = ((self.time - shift) % period + period) % period
+            return phase < width * period
+        if kit_type == "cdlSim:GreaterHysteresis":
+            u1 = float(values.get(_slot(comp, "inA"), 0.0))
+            u2 = float(values.get(_slot(comp, "inB"), 0.0))
+            h = float(props.get("h", 0.0))
+            prev = bool(self.state.get(comp, props.get("pre_y_start", False)))
+            y = (not prev and u1 > u2) or (prev and u1 > u2 - h)
+            hysteresis_next[comp] = y
+            return y
+        if kit_type == "kitControl:NumericConst":
+            return float(values.get(_slot(comp, "out"), float(props.get("value", 0.0))))
+        if kit_type == "kitControl:BooleanConst":
+            return bool(values.get(_slot(comp, "out"), bool(props.get("value", False))))
+        if kit_type == "kitControl:Add":
+            return sum(
+                float(values.get(_slot(comp, slot), 0.0))
+                for slot in ("inA", "inB", "inC", "inD")
+            )
+        if kit_type == "kitControl:Subtract":
+            return float(values.get(_slot(comp, "inA"), 0.0)) - float(
+                values.get(_slot(comp, "inB"), 0.0)
+            )
+        if kit_type == "kitControl:Multiply":
+            return float(values.get(_slot(comp, "inA"), 1.0)) * float(
+                values.get(_slot(comp, "inB"), 1.0)
+            )
+        if kit_type == "kitControl:Divide":
+            denom = float(values.get(_slot(comp, "inB"), 1.0))
+            if denom == 0.0:
+                return 0.0
+            return float(values.get(_slot(comp, "inA"), 0.0)) / denom
+        if kit_type == "kitControl:GreaterThan":
+            return float(values.get(_slot(comp, "inA"), 0.0)) > float(
+                values.get(_slot(comp, "inB"), 0.0)
+            )
+        if kit_type == "kitControl:GreaterThanEqual":
+            return float(values.get(_slot(comp, "inA"), 0.0)) >= float(
+                values.get(_slot(comp, "inB"), 0.0)
+            )
+        if kit_type == "kitControl:LessThan":
+            return float(values.get(_slot(comp, "inA"), 0.0)) < float(
+                values.get(_slot(comp, "inB"), 0.0)
+            )
+        if kit_type == "kitControl:LessThanEqual":
+            return float(values.get(_slot(comp, "inA"), 0.0)) <= float(
+                values.get(_slot(comp, "inB"), 0.0)
+            )
+        if kit_type == "kitControl:Equal":
+            return float(values.get(_slot(comp, "inA"), 0.0)) == float(
+                values.get(_slot(comp, "inB"), 0.0)
+            )
+        if kit_type == "kitControl:NotEqual":
+            return float(values.get(_slot(comp, "inA"), 0.0)) != float(
+                values.get(_slot(comp, "inB"), 0.0)
+            )
+        if kit_type == "kitControl:And":
+            return bool(values.get(_slot(comp, "inA"), False)) and bool(
+                values.get(_slot(comp, "inB"), False)
+            )
+        if kit_type == "kitControl:Or":
+            return bool(values.get(_slot(comp, "inA"), False)) or bool(
+                values.get(_slot(comp, "inB"), False)
+            )
+        if kit_type == "kitControl:Xor":
+            return bool(values.get(_slot(comp, "inA"), False)) ^ bool(
+                values.get(_slot(comp, "inB"), False)
+            )
+        if kit_type == "kitControl:Not":
+            return not bool(values.get(_slot(comp, "in"), False))
+        if kit_type == "kitControl:AbsValue":
+            return abs(float(values.get(_slot(comp, "inA"), 0.0)))
+        if kit_type == "kitControl:Modulus":
+            denom = float(values.get(_slot(comp, "inB"), 1.0))
+            if denom == 0.0:
+                return 0.0
+            return float(values.get(_slot(comp, "inA"), 0.0)) % denom
+        if kit_type == "kitControl:Average":
+            return (
+                float(values.get(_slot(comp, "inA"), 0.0))
+                + float(values.get(_slot(comp, "inB"), 0.0))
+            ) / 2.0
+        if kit_type == "kitControl:Maximum":
+            return max(
+                float(values.get(_slot(comp, "inA"), 0.0)),
+                float(values.get(_slot(comp, "inB"), 0.0)),
+            )
+        if kit_type == "kitControl:Minimum":
+            return min(
+                float(values.get(_slot(comp, "inA"), 0.0)),
+                float(values.get(_slot(comp, "inB"), 0.0)),
+            )
+        if kit_type == "control:NumericWritable":
+            default = float(props.get("defaultValue", props.get("value", 0.0)))
+            return float(values.get(_slot(comp, "out"), default))
+        if kit_type == "control:BooleanWritable":
+            default = bool(props.get("defaultValue", props.get("value", False)))
+            return bool(values.get(_slot(comp, "out"), default))
+        if _slot(comp, "out") in values:
+            return values[_slot(comp, "out")]
+        raise NotImplementedError(f"Timed simulation does not implement {kit_type!r} ({comp})")
+
+
+def timed_graph_from_builder(builder) -> TimedSimulationGraph:
+    block_types = {name: data["type"] for name, data in builder._components.items()}
+    block_properties = {
+        name: dict(data.get("properties") or {}) for name, data in builder._components.items()
+    }
+    constants: dict[SlotKey, float | bool] = {}
+    for name, data in builder._components.items():
+        if data["type"] == "kitControl:NumericConst":
+            props = data.get("properties", {})
+            val = props.get("value", props.get("out", 0.0))
+            constants[_slot(name, "out")] = float(val)
+        if data["type"] == "kitControl:BooleanConst":
+            props = data.get("properties", {})
+            constants[_slot(name, "out")] = bool(props.get("value", False))
+        if data["type"] == "control:NumericWritable":
+            props = data.get("properties", {})
+            constants[_slot(name, "out")] = float(props.get("defaultValue", 0.0))
+        if data["type"] == "control:BooleanWritable":
+            props = data.get("properties", {})
+            constants[_slot(name, "out")] = bool(props.get("defaultValue", False))
+    links = [
+        (link["source_name"], link["source_slot"], link["target_name"], link["target_slot"])
+        for link in builder._links
+    ]
+    return TimedSimulationGraph(
+        block_types=block_types,
+        block_properties=block_properties,
+        links=links,
+        constants=constants,
+        output_aliases=dict(getattr(builder, "_cdl_output_alias", {})),
+    )

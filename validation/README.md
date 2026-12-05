@@ -18,7 +18,7 @@ pytest tests/test_cdl_validation.py -q
 
 ```bash
 export OBC_ROOT=/path/to/obc   # checkout at commit in pins.json
-export OCE_BIN=/path/to/oce    # open-control-engine v0.7.0 `oce` binary
+export OCE_BIN=/path/to/oce    # open-control-engine at `pins.json` commit
 PYTHONPATH=src:. python -m validation.harness
 ```
 

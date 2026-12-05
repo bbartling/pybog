@@ -1,0 +1,22 @@
+{
+  "name": "CDL.Reals.Validation.Add",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": { "duration": 1, "height": 4, "offset": -2 }
+    },
+    {
+      "id": "ramp2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": { "duration": 1, "height": 2, "offset": -1 }
+    },
+    { "id": "add1", "class": "Buildings.Controls.OBC.CDL.Reals.Add", "parameters": {} }
+  ],
+  "connections": [
+    { "from": "ramp1", "to": "add1.u1" },
+    { "from": "ramp2", "to": "add1.u2" }
+  ]
+}
