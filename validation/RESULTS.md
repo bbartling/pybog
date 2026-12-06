@@ -69,8 +69,8 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 | `g36.import.duct_static_oat_reset` — G36 duct_static_oat_reset CDL import | pass; max_err=0; 10/10 | pass; max_err=0; 10/10 | pass; max_err=0; 10/10 |
 | `g36.import.economizer_free_cool` — G36 economizer_free_cool CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
 | `g36.import.economizer_high_limit` — G36 economizer_high_limit CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
-| `g36.import.g36_duct_static_trim_respond` — G36 duct static trim/respond CDL import | pass; max_err=0; 5/5; no peer engine to compare; traces produced | unsupported; Unofficial Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond is not in the OCE catalog or official CDL; official TrimAndRespond lives under Buildings.Controls.OBC.ASHRAE.G36.Generic with different parameters and ports. | unsupported; Unofficial Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond is not in the OCE catalog or official CDL; official TrimAndRespond lives under Buildings.Controls.OBC.ASHRAE.G36.Generic with different parameters and ports. |
-| `g36.import.g36_sat_trim_respond` — G36 SAT trim/respond CDL import | pass; max_err=0; 5/5; no peer engine to compare; traces produced | unsupported; Unofficial Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond is not in the OCE catalog or official CDL; official TrimAndRespond lives under Buildings.Controls.OBC.ASHRAE.G36.Generic with different parameters and ports. | unsupported; Unofficial Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond is not in the OCE catalog or official CDL; official TrimAndRespond lives under Buildings.Controls.OBC.ASHRAE.G36.Generic with different parameters and ports. |
+| `g36.import.g36_duct_static_trim_respond` — G36 duct static trim/respond CDL import | unverified; trace produced / unverified (no peer engine ran this case) | unsupported; Unofficial Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond is not in the OCE catalog or official CDL; official TrimAndRespond lives under Buildings.Controls.OBC.ASHRAE.G36.Generic with different parameters and ports. | unsupported; Unofficial Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond is not in the OCE catalog or official CDL; official TrimAndRespond lives under Buildings.Controls.OBC.ASHRAE.G36.Generic with different parameters and ports. |
+| `g36.import.g36_sat_trim_respond` — G36 SAT trim/respond CDL import | unverified; trace produced / unverified (no peer engine ran this case) | unsupported; Unofficial Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond is not in the OCE catalog or official CDL; official TrimAndRespond lives under Buildings.Controls.OBC.ASHRAE.G36.Generic with different parameters and ports. | unsupported; Unofficial Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond is not in the OCE catalog or official CDL; official TrimAndRespond lives under Buildings.Controls.OBC.ASHRAE.G36.Generic with different parameters and ports. |
 | `g36.import.min_outdoor_air_enable` — G36 min_outdoor_air_enable CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
 | `g36.import.plant_enable` — G36 plant_enable CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
 | `g36.import.single_zone_vav` — G36 single_zone_vav CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
@@ -80,7 +80,7 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 
 ## Parity summary (case counts)
 
-- **PyBog:** fail=2, pass=71
+- **PyBog:** fail=2, pass=69, unverified=2
 - **Open Control Engine:** fail=22, pass=45, unsupported=6
 - **obc (NF CDL compiler JS):** fail=8, pass=60, skip=3, unsupported=2
 
@@ -106,8 +106,11 @@ The Dymola traces store the edge outputs as zero at every sample because they ar
 
 ## Status legend
 
-- **pass** — checked instants are within tolerance. LBNL replay scales by the reference value (`abs(model-ref) <= tol * max(1.0, abs(ref))`); pairwise `cdl_import` cases (no Dymola reference) use `abs(a-b) <= tol * max(1.0, abs(a), abs(b))` with booleans exact; step fixtures use the fixture's absolute tolerance. When only one engine can run a case, pass means that engine produced traces (see the cell detail).
+- **pass** — checked instants are within tolerance. LBNL replay scales by the reference value (`abs(model-ref) <= tol * max(1.0, abs(ref))`); pairwise `cdl_import` cases (no Dymola reference) use `abs(a-b) <= tol * max(1.0, abs(a), abs(b))` with booleans exact; step fixtures use the fixture's absolute tolerance. A pass always means a comparison ran against a reference or a peer engine.
 - **fail** — at least one instant out of tolerance
+- **unverified** — the engine produced traces but nothing was compared (no reference and no peer engine ran the case); no match count or error bound is reported
 - **unsupported** — engine cannot run this case yet (see detail)
 - **skip** — dependency not available in this run, or the case kind does not compare that engine (for example step-trace obc)
 - **error** — harness or toolchain failure
+
+These verdicts cover offline replay of CDL documents only. They are not evidence about an exported `.bog` or a Niagara station; see `validation/README.md` (Evidence levels).

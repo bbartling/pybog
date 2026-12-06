@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from .report import render_markdown, write_results
+from .report import render_markdown, write_results, write_results_sources
 from .runners import env_paths, run_case
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -55,7 +55,7 @@ def main() -> int:
         ):
             blocking = True
         if kind == "cdl_import":
-            if pybog and pybog.status != "pass":
+            if pybog and pybog.status not in {"pass", "unverified"}:
                 blocking = True
             for key in ("open_control_engine", "obc_nf_compiler"):
                 impl = results.get(key)
@@ -74,6 +74,7 @@ def main() -> int:
                 blocking = True
     md = render_markdown(case_rows=rows, pins_path=ROOT / "pins.json")
     write_results(ROOT / "RESULTS.md", md)
+    write_results_sources(ROOT / "results_sources.json", cases_doc["cases"], ROOT)
     print(md)
     return 1 if blocking else 0
 

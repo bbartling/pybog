@@ -30,7 +30,7 @@ def ROOT_REL(rel: str) -> Path:
 
 @dataclass
 class ImplResult:
-    status: str  # pass | fail | unsupported | skip | error
+    status: str  # pass | fail | unverified | unsupported | skip | error
     max_error: float | None = None
     detail: str = ""
     matched: int | None = None

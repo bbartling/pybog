@@ -368,14 +368,14 @@ def compare_engine_traces(
                 if detail:
                     details.append(detail)
         if not points:
-            # Sole running engine: simulation produced traces.
-            n_out = len(outputs) * len(traces[name])
+            # Sole running engine: traces exist but nothing was compared, so
+            # report neither a match count nor an error bound.
             results[name] = {
-                "status": "pass",
-                "max_error": 0.0,
-                "matched": n_out,
-                "points": n_out,
-                "detail": "no peer engine to compare; traces produced",
+                "status": "unverified",
+                "max_error": None,
+                "matched": None,
+                "points": None,
+                "detail": "trace produced / unverified (no peer engine ran this case)",
             }
         elif failed:
             results[name] = {

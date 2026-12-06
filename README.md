@@ -5,7 +5,7 @@ pybog generates Niagara N4 wire sheets (`.bog` files) from Python, including fro
 - Typed Python builder for `kitControl` components, with link and slot validation
 - CDL-JSON importer covering 104 mapped blocks (41 exact, 63 approximate)
 - Guideline 36 example library, plus 75 elementary CDL sequences
-- Headless `.bog` checks with Niagara 4.15 BogCheck
+- Headless `.bog` decode checks with BogCheck under a local Niagara 4.15 `nre` (archive decode only, not a station test)
 - Cross-engine validation against LBNL Dymola reference traces and other CDL engines
 
 ![pybog wire-sheet example](https://raw.githubusercontent.com/bbartling/pybog/develop/pybog_image.png)
@@ -56,7 +56,7 @@ Import the `.bog` in Niagara Workbench. Example scripts accept `-o /path/to/outp
 | CDL-JSON import (41 exact / 63 approximate / 0 unsupported) | In progress — [CDL_COVERAGE.md](docs/CDL_COVERAGE.md), [examples/cdl_bogs/](examples/cdl_bogs/README.md) |
 | Offline CDL parity simulator (Add, Greater, And traces) | In progress |
 | Full CDL sequences, G36 trim/respond, PID semantics | Planned |
-| Headless Niagara `.bog` validation with 4.15 BogCheck — [headless-validation.md](docs/headless-validation.md) | Done |
+| Headless Niagara `.bog` **decode** with 4.15 BogCheck (`tools/bogcheck`) — [headless-validation.md](docs/headless-validation.md). Station runtime is UNTESTED. | Done (decode) |
 | Niagara 4.x / 5.x field testing | Planned |
 
 Details: [docs/ROADMAP.md](docs/ROADMAP.md).

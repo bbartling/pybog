@@ -1,12 +1,12 @@
 # Headless Niagara validation
 
-**Status:** designed, not built. First target is the latest Niagara 4 release, then Niagara 5.
+**Status:** approach 1 is built. BogCheck (`tools/bogcheck`) decodes archives under a local Niagara 4.15 `nre`. It is not run in CI, because CI has no licensed Niagara install. Approaches 2 and 3 (a running station) are still designed, not built, so station behavior is **UNTESTED**.
 
 ## Goal
 
 Check that a generated `.bog` loads in Niagara without opening Workbench.
 
-Today the only check is to import the file by hand and read station or platform output for errors.
+BogCheck answers whether the archive decodes. Whether it runs correctly still needs a station; see [What still needs a station](#what-still-needs-a-station).
 
 ## Approaches
 
@@ -17,8 +17,12 @@ Ranked, first to last:
 A small Java program run with the Niagara Runtime Environment (`nre`). It decodes the `.bog` with `javax.baja.io.ValueDocDecoder` and verifies component types and links against the modules installed in that runtime:
 
 ```text
-nre <CheckerClass> file.bog
+powershell -File tools/bogcheck/build.ps1 -NiagaraHome C:\path\to\Niagara-4.15
+powershell -File tools/bogcheck/run.ps1   -NiagaraHome C:\path\to\Niagara-4.15 -Target path\to\dir-or-file.bog
+python -m bog_builder.evidence ingest-bogcheck path\to\dir path\to\bogcheck-log.txt
 ```
+
+`build.ps1` compiles `tools/bogcheck/src` against the install's `modules/baja.jar` with the install's JDK. `run.ps1` writes a policy file that grants read access to the target only, runs `bogcheck.Launch` under `nre`, and writes `bogcheck-log.txt`. Every `PASS`/`FAIL` line is followed by `sha256=<archive digest>`, and the log opens with `RUNTIME baja=<version> java=<version>`. `ingest-bogcheck` copies a result into an archive's evidence sidecar only when that digest matches both the sidecar and the file on disk.
 
 **Catches:** malformed archives, unknown types, missing modules, and invalid slots or links as the real runtime resolves them.
 

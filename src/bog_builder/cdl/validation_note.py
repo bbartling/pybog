@@ -15,6 +15,8 @@ from typing import Any
 _REPO = Path(__file__).resolve().parents[3]
 _RESULTS = _REPO / "validation" / "RESULTS.md"
 _PINS = _REPO / "validation" / "pins.json"
+_RESULTS_SOURCES = _REPO / "validation" / "results_sources.json"
+_CASES = _REPO / "validation" / "cases.json"
 
 # Elementary example stems that have a dedicated RESULTS.md row.
 # Prefer the LBNL replay case when both a step fixture and an LBNL case exist.
@@ -73,7 +75,7 @@ ELEMENTARY_CASE_IDS = {
     "discrete_triggered_sampler": "lbnl.discrete.triggered_sampler",
 }
 
-_STATUS_WORDS = frozenset({"pass", "fail", "skip", "unsupported", "error"})
+_STATUS_WORDS = frozenset({"pass", "fail", "skip", "unsupported", "error", "unverified"})
 _ROW = re.compile(
     r"^\|\s*`([^`]+)`\s*[—-]\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\s*\|\s*$"
 )
@@ -147,13 +149,90 @@ def format_validation_note(
     oce: str,
     oce_label: str,
     obc_label: str,
+    case_id: str | None = None,
+    export_line: str | None = None,
+    source_sha256: str | None = None,
+    evidence_file: str | None = None,
 ) -> str:
-    return (
-        "Validation (cross-engine)\n"
-        f"PyBog: {pybog}\n"
-        f"obc ({obc_label}): {obc}\n"
-        f"OCE ({oce_label}): {oce}"
+    lines = [
+        "Validation (cross-engine)",
+        f"Offline CDL replay{f' of {case_id}' if case_id else ''} (not this archive):",
+        f"PyBog: {pybog}",
+        f"obc ({obc_label}): {obc}",
+        f"OCE ({oce_label}): {oce}",
+    ]
+    if export_line:
+        lines.append(f"Export: {export_line}")
+    if source_sha256:
+        lines.append(f"Source sha256: {source_sha256[:16]}")
+    lines.append(
+        "Archive decode, station runtime and visual review: "
+        + (f"see {evidence_file}" if evidence_file else "UNTESTED")
     )
+    return "\n".join(lines)
+
+
+def export_summary(diagnostics) -> str:
+    """One line for the wire sheet: does the archive behave like the replay?"""
+    blocking = [d for d in diagnostics if d.blocking]
+    if not blocking:
+        return "stock blocks; replay evaluates the exported blocks"
+    kinds = ", ".join(sorted({d.fidelity.value for d in blocking}))
+    return f"{len(blocking)} blocking finding(s) ({kinds}); archive differs from replay"
+
+
+def offline_evidence_for_source(
+    relative_source: Path | str,
+    source_path: Path,
+    *,
+    results_text: str | None = None,
+) -> dict[str, Any]:
+    """Offline-parity verdict for a source, bound to the inputs the harness used.
+
+    The verdict is ``STALE`` when any input the harness hashed has changed
+    since RESULTS.md was generated.
+    """
+    from ..evidence import text_sha256
+
+    case_id = case_id_for_source(relative_source)
+    if case_id is None:
+        return {"status": "none", "detail": "no validation case for this source"}
+    text = results_text
+    if text is None:
+        text = _RESULTS.read_text(encoding="utf-8") if _RESULTS.is_file() else ""
+    row = parse_results_table(text).get(case_id)
+    if row is None:
+        return {"status": "none", "case_id": case_id, "detail": "case missing from RESULTS.md"}
+    recorded = (
+        json.loads(_RESULTS_SOURCES.read_text(encoding="utf-8")).get(case_id, {})
+        if _RESULTS_SOURCES.is_file()
+        else {}
+    )
+    stale = []
+    for key in ("cdl_document", "reference", "fixture"):
+        rel = recorded.get(key)
+        if not rel:
+            continue
+        for base in (_REPO / "validation", _REPO):
+            candidate = base / rel
+            if candidate.is_file():
+                if text_sha256(candidate) != recorded.get(f"{key}_sha256"):
+                    stale.append(rel)
+                break
+    doc = recorded.get("cdl_document")
+    same_doc = bool(doc) and (_REPO / doc).resolve() == Path(source_path).resolve()
+    out: dict[str, Any] = {
+        "status": "STALE" if stale or not recorded else "recorded",
+        "case_id": case_id,
+        "scope": "this source document" if same_doc else f"block class via {doc or 'step fixture'}",
+        "engines": {"pybog": row["pybog"], "obc": row["obc"], "oce": row["oce"]},
+        "inputs": recorded,
+    }
+    if stale:
+        out["detail"] = f"inputs changed since RESULTS.md: {', '.join(stale)}"
+    elif not recorded:
+        out["detail"] = "results_sources.json has no digests for this case"
+    return out
 
 
 def verdict_note_for_source(
@@ -161,6 +240,9 @@ def verdict_note_for_source(
     *,
     results_text: str | None = None,
     pins: dict[str, Any] | None = None,
+    export_line: str | None = None,
+    source_sha256: str | None = None,
+    evidence_file: str | None = None,
 ) -> str:
     text = results_text
     if text is None:
@@ -179,6 +261,10 @@ def verdict_note_for_source(
         oce=oce,
         oce_label=oce_label,
         obc_label=obc_label,
+        case_id=case_id if row is not None else None,
+        export_line=export_line,
+        source_sha256=source_sha256,
+        evidence_file=evidence_file,
     )
 
 
@@ -189,10 +275,23 @@ def add_cross_engine_validation_note(
     results_text: str | None = None,
     pins: dict[str, Any] | None = None,
     component_name: str = "Validation",
+    export_line: str | None = None,
+    source_sha256: str | None = None,
+    evidence_file: str | None = None,
 ) -> str:
-    """Add a stock control:StringWritable with the three-engine verdict."""
+    """Add a stock control:StringWritable with the three-engine verdict.
+
+    The note carries the source digest but not the archive digest (writing
+    the note changes the archive); the archive digest is in the sidecar
+    ``<name>.evidence.json`` named by ``evidence_file``.
+    """
     note = verdict_note_for_source(
-        relative_source, results_text=results_text, pins=pins
+        relative_source,
+        results_text=results_text,
+        pins=pins,
+        export_line=export_line,
+        source_sha256=source_sha256,
+        evidence_file=evidence_file,
     )
     builder.add_string_writable(component_name, default_value=note)
     return note
