@@ -633,6 +633,41 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "OneShot true/false hold windows on y with And/Or/Not; the start-up hold "
         "window (pre(y) = u) has not been demonstrated on a station.",
     ),
+    # Routing
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+        None,
+        MappingKind.EXACT,
+        "Folded into links: every y[i] is wired from the block that drives u.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Routing.IntegerScalarReplicator",
+        None,
+        MappingKind.EXACT,
+        "Folded into links: every y[i] is wired from the block that drives u.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Routing.RealScalarReplicator",
+        None,
+        MappingKind.EXACT,
+        "Folded into links: every y[i] is wired from the block that drives u.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Routing.RealExtractor",
+        "kitControl:NumericSelect",
+        MappingKind.APPROXIMATE,
+        "index clamped to 1..nin with Maximum/Minimum (CDL takes the nearest valid "
+        "element), then NumericSelect select (1 = inA); at most 10 inputs. Select "
+        "numbering follows playgrounds/numeric_select.py.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Routing.IntegerExtractor",
+        "kitControl:NumericSelect",
+        MappingKind.APPROXIMATE,
+        "index clamped to 1..nin with Maximum/Minimum (CDL takes the nearest valid "
+        "element), then NumericSelect select (1 = inA); at most 10 inputs. Select "
+        "numbering follows playgrounds/numeric_select.py.",
+    ),
 )
 
 

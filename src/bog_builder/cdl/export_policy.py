@@ -147,6 +147,13 @@ def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
         ignored = sorted(set(params) - exported)
         if ignored:
             findings.append(f"parameters not exported: {', '.join(sorted(set(ignored)))}")
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.PIDWithReset":
+        findings.append(
+            "trigger is not exported: CDL resets the controller output to y_reset on "
+            "a rising trigger; the kitControl guide says LoopPoint's ResetIntegral "
+            "action clears the integral to zero, and a linked ResetIntegral has not "
+            "been shown on a Workbench-saved bog, so the archive never resets"
+        )
     if cdl_class == "Buildings.Controls.OBC.CDL.Logical.TrueDelay":
         if not _truthy(params.get("delayOnInit", False)) and float(
             params.get("delayTime", 0.0)
