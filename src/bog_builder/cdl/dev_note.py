@@ -103,9 +103,17 @@ def _how_it_works(document: dict[str, Any], targets: dict[str, str]) -> list[str
             arrow = f" -> {target}" if target else ""
             lines.append(f"- {b['id']}: {short_class(cls)}{arrow}. {class_description(cls)}")
         return lines
-    counts = Counter(b["class"] for b in blocks)
-    for cls, n in counts.most_common():
-        lines.append(f"- {n} x {short_class(cls)}: {class_description(cls)}")
+    # Large sequences: one line per (CDL class, kitControl target) with every
+    # block id, so the block-to-kitControl mapping is kept for each block.
+    groups: dict[tuple[str, str], list[str]] = {}
+    for b in blocks:
+        groups.setdefault((b["class"], targets.get(b["id"], "")), []).append(b["id"])
+    order = Counter(b["class"] for b in blocks)
+    for (cls, target), ids in sorted(groups.items(), key=lambda kv: (-order[kv[0][0]], kv[0])):
+        arrow = f" -> {target}" if target else ""
+        lines.append(
+            f"- {len(ids)} x {short_class(cls)}{arrow} ({', '.join(ids)}). {class_description(cls)}"
+        )
     return lines
 
 

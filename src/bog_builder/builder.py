@@ -30,10 +30,10 @@ from .models import (
     validate_link_slot,
 )
 from .notes import (
-    LINE_BREAK_TOKEN,
     encode_note_text,
     note_box_size,
     note_position,
+    unused_private_use_char,
     wrap_note_text,
 )
 
@@ -1312,11 +1312,15 @@ class BogFolderBuilder:
             )
         final_xml_root = self._build_xml_recursive()
         rough_string = ET.tostring(final_xml_root, "utf-8")
+        # ElementTree writes a line break inside an attribute as "&#10;", but
+        # minidom on older Pythons writes it back raw and XML parsers fold raw
+        # newlines in attributes into spaces. Carry each break through minidom
+        # as a private-use character that occurs nowhere else in the archive.
+        token = unused_private_use_char(rough_string.decode("utf-8")).encode("utf-8")
+        rough_string = rough_string.replace(b"&#10;", token)
         reparsed = minidom.parseString(rough_string)
         pretty_string = reparsed.toprettyxml(indent="  ", encoding="utf-8")
-        pretty_string = pretty_string.replace(
-            LINE_BREAK_TOKEN.encode("utf-8"), b"&#xa;"
-        )
+        pretty_string = pretty_string.replace(token, b"&#xa;")
         try:
             with zipfile.ZipFile(file_path, "w") as bog_zip:
                 bog_zip.writestr("file.xml", pretty_string)
@@ -1416,10 +1420,14 @@ class BogFolderBuilder:
         lines = wrap_note_text(note["text"])
         width, height = note_box_size(lines)
         x, y = note_position(comp_coords, self.START_X, self.START_Y, self.Y_INCREMENT)
+        taken = {child.get("n") for child in folder_element}
+        name, suffix = note["name"], 1
+        while name in taken:  # never shadow a component slot of the same name
+            name, suffix = f"{note['name']}{suffix}", suffix + 1
         element = ET.SubElement(
             folder_element,
             "p",
-            {"n": note["name"], "h": note["handle"], "t": "b:WsTextBlock"},
+            {"n": name, "h": note["handle"], "t": "b:WsTextBlock"},
         )
         ET.SubElement(element, "p", {"n": "text", "v": encode_note_text(lines)})
         ET.SubElement(element, "p", {"n": "border", "v": "true"})

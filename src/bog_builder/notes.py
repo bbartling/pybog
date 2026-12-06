@@ -18,10 +18,8 @@ NOTE_WRAP_COLUMNS = 72
 #: Wire-sheet width units per character and height units per line.
 CHAR_WIDTH = 0.9
 LINE_HEIGHT = 1.2
-#: Private-use character standing in for a line break until the XML is
-#: serialized (some Python versions write raw newlines into attributes,
-#: which XML parsers fold into spaces).
-LINE_BREAK_TOKEN = "\ue000"
+#: Narrowest body a wrapped line keeps; deeper indents are shortened instead.
+MIN_BODY_COLUMNS = 20
 
 
 def wrap_note_text(text: str, width: int = NOTE_WRAP_COLUMNS) -> list[str]:
@@ -37,9 +35,13 @@ def wrap_note_text(text: str, width: int = NOTE_WRAP_COLUMNS) -> list[str]:
         if body.startswith("- "):
             bullet = "- "
             body = body[2:]
+        # Indent + bullet + body never exceed ``width``: an indent too deep to
+        # leave MIN_BODY_COLUMNS for the body is shortened.
+        keep = max(0, width - len(bullet) - MIN_BODY_COLUMNS)
+        indent = indent[:keep]
         wrapped = textwrap.wrap(
             body,
-            width=max(10, width - len(indent) - len(bullet)),
+            width=max(1, width - len(indent) - len(bullet)),
             break_long_words=True,
             break_on_hyphens=False,
         ) or [""]
@@ -60,8 +62,17 @@ def note_box_size(lines: list[str]) -> tuple[int, int]:
 
 
 def encode_note_text(lines: list[str]) -> str:
-    """Join wrapped lines with the line-break token used until serialization."""
-    return LINE_BREAK_TOKEN.join(lines)
+    """Join wrapped lines for the ``text`` slot (``save()`` writes each break as ``&#xa;``)."""
+    return "\n".join(lines)
+
+
+def unused_private_use_char(text: str) -> str:
+    """A private-use character that does not occur in ``text``."""
+    used = set(text)
+    for code in range(0xE000, 0xF900):
+        if chr(code) not in used:
+            return chr(code)
+    raise ValueError("every private-use character occurs in the archive")
 
 def note_position(
     comp_coords: dict[str, tuple[int, int]],

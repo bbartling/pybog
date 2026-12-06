@@ -98,3 +98,44 @@ def test_time_suppression_stand_in_says_approximation() -> None:
 def test_dev_note_can_be_turned_off() -> None:
     doc = json.loads((SOURCES / "elementary" / "reals_add.json").read_text(encoding="utf-8"))
     assert import_cdl_json(doc, dev_note=False).get_text_note() is None
+
+def test_deep_indent_stays_within_wrap_width() -> None:
+    lines = wrap_note_text(" " * 70 + "- " + "word " * 40)
+    assert all(len(line) <= NOTE_WRAP_COLUMNS for line in lines)
+
+
+def test_literal_private_use_text_survives_save(tmp_path: Path) -> None:
+    b = BogFolderBuilder("Pua", debug=False)
+    b.add_string_writable("s", default_value="a\ue000b")
+    b.set_text_note("one\ntwo \ue001")
+    b.save(str(tmp_path / "p.bog"))
+    xml = read_bog_xml(tmp_path / "p.bog").decode("utf-8")
+    assert "a\ue000b" in xml
+    text, _ = _note(xml)
+    assert text == "one&#xa;two \ue001"
+
+
+def test_note_name_never_shadows_a_component(tmp_path: Path) -> None:
+    b = BogFolderBuilder("Clash", debug=False)
+    b.add_numeric_writable("DevNote")
+    b.set_text_note("hello")
+    b.save(str(tmp_path / "c.bog"))
+    xml = read_bog_xml(tmp_path / "c.bog").decode("utf-8")
+    assert '<p n="DevNote1" h="' in xml and 't="b:WsTextBlock"' in xml
+    assert inspect_xml(read_bog_xml(tmp_path / "c.bog")).ok
+
+
+def test_large_sequence_note_keeps_every_block_mapping() -> None:
+    blocks = [{"id": f"g{i}", "class": "Buildings.Controls.OBC.CDL.Reals.Greater"} for i in range(15)]
+    doc = {
+        "name": "big",
+        "inputs": [{"name": "u", "type": "real"}],
+        "outputs": [{"name": f"y{i}", "type": "boolean"} for i in range(15)],
+        "blocks": blocks,
+        "connections": [{"from": "u", "to": f"g{i}.u1"} for i in range(15)]
+        + [{"from": "u", "to": f"g{i}.u2"} for i in range(15)]
+        + [{"from": f"g{i}", "to": f"y{i}"} for i in range(15)],
+    }
+    note = import_cdl_json(doc).get_text_note()
+    assert "15 x CDL.Reals.Greater -> kitControl:GreaterThan" in note
+    assert all(f"g{i}" in note for i in range(15))
