@@ -8,8 +8,14 @@ Every source is imported with an export policy (see
     python examples/cdl_bogs/build_cdl_bogs.py --policy commissioning
     python examples/cdl_bogs/build_cdl_bogs.py --diagnostics-json out.json
 
-``commissioning`` skips (and exits non-zero for) any sequence whose archive
-would not behave like the offline CDL result, naming each blocking finding.
+``commissioning`` skips (and exits non-zero for) any sequence with a blocking
+finding, naming each one, and removes that sequence's archive from an earlier
+run so the output folder only holds accepted archives. It refuses known
+differences only; accepted archives still need station validation.
+
+The console shows blocking findings and non-stock notes (``--quiet``: blocking
+only); stock diagnostics are never printed. ``--diagnostics-json`` always
+records every finding, blocking or not, including for rejected sequences.
 """
 
 from __future__ import annotations
@@ -65,8 +71,11 @@ def main(argv: list[str] | None = None) -> int:
             rejected += 1
             report[key] = {
                 "written": False,
-                "diagnostics": [d.as_dict() for d in exc.diagnostics],
+                "diagnostics": [d.as_dict() for d in exc.all_diagnostics],
             }
+            stale = OUTPUT / rel.with_suffix(".bog")
+            if stale.is_file():
+                stale.unlink()  # generated output of an earlier run; never ship it
             print(f"REJECTED {key}")
             for diag in exc.diagnostics:
                 print(f"    {diag}")

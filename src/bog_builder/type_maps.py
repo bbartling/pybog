@@ -92,6 +92,9 @@ SLOT_TYPE_MAPPING = {
     ("kitControl:LoopPoint", "derivativeConstant"): "Number",
     ("kitControl:LoopPoint", "loopAction"): "FrozenEnum",
     ("kitControl:Counter", "countIncrement"): "Number",
+    # presetValue is a StatusNumeric property (the builder writes b:StatusNumeric);
+    # only the preset/clear actions are boolean triggers.
+    ("kitControl:Counter", "presetValue"): "StatusNumeric",
     ("kitControl:LeadLagCycles", "cycleCountA"): "Number",
     ("kitControl:LeadLagCycles", "cycleCountB"): "Number",
     ("kitControl:LeadLagCycles", "cycleCountC"): "Number",

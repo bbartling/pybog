@@ -105,3 +105,54 @@ def test_chiller_example_is_fractional_capacity_demand(load: float, expected: fl
     graph.reset(0.0)
     out = graph.evaluate({"Load_Tons": load, "Chiller_Capacity": 200.0})
     assert out["Chiller_Capacity_Demand"]["out"] == pytest.approx(expected)
+
+
+def test_block_diagnostics_use_only_that_blocks_components() -> None:
+    from bog_builder.cdl import Fidelity
+
+    doc = {
+        "name": "own",
+        "inputs": [
+            {"name": "a1", "type": "real", "default": 1.0},
+            {"name": "a2", "type": "real", "default": 2.0},
+            {"name": "TSet", "type": "real", "default": 295.15},
+            {"name": "TZon", "type": "real", "default": 298.15},
+        ],
+        "outputs": [{"name": "y", "type": "real"}, {"name": "s", "type": "boolean"}],
+        "blocks": [
+            {"id": "a", "class": "Buildings.Controls.OBC.CDL.Reals.Add"},
+            {"id": "a__b", "class": "Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression"},
+        ],
+        "connections": [
+            {"from": "a1", "to": "a.u1"},
+            {"from": "a2", "to": "a.u2"},
+            {"from": "a", "to": "y"},
+            {"from": "TSet", "to": "a__b.TSet"},
+            {"from": "TZon", "to": "a__b.TZon"},
+            {"from": "a__b.yAftSup", "to": "s"},
+        ],
+    }
+    from bog_builder.cdl import import_cdl_json
+
+    diags = import_cdl_json(doc).export_diagnostics
+    mine = [d for d in diags if d.block_id == "a"]
+    assert mine and all(d.fidelity is Fidelity.STOCK and not d.blocking for d in mine)
+    assert any(d.block_id == "a__b" and d.blocking for d in diags)
+
+
+def test_commissioning_build_removes_stale_rejected_archive(tmp_path) -> None:
+    import importlib.util
+
+    script = REPO / "examples" / "cdl_bogs" / "build_cdl_bogs.py"
+    spec = importlib.util.spec_from_file_location("build_cdl_bogs_under_test", script)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    stale = REPO / "examples" / "cdl_bogs" / "g36" / "time_suppression.bog"
+    stale.parent.mkdir(parents=True, exist_ok=True)
+    stale.write_bytes(b"stale")
+    report = tmp_path / "diag.json"
+    code = mod.main(["--policy", "commissioning", "--quiet", "--diagnostics-json", str(report)])
+    assert code == 1
+    assert not stale.exists()
+    data = json.loads(report.read_text(encoding="utf-8"))["sequences"]["g36/time_suppression"]
+    assert data["written"] is False and data["diagnostics"]

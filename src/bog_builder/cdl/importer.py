@@ -173,6 +173,11 @@ class _PortMap:
     output_names: tuple[str, ...] = ("y", "out")
 
 
+def _created(builder: BogFolderBuilder, n_before: int) -> list[str]:
+    """Component names added since ``n_before`` (insertion order is preserved)."""
+    return list(builder._components)[n_before:]
+
+
 def import_cdl_json(
     document: dict[str, Any],
     *,
@@ -230,6 +235,7 @@ def import_cdl_json(
             )
 
         params = block.get("parameters", {})
+        n_before = len(builder._components)
         if (
             cdl_class == "Buildings.Controls.OBC.CDL.Reals.Greater"
             and float(params.get("h", 0.0)) >= 1e-10
@@ -238,7 +244,9 @@ def import_cdl_json(
             port_maps[block_id] = _composite_port_map(
                 "cdlSim:GreaterHysteresis", block_id, out_id, params
             )
-            diagnostics.extend(diagnose_block(builder, block_id, cdl_class, params))
+            diagnostics.extend(
+                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before))
+            )
             continue
         if (
             cdl_class == "Buildings.Controls.OBC.CDL.Reals.Less"
@@ -248,12 +256,16 @@ def import_cdl_json(
             port_maps[block_id] = _composite_port_map(
                 "cdlSim:LessHysteresis", block_id, out_id, params
             )
-            diagnostics.extend(diagnose_block(builder, block_id, cdl_class, params))
+            diagnostics.extend(
+                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before))
+            )
             continue
         if cdl_class in _COMPOSITE_BY_CLASS:
             out_id = _COMPOSITE_BY_CLASS[cdl_class](builder, block_id, params)
             port_maps[block_id] = _composite_port_map(cdl_class, block_id, out_id, params)
-            diagnostics.extend(diagnose_block(builder, block_id, cdl_class, params))
+            diagnostics.extend(
+                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before))
+            )
             continue
 
         kit_type = mapping.kitcontrol_type
@@ -281,7 +293,9 @@ def import_cdl_json(
             getattr(builder, hook)(block_id)
 
         port_maps[block_id] = _default_port_map(cdl_class, kit_type, block_id)
-        diagnostics.extend(diagnose_block(builder, block_id, cdl_class, params))
+        diagnostics.extend(
+                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before))
+            )
 
     for conn in document.get("connections", []):
         src, src_slot = _parse_endpoint(
@@ -299,7 +313,7 @@ def import_cdl_json(
     if policy is ExportPolicy.COMMISSIONING:
         rejected = blocking(diagnostics)
         if rejected:
-            raise CommissioningExportError(rejected)
+            raise CommissioningExportError(rejected, diagnostics)
     return builder
 
 

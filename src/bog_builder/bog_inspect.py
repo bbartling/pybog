@@ -200,12 +200,13 @@ def _check_link(
                 f"Link targets unknown slot {link.target_name}.{link.target_slot} for type {tgt_type}"
             )
             return
-    elif link.target_slot in _WRITABLE_PRIORITY_SLOTS and tgt_type.startswith("control:"):
-        pass
     else:
         report.unresolved.append(f"{label}: target type {tgt_type or '?'} not in PyBog slot schema")
 
     # Data-type / converter compatibility.
+    if link.link_type == "b:ConversionLink" and not link.converter:
+        report.errors.append(f"{label}: b:ConversionLink has no converter")
+        return
     s_dt = _source_data_type(src_type, link.source_slot) if src_known else None
     t_dt = expected_slot_type(tgt_type, link.target_slot) if tgt_type else None
     if s_dt is None or t_dt is None:
@@ -221,9 +222,7 @@ def _check_link(
             )
         return
     expected = CONVERSION_MAP.get((s_dt, t_dt))
-    if not link.converter:
-        report.errors.append(f"{label}: b:ConversionLink has no converter")
-    elif expected is None:
+    if expected is None:
         if s_dt == t_dt:
             report.unresolved.append(f"{label}: converter {link.converter} on a same-type ({s_dt}) link")
         else:

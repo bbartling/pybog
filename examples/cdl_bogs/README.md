@@ -9,7 +9,9 @@ python examples/cdl_bogs/generate_elementary_sources.py   # writes sources/eleme
 python examples/cdl_bogs/build_cdl_bogs.py                # runs generator, then imports every sources/**/*.json
 ```
 
-Each import prints its export diagnostics. `--policy commissioning` refuses sequences whose archive would not behave like the offline result and exits non-zero; `--diagnostics-json FILE` writes the findings. See [export-policy.md](../../docs/export-policy.md).
+Each import prints its blocking findings and non-stock notes (`--quiet`: blocking only; stock diagnostics are not printed). `--diagnostics-json FILE` records every finding, blocking or not, for written and rejected sequences.
+
+`--policy commissioning` refuses any sequence with a blocking finding, removes that sequence's archive from an earlier run, and exits non-zero. It refuses known differences only: non-blocking notes (for example the default `TriggeredSampler` initialization rule) still apply, and accepted archives have not been validated on a station. See [export-policy.md](../../docs/export-policy.md).
 
 ## Elementary library (`elementary/`)
 

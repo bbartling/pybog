@@ -20,8 +20,9 @@ Two policies are available through :func:`bog_builder.cdl.import_cdl_json`:
     if a parameter is dropped. The error lists every finding at once.
 
 Fidelity is computed from the components the importer actually created for a
-block instance (names ``<id>`` and ``<id>__*``), plus parameter checks on the
-concrete instance. It is not evidence that a station behaves like the CDL
+block instance, plus parameter checks on the concrete instance. A commissioning
+export only refuses known differences; an accepted archive has not been shown
+to behave like the CDL reference on a station. It is not evidence that a station behaves like the CDL
 reference; see ``validation/README.md`` for the evidence levels.
 """
 
@@ -88,8 +89,15 @@ class ExportDiagnostic:
 class CommissioningExportError(ValueError):
     """Raised when a commissioning export would deliver a misleading archive."""
 
-    def __init__(self, diagnostics: list[ExportDiagnostic]) -> None:
+    def __init__(
+        self,
+        diagnostics: list[ExportDiagnostic],
+        all_diagnostics: list[ExportDiagnostic] | None = None,
+    ) -> None:
+        #: Blocking findings only.
         self.diagnostics = diagnostics
+        #: Every finding for the sequence, blocking or not.
+        self.all_diagnostics = list(all_diagnostics) if all_diagnostics is not None else list(diagnostics)
         lines = "\n".join(f"  - {d}" for d in diagnostics)
         super().__init__(
             "Commissioning export rejected; the archive would not behave like the "
@@ -153,16 +161,20 @@ _UNDEMONSTRATED = {
 _STOCK_INITIAL_DEFAULTS: dict[str, Any] = {"out": 0.0, "pre_in": False}
 
 
-def _block_components(builder: BogFolderBuilder, block_id: str) -> list[str]:
-    prefix = f"{block_id}__"
-    return [n for n in builder._components if n == block_id or n.startswith(prefix)]
-
-
 def diagnose_block(
-    builder: BogFolderBuilder, block_id: str, cdl_class: str, params: dict[str, Any]
+    builder: BogFolderBuilder,
+    block_id: str,
+    cdl_class: str,
+    params: dict[str, Any],
+    components: list[str],
 ) -> list[ExportDiagnostic]:
-    """Diagnostics for one imported block (call after the block is installed)."""
-    comps = _block_components(builder, block_id)
+    """Diagnostics for one imported block.
+
+    ``components`` are the names the installer created for this block
+    instance (the importer records them), so a block id that happens to be a
+    prefix of another block's id cannot pull that block's findings in.
+    """
+    comps = [n for n in components if n in builder._components]
     types = {n: builder._components[n]["type"] for n in comps}
     sim_types = getattr(builder, "_sim_types", {})
     sim_props = getattr(builder, "_sim_properties", {})

@@ -21,7 +21,7 @@ for d in builder.export_diagnostics:
 | Policy | Emits | Use it for |
 |---|---|---|
 | `exploratory` (default) | Every mappable block. Findings are on `builder.export_diagnostics`. | Prototyping and review. Existing scripts keep working. |
-| `commissioning` | Only sequences with no blocking finding. Otherwise raises `CommissioningExportError` listing every blocking finding at once. | Archives an engineer will load on a station. |
+| `commissioning` | Only sequences with no blocking finding. Otherwise raises `CommissioningExportError` listing every blocking finding at once (`all_diagnostics` holds the non-blocking notes too). | Archives an engineer will load on a station. It refuses known differences only; an accepted archive still needs station validation. |
 
 `allow_approximate=False` is stricter about the mapping table: it accepts only `exact` mappings and now also rejects simulation-only classes at import (for example `Reals.Sources.CivilTime`) instead of letting `save()` fail later.
 
@@ -33,7 +33,7 @@ python examples/cdl_bogs/build_cdl_bogs.py --policy commissioning --diagnostics-
 
 ## Fidelity levels
 
-Each diagnostic records the Niagara target actually written, a fidelity level, and whether it blocks a commissioning export. Fidelity is computed from the components created for that block instance (`<id>` and `<id>__*`) and from its parameters.
+Each diagnostic records the Niagara target actually written, a fidelity level, and whether it blocks a commissioning export. Fidelity is computed from the components the importer created for that block instance and from its parameters.
 
 | Fidelity | Meaning | Blocks commissioning |
 |---|---|---|

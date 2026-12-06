@@ -165,3 +165,40 @@ def test_debug_example_runs_with_cp1252_redirected_output(tmp_path: Path) -> Non
     )
     assert result.returncode == 0, result.stderr.decode("cp1252", errors="replace")
     assert list(tmp_path.glob("*.bog"))
+
+
+def test_counter_preset_value_is_numeric(tmp_path: Path) -> None:
+    b = BogFolderBuilder("preset", debug=False)
+    b.add_numeric_writable("p", default_value=5.0)
+    b.add_counter("cnt")
+    b.add_link("p", "out", "cnt", "presetValue")
+    path = tmp_path / "preset.bog"
+    b.save(str(path))
+    report = inspect_bog_archive(path)
+    assert report.errors == []
+    (link,) = [lk for lk in report.links if lk.target_slot == "presetValue"]
+    assert link.link_type == "b:Link"
+
+
+_XML = """<bajaObjectGraph version="4.0"><p t="b:UnrestrictedFolder">
+<p n="u" t="control:NumericWritable" h="1"/>
+<p n="t" t="vendor:Thing" h="2">{link}</p></p></bajaObjectGraph>"""
+
+
+def test_unknown_priority_target_is_unresolved() -> None:
+    from bog_builder.bog_inspect import inspect_xml
+
+    link = ('<p n="Link" t="b:Link"><p n="sourceOrd" v="h:1"/><p n="sourceSlotName" v="out"/>'
+            '<p n="targetSlotName" v="in16"/></p>')
+    report = inspect_xml(_XML.format(link=link).encode())
+    assert report.errors == []
+    assert any("vendor:Thing" in u for u in report.unresolved)
+
+
+def test_conversion_link_without_converter_on_unknown_type_is_error() -> None:
+    from bog_builder.bog_inspect import inspect_xml
+
+    link = ('<p n="Link" t="b:ConversionLink"><p n="sourceOrd" v="h:1"/><p n="sourceSlotName" v="out"/>'
+            '<p n="targetSlotName" v="x"/></p>')
+    report = inspect_xml(_XML.format(link=link).encode())
+    assert any("has no converter" in e for e in report.errors)
