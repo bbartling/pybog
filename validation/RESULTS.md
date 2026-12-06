@@ -1,6 +1,6 @@
 # CDL cross-engine parity
 
-_Generated pins.json pinned toolchains (full cross-engine run). Pinned dependencies: `pins.json`._
+_Generated 2026-12-06 13:37 UTC. Pinned dependencies: `pins.json`._
 
 | Case | PyBog | Open Control Engine | obc (NF CDL compiler JS) |
 | --- | --- | --- | --- |
@@ -24,6 +24,7 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 | `lbnl.g36.time_suppression_neg` — G36 Generic.Validation.TimeSuppressionNegativeStartTime | pass; max_err=0; 202/202 | pass | pass; max_err=0; 202/202 |
 | `lbnl.logical.multi_or` — CDL.Logical.Validation.MultiOr | pass; max_err=0; 303/303 | fail; verify failures_total=32 (271/303 passed) | pass; max_err=0; 303/303 |
 | `lbnl.reals.sin` — CDL.Reals.Validation.Sin | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
+| `lbnl.reals.hysteresis` — CDL.Reals.Validation.Hysteresis | pass; max_err=0; 303/303 | pass | pass; max_err=0; 303/303 |
 | `lbnl.reals.cos` — CDL.Reals.Validation.Cos | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
 | `lbnl.reals.tan` — CDL.Reals.Validation.Tan | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
 | `lbnl.reals.asin` — CDL.Reals.Validation.Asin | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
@@ -80,9 +81,9 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 
 ## Parity summary (case counts)
 
-- **PyBog:** fail=2, pass=69, unverified=2
-- **Open Control Engine:** fail=22, pass=45, unsupported=6
-- **obc (NF CDL compiler JS):** fail=8, pass=60, skip=3, unsupported=2
+- **PyBog:** fail=2, pass=70, unverified=2
+- **Open Control Engine:** fail=22, pass=46, unsupported=6
+- **obc (NF CDL compiler JS):** fail=8, pass=61, skip=3, unsupported=2
 
 ## Known drift: `lbnl.reals.integrator_reset`
 

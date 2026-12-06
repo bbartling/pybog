@@ -1168,7 +1168,7 @@ class BogFolderBuilder:
         Niagara accepts several links into one slot, but the slot then takes
         whichever source fired last, which is never what a CDL connection
         means. Fan-out (one source, many targets) and separate priority slots
-        (``in10``, ``in16``) are unaffected.
+        (``in1`` .. ``in16``) are unaffected.
         """
         for link in self._links:
             if link["target_name"] == target_name and link["target_slot"] == target_slot:

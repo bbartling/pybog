@@ -15,6 +15,7 @@ from bog_builder.cdl.psychrometrics import (
     specific_enthalpy_tdrybul_phi,
     wet_bulb_tdrybul_phi,
 )
+from bog_builder.cdl.simulator import apply_writable_priorities
 from bog_builder.cdl.time_suppression import TimeSuppressionState, state_from_props
 
 SlotKey = tuple[str, str]
@@ -78,12 +79,17 @@ class TimedSimulationGraph:
     t0: float = 0.0
     last_dt: float = 0.01
     state: dict[str, Any] = field(default_factory=dict)
+    # Settled slot values from the previous evaluate. Niagara slots keep their
+    # value between executions, so feedback loops (Hysteresis set/hold) start
+    # each step from the last settled state instead of from nothing.
+    carried: dict[SlotKey, float | bool] = field(default_factory=dict)
 
     def reset(self, t0: float) -> None:
         self.time = t0
         self.t0 = t0
         self.last_dt = 0.0
         self.state.clear()
+        self.carried.clear()
         for comp, kit_type in self.block_types.items():
             props = self.block_properties.get(comp, {})
             if kit_type == "cdlSim:IntegratorWithReset":
@@ -94,7 +100,8 @@ class TimedSimulationGraph:
         self.time += dt
 
     def evaluate(self, external: dict[str, float | bool] | None = None) -> dict[str, dict[str, float | bool]]:
-        values: dict[SlotKey, float | bool] = dict(self.constants)
+        values: dict[SlotKey, float | bool] = dict(self.carried)
+        values.update(self.constants)
         if external:
             for name, value in external.items():
                 values[_slot(name, "out")] = value
@@ -103,6 +110,18 @@ class TimedSimulationGraph:
         hysteresis_next: dict[str, bool] = {}
         numeric_next: dict[str, float] = {}
         deferred: dict[str, Any] = {}
+        if not self.carried:
+            # First step: hold seeded loop outputs (``pre_out``, CDL pre(y)) so the
+            # rest of the loop settles around them, then release.
+            seeds = {
+                comp: bool(props["pre_out"])
+                for comp, props in self.block_properties.items()
+                if "pre_out" in props and comp in kit_blocks
+            }
+            if seeds:
+                self._settle(
+                    values, kit_blocks, hysteresis_next, numeric_next, deferred, pinned=seeds
+                )
         self._settle(values, kit_blocks, hysteresis_next, numeric_next, deferred)
 
         self._capture_numeric_latches(values, numeric_next, deferred)
@@ -126,6 +145,7 @@ class TimedSimulationGraph:
         for comp, y in numeric_next.items():
             self.state[comp] = y
         self.state.update(deferred)
+        self.carried = dict(values)
 
         nested: dict[str, dict[str, float | bool]] = {}
         for (comp, slot), val in values.items():
@@ -485,8 +505,7 @@ class TimedSimulationGraph:
                 if src_key not in values:
                     continue
                 values[_slot(tgt, tgt_slot)] = values[src_key]
-                if tgt_slot == "in16":
-                    values[_slot(tgt, "out")] = values[src_key]
+            apply_writable_priorities(values, self.links, self.block_types)
 
     def _capture_time_suppressions(
         self,

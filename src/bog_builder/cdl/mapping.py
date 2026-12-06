@@ -164,9 +164,10 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
-        "kitControl:BooleanLatch",
+        "kitControl:Or",
         MappingKind.APPROXIMATE,
-        "Composed Schmitt trigger (comparisons + BooleanLatch).",
+        "Composed set/hold loop: Or(u > uHigh, And(y, not u < uLow)); "
+        "pre_y_start=true is not carried by the archive.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.Average",

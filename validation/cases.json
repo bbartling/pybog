@@ -259,6 +259,21 @@
       "tol": 0.001
     },
     {
+      "id": "lbnl.reals.hysteresis",
+      "name": "CDL.Reals.Validation.Hysteresis",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Reals_Validation_Hysteresis.txt",
+      "cdl_document": "cdl_documents/reals_validation_hysteresis.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Reals/Validation/Hysteresis",
+      "signals": [
+        "hysteresis.y",
+        "hysteresis1.y",
+        "hysteresis2.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
       "id": "lbnl.reals.cos",
       "name": "CDL.Reals.Validation.Cos",
       "kind": "lbnl_reference",

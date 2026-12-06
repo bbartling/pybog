@@ -7,6 +7,7 @@ Every source is imported with an export policy (see
     python examples/cdl_bogs/build_cdl_bogs.py                      # exploratory (default)
     python examples/cdl_bogs/build_cdl_bogs.py --policy commissioning
     python examples/cdl_bogs/build_cdl_bogs.py --diagnostics-json out.json
+    python examples/cdl_bogs/build_cdl_bogs.py -o /tmp/bogs                # another folder
 
 ``commissioning`` skips (and exits non-zero for) any sequence with a blocking
 finding, naming each one, and removes that sequence's archive from an earlier
@@ -55,7 +56,15 @@ def main(argv: list[str] | None = None) -> int:
         help="write per-sequence export diagnostics to this JSON file",
     )
     parser.add_argument("--quiet", action="store_true", help="only print blocking findings")
+    parser.add_argument(
+        "-o",
+        "--output-dir",
+        type=Path,
+        default=OUTPUT,
+        help="folder for the .bog files and evidence sidecars (default: next to this script)",
+    )
     args = parser.parse_args(argv)
+    output = args.output_dir.resolve()
 
     gen = HERE / "generate_elementary_sources.py"
     subprocess.run([sys.executable, str(gen)], check=True)
@@ -79,8 +88,8 @@ def main(argv: list[str] | None = None) -> int:
                 "diagnostics": [d.as_dict() for d in exc.all_diagnostics],
             }
             for stale in (
-                OUTPUT / rel.with_suffix(".bog"),
-                evidence_path(OUTPUT / rel.with_suffix(".bog")),
+                output / rel.with_suffix(".bog"),
+                evidence_path(output / rel.with_suffix(".bog")),
             ):
                 if stale.is_file():
                     stale.unlink()  # generated output of an earlier run; never ship it
@@ -88,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
             for diag in exc.diagnostics:
                 print(f"    {diag}")
             continue
-        out_bog = OUTPUT / rel.with_suffix(".bog")
+        out_bog = output / rel.with_suffix(".bog")
         out_bog.parent.mkdir(parents=True, exist_ok=True)
         diags = builder.export_diagnostics
         add_cross_engine_validation_note(
@@ -113,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
             ),
         )
         report[key] = {"written": True, "diagnostics": [d.as_dict() for d in diags]}
-        print(f"Wrote {out_bog.relative_to(HERE)}")
+        print(f"Wrote {out_bog.relative_to(output)}")
         for diag in diags:
             if diag.blocking or (not args.quiet and diag.fidelity.value != "stock"):
                 print(f"    {diag}")

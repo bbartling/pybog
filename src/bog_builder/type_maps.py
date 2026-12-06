@@ -183,6 +183,9 @@ CONVERSION_MAP = {
 }
 
 
+# Niagara control:*Writable priority array inputs in1 (highest) .. in16 (lowest).
+_PRIORITY_SLOTS: tuple[str, ...] = tuple(f"in{i}" for i in range(1, 17))
+
 COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
     "kitControl:Add": {"inputs": ["inA", "inB", "inC", "inD"], "outputs": ["out"]},
     "kitControl:AbsValue": {"inputs": ["inA"], "outputs": ["out"]},
@@ -268,19 +271,19 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
     "kitControl:SquareRoot": {"inputs": ["inA"], "outputs": ["out"]},
     "kitControl:Derivative": {"inputs": ["inA", "inB", "inC"], "outputs": ["out"]},
     "control:NumericWritable": {
-        "inputs": ["in10", "in16"],
+        "inputs": list(_PRIORITY_SLOTS),
         "outputs": ["out"],
     },
     "control:BooleanWritable": {
-        "inputs": ["in10", "in16"],
+        "inputs": list(_PRIORITY_SLOTS),
         "outputs": ["out"],
     },
     "control:EnumWritable": {
-        "inputs": ["in10", "in16"],
+        "inputs": list(_PRIORITY_SLOTS),
         "outputs": ["out"],
     },
     "control:StringWritable": {
-        "inputs": ["in10", "in16"],
+        "inputs": list(_PRIORITY_SLOTS),
         "outputs": ["out"],
     },
     "kitControl:NumericConst": {"inputs": [], "outputs": ["out"]},
@@ -416,16 +419,19 @@ _BOOLEAN_COUNTER_TRIGGER_SLOTS = frozenset({
     "presetValue",
 })
 
-_WRITABLE_INPUT_SLOTS = frozenset({"in10", "in16"})
+_WRITABLE_INPUT_SLOTS = frozenset(_PRIORITY_SLOTS)
+
+_WRITABLE_VALUE_TYPES = {
+    "control:NumericWritable": "StatusNumeric",
+    "control:BooleanWritable": "StatusBoolean",
+    "control:EnumWritable": "StatusEnum",
+    "control:StringWritable": "StatusString",
+}
 
 _WRITABLE_INPUT_SLOT_TYPES = {
-    ("control:NumericWritable", "in16"): "StatusNumeric",
-    ("control:NumericWritable", "in10"): "StatusNumeric",
-    ("control:BooleanWritable", "in16"): "StatusBoolean",
-    ("control:BooleanWritable", "in10"): "StatusBoolean",
-    ("control:EnumWritable", "in16"): "StatusEnum",
-    ("control:StringWritable", "in16"): "StatusString",
-    ("control:StringWritable", "in10"): "StatusString",
+    (comp, slot): value_type
+    for comp, value_type in _WRITABLE_VALUE_TYPES.items()
+    for slot in _PRIORITY_SLOTS
 }
 
 

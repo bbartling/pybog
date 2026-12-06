@@ -23,7 +23,7 @@ for d in builder.export_diagnostics:
 | `exploratory` (default) | Every mappable block. Findings are on `builder.export_diagnostics`. | Prototyping and review. Existing scripts keep working. |
 | `commissioning` | Only sequences with no blocking finding. Otherwise raises `CommissioningExportError` listing every blocking finding at once (`all_diagnostics` holds the non-blocking notes too). | Archives an engineer will load on a station. It refuses known differences only; an accepted archive still needs station validation. |
 
-`allow_approximate=False` is stricter about the mapping table: it accepts only `exact` mappings and now also rejects simulation-only classes at import (for example `Reals.Sources.CivilTime`) instead of letting `save()` fail later.
+`allow_approximate=False` is stricter about the mapping table: it accepts only `exact` mappings and now also rejects simulation-only classes at import (for example `Reals.Sources.CivilTime`) instead of letting `save()` fail later. It also checks what each block instance actually lowered to, because some lowerings depend on parameters: `Reals.Greater` or `Reals.Less` with `h > 0` lower to an offline substitute and are rejected in strict mode, while the same blocks with `h = 0` stay stock.
 
 The normal example entry point exposes the same diagnostics:
 
@@ -68,6 +68,12 @@ The official block samples the zone-to-setpoint difference when the setpoint cha
 ## PID
 
 `Reals.PID`, `PIDWithReset` and `LimPID` export to `kitControl:LoopPoint` with `proportionalConstant = k` and `integralConstant = k / Ti`. Derivative action (`Td`, `controllerType=PD|PID`) is not exported, and LoopPoint's gain units, anti-windup and action semantics have not been compared with the CDL PID on a station. Changing `Td` from 0 to 180 does not change `file.xml`; the diagnostic names the dropped parameter, and `commissioning` refuses the sequence.
+
+## Hysteresis
+
+`Reals.Hysteresis` exports as a stock set/hold loop: `y = Or(u > uHigh, And(y, not (u < uLow)))`. Because `uHigh > uLow` this equals the CDL equation `y = not pre(y) and u > uHigh or pre(y) and u >= uLow`. `GreaterThan` is the set path, `Not(LessThan)` is the reset path into the `And`, and the loop keeps `y` inside the deadband. The offline replay evaluates those same blocks, carrying settled slot values from one step to the next the way station slots keep their values. It matches the LBNL Dymola reference `CDL.Reals.Validation.Hysteresis` on all three instances (both initial states, both starting inside the deadband), see [validation/RESULTS.md](../validation/RESULTS.md).
+
+The loop's memory is the `out` of the `Or`/`And`, which a station starts at false. `pre_y_start=false` is therefore carried (an `initial_condition` note, not blocking). `pre_y_start=true` is not: `y` would start false while `uLow <= u <= uHigh`. That is a blocking `dropped_parameter`, so `commissioning` refuses it. The station behavior of the feedback loop itself is still untested; see [headless-validation.md](headless-validation.md#what-still-needs-a-station).
 
 ## Chiller staging example
 

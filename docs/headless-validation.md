@@ -71,5 +71,6 @@ Nothing in this repository runs a Niagara station. Python, JS and Rust tests (an
 2. **TimeSuppression.** Only if a native composition replaces the guard in [export-policy.md](export-policy.md#timesuppression-first-stateful-acceptance-case): replay the positive- and negative-start reference inputs with timestamps, log `yAftSup` with timestamps, and report the first divergence from the reference (time, expected, observed).
 3. **Initial conditions.** For `TriggeredSampler`, `Edge`, `FallingEdge` and `Change`, record outputs on station start and after the first input change, and compare with the `y_start` / `pre_u_start` values the offline replay assumes.
 4. **LoopPoint vs CDL PID.** Step `ySet` with known `k`/`Ti` and compare the station output against the CDL PID trace, including saturation and windup.
-5. **Visual review.** Open each changed wire sheet in Workbench and confirm a technician can trace inputs, decisions, stored values and outputs.
+5. **Hysteresis loop.** Load `examples/cdl_bogs/elementary/reals_hysteresis.bog`, drive `u` low → high → low (including a jump straight from above `uHigh` to below `uLow`) and start the station with `u` inside the deadband. Confirm `y` follows the CDL equation and that the `Or`/`And` feedback loop settles without oscillating.
+6. **Visual review.** Open each changed wire sheet in Workbench and confirm a technician can trace inputs, decisions, stored values and outputs.
 
