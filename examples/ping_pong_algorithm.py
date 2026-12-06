@@ -157,6 +157,29 @@ def main():
     # Wire to Viewer
     b.add_link("FinalOutputSwitch", "out", "OutputViewer", "in16")
 
+    # Developer note on the wire sheet (b:WsTextBlock below the blocks)
+    b.set_text_note(
+        "PingPongAlgorithm: oscillating counter built from stock kitControl blocks "
+        "(no kitControl:Counter). It is the building block of a G36 trim and "
+        "respond reset.\n"
+        "\n"
+        "How it works:\n"
+        "- Enable starts StartupDelay (StartupDelaySeconds). Until it finishes, "
+        "FinalOutputSwitch passes InitialValue.\n"
+        "- After the delay, UpdateTimer (MultiVibrator, UpdateIntervalSeconds) and "
+        "UpdatePulse (OneShot) clock ValueLatch once per interval through PulseGate.\n"
+        "- ValueLatch (NumericLatch) is the memory: on each pulse it stores the "
+        "output plus Step (AddStep) or minus Step (SubtractStep), picked by "
+        "DirectionSwitch.\n"
+        "- HitUpperLimit (>= UpperLimit) or HitLowerLimit (<= LowerLimit) clocks "
+        "DirectionLatch, which stores HitUpperLimit: true counts down, false counts up.\n"
+        "\n"
+        "Inputs: Enable, InitialValue, UpperLimit, LowerLimit, Step, "
+        "UpdateIntervalSeconds, StartupDelaySeconds.\n"
+        "Outputs: OutputViewer (the counter value).\n"
+        "Hand-built Python example (not generated from CDL)."
+    )
+
     # Save
     bog_filename = f"{script_filename}.bog"
     output_path = os.path.join(args.output_dir, bog_filename)

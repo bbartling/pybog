@@ -307,6 +307,11 @@
           <p n="targetSlotName" v="in16" />
         </p>
       </p>
+      <p n="DevNote" h="d2" t="b:WsTextBlock">
+        <p n="text" v="FindTop5Of15Dampers: ranks the five highest of 15 damper positions and&#10;selects one of them, as a G36 trim and respond request filter does.&#10;&#10;How it works:&#10;- Rank_1: a knockout tournament of pairwise nodes (GreaterThan plus a&#10;  max and a min NumericSwitch) passes each pair's larger value on; the&#10;  last survivor is the highest. Every smaller value of a pair is kept as&#10;  a loser.&#10;- Rank_2 to Rank_5: the same tournament runs again on the losers of the&#10;  previous rank, so each folder finds the next highest value.&#10;- SelectionLogic: Ignore (NumericSelect) takes the five ranked values on&#10;  inA to inE and passes the one picked by I_ignore_var (1 = highest).&#10;&#10;Inputs: VAV_Damper_1 to VAV_Damper_15, I_ignore_var.&#10;Outputs: Rank_1_Highest to Rank_5_Highest, Filtered_Max.&#10;Hand-built Python example (not generated from CDL)." />
+        <p n="border" v="true" />
+        <p n="wsAnnotation" t="b:WsAnnotation" v="10,180,67,21" />
+      </p>
       <p n="Rank_1" t="b:Folder">
         <p n="GT_Rank1_R1_P0" t="kitControl:GreaterThan" h="18" m="kitControl=kitControl">
           <p n="wsAnnotation" t="b:WsAnnotation" v="10,10,8" />

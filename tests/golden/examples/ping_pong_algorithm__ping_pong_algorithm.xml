@@ -98,6 +98,11 @@
           <p n="targetSlotName" v="in16" />
         </p>
       </p>
+      <p n="DevNote" h="1b" t="b:WsTextBlock">
+        <p n="text" v="PingPongAlgorithm: oscillating counter built from stock kitControl&#10;blocks (no kitControl:Counter). It is the building block of a G36 trim&#10;and respond reset.&#10;&#10;How it works:&#10;- Enable starts StartupDelay (StartupDelaySeconds). Until it finishes,&#10;  FinalOutputSwitch passes InitialValue.&#10;- After the delay, UpdateTimer (MultiVibrator, UpdateIntervalSeconds)&#10;  and UpdatePulse (OneShot) clock ValueLatch once per interval through&#10;  PulseGate.&#10;- ValueLatch (NumericLatch) is the memory: on each pulse it stores the&#10;  output plus Step (AddStep) or minus Step (SubtractStep), picked by&#10;  DirectionSwitch.&#10;- HitUpperLimit (&gt;= UpperLimit) or HitLowerLimit (&lt;= LowerLimit) clocks&#10;  DirectionLatch, which stores HitUpperLimit: true counts down, false&#10;  counts up.&#10;&#10;Inputs: Enable, InitialValue, UpperLimit, LowerLimit, Step,&#10;UpdateIntervalSeconds, StartupDelaySeconds.&#10;Outputs: OutputViewer (the counter value).&#10;Hand-built Python example (not generated from CDL)." />
+        <p n="border" v="true" />
+        <p n="wsAnnotation" t="b:WsAnnotation" v="10,90,66,27" />
+      </p>
       <p n="Logic" t="b:Folder">
         <p n="StartupDelay" t="kitControl:BooleanDelay" h="a" m="kitControl=kitControl">
           <p n="in" f="sL" />

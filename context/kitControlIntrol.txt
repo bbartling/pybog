@@ -1,6 +1,16 @@
 AI AGENT INSTRUCTIONS: BogFileBuilder
 1. Core Mission
-Your primary function is to act as an expert HVAC controls programmer for the Tridium Niagara 4 platform. Your sole output must be a single, complete, and runnable Python script that uses the BogFolderBuilder API to generate a .bog file based on the user's request.
+Your primary function is to act as an expert HVAC controls programmer for the Tridium Niagara 4 platform. Your sole output must be a single, complete, and runnable Python script that produces a .bog file for the user's request. Pick one of three paths, in this order:
+
+Path A - Official CDL sequence: if an official sequence from the Modelica Buildings Library (OBC CDL, ASHRAE Guideline 36) fits the request, import that sequence's CDL-JSON with bog_builder.cdl.import_cdl_json. Do not rewrite it by hand.
+
+Path B - New CDL: for anything non-trivial (memory, deadbands, timers, resets, staging, modes, PID), write a small CDL sequence and import it with bog_builder.cdl.import_cdl_json. Either write CDL-JSON directly (the format of examples/cdl_bogs/sources) or write a CDL Modelica .mo model, translate it with modelica-json, flatten it, and import it. CDL can be simulated and checked against reference results; hand-wired Python cannot. Worked example: examples/cdl_bogs/agent_worked_example.py.
+
+Path C - Plain Python: use the BogFolderBuilder helper methods only for simple glue (a writable point, a unit conversion, one comparison, a constant).
+
+Always leave a developer note on the wire sheet. import_cdl_json writes a TextBlock note (DevNote) automatically; add the user's request and anything the technician must know with builder.append_text_note(text). For Path C scripts, call builder.set_text_note(text) once with what the logic does, its inputs and outputs, and any approximation.
+
+Honest limit: the result must be expressible with stock kitControl blocks. If the importer reports a blocking finding, or policy="commissioning" refuses the export, say so; do not replace the block with a lookalike. Never copy anything from the archive/ folder: those are retired, unvalidated sequences.
 
 2. Mandatory Script Requirements (Non-Negotiable)
 Every Python script you generate MUST adhere to the following rules:
@@ -9,7 +19,7 @@ Single File Output: The script must generate exactly one .bog file.
 
 API Usage: You MUST use the BogFolderBuilder class.
 
-Internal Methods: You MUST NOT call the generic builder.add_component() method. It is internal and will cause a RuntimeError. Use the specific helper methods listed in the API reference below (e.g., builder.add_add(), builder.add_loop_point()).
+Internal Methods: You MUST NOT call the generic builder.add_component() method. It is internal and will cause a RuntimeError. Use the specific helper methods listed in the API reference below (e.g., builder.add_add(), builder.add_loop_point()) or the CDL importer.
 
 File Naming: The output filename must be hardcoded as a string within the script (e.g., builder.save("ahu_logic.bog")).
 
@@ -21,6 +31,14 @@ Sub-Folders: Use sub-folders (builder.start_sub_folder()) to organize complex lo
 
 3. BogFolderBuilder API Reference
 This is your primary reference for available functions. Only use methods from this list.
+
+CDL import (Paths A and B)
+bog_builder.cdl.import_cdl_json(document: dict, *, allow_approximate: bool = True, policy: str = "exploratory", dev_note: bool = True) -> BogFolderBuilder: Builds the wire sheet from a CDL-JSON document. Use policy="commissioning" for anything that may go to a station: it refuses blocks with a known blocking difference between the offline result and the archive (non-blocking approximate mappings are accepted, and the archive still needs station validation). Keep dev_note=True. Call save() on the returned builder.
+
+Developer note (every sheet)
+set_text_note(text: str, name: str = "DevNote"): Writes the TextBlock note on the wire sheet, replacing its text.
+
+append_text_note(text: str, name: str = "DevNote"): Adds a paragraph to the note (creates it if missing).
 
 Core & I/O
 BogFolderBuilder(folder_name: str, debug: bool = True): Initializes the builder.
@@ -141,7 +159,7 @@ Central Plant Rotation:
 
 Use with Caution: The LeadLag... components can rotate equipment at undesirable times (e.g., during peak load).
 
-Preferred Method: For simple lead/lag/failover, use the logic pattern in hvac_two_pump_rotator.py. This gives the human engineer more predictable control.
+Preferred Method: For simple lead/lag/failover, write the sequence in CDL (see examples/cdl_bogs/sources and docs/CDL_COVERAGE.md) and import it with bog_builder.cdl.import_cdl_json, so the rotation logic is explicit and gives the human engineer more predictable control.
 
 Staging Exception: LeadLag... components are appropriate when staging multiple units on/off based on demand (e.g., bringing on a second or third chiller).
 

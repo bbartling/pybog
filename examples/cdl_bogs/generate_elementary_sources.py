@@ -17,13 +17,20 @@ def write(name: str, doc: dict, subdir: str = "elementary") -> None:
 
 
 def two_in_one_out(
-    stem: str, cdl_class: str, *, out_type: str = "real", params: dict | None = None
+    stem: str,
+    cdl_class: str,
+    *,
+    out_type: str = "real",
+    in_type: str | None = None,
+    params: dict | None = None,
 ) -> None:
+    # Inputs follow their own type: comparators take reals and return a boolean.
+    in_type = in_type or out_type
     doc = {
         "name": stem,
         "inputs": [
-            {"name": "u1", "type": "real" if out_type == "real" else "boolean", "default": 1.0},
-            {"name": "u2", "type": "real" if out_type == "real" else "boolean", "default": 2.0},
+            {"name": "u1", "type": in_type, "default": 1.0},
+            {"name": "u2", "type": in_type, "default": 2.0},
         ],
         "outputs": [{"name": "y", "type": out_type}],
         "blocks": [{"id": "b1", "class": cdl_class, "parameters": params or {}}],
@@ -68,7 +75,7 @@ def main() -> None:
     two_in_one_out("reals_max", f"{r}.Max")
     two_in_one_out("reals_min", f"{r}.Min")
     two_in_one_out("reals_modulo", f"{r}.Modulo")
-    two_in_one_out("reals_equal", f"{r}.Equal", out_type="boolean")
+    two_in_one_out("reals_equal", f"{r}.Equal", out_type="boolean", in_type="real")
 
     write(
         "reals_gain",
@@ -932,7 +939,7 @@ def main() -> None:
     one_in("reals_greater_threshold", f"{r}.GreaterThreshold", {"t": 2, "h": 1},
            out_type="boolean")
     one_in("reals_less_threshold", f"{r}.LessThreshold", {"t": 2, "h": 1}, out_type="boolean")
-    two_in_one_out("reals_less", f"{r}.Less", out_type="boolean", params={"h": 1})
+    two_in_one_out("reals_less", f"{r}.Less", out_type="boolean", in_type="real", params={"h": 1})
     one_in("reals_round", f"{r}.Round", {"n": 1}, default=2.46)
     one_in("conversion_real_to_integer", f"{conv}.RealToInteger", {}, default=-2.5)
     one_in("conversion_boolean_to_integer", f"{conv}.BooleanToInteger",
@@ -969,7 +976,7 @@ def main() -> None:
         ("integers_min", "Min", "real"),
         ("integers_multiply", "Multiply", "real"),
     ):
-        two_in_one_out(stem, f"{ing}.{cls}", out_type=out)
+        two_in_one_out(stem, f"{ing}.{cls}", out_type=out, in_type="real")
     write(
         "integers_multi_sum",
         {

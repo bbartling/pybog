@@ -3,12 +3,12 @@
   "inputs": [
     {
       "name": "u1",
-      "type": "boolean",
+      "type": "real",
       "default": 1.0
     },
     {
       "name": "u2",
-      "type": "boolean",
+      "type": "real",
       "default": 2.0
     }
   ],

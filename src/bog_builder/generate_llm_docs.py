@@ -1,3 +1,12 @@
+"""Build the LLM context bundle (``context/llms.txt`` and ``context/llms-full.txt``).
+
+CDL comes first: the bundle lists the CDL-JSON sources under
+``examples/cdl_bogs/sources`` (author sequences in CDL and import them with
+``bog_builder.cdl.import_cdl_json``) and the kitControl primitive examples.
+Any ``archive`` directory is skipped, so retired hand-written sequences never
+become AI context.
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -5,30 +14,63 @@ import os
 from collections.abc import Iterable
 from pathlib import Path
 
+#: Directory names never included in the bundle, at any depth.
+EXCLUDED_DIRS = frozenset({"archive", "__pycache__"})
+
+#: Allowlist: directories (relative to the examples folder) whose ``.py``
+#: scripts are bundled. Scripts anywhere else are left out.
+SCRIPT_DIRS = frozenset({".", "cdl_bogs"})
+
+#: Allowlist: CDL-JSON sources are bundled from this tree only.
+CDL_SOURCE_ROOT = "cdl_bogs/sources"
+
+#: Written at the top of both bundle files so an agent sees the rules first.
+HEADER = (
+    "# pybog AI context. Rules: context/kitControlIntrol.txt and docs/ai-agent-workflow.md.\n"
+    "# Three paths: (a) official CDL sequence, (b) new CDL for anything non-trivial,\n"
+    "# (c) plain Python only for simple glue. Every sheet gets a TextBlock dev note\n"
+    "# (set_text_note / append_text_note). Logic must fit stock kitControl blocks.\n"
+    "# archive/ is excluded: retired, unvalidated sequences.\n"
+)
+
+#: src/bog_builder/generate_llm_docs.py -> repository root.
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _is_cdl_source(rel: Path) -> bool:
+    return rel.suffix == ".json" and rel.as_posix().startswith(CDL_SOURCE_ROOT + "/")
+
+
+def _is_bundled_script(rel: Path) -> bool:
+    return rel.suffix == ".py" and rel.parent.as_posix() in SCRIPT_DIRS
+
 
 def iter_example_files(examples_dir: Path) -> Iterable[Path]:
-    """Yield all Python files under the given examples directory.
+    """Yield the example files for the bundle, in sorted order.
 
-    Files are yielded in sorted order for deterministic output.  Only
-    files ending with ``.py`` are included, and hidden files are
-    ignored.  Traversal is recursive.
+    Allowlist only: ``.py`` scripts directly in a directory of
+    :data:`SCRIPT_DIRS` and CDL-JSON sources under :data:`CDL_SOURCE_ROOT`.
+    Hidden files, ``UNVERIFIED_`` scripts and any directory named in
+    :data:`EXCLUDED_DIRS` (``archive`` included) are skipped.
+    Traversal is recursive and deterministic.
 
     :param examples_dir: Directory containing example scripts.
     :return: An iterable of Path objects.
     """
-    for root, _, filenames in os.walk(examples_dir):
+    for root, dirnames, filenames in os.walk(examples_dir):
+        dirnames[:] = sorted(d for d in dirnames if d not in EXCLUDED_DIRS and not d.startswith("."))
         for filename in sorted(filenames):
             if filename.startswith("."):
                 continue
-
-            if not filename.endswith(".py"):
-                continue
-
-            if filename.startswith("UNVERIFIED_"):
-                print(f"[LLM DOC MAKER] Skipping {filename}")
-                continue
-
-            yield Path(root) / filename
+            path = Path(root) / filename
+            rel = path.relative_to(examples_dir)
+            if _is_bundled_script(rel):
+                if filename.startswith("UNVERIFIED_"):
+                    print(f"[LLM DOC MAKER] Skipping {filename}")
+                    continue
+                yield path
+            elif _is_cdl_source(rel):
+                yield path
 
 
 def generate_docs(examples_dir: Path, output_dir: Path) -> None:
@@ -44,6 +86,8 @@ def generate_docs(examples_dir: Path, output_dir: Path) -> None:
     with llms_path.open("w", encoding="utf-8") as llms_f, full_path.open(
         "w", encoding="utf-8"
     ) as full_f:
+        llms_f.write(HEADER)
+        full_f.write(HEADER + "\n")
         for file_path in iter_example_files(examples_dir):
             rel_dir = file_path.parent.relative_to(examples_dir)
             file_name = file_path.name
@@ -71,14 +115,14 @@ def main() -> None:
     parser.add_argument(
         "--examples",
         type=str,
-        default=str(Path(__file__).resolve().parents[1] / "examples"),
-        help="Path to the examples directory. Defaults to the 'examples' folder of the package.",
+        default=str(_REPO_ROOT / "examples"),
+        help="Path to the examples directory. Defaults to the repository's examples folder.",
     )
     parser.add_argument(
         "--output",
         type=str,
-        default=str(Path(__file__).resolve().parents[1] / "context"),
-        help="Directory where the llms.txt and llms-full.txt files will be created. Defaults to a 'context' folder alongside this script.",
+        default=str(_REPO_ROOT / "context"),
+        help="Directory where the llms.txt and llms-full.txt files will be created. Defaults to the repository's context folder.",
     )
     args = parser.parse_args()
     examples_dir = Path(args.examples).resolve()
