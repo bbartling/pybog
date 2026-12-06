@@ -3,9 +3,11 @@ lead_lag_runtime_block_playground.py	.
 linear_reset_examples.py	.
 math_abs_modulus_power.py	.
 pid_example.py	.
+ping_pong_algorithm.py	.
 schedule_bool_example.py	.
 schedule_enum_example.py	.
 schedule_numeric_example.py	.
+top_five_of_fifteen.py	.
 build_cdl_bogs.py	cdl_bogs
 generate_elementary_sources.py	cdl_bogs
 conversion_boolean_to_integer.json	cdl_bogs/sources/elementary

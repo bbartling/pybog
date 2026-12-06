@@ -8,7 +8,7 @@ Hand-written Python sequences retired in favor of CDL. They are kept for history
 
 | Folder | Contents |
 | --- | --- |
-| `examples/` | 14 hand-built sequences (chiller plants, G36 trim and respond, VAV requests, pump rotation, sorting) |
+| `examples/` | 12 hand-built sequences (chiller plants, G36 trim and respond, VAV requests, pump rotation, rate limiting) |
 | `playgrounds/` | 4 hand-built sorting/averaging/thermostat sequences |
 | `mcp_efforts/` | MCP server and agent experiments (retired; agents use the PyBog Python API and scripts directly) |
 | `golden/` | XML snapshots those example scripts produced when they were retired |

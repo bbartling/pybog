@@ -151,6 +151,25 @@ def main():
 
         builder.add_link("Ignore", "out", "Filtered_Max", "in16")
 
+    # Developer note on the wire sheet (b:WsTextBlock below the blocks)
+    builder.set_text_note(
+        "FindTop5Of15Dampers: ranks the five highest of 15 damper positions and "
+        "selects one of them, as a G36 trim and respond request filter does.\n"
+        "\n"
+        "How it works:\n"
+        "- Rank_1: a knockout tournament of pairwise nodes (GreaterThan plus a max "
+        "and a min NumericSwitch) passes each pair's larger value on; the last "
+        "survivor is the highest. Every smaller value of a pair is kept as a loser.\n"
+        "- Rank_2 to Rank_5: the same tournament runs again on the losers of the "
+        "previous rank, so each folder finds the next highest value.\n"
+        "- SelectionLogic: Ignore (NumericSelect) takes the five ranked values on "
+        "inA to inE and passes the one picked by I_ignore_var (1 = highest).\n"
+        "\n"
+        "Inputs: VAV_Damper_1 to VAV_Damper_15, I_ignore_var.\n"
+        "Outputs: Rank_1_Highest to Rank_5_Highest, Filtered_Max.\n"
+        "Hand-built Python example (not generated from CDL)."
+    )
+
     # --- Save file ---
     bog_filename = f"{script_filename}.bog"
     output_path = os.path.join(args.output_dir, bog_filename)

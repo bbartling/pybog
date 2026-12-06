@@ -643,6 +643,202 @@ if __name__ == "__main__":
     main()
 === CODE END ===
 
+=== FILE: ping_pong_algorithm.py ===
+DIR: .
+=== CODE START ===
+"""
+Custom Ping-Pong Algorithm (G36 Style)
+
+This script implements a robust "ping-pong" or oscillating counter using
+fundamental logic blocks, avoiding the kitControl:Counter component. This
+is a reliable pattern for creating custom accumulators and control logic.
+
+Its also the fundamnental building blocks to G36 T&R algorithms on real hvac.
+
+Algorithm Overview:
+1.  When 'Enable' goes true, a startup delay begins.
+2.  During this delay, the output is held at the 'InitialValue'.
+3.  After the delay, the main logic is enabled.
+4.  A periodic timer pulses every 'UpdateIntervalSeconds'.
+5.  On each pulse, the logic adds or subtracts the 'Step' value from the
+    current output. The direction is determined by a BooleanLatch.
+6.  When the output hits the 'UpperLimit' or 'LowerLimit', the
+    BooleanLatch flips, reversing the counting direction.
+7.  The core of the logic is a NumericLatch which acts as the memory,
+    storing the accumulated value between pulses.
+"""
+
+import sys, os, argparse
+from bog_builder import BogFolderBuilder
+
+
+def main():
+    p = argparse.ArgumentParser(
+        description="Custom ping-pong counter using a NumericLatch."
+    )
+    p.add_argument("-o", "--output_dir", default="examples")
+    args = p.parse_args()
+
+    script_filename = os.path.basename(__file__).replace(".py", "")
+
+    b = BogFolderBuilder("PingPongAlgorithm")
+
+    # --- Top-level I/O and Configuration ---
+    b.add_boolean_writable("Enable", default_value=False)
+    b.add_numeric_writable("InitialValue", default_value=1.0, precision=2)
+    b.add_numeric_writable("UpperLimit", default_value=5.0, precision=2)
+    b.add_numeric_writable("LowerLimit", default_value=-5.0, precision=2)
+    b.add_numeric_writable("Step", default_value=0.25, precision=2)
+    b.add_numeric_writable("UpdateIntervalSeconds", default_value=1.0)
+    b.add_numeric_writable("StartupDelaySeconds", default_value=5.0)
+    b.add_numeric_writable("OutputViewer", 0.0, precision=2)
+
+    # --- Logic Components ---
+    b.start_sub_folder("Logic")
+
+    # State Management (Startup Delay)
+    # Calculate default onDelay from StartupDelaySeconds input (default 5 seconds)
+    default_startup_delay_ms = str(int(5.0 * 1000))
+
+    # BooleanDelay with explicit on/off delays
+    b.add_boolean_delay(
+        "StartupDelay", on_delay=default_startup_delay_ms, off_delay="0"
+    )
+    b.add_and("RunLogicEnable")
+    b.add_numeric_const("Const_1000", value=1000.0)
+    b.add_multiply("Delay_ms_Calc")
+
+    # Update Timer
+    default_period_ms = "1000"
+
+    b.add_multi_vibrator("UpdateTimer", period_ms=default_period_ms)
+    b.add_multiply("Update_ms_Calc")
+    b.add_one_shot("UpdatePulse")
+    b.add_and("PulseGate")
+
+    # Custom Counter Core
+    b.add_numeric_latch("ValueLatch")
+    b.add_add("AddStep")
+    b.add_subtract("SubtractStep")
+    b.add_numeric_switch("DirectionSwitch")
+    b.add_numeric_switch("FinalOutputSwitch")
+
+    # Direction Control Logic
+    b.add_greater_than_equal("HitUpperLimit")
+    b.add_less_than_equal("HitLowerLimit")
+    b.add_or("HitAnyLimit")
+    b.add_boolean_latch("DirectionLatch")
+
+    b.end_sub_folder()
+
+    # --- Wiring ---
+
+    # State Management & Startup Delay
+    b.add_link("Enable", "out", "StartupDelay", "in")
+    b.add_link("StartupDelaySeconds", "out", "Delay_ms_Calc", "inA")
+    b.add_link("Const_1000", "out", "Delay_ms_Calc", "inB")
+    b.add_link(
+        "Delay_ms_Calc",
+        "out",
+        "StartupDelay",
+        "onDelay",
+        link_type="b:ConversionLink",
+        converter_type="conv:StatusNumericToRelTime",
+    )
+    b.add_link("Enable", "out", "RunLogicEnable", "inA")
+    b.add_link("Enable", "out", "UpdateTimer", "enabled")
+    b.add_link("StartupDelay", "out", "RunLogicEnable", "inB")
+
+    # Timer
+    b.add_link("UpdateIntervalSeconds", "out", "Update_ms_Calc", "inA")
+    b.add_link("Const_1000", "out", "Update_ms_Calc", "inB")
+    b.add_link(
+        "Update_ms_Calc",
+        "out",
+        "UpdateTimer",
+        "period",
+        link_type="b:ConversionLink",
+        converter_type="conv:StatusNumericToRelTime",
+    )
+    b.add_link("UpdateTimer", "out", "UpdatePulse", "in")
+    b.add_link("UpdatePulse", "out", "PulseGate", "inA")
+    b.add_link("RunLogicEnable", "out", "PulseGate", "inB")
+
+    # Limit Detection (feedback from final output)
+    b.add_link("FinalOutputSwitch", "out", "HitUpperLimit", "inA")
+    b.add_link("UpperLimit", "out", "HitUpperLimit", "inB")
+    b.add_link("FinalOutputSwitch", "out", "HitLowerLimit", "inA")
+    b.add_link("LowerLimit", "out", "HitLowerLimit", "inB")
+
+    # Direction Latching
+    b.add_link("HitUpperLimit", "out", "HitAnyLimit", "inA")
+    b.add_link("HitLowerLimit", "out", "HitAnyLimit", "inB")
+    b.add_link("HitAnyLimit", "out", "DirectionLatch", "clock")
+    b.add_link(
+        "HitUpperLimit", "out", "DirectionLatch", "in"
+    )  # Count down when we hit the top
+
+    # Calculation Logic
+    b.add_link("FinalOutputSwitch", "out", "AddStep", "inA")
+    b.add_link("Step", "out", "AddStep", "inB")
+    b.add_link("FinalOutputSwitch", "out", "SubtractStep", "inA")
+    b.add_link("Step", "out", "SubtractStep", "inB")
+
+    # Direction Selection
+    b.add_link("DirectionLatch", "out", "DirectionSwitch", "inSwitch")
+    b.add_link(
+        "SubtractStep", "out", "DirectionSwitch", "inTrue"
+    )  # If latch is true (hit top), subtract
+    b.add_link(
+        "AddStep", "out", "DirectionSwitch", "inFalse"
+    )  # If latch is false (hit bottom), add
+
+    # Latching the new value
+    b.add_link("DirectionSwitch", "out", "ValueLatch", "in")
+    b.add_link("PulseGate", "out", "ValueLatch", "clock")
+
+    # Final Output Selection
+    b.add_link("RunLogicEnable", "out", "FinalOutputSwitch", "inSwitch")
+    b.add_link("ValueLatch", "out", "FinalOutputSwitch", "inTrue")
+    b.add_link("InitialValue", "out", "FinalOutputSwitch", "inFalse")
+
+    # Wire to Viewer
+    b.add_link("FinalOutputSwitch", "out", "OutputViewer", "in16")
+
+    # Developer note on the wire sheet (b:WsTextBlock below the blocks)
+    b.set_text_note(
+        "PingPongAlgorithm: oscillating counter built from stock kitControl blocks "
+        "(no kitControl:Counter). It is the building block of a G36 trim and "
+        "respond reset.\n"
+        "\n"
+        "How it works:\n"
+        "- Enable starts StartupDelay (StartupDelaySeconds). Until it finishes, "
+        "FinalOutputSwitch passes InitialValue.\n"
+        "- After the delay, UpdateTimer (MultiVibrator, UpdateIntervalSeconds) and "
+        "UpdatePulse (OneShot) clock ValueLatch once per interval through PulseGate.\n"
+        "- ValueLatch (NumericLatch) is the memory: on each pulse it stores the "
+        "output plus Step (AddStep) or minus Step (SubtractStep), picked by "
+        "DirectionSwitch.\n"
+        "- HitUpperLimit (>= UpperLimit) or HitLowerLimit (<= LowerLimit) clocks "
+        "DirectionLatch, which stores HitUpperLimit: true counts down, false counts up.\n"
+        "\n"
+        "Inputs: Enable, InitialValue, UpperLimit, LowerLimit, Step, "
+        "UpdateIntervalSeconds, StartupDelaySeconds.\n"
+        "Outputs: OutputViewer (the counter value).\n"
+        "Hand-built Python example (not generated from CDL)."
+    )
+
+    # Save
+    bog_filename = f"{script_filename}.bog"
+    output_path = os.path.join(args.output_dir, bog_filename)
+    os.makedirs(args.output_dir, exist_ok=True)
+    b.save(output_path)
+
+
+if __name__ == "__main__":
+    main()
+=== CODE END ===
+
 === FILE: schedule_bool_example.py ===
 DIR: .
 === CODE START ===
@@ -1039,6 +1235,193 @@ def main() -> None:
 
     out_path = build_numeric_schedule(args.output)
     print(f"Created {out_path}")
+
+
+if __name__ == "__main__":
+    main()
+=== CODE END ===
+
+=== FILE: top_five_of_fifteen.py ===
+DIR: .
+=== CODE START ===
+"""
+An advanced sorting and filtering algorithm that finds the top five highest
+values from a set of fifteen inputs. It uses a recursive, tournament-style
+method to rank the inputs from 1st to 5th. It also includes a `NumericSelect`
+block that allows a user to "ignore" one of the top 5 values, effectively
+selecting the 1st, 2nd, 3rd, 4th, or 5th highest value as the final output.
+This is a sophisticated example of G36-style trim-and-respond logic.
+"""
+
+import sys
+import os
+import argparse
+
+from bog_builder import BogFolderBuilder
+
+
+def create_comparison_node(builder, input_a_name, input_b_name, node_id):
+    """Creates logic to find the max and min of two inputs."""
+    gt_name = f"GT_{node_id}"
+    max_switch_name = f"MaxSwitch_{node_id}"
+    min_switch_name = f"MinSwitch_{node_id}"
+
+    builder.add_greater_than(gt_name)
+    builder.add_numeric_switch(max_switch_name)
+    builder.add_numeric_switch(min_switch_name)
+
+    builder.add_link(input_a_name, "out", gt_name, "inA")
+    builder.add_link(input_b_name, "out", gt_name, "inB")
+
+    builder.add_link(gt_name, "out", max_switch_name, "inSwitch")
+    builder.add_link(gt_name, "out", min_switch_name, "inSwitch")
+
+    builder.add_link(input_a_name, "out", max_switch_name, "inTrue")
+    builder.add_link(input_b_name, "out", max_switch_name, "inFalse")
+
+    builder.add_link(input_b_name, "out", min_switch_name, "inTrue")
+    builder.add_link(input_a_name, "out", min_switch_name, "inFalse")
+
+    return (max_switch_name, min_switch_name)
+
+
+def find_max_and_losers(builder, inputs, rank_label):
+    """
+    Runs a tournament to find the max value among inputs.
+    Returns the single max winner and a list of all other participants (the losers).
+    """
+    if not inputs:
+        return None, []
+
+    if len(inputs) == 1:
+        return inputs[0], []
+
+    current_inputs = inputs[:]
+    losers = []
+    round_num = 1
+
+    while len(current_inputs) > 1:
+        next_round_winners = []
+        for i in range(0, len(current_inputs) - 1, 2):
+            input_a = current_inputs[i]
+            input_b = current_inputs[i + 1]
+
+            max_node, min_node = create_comparison_node(
+                builder, input_a, input_b, f"{rank_label}_R{round_num}_P{i//2}"
+            )
+
+            next_round_winners.append(max_node)
+            losers.append(min_node)
+
+        if len(current_inputs) % 2 == 1:
+            next_round_winners.append(current_inputs[-1])
+
+        current_inputs = next_round_winners
+        round_num += 1
+
+    max_winner = current_inputs[0]
+
+    return max_winner, losers
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Find top 5 highest values from 15 damper positions and add a selection filter."
+    )
+    parser.add_argument(
+        "-o",
+        "--output_dir",
+        default="examples",
+        help="Output directory for the .bog file.",
+    )
+    args = parser.parse_args()
+
+    script_filename = os.path.basename(__file__).replace(".py", "")
+    builder = BogFolderBuilder("FindTop5Of15Dampers")
+
+    # --- TOP-LEVEL INPUTS ---
+    inputs = [f"VAV_Damper_{i}" for i in range(1, 16)]
+    for i, name in enumerate(inputs):
+        builder.add_numeric_writable(name, default_value=float((i + 1) * 10))
+
+    # G36 trim and respond Ignore Variable
+    builder.add_numeric_writable("I_ignore_var", default_value=1.0)
+
+    # --- TOP-LEVEL OUTPUTS ---
+    for rank in range(1, 6):
+        builder.add_numeric_writable(f"Rank_{rank}_Highest")
+    builder.add_numeric_writable("Filtered_Max")
+
+    remaining_candidates = inputs[:]
+    top_5_winners = []
+
+    for rank in range(1, 6):
+        if not remaining_candidates:
+            break
+
+        builder.start_sub_folder(f"Rank_{rank}")
+
+        winner, losers = find_max_and_losers(
+            builder, remaining_candidates, f"Rank{rank}"
+        )
+
+        builder.end_sub_folder()
+
+        if winner:
+            top_5_winners.append(winner)
+            builder.add_link(winner, "out", f"Rank_{rank}_Highest", "in16")
+
+        remaining_candidates = losers
+
+    builder.start_sub_folder("SelectionLogic")
+    builder.add_numeric_select("Ignore")
+    builder.end_sub_folder()
+
+    if top_5_winners:
+        print(
+            "\nWiring the top 5 winners into the 'Ignore' block inside the 'SelectionLogic' folder..."
+        )
+        for i, winner_name in enumerate(top_5_winners):
+            target_slot = f"in{chr(65 + i)}"
+            builder.add_link(winner_name, "out", "Ignore", target_slot)
+
+        # FIXED: Add explicit conversion link for the 'select' slot
+        builder.add_link(
+            "I_ignore_var",
+            "out",
+            "Ignore",
+            "select",
+            link_type="b:ConversionLink",
+            converter_type="conv:StatusNumericToStatusEnum",
+        )
+
+        builder.add_link("Ignore", "out", "Filtered_Max", "in16")
+
+    # Developer note on the wire sheet (b:WsTextBlock below the blocks)
+    builder.set_text_note(
+        "FindTop5Of15Dampers: ranks the five highest of 15 damper positions and "
+        "selects one of them, as a G36 trim and respond request filter does.\n"
+        "\n"
+        "How it works:\n"
+        "- Rank_1: a knockout tournament of pairwise nodes (GreaterThan plus a max "
+        "and a min NumericSwitch) passes each pair's larger value on; the last "
+        "survivor is the highest. Every smaller value of a pair is kept as a loser.\n"
+        "- Rank_2 to Rank_5: the same tournament runs again on the losers of the "
+        "previous rank, so each folder finds the next highest value.\n"
+        "- SelectionLogic: Ignore (NumericSelect) takes the five ranked values on "
+        "inA to inE and passes the one picked by I_ignore_var (1 = highest).\n"
+        "\n"
+        "Inputs: VAV_Damper_1 to VAV_Damper_15, I_ignore_var.\n"
+        "Outputs: Rank_1_Highest to Rank_5_Highest, Filtered_Max.\n"
+        "Hand-built Python example (not generated from CDL)."
+    )
+
+    # --- Save file ---
+    bog_filename = f"{script_filename}.bog"
+    output_path = os.path.join(args.output_dir, bog_filename)
+    os.makedirs(args.output_dir, exist_ok=True)
+    builder.save(output_path)
+    print(f"\nSuccessfully created Niagara .bog file at: {output_path}")
 
 
 if __name__ == "__main__":
