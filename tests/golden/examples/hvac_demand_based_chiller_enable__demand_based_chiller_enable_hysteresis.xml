@@ -314,7 +314,7 @@
           </p>
         </p>
         <p n="Latch_Set_Logic" t="kitControl:Or" h="17" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="70,20,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="70,10,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:14" />
             <p n="relationTags" v="" />
@@ -331,7 +331,7 @@
           </p>
         </p>
         <p n="Raw_Chiller_Request" t="kitControl:And" h="18" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="70,30,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="70,20,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:17" />
             <p n="relationTags" v="" />
@@ -351,7 +351,7 @@
           <p n="in" f="sL" />
           <p n="onDelay" f="L" t="b:RelTime" v="0" />
           <p n="offDelay" f="L" t="b:RelTime" v="0" />
-          <p n="wsAnnotation" t="b:WsAnnotation" v="70,10,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="90,10,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:18" />
             <p n="relationTags" v="" />

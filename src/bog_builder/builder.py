@@ -1464,49 +1464,110 @@ class BogFolderBuilder:
     def _calculate_levels(
         self, components_in_scope: dict[str, dict]
     ) -> list[list[str]]:
-        """
-        Perform a rudimentary topological sort to group components into tiers.
+        """Group components into left-to-right tiers by data flow.
 
-        Components are assigned to tiers based on their data‑flow dependencies.
-        If a complete DAG cannot be obtained (e.g. cycles exist), any components
-        that are not visited by the topological pass are collected into an
-        additional tier.  This prevents components involved in feedback loops
-        from all being placed at the same coordinates (0,0) and at least
-        separates them vertically.
+        Feedback loops are found as strongly connected components (SCCs). Each
+        SCC is placed as one group in a single tier, and the SCCs are then
+        layered like an acyclic graph, so blocks downstream of a loop land in
+        later tiers instead of sharing the loop's column. For graphs without
+        cycles the result is the same Kahn layering as before (same tiers, same
+        order), so existing acyclic wire sheets keep their coordinates.
         """
-        in_degree: dict[str, int] = {name: 0 for name in components_in_scope}
+        order = list(components_in_scope)
+        index = {name: i for i, name in enumerate(order)}
         adj: dict[str, list[str]] = defaultdict(list)
-        # Build adjacency and in‑degree counts for links internal to this scope
         for link in self._links:
             source, target = link["source_name"], link["target_name"]
             if source in components_in_scope and target in components_in_scope:
                 adj[source].append(target)
-                in_degree[target] += 1
-        # Initialise queue with nodes that have no inbound edges
-        queue: deque[str] = deque([name for name, deg in in_degree.items() if deg == 0])
-        levels: list[list[str]] = []
-        visited: set[str] = set()
-        while queue:
-            level_size = len(queue)
-            current_level: list[str] = []
-            for _ in range(level_size):
-                u = queue.popleft()
-                if u in visited:
+
+        comp_of = self._strongly_connected_components(order, adj)
+        groups: dict[int, list[str]] = defaultdict(list)
+        for name in order:
+            groups[comp_of[name]].append(name)  # members keep insertion order
+
+        # Condensation graph. Keep one entry per link so in-degree counting
+        # matches the original Kahn pass on acyclic graphs.
+        g_in: dict[int, int] = {g: 0 for g in groups}
+        g_adj: dict[int, list[tuple[str, int]]] = defaultdict(list)
+        for u in order:
+            for v in adj.get(u, []):
+                gu, gv = comp_of[u], comp_of[v]
+                if gu == gv:
                     continue
-                visited.add(u)
-                current_level.append(u)
-                for v in sorted(adj.get(u, [])):
-                    in_degree[v] -= 1
-                    if in_degree[v] == 0:
-                        queue.append(v)
-            if current_level:
-                levels.append(current_level)
-        # If cycles exist, some components won't be visited; group them into the last tier
-        remaining = [name for name in components_in_scope if name not in visited]
-        if remaining:
-            # Sort remaining for deterministic placement
-            levels.append(sorted(remaining))
+                g_adj[gu].append((v, gv))
+                g_in[gv] += 1
+
+        first = {g: min(index[m] for m in members) for g, members in groups.items()}
+        queue: deque[int] = deque(sorted((g for g, d in g_in.items() if d == 0), key=first.get))
+        levels: list[list[str]] = []
+        seen: set[int] = set()
+        while queue:
+            current: list[str] = []
+            for _ in range(len(queue)):
+                g = queue.popleft()
+                if g in seen:
+                    continue
+                seen.add(g)
+                current.extend(groups[g])
+                # Same visiting order as before: targets sorted by name.
+                for _v, gv in sorted(g_adj.get(g, []), key=lambda item: item[0]):
+                    g_in[gv] -= 1
+                    if g_in[gv] == 0:
+                        queue.append(gv)
+            if current:
+                levels.append(current)
         return levels
+
+    @staticmethod
+    def _strongly_connected_components(
+        order: list[str], adj: dict[str, list[str]]
+    ) -> dict[str, int]:
+        """Tarjan's algorithm (iterative, deterministic in *order*)."""
+        index_of: dict[str, int] = {}
+        low: dict[str, int] = {}
+        on_stack: set[str] = set()
+        stack: list[str] = []
+        comp_of: dict[str, int] = {}
+        counter = 0
+        n_comp = 0
+        for root in order:
+            if root in index_of:
+                continue
+            work: list[tuple[str, int]] = [(root, 0)]
+            while work:
+                node, i = work.pop()
+                if i == 0:
+                    index_of[node] = low[node] = counter
+                    counter += 1
+                    stack.append(node)
+                    on_stack.add(node)
+                succ = adj.get(node, [])
+                recurse = False
+                while i < len(succ):
+                    w = succ[i]
+                    i += 1
+                    if w not in index_of:
+                        work.append((node, i))
+                        work.append((w, 0))
+                        recurse = True
+                        break
+                    if w in on_stack:
+                        low[node] = min(low[node], index_of[w])
+                if recurse:
+                    continue
+                if low[node] == index_of[node]:
+                    while True:
+                        w = stack.pop()
+                        on_stack.discard(w)
+                        comp_of[w] = n_comp
+                        if w == node:
+                            break
+                    n_comp += 1
+                if work:
+                    parent = work[-1][0]
+                    low[parent] = min(low[parent], low[node])
+        return comp_of
 
     def _add_direct_link(
         self, source_name: str, source_slot: str, target_name: str, target_slot: str

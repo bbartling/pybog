@@ -149,7 +149,7 @@
           </p>
         </p>
         <p n="Final_Cmd_Logic_P1" t="kitControl:Or" h="e" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="70,30,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,20,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:10" />
             <p n="relationTags" v="" />
@@ -166,7 +166,7 @@
           </p>
         </p>
         <p n="Final_Cmd_Logic_P2" t="kitControl:Or" h="f" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="70,40,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,10,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:11" />
             <p n="relationTags" v="" />
@@ -217,7 +217,7 @@
           </p>
         </p>
         <p n="Failover_Run_Cmd_P1" t="kitControl:And" h="12" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="70,10,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="90,20,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:d" />
             <p n="relationTags" v="" />
@@ -234,7 +234,7 @@
           </p>
         </p>
         <p n="Failover_Run_Cmd_P2" t="kitControl:And" h="13" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="70,20,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="90,10,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:c" />
             <p n="relationTags" v="" />
@@ -331,7 +331,7 @@
           </p>
         </p>
         <p n="P1_Latch_Set_Logic" t="kitControl:Or" h="1a" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="70,50,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="70,10,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:18" />
             <p n="relationTags" v="" />
@@ -358,7 +358,7 @@
           </p>
         </p>
         <p n="Pump_1_In_Failure" t="kitControl:And" h="1c" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="70,70,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="70,20,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:1a" />
             <p n="relationTags" v="" />
@@ -375,7 +375,7 @@
           </p>
         </p>
         <p n="P2_Latch_Set_Logic" t="kitControl:Or" h="1d" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="70,60,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="70,30,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:19" />
             <p n="relationTags" v="" />
@@ -402,7 +402,7 @@
           </p>
         </p>
         <p n="Pump_2_In_Failure" t="kitControl:And" h="1f" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="70,80,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="70,40,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:1d" />
             <p n="relationTags" v="" />

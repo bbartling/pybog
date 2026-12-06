@@ -363,7 +363,7 @@
           </p>
         </p>
         <p n="ValueLatch" t="kitControl:NumericLatch" h="1f" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,70,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,10,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:26" />
             <p n="relationTags" v="" />
@@ -380,7 +380,7 @@
           </p>
         </p>
         <p n="NewSetpoint_Unclamped" t="kitControl:Add" h="20" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,50,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,20,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:24" />
             <p n="relationTags" v="" />
@@ -397,7 +397,7 @@
           </p>
         </p>
         <p n="Clamp_Hi" t="kitControl:Minimum" h="21" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,10,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,30,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:20" />
             <p n="relationTags" v="" />
@@ -414,7 +414,7 @@
           </p>
         </p>
         <p n="Clamp_Lo" t="kitControl:Maximum" h="22" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,20,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,40,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:21" />
             <p n="relationTags" v="" />
@@ -441,7 +441,7 @@
           <p n="inFalse" f="sL" t="b:StatusNumeric">
             <p n="value" v="0.0" />
           </p>
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,60,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,50,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:2e" />
             <p n="relationTags" v="" />
@@ -475,7 +475,7 @@
           <p n="inFalse" f="sL" t="b:StatusNumeric">
             <p n="value" v="0.0" />
           </p>
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,30,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,60,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:12" />
             <p n="relationTags" v="" />
@@ -520,7 +520,7 @@
           <p n="inFalse" f="sL" t="b:StatusNumeric">
             <p n="value" v="0.0" />
           </p>
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,40,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,70,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:25" />
             <p n="relationTags" v="" />

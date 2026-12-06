@@ -226,7 +226,7 @@
           </p>
         </p>
         <p n="ValueLatch" t="kitControl:NumericLatch" h="12" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,90,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,10,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:15" />
             <p n="relationTags" v="" />
@@ -243,7 +243,7 @@
           </p>
         </p>
         <p n="AddStep" t="kitControl:Add" h="13" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,10,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,20,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:16" />
             <p n="relationTags" v="" />
@@ -260,7 +260,7 @@
           </p>
         </p>
         <p n="SubtractStep" t="kitControl:Subtract" h="14" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,80,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,30,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:16" />
             <p n="relationTags" v="" />
@@ -287,7 +287,7 @@
           <p n="inFalse" f="sL" t="b:StatusNumeric">
             <p n="value" v="0.0" />
           </p>
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,30,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,40,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:1a" />
             <p n="relationTags" v="" />
@@ -321,7 +321,7 @@
           <p n="inFalse" f="sL" t="b:StatusNumeric">
             <p n="value" v="0.0" />
           </p>
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,40,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,50,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:b" />
             <p n="relationTags" v="" />
@@ -345,7 +345,7 @@
           </p>
         </p>
         <p n="HitUpperLimit" t="kitControl:GreaterThanEqual" h="17" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,70,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,60,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:16" />
             <p n="relationTags" v="" />
@@ -362,7 +362,7 @@
           </p>
         </p>
         <p n="HitLowerLimit" t="kitControl:LessThanEqual" h="18" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,60,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,70,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:16" />
             <p n="relationTags" v="" />
@@ -379,7 +379,7 @@
           </p>
         </p>
         <p n="HitAnyLimit" t="kitControl:Or" h="19" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,50,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,80,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:17" />
             <p n="relationTags" v="" />
@@ -401,7 +401,7 @@
             <p n="value" v="false" />
             <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
           </p>
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,20,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,90,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:19" />
             <p n="relationTags" v="" />

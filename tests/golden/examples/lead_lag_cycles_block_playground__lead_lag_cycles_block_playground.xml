@@ -65,7 +65,7 @@
           <p n="maxRuntime" t="b:RelTime" v="20000" />
           <p n="feedbackDelay" t="b:RelTime" v="10000" />
           <p n="clearAlarmTime" t="b:RelTime" v="60000" />
-          <p n="wsAnnotation" t="b:WsAnnotation" v="30,50,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="30,10,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:1" />
             <p n="relationTags" v="" />
@@ -123,7 +123,7 @@
           <a n="clear" f="aL" />
           <a n="preset" f="aL" />
           <p n="countIncrement" f="L" t="b:Float" v="1.0" />
-          <p n="wsAnnotation" t="b:WsAnnotation" v="30,10,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="30,20,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:7" />
             <p n="relationTags" v="" />
@@ -142,7 +142,7 @@
           <a n="clear" f="aL" />
           <a n="preset" f="aL" />
           <p n="countIncrement" f="L" t="b:Float" v="1.0" />
-          <p n="wsAnnotation" t="b:WsAnnotation" v="30,20,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="30,30,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:7" />
             <p n="relationTags" v="" />
@@ -161,7 +161,7 @@
           <a n="clear" f="aL" />
           <a n="preset" f="aL" />
           <p n="countIncrement" f="L" t="b:Float" v="1.0" />
-          <p n="wsAnnotation" t="b:WsAnnotation" v="30,30,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="30,40,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:7" />
             <p n="relationTags" v="" />
@@ -180,7 +180,7 @@
           <a n="clear" f="aL" />
           <a n="preset" f="aL" />
           <p n="countIncrement" f="L" t="b:Float" v="1.0" />
-          <p n="wsAnnotation" t="b:WsAnnotation" v="30,40,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="30,50,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:7" />
             <p n="relationTags" v="" />

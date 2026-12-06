@@ -114,7 +114,7 @@
           </p>
         </p>
         <p n="PreviousOutput_Latch" t="kitControl:NumericLatch" h="b" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="90,50,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="90,10,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:11" />
             <p n="relationTags" v="" />
@@ -131,7 +131,7 @@
           </p>
         </p>
         <p n="CalculateDelta" t="kitControl:Subtract" h="c" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="90,10,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="90,20,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:1" />
             <p n="relationTags" v="" />
@@ -171,7 +171,7 @@
           </p>
         </p>
         <p n="Clamp_Low" t="kitControl:Maximum" h="f" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="90,40,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="90,30,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:c" />
             <p n="relationTags" v="" />
@@ -188,7 +188,7 @@
           </p>
         </p>
         <p n="Clamp_High" t="kitControl:Minimum" h="10" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="90,30,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="90,40,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:f" />
             <p n="relationTags" v="" />
@@ -205,7 +205,7 @@
           </p>
         </p>
         <p n="CalculateNewOutput" t="kitControl:Add" h="11" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="90,20,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="90,50,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:b" />
             <p n="relationTags" v="" />
