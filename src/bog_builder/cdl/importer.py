@@ -60,6 +60,7 @@ from .export_policy import (
     CommissioningExportError,
     ExportDiagnostic,
     ExportPolicy,
+    Fidelity,
     blocking,
     diagnose_block,
 )
@@ -173,6 +174,34 @@ class _PortMap:
     output_names: tuple[str, ...] = ("y", "out")
 
 
+
+# Fidelities that mean the archive does not hold the block the offline result came from.
+_STRICT_REJECT = frozenset({Fidelity.SIMULATION_ONLY, Fidelity.OFFLINE_SUBSTITUTE})
+
+
+def _extend_strict(
+    diagnostics: list[ExportDiagnostic],
+    block_diagnostics: list[ExportDiagnostic],
+    allow_approximate: bool,
+) -> None:
+    """Record one block's diagnostics; in strict mode reject non-stock lowerings.
+
+    The registry check runs before lowering, but some lowerings depend on
+    parameters (``Reals.Greater``/``Less`` with ``h > 0``), so strict mode also
+    checks what was actually emitted for this instance.
+    """
+    diagnostics.extend(block_diagnostics)
+    if allow_approximate:
+        return
+    bad = [d for d in block_diagnostics if d.fidelity in _STRICT_REJECT]
+    if bad:
+        d = bad[0]
+        raise ValueError(
+            f"CDL class {d.cdl_class!r} (block {d.block_id!r}) lowers to "
+            f"{d.niagara_target} which is {d.fidelity.value}: {d.message}. "
+            "Set allow_approximate=True to import it for offline replay only."
+        )
+
 def _created(builder: BogFolderBuilder, n_before: int) -> list[str]:
     """Component names added since ``n_before`` (insertion order is preserved)."""
     return list(builder._components)[n_before:]
@@ -244,8 +273,10 @@ def import_cdl_json(
             port_maps[block_id] = _composite_port_map(
                 "cdlSim:GreaterHysteresis", block_id, out_id, params
             )
-            diagnostics.extend(
-                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before))
+            _extend_strict(
+                diagnostics,
+                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before)),
+                allow_approximate,
             )
             continue
         if (
@@ -256,15 +287,19 @@ def import_cdl_json(
             port_maps[block_id] = _composite_port_map(
                 "cdlSim:LessHysteresis", block_id, out_id, params
             )
-            diagnostics.extend(
-                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before))
+            _extend_strict(
+                diagnostics,
+                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before)),
+                allow_approximate,
             )
             continue
         if cdl_class in _COMPOSITE_BY_CLASS:
             out_id = _COMPOSITE_BY_CLASS[cdl_class](builder, block_id, params)
             port_maps[block_id] = _composite_port_map(cdl_class, block_id, out_id, params)
-            diagnostics.extend(
-                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before))
+            _extend_strict(
+                diagnostics,
+                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before)),
+                allow_approximate,
             )
             continue
 
@@ -293,8 +328,10 @@ def import_cdl_json(
             getattr(builder, hook)(block_id)
 
         port_maps[block_id] = _default_port_map(cdl_class, kit_type, block_id)
-        diagnostics.extend(
-                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before))
+        _extend_strict(
+                diagnostics,
+                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before)),
+                allow_approximate,
             )
 
     for conn in document.get("connections", []):

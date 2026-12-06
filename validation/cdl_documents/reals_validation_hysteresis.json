@@ -1,0 +1,50 @@
+{
+  "name": "CDL.Reals.Validation.Hysteresis",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "hysteresis",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+      "parameters": { "uLow": 0, "uHigh": 1 }
+    },
+    {
+      "id": "hysteresis1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+      "parameters": { "uLow": 0, "uHigh": 1, "pre_y_start": true }
+    },
+    {
+      "id": "hysteresis2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+      "parameters": { "uLow": 0.01, "uHigh": 0.99 }
+    },
+    {
+      "id": "ramp1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp",
+      "parameters": { "duration": 1, "offset": 0, "height": 6.2831852 }
+    },
+    { "id": "sin1", "class": "Buildings.Controls.OBC.CDL.Reals.Sin", "parameters": {} },
+    {
+      "id": "gain1",
+      "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "parameters": { "k": 2.5 }
+    },
+    {
+      "id": "sin",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Sin",
+      "parameters": { "amplitude": 1, "freqHz": 10 }
+    },
+    {
+      "id": "sin2",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Sin",
+      "parameters": { "amplitude": 1, "freqHz": 5 }
+    }
+  ],
+  "connections": [
+    { "from": "ramp1.y", "to": "sin1.u" },
+    { "from": "sin1.y", "to": "gain1.u" },
+    { "from": "gain1.y", "to": "hysteresis.u" },
+    { "from": "sin2.y", "to": "hysteresis2.u" },
+    { "from": "sin.y", "to": "hysteresis1.u" }
+  ]
+}

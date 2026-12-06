@@ -147,6 +147,13 @@ def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
         ignored = sorted(set(params) - exported)
         if ignored:
             findings.append(f"parameters not exported: {', '.join(sorted(set(ignored)))}")
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Hysteresis" and _truthy(
+        params.get("pre_y_start", False)
+    ):
+        findings.append(
+            "pre_y_start=true is not exported: the set/hold loop starts false on a "
+            "station, so y would start false while uLow <= u <= uHigh instead of true"
+        )
     return findings
 
 
@@ -158,7 +165,7 @@ _UNDEMONSTRATED = {
 }
 
 # Stock defaults that an initial-condition sim property may silently assume.
-_STOCK_INITIAL_DEFAULTS: dict[str, Any] = {"out": 0.0, "pre_in": False}
+_STOCK_INITIAL_DEFAULTS: dict[str, Any] = {"out": 0.0, "pre_in": False, "pre_out": False}
 
 
 def diagnose_block(

@@ -109,6 +109,33 @@ def _not(values: dict[SlotKey, float | bool], name: str) -> bool:
     return not bool(values.get(_slot(name, "in"), False))
 
 
+_PRIORITY_INDEX = {f"in{i}": i for i in range(1, 17)}
+
+
+def apply_writable_priorities(
+    values: dict,
+    links: list[tuple[str, str, str, str]],
+    block_types: dict[str, str],
+) -> None:
+    """Drive each linked ``control:*Writable`` ``out`` from its highest linked priority.
+
+    Niagara writables take the lowest-numbered non-null ``in1``..``in16``; links
+    into any of those slots count, not just ``in16``.
+    """
+    best: dict[str, tuple[int, object]] = {}
+    for src, src_slot, tgt, tgt_slot in links:
+        idx = _PRIORITY_INDEX.get(tgt_slot)
+        if idx is None or not str(block_types.get(tgt, "")).startswith("control:"):
+            continue
+        key = (src, src_slot)
+        if key not in values:
+            continue
+        if tgt not in best or idx < best[tgt][0]:
+            best[tgt] = (idx, values[key])
+    for tgt, (_, val) in best.items():
+        values[(tgt, "out")] = val
+
+
 @dataclass
 class SimulationGraph:
     """Directed wiring of named kitControl instances."""
@@ -136,8 +163,7 @@ class SimulationGraph:
                 if src_key not in values:
                     continue
                 values[_slot(tgt, tgt_slot)] = values[src_key]
-                if tgt_slot == "in16":
-                    values[_slot(tgt, "out")] = values[src_key]
+            apply_writable_priorities(values, self.links, self.block_types)
 
         return {
             comp: values[_slot(comp, "out")]

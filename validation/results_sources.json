@@ -297,6 +297,12 @@
     "reference": "references/CDL_Reals_Validation_GreaterThreshold.txt",
     "reference_sha256": "eb250f01c08e70d458e41910432a004eb9a6675aa202623d936c112fc7235c66"
   },
+  "lbnl.reals.hysteresis": {
+    "cdl_document": "cdl_documents/reals_validation_hysteresis.json",
+    "cdl_document_sha256": "be0463f50a455f76f0d94fd797e6353b0a69ebcaeaa4c9a149c762ef73eb397b",
+    "reference": "references/CDL_Reals_Validation_Hysteresis.txt",
+    "reference_sha256": "a85352649730ecbc7ae9742e8cd7cae351ab78008743eb4910c84e4bf9612ed7"
+  },
   "lbnl.reals.integrator_reset": {
     "cdl_document": "cdl_documents/reals_validation_integrator_reset.json",
     "cdl_document_sha256": "ad26fb2b0e6bf1f611fc59cb87097f9504942115b7b911f3faa1cd8eef9a1686",

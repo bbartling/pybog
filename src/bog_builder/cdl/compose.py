@@ -100,24 +100,50 @@ def install_real_to_boolean(
 def install_hysteresis(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
-    """Schmitt-style hysteresis from comparisons + boolean latch (approximate)."""
+    """CDL ``Reals.Hysteresis`` as a stock set/hold feedback loop.
+
+    ``y = (u > uHigh) or (pre(y) and u >= uLow)``, which equals the CDL
+    ``not pre(y) and u > uHigh or pre(y) and u >= uLow`` because
+    ``uHigh > uLow``::
+
+        __gt   = GreaterThan(u, uHigh)        set path
+        __ge_lo = Not(LessThan(u, uLow))      reset path (false below uLow)
+        __hold = And(y, __ge_lo)              keeps y inside the deadband
+        y = __set = Or(__gt, __hold)
+
+    The loop's memory is the ``out`` of ``__set``/``__hold``. A station starts
+    those at false, so only ``pre_y_start=false`` is carried by the archive;
+    ``pre_y_start`` is recorded as the offline seed ``pre_out`` and the export
+    policy flags a ``true`` value.
+    """
     u_low = float(parameters.get("uLow", 0.0))
     u_high = float(parameters.get("uHigh", 1.0))
+    if not u_high > u_low:
+        raise ValueError(f"Hysteresis {block_id!r}: uHigh ({u_high}) must be > uLow ({u_low})")
     builder.add_numeric_const(f"{block_id}__lo", value=u_low)
     builder.add_numeric_const(f"{block_id}__hi", value=u_high)
     builder.add_greater_than(f"{block_id}__gt")
     builder.add_less_than(f"{block_id}__lt")
     builder.add_not(f"{block_id}__ge_lo")
+    builder.add_and(f"{block_id}__hold")
     builder.add_or(f"{block_id}__set")
-    builder.add_boolean_latch(f"{block_id}__mem")
     builder.add_link(f"{block_id}__hi", "out", f"{block_id}__gt", "inB")
     builder.add_link(f"{block_id}__lo", "out", f"{block_id}__lt", "inB")
     builder.add_link(f"{block_id}__lt", "out", f"{block_id}__ge_lo", "in")
     builder.add_link(f"{block_id}__gt", "out", f"{block_id}__set", "inA")
-    builder.add_link(f"{block_id}__mem", "out", f"{block_id}__set", "inB")
-    builder.add_link(f"{block_id}__set", "out", f"{block_id}__mem", "in")
-    builder.add_link(f"{block_id}__gt", "out", f"{block_id}__mem", "clock")
-    return f"{block_id}__mem"
+    builder.add_link(f"{block_id}__hold", "out", f"{block_id}__set", "inB")
+    builder.add_link(f"{block_id}__set", "out", f"{block_id}__hold", "inA")
+    builder.add_link(f"{block_id}__ge_lo", "out", f"{block_id}__hold", "inB")
+    builder._sim_properties[f"{block_id}__set"] = {
+        "pre_out": _truthy_param(parameters.get("pre_y_start", False))
+    }
+    return f"{block_id}__set"
+
+
+def _truthy_param(raw: Any) -> bool:
+    if isinstance(raw, str):
+        return raw.strip().lower() in ("true", "1", "yes")
+    return bool(raw)
 
 
 def _pre_u_start(parameters: dict[str, Any]) -> bool:

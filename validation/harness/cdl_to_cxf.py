@@ -44,6 +44,7 @@ _REAL_COMPARE_OUTPUTS = (
     ".Reals.NotEqual",
     ".Reals.GreaterEqual",
     ".Reals.LessEqual",
+    ".Reals.Hysteresis",
 )
 
 
