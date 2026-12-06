@@ -85,7 +85,7 @@ jobs:
         run: python -m validation.harness
 
       - name: Verify regenerated RESULTS.md matches committed file
-        run: git diff --exit-code validation/RESULTS.md
+        run: git diff --exit-code validation/RESULTS.md validation/results_sources.json
 
       - name: Upload parity table
         uses: actions/upload-artifact@v4

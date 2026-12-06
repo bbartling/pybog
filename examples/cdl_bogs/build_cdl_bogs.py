@@ -28,7 +28,12 @@ from pathlib import Path
 
 from bog_builder.bog_inspect import assert_valid_bog
 from bog_builder.cdl import CommissioningExportError, import_cdl_json
-from bog_builder.cdl.validation_note import add_cross_engine_validation_note
+from bog_builder.cdl.validation_note import (
+    add_cross_engine_validation_note,
+    export_summary,
+    offline_evidence_for_source,
+)
+from bog_builder.evidence import build_manifest, evidence_path, text_sha256, write_manifest
 
 HERE = Path(__file__).resolve().parent
 SOURCES = HERE / "sources"
@@ -73,19 +78,40 @@ def main(argv: list[str] | None = None) -> int:
                 "written": False,
                 "diagnostics": [d.as_dict() for d in exc.all_diagnostics],
             }
-            stale = OUTPUT / rel.with_suffix(".bog")
-            if stale.is_file():
-                stale.unlink()  # generated output of an earlier run; never ship it
+            for stale in (
+                OUTPUT / rel.with_suffix(".bog"),
+                evidence_path(OUTPUT / rel.with_suffix(".bog")),
+            ):
+                if stale.is_file():
+                    stale.unlink()  # generated output of an earlier run; never ship it
             print(f"REJECTED {key}")
             for diag in exc.diagnostics:
                 print(f"    {diag}")
             continue
         out_bog = OUTPUT / rel.with_suffix(".bog")
         out_bog.parent.mkdir(parents=True, exist_ok=True)
-        add_cross_engine_validation_note(builder, rel)
+        diags = builder.export_diagnostics
+        add_cross_engine_validation_note(
+            builder,
+            rel,
+            export_line=export_summary(diags),
+            source_sha256=text_sha256(path),
+            evidence_file=evidence_path(out_bog).name,
+        )
         builder.save(str(out_bog))
         assert_valid_bog(out_bog)
-        diags = builder.export_diagnostics
+        write_manifest(
+            out_bog,
+            build_manifest(
+                out_bog,
+                source_path=path,
+                source_label=f"examples/cdl_bogs/sources/{rel.as_posix()}",
+                policy=args.policy,
+                export_diagnostics=diags,
+                offline=offline_evidence_for_source(rel, path),
+                pins_path=HERE.parents[1] / "validation" / "pins.json",
+            ),
+        )
         report[key] = {"written": True, "diagnostics": [d.as_dict() for d in diags]}
         print(f"Wrote {out_bog.relative_to(HERE)}")
         for diag in diags:

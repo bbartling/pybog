@@ -46,3 +46,13 @@ flowchart TD
 - Regenerate [LLM context bundles](llm-context.md) if you add examples the agent should see.
 
 For local, reproducible builds, prefer editable install + pytest as in [installation-and-examples.md](installation-and-examples.md).
+## Four verdicts every generated archive needs
+
+A green Python run is not a station pass. Treat these as separate results and do not let one stand in for another:
+
+1. **Archive produced** — `save()` and the PyBog validator (`assert_valid_bog` / `inspect_bog_archive`) succeed. Under `policy="commissioning"` the export policy also refuses known offline/deploy differences.
+2. **Offline parity** — the case row in `validation/RESULTS.md` (or `unverified` when no peer ran). Bound to the source digests in `validation/results_sources.json`.
+3. **Native behavior** — a Niagara station replay of the same inputs. Until that is recorded, mark `native_runtime` **UNTESTED** in the evidence sidecar.
+4. **Visual inspection** — open the wire sheet in Workbench and confirm a technician can trace inputs, decisions, stored values and outputs. Mark `visual_inspection` **UNTESTED** until then.
+
+The sidecar `<name>.evidence.json` next to each generated `.bog` holds these verdicts together with the archive's SHA-256. See [validation/README.md](../validation/README.md#evidence-levels).

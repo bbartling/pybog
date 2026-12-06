@@ -49,7 +49,8 @@ def test_parse_results_and_pins() -> None:
     assert rows["g36.import.boiler_staging"]["obc"] == "pass"
     assert rows["g36.import.g36_duct_static_trim_respond"]["oce"] == "unsupported"
     assert rows["g36.import.g36_duct_static_trim_respond"]["obc"] == "unsupported"
-    assert rows["g36.import.g36_duct_static_trim_respond"]["pybog"] == "pass"
+    # No peer engine ran this case, so PyBog traces are produced but unverified.
+    assert rows["g36.import.g36_duct_static_trim_respond"]["pybog"] == "unverified"
     oce_label, obc_label = pin_labels()
     assert "v0.7.0" in oce_label
     assert "75386ae" in oce_label

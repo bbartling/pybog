@@ -132,3 +132,27 @@ These follow from how the emitted wire sheet behaves on the controller, so the s
 - **Back-to-back `Change` events.** `Logical.Change` is emitted as two stock `OneShot` blocks joined by an `Or`. Two transitions on consecutive steps keep the `Or` output high for both steps, so a downstream `TriggeredSampler` (a rising-edge `NumericLatch`) sees one edge, not two. A boolean line cannot carry two distinct events without a gap.
 - **Sampler-to-edge chains.** A `TriggeredSampler` whose output feeds an edge detector that clocks a second sampler resolves in one evaluation pass: the second sampler sees the new edge one step later. The simulator settles combinational logic twice per step, not to a fixed point, to match the scan-order latency of the controller.
 - **State keys.** Edge and sampler history is stored under `<block>#in`, `<block>#clk`, and `<block>#trig`, so a block id such as `e__in` cannot overwrite another block's state.
+
+## Evidence levels
+
+A green offline row is not a pass for the exported `.bog` or for a station. Five results are recorded separately; none stands in for another.
+
+| Level | What it covers | How it is recorded |
+|---|---|---|
+| Archive decode (PyBog) | Handles, slots, converters and multiple drivers against PyBog's slot schema | `archive_decode.pybog_validator` in `<name>.evidence.json` |
+| Archive decode (Niagara) | The same archive under the real ValueDocDecoder | `archive_decode.niagara_decode`, bound to the archive's SHA-256 from a BogCheck log that printed that digest |
+| Offline parity | CDL document vs LBNL / OCE / obc | `validation/RESULTS.md`, with input digests in `validation/results_sources.json`. A no-peer run is **unverified** (trace produced, no match count). If an input digests differently from the recorded one the offline verdict is **STALE**. |
+| Native runtime | Station behavior under timed inputs | `native_runtime` in the sidecar; **UNTESTED** until a station run is recorded |
+| Visual inspection | Workbench review of the wire sheet | `visual_inspection` in the sidecar; **UNTESTED** until recorded |
+
+The wire sheet's `Validation` note carries the offline row and the source digest, not the archive digest (writing the note would change the digest). The archive digest lives only in the sidecar. Generate and check:
+
+```bash
+python examples/cdl_bogs/build_cdl_bogs.py
+powershell -File tools/bogcheck/build.ps1 -NiagaraHome $env:NIAGARA_HOME
+powershell -File tools/bogcheck/run.ps1 -NiagaraHome $env:NIAGARA_HOME -Target examples/cdl_bogs
+python -m bog_builder.evidence ingest-bogcheck examples/cdl_bogs $env:TEMP/bogcheck/bogcheck-log.txt
+python -m bog_builder.evidence verify examples/cdl_bogs
+```
+
+See [docs/headless-validation.md](../docs/headless-validation.md) and [docs/export-policy.md](../docs/export-policy.md).

@@ -19,10 +19,7 @@ def _cell(result: ImplResult | None) -> str:
         parts.append(f"max_err={result.max_error:g}")
     if result.matched is not None and result.points is not None:
         parts.append(f"{result.matched}/{result.points}")
-    if result.detail and (
-        result.status in {"unsupported", "skip", "error", "fail"}
-        or (result.status == "pass" and "no peer" in result.detail)
-    ):
+    if result.detail and result.status in {"unsupported", "skip", "error", "fail", "unverified"}:
         parts.append(result.detail.replace("|", "/"))
     return "; ".join(parts)
 
@@ -138,18 +135,56 @@ def render_markdown(
             "by the reference value (`abs(model-ref) <= tol * max(1.0, abs(ref))`); "
             "pairwise `cdl_import` cases (no Dymola reference) use "
             "`abs(a-b) <= tol * max(1.0, abs(a), abs(b))` with booleans exact; "
-            "step fixtures use the fixture's absolute tolerance. When only one "
-            "engine can run a case, pass means that engine produced traces "
-            "(see the cell detail).",
+            "step fixtures use the fixture's absolute tolerance. A pass always "
+            "means a comparison ran against a reference or a peer engine.",
             "- **fail** — at least one instant out of tolerance",
+            "- **unverified** — the engine produced traces but nothing was compared "
+            "(no reference and no peer engine ran the case); no match count or error "
+            "bound is reported",
             "- **unsupported** — engine cannot run this case yet (see detail)",
             "- **skip** — dependency not available in this run, or the case kind "
             "does not compare that engine (for example step-trace obc)",
             "- **error** — harness or toolchain failure",
             "",
+            "These verdicts cover offline replay of CDL documents only. They are not "
+            "evidence about an exported `.bog` or a Niagara station; see "
+            "`validation/README.md` (Evidence levels).",
+            "",
         ]
     )
     return "\n".join(lines)
+
+
+def content_sha256(path: Path) -> str:
+    """SHA-256 of a text file with line endings normalized to LF."""
+    import hashlib
+
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def write_results_sources(path: Path, cases: list[dict], root: Path) -> None:
+    """Record which input files each RESULTS.md row was computed from.
+
+    Evidence manifests compare these digests with the files used for an
+    export, so a changed CDL document cannot inherit an earlier verdict.
+    """
+    import json
+
+    out: dict[str, dict[str, str]] = {}
+    for case in cases:
+        entry: dict[str, str] = {}
+        for key in ("cdl_document", "reference", "fixture"):
+            rel = case.get(key)
+            if not rel:
+                continue
+            for base in (root, root.parent):
+                candidate = base / rel
+                if candidate.is_file():
+                    entry[key] = rel
+                    entry[f"{key}_sha256"] = content_sha256(candidate)
+                    break
+        out[case["id"]] = entry
+    path.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_results(path: Path, content: str) -> None:
