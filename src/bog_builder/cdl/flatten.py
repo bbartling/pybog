@@ -394,7 +394,8 @@ class Flattener:
         if "__" in src:
             raise Unresolved(f"refusing to evaluate {what}: {src[:160]}")
         try:
-            value = eval(src, {"__builtins__": _SAFE_BUILTINS}, {**FUNCS, **scope})  # noqa: S307
+            # Names go in globals: before Python 3.12 a comprehension cannot see eval locals.
+            value = eval(src, {**FUNCS, **scope, "__builtins__": _SAFE_BUILTINS})  # noqa: S307
         except Exception as ex:  # any evaluation failure means the class is not flattenable
             raise Unresolved(f"cannot evaluate {what}: {src[:160]} ({type(ex).__name__}: {ex})") from ex
         return _wrap(value)

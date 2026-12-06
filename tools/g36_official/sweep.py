@@ -106,7 +106,7 @@ def sweep(bogs: Path | None = None) -> dict:
     scratch = tempfile.TemporaryDirectory()
     out_dir = bogs if bogs is not None else Path(scratch.name)
     out_dir.mkdir(parents=True, exist_ok=True)
-    for path in sorted(SOURCES.glob("*.json")):
+    for path in sorted(SOURCES.glob("*.json"), key=lambda p: p.name):  # same order on every OS
         doc = json.loads(path.read_text(encoding="utf-8"))
         row = {"name": path.stem, "class": doc.get("cdl_class", ""), "blocks": len(doc["blocks"])}
         for policy in ("exploratory", "commissioning"):
