@@ -1,0 +1,221 @@
+"""Export policy: separate offline CDL behavior from what the ``.bog`` deploys.
+
+PyBog emits stock Niagara blocks, but its offline simulator sometimes runs a
+different algorithm for the same block (for example the official G36
+``TimeSuppression`` while the wire sheet carries a ``GreaterThan``). Each
+imported CDL block therefore gets an :class:`ExportDiagnostic` describing
+
+- the Niagara **target** actually written to the archive,
+- the **fidelity** of that target relative to the CDL block, and
+- whether the finding **blocks** a commissioning export.
+
+Two policies are available through :func:`bog_builder.cdl.import_cdl_json`:
+
+``exploratory`` (default)
+    Today's behavior. Every mappable block is emitted; diagnostics are
+    attached to ``builder.export_diagnostics`` for review.
+``commissioning``
+    Raise :class:`CommissioningExportError` before an archive is produced if
+    any block would deploy behavior that differs from the offline result, or
+    if a parameter is dropped. The error lists every finding at once.
+
+Fidelity is computed from the components the importer actually created for a
+block instance (names ``<id>`` and ``<id>__*``), plus parameter checks on the
+concrete instance. It is not evidence that a station behaves like the CDL
+reference; see ``validation/README.md`` for the evidence levels.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+from enum import Enum
+from typing import TYPE_CHECKING, Any
+
+from .mapping import lookup_cdl_mapping
+
+if TYPE_CHECKING:
+    from ..builder import BogFolderBuilder
+
+
+class ExportPolicy(str, Enum):  # noqa: UP042 (StrEnum needs 3.11; 3.10 is supported)
+    EXPLORATORY = "exploratory"
+    COMMISSIONING = "commissioning"
+
+
+class Fidelity(str, Enum):  # noqa: UP042 (StrEnum needs 3.11; 3.10 is supported)
+    """How the exported Niagara blocks relate to the CDL block."""
+
+    #: Stock blocks only, and the offline simulator evaluates those same blocks.
+    STOCK = "stock"
+    #: Stock blocks only, but offline replay seeds an initial condition the
+    #: archive does not carry (for example ``y_start``).
+    INITIAL_CONDITION = "initial_condition"
+    #: The archive carries a stock stand-in; the offline result comes from a
+    #: different (official CDL) algorithm.
+    OFFLINE_SUBSTITUTE = "offline_substitute"
+    #: No stock Niagara block exists in PyBog for this class; the block can
+    #: only be simulated and :meth:`BogFolderBuilder.save` refuses it.
+    SIMULATION_ONLY = "simulation_only"
+    #: A parameter on this instance changes behavior but is not exported.
+    DROPPED_PARAMETER = "dropped_parameter"
+    #: Stock blocks whose runtime semantics are known to differ from CDL and
+    #: have not been demonstrated equivalent.
+    UNDEMONSTRATED = "undemonstrated"
+
+
+@dataclass(frozen=True)
+class ExportDiagnostic:
+    block_id: str
+    cdl_class: str
+    niagara_target: str
+    fidelity: Fidelity
+    message: str
+    blocking: bool
+
+    def as_dict(self) -> dict[str, Any]:
+        out = asdict(self)
+        out["fidelity"] = self.fidelity.value
+        return out
+
+    def __str__(self) -> str:
+        flag = "BLOCKING" if self.blocking else "note"
+        return (
+            f"[{flag}] {self.block_id} ({self.cdl_class.rsplit('.', 1)[-1]} -> "
+            f"{self.niagara_target}): {self.fidelity.value}: {self.message}"
+        )
+
+
+class CommissioningExportError(ValueError):
+    """Raised when a commissioning export would deliver a misleading archive."""
+
+    def __init__(self, diagnostics: list[ExportDiagnostic]) -> None:
+        self.diagnostics = diagnostics
+        lines = "\n".join(f"  - {d}" for d in diagnostics)
+        super().__init__(
+            "Commissioning export rejected; the archive would not behave like the "
+            f"offline CDL result:\n{lines}\n"
+            "Use policy='exploratory' to emit anyway and review builder.export_diagnostics."
+        )
+
+
+_PID_CLASSES = frozenset(
+    {
+        "Buildings.Controls.OBC.CDL.Reals.PID",
+        "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+        "Buildings.Controls.OBC.CDL.Reals.LimPID",
+    }
+)
+# Parameters the PID installers write to LoopPoint (or the LimPID limiter).
+_PID_EXPORTED = frozenset({"k", "Ti", "controllerType", "yMax", "yMin"})
+
+
+def _truthy(value: Any) -> bool:
+    if isinstance(value, str):
+        return value.strip().lower() in ("true", "1", "yes")
+    return bool(value)
+
+
+def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
+    """Parameter-sensitive checks on one concrete block instance."""
+    findings: list[str] = []
+    if cdl_class in _PID_CLASSES:
+        ctype = str(params.get("controllerType", "")).rsplit(".", 1)[-1]
+        td = params.get("Td")
+        if ctype in ("PD", "PID") or (td is not None and float(td) != 0.0):
+            findings.append(
+                f"derivative action (controllerType={ctype or 'unset'}, Td={td}) is not "
+                "exported: LoopPoint derivativeConstant scaling has not been demonstrated "
+                "against CDL Td, so the archive would run as PI"
+            )
+        if ctype == "P":
+            findings.append(
+                "controllerType=P is not exported: LoopPoint keeps its integral term"
+            )
+        if _truthy(params.get("reverseActing", True)) is False:
+            findings.append("reverseActing=false is not exported to LoopPoint loopAction")
+        exported = set(_PID_EXPORTED) | {"Td", "reverseActing"}
+        if cdl_class != "Buildings.Controls.OBC.CDL.Reals.LimPID":
+            exported -= {"yMax", "yMin"}
+        ignored = sorted(set(params) - exported)
+        if ignored:
+            findings.append(f"parameters not exported: {', '.join(sorted(set(ignored)))}")
+    return findings
+
+
+_UNDEMONSTRATED = {
+    "kitControl:LoopPoint": (
+        "LoopPoint gain units, anti-windup, sampling and action semantics have not "
+        "been demonstrated equal to the CDL PID"
+    ),
+}
+
+# Stock defaults that an initial-condition sim property may silently assume.
+_STOCK_INITIAL_DEFAULTS: dict[str, Any] = {"out": 0.0, "pre_in": False}
+
+
+def _block_components(builder: BogFolderBuilder, block_id: str) -> list[str]:
+    prefix = f"{block_id}__"
+    return [n for n in builder._components if n == block_id or n.startswith(prefix)]
+
+
+def diagnose_block(
+    builder: BogFolderBuilder, block_id: str, cdl_class: str, params: dict[str, Any]
+) -> list[ExportDiagnostic]:
+    """Diagnostics for one imported block (call after the block is installed)."""
+    comps = _block_components(builder, block_id)
+    types = {n: builder._components[n]["type"] for n in comps}
+    sim_types = getattr(builder, "_sim_types", {})
+    sim_props = getattr(builder, "_sim_properties", {})
+    main_type = types.get(block_id) or next(iter(sorted(set(types.values()))), "?")
+    target = main_type if len(set(types.values())) <= 1 else (
+        f"{main_type} + {len(comps) - 1} helper block(s)"
+    )
+    mapping = lookup_cdl_mapping(cdl_class)
+    note = mapping.notes if mapping else ""
+    out: list[ExportDiagnostic] = []
+
+    def add(fid: Fidelity, msg: str, blocking: bool) -> None:
+        out.append(ExportDiagnostic(block_id, cdl_class, target, fid, msg, blocking))
+
+    sim_only = sorted({t for t in types.values() if t.startswith("cdlSim:")})
+    if sim_only:
+        add(
+            Fidelity.SIMULATION_ONLY,
+            f"no stock Niagara block for {', '.join(sim_only)}; offline replay only",
+            True,
+        )
+    substituted = sorted(n for n in comps if n in sim_types)
+    if substituted:
+        algo = ", ".join(sorted({sim_types[n] for n in substituted}))
+        add(
+            Fidelity.OFFLINE_SUBSTITUTE,
+            f"archive carries {', '.join(types[n] for n in substituted)}; offline results "
+            f"come from {algo}. {note}".strip(),
+            True,
+        )
+    for finding in _parameter_findings(cdl_class, params):
+        add(Fidelity.DROPPED_PARAMETER, finding, True)
+    for n in comps:
+        if types[n] in _UNDEMONSTRATED:
+            add(Fidelity.UNDEMONSTRATED, _UNDEMONSTRATED[types[n]], True)
+            break
+    seeded = {n: sim_props[n] for n in comps if n in sim_props and n not in sim_types}
+    for n, props in sorted(seeded.items()):
+        nondefault = {
+            k: v for k, v in props.items()
+            if k in _STOCK_INITIAL_DEFAULTS and v != _STOCK_INITIAL_DEFAULTS[k]
+        }
+        assumed = ", ".join(f"{k}={v}" for k, v in sorted(props.items()))
+        add(
+            Fidelity.INITIAL_CONDITION,
+            f"offline replay assumes {assumed} on {n}; the archive does not carry it"
+            + ("" if not nondefault else " and it differs from the stock default"),
+            bool(nondefault),
+        )
+    if not out:
+        add(Fidelity.STOCK, note or "stock blocks; offline replay evaluates the same blocks", False)
+    return out
+
+
+def blocking(diagnostics: list[ExportDiagnostic]) -> list[ExportDiagnostic]:
+    return [d for d in diagnostics if d.blocking]

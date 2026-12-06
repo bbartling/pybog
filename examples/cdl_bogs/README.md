@@ -9,6 +9,8 @@ python examples/cdl_bogs/generate_elementary_sources.py   # writes sources/eleme
 python examples/cdl_bogs/build_cdl_bogs.py                # runs generator, then imports every sources/**/*.json
 ```
 
+Each import prints its export diagnostics. `--policy commissioning` refuses sequences whose archive would not behave like the offline result and exits non-zero; `--diagnostics-json FILE` writes the findings. See [export-policy.md](../../docs/export-policy.md).
+
 ## Elementary library (`elementary/`)
 
 | Bog | CDL focus |
@@ -59,7 +61,7 @@ python examples/cdl_bogs/build_cdl_bogs.py                # runs generator, then
 | `g36/vav_reheat_terminal.bog` | Reheat when cold and not cooling | — |
 | `g36/single_zone_vav.bog` | Occ-based SP + PI-ish damper | Approximate gain/limit only |
 | `g36/plant_enable.bog` | Plant enable interlocks | — |
-| `g36/chiller_staging.bog` | Load ÷ capacity, clamped | No lead/lag |
+| `g36/chiller_staging.bog` | Load ÷ capacity clamped to 1–4: fractional capacity demand in chiller-equivalents (250 t / 200 t = 1.25), not a stage count | No ceiling, lead/lag, or stage-up/stage-down policy |
 | `g36/boiler_staging.bog` | Heating load staging | Same |
 
 Mapping table and counts: [docs/CDL_COVERAGE.md](../../docs/CDL_COVERAGE.md).

@@ -58,3 +58,14 @@ Start a temporary station from the console (`station <name>`) and parse its log.
 - [tridium/niagara-station](https://github.com/tridium/niagara-station)
 - [Automated Testing (Niagara Forum 2023)](https://www.tridium.com/content/dam/tridium/en/documents/niagara-forum-2023/NF23-Developer-Automated-Testing.pdf)
 - Niagara Developer Guide, Framework → Test (shipped with the Niagara developer documentation), including `ValueDocDecoder` and `BTestNgStation`
+
+## What still needs a station
+
+Nothing in this repository runs a Niagara station. Python, JS and Rust tests (and any archive decode) cannot show station behavior. These items stay **UNTESTED** until run on a disposable, licensed Niagara 4 test station:
+
+1. **Adder smoke test.** Load `examples/cdl_bogs/elementary/reals_add.bog`, write `u1`/`u2` from the wire sheet, and confirm `y` follows within one execution cycle.
+2. **TimeSuppression.** Only if a native composition replaces the guard in [export-policy.md](export-policy.md#timesuppression-first-stateful-acceptance-case): replay the positive- and negative-start reference inputs with timestamps, log `yAftSup` with timestamps, and report the first divergence from the reference (time, expected, observed).
+3. **Initial conditions.** For `TriggeredSampler`, `Edge`, `FallingEdge` and `Change`, record outputs on station start and after the first input change, and compare with the `y_start` / `pre_u_start` values the offline replay assumes.
+4. **LoopPoint vs CDL PID.** Step `ySet` with known `k`/`Ti` and compare the station output against the CDL PID trace, including saturation and windup.
+5. **Visual review.** Open each changed wire sheet in Workbench and confirm a technician can trace inputs, decisions, stored values and outputs.
+
