@@ -445,7 +445,7 @@
           </p>
         </p>
         <p n="tMaxState_Latch" t="kitControl:NumericLatch" h="22" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,70,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,10,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:28" />
             <p n="relationTags" v="" />
@@ -479,7 +479,7 @@
           </p>
         </p>
         <p n="tMaxState_Clamp_Hi" t="kitControl:Minimum" h="24" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,50,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,30,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:23" />
             <p n="relationTags" v="" />
@@ -496,7 +496,7 @@
           </p>
         </p>
         <p n="tMaxState_Clamp_Lo" t="kitControl:Maximum" h="25" m="kitControl=kitControl">
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,60,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,40,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:24" />
             <p n="relationTags" v="" />
@@ -523,7 +523,7 @@
           <p n="inFalse" f="sL" t="b:StatusNumeric">
             <p n="value" v="0.0" />
           </p>
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,30,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,50,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:2e" />
             <p n="relationTags" v="" />
@@ -568,7 +568,7 @@
           <p n="inFalse" f="sL" t="b:StatusNumeric">
             <p n="value" v="0.0" />
           </p>
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,10,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="110,60,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:27" />
             <p n="relationTags" v="" />
@@ -728,7 +728,7 @@
             <p n="value" v="0.0" />
             <p n="status" v="0;activeLevel=e:17@control:PriorityLevel" />
           </p>
-          <p n="wsAnnotation" t="b:WsAnnotation" v="110,40,8" />
+          <p n="wsAnnotation" t="b:WsAnnotation" v="130,10,8" />
           <p n="Link" t="b:Link">
             <p n="sourceOrd" v="h:3" />
             <p n="relationTags" v="" />
