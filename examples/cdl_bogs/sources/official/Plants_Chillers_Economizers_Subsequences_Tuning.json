@@ -1,0 +1,386 @@
+{
+ "name": "Plants_Chillers_Economizers_Subsequences_Tuning",
+ "inputs": [
+  {
+   "name": "uWseSta",
+   "type": "boolean"
+  },
+  {
+   "name": "uTowFanSpeMax",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "y",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "resVal",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "mulSum",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+   "parameters": {
+    "nin": 3,
+    "k": [
+     -0.02,
+     0.02,
+     1
+    ]
+   }
+  },
+  {
+   "id": "sub1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "disWse",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "wseEnaTim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TimerAccumulating",
+   "parameters": {
+    "t": 0
+   }
+  },
+  {
+   "id": "and1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "lesThr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+   "parameters": {
+    "t": 1800,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "greThr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 3600,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "hys",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.98,
+    "uHigh": 0.99,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "disCou",
+   "class": "Buildings.Controls.OBC.CDL.Integers.OnCounter",
+   "parameters": {
+    "y_start": 0
+   }
+  },
+  {
+   "id": "disCou1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.OnCounter",
+   "parameters": {
+    "y_start": 0
+   }
+  },
+  {
+   "id": "intToRea",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
+   "parameters": {}
+  },
+  {
+   "id": "intToRea1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
+   "parameters": {}
+  },
+  {
+   "id": "maxInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Max",
+   "parameters": {}
+  },
+  {
+   "id": "intGreEquThr1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.GreaterEqualThreshold",
+   "parameters": {
+    "t": 65535
+   }
+  },
+  {
+   "id": "lim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Limiter",
+   "parameters": {
+    "uMax": 0.5,
+    "uMin": -0.2
+   }
+  },
+  {
+   "id": "intWitRes",
+   "class": "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset",
+   "parameters": {
+    "k": 1,
+    "y_start": 0
+   }
+  },
+  {
+   "id": "preRes",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Pre",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "and3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "triSam1",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+   "parameters": {
+    "y_start": 0
+   }
+  },
+  {
+   "id": "accTim1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TimerAccumulating",
+   "parameters": {
+    "t": 0
+   }
+  },
+  {
+   "id": "triSam2",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+   "parameters": {
+    "y_start": 0
+   }
+  },
+  {
+   "id": "lesThr1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+   "parameters": {
+    "t": 5,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "delWseDis",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 5,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "timDif",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "uWseSta",
+   "to": "accTim1.reset"
+  },
+  {
+   "from": "hys.y",
+   "to": "accTim1.u"
+  },
+  {
+   "from": "lesThr.y",
+   "to": "and1.u1"
+  },
+  {
+   "from": "disWse.y",
+   "to": "and1.u2"
+  },
+  {
+   "from": "disWse.y",
+   "to": "and2.u1"
+  },
+  {
+   "from": "greThr.y",
+   "to": "and2.u2"
+  },
+  {
+   "from": "and1.y",
+   "to": "and3.u1"
+  },
+  {
+   "from": "lesThr1.y",
+   "to": "and3.u2"
+  },
+  {
+   "from": "disWse.y",
+   "to": "delWseDis.u"
+  },
+  {
+   "from": "preRes.y",
+   "to": "disCou.reset"
+  },
+  {
+   "from": "and2.y",
+   "to": "disCou.trigger"
+  },
+  {
+   "from": "preRes.y",
+   "to": "disCou1.reset"
+  },
+  {
+   "from": "and3.y",
+   "to": "disCou1.trigger"
+  },
+  {
+   "from": "uWseSta",
+   "to": "disWse.u"
+  },
+  {
+   "from": "triSam1.y",
+   "to": "greThr.u"
+  },
+  {
+   "from": "uTowFanSpeMax",
+   "to": "hys.u"
+  },
+  {
+   "from": "maxInt.y",
+   "to": "intGreEquThr1.u"
+  },
+  {
+   "from": "disCou.y",
+   "to": "intToRea.u"
+  },
+  {
+   "from": "disCou1.y",
+   "to": "intToRea1.u"
+  },
+  {
+   "from": "preRes.y",
+   "to": "intWitRes.trigger"
+  },
+  {
+   "from": "sub1.y",
+   "to": "intWitRes.u"
+  },
+  {
+   "from": "resVal.y",
+   "to": "intWitRes.y_reset_in"
+  },
+  {
+   "from": "triSam1.y",
+   "to": "lesThr.u"
+  },
+  {
+   "from": "timDif.y",
+   "to": "lesThr1.u"
+  },
+  {
+   "from": "mulSum.y",
+   "to": "lim.u"
+  },
+  {
+   "from": "disCou.y",
+   "to": "maxInt.u1"
+  },
+  {
+   "from": "disCou1.y",
+   "to": "maxInt.u2"
+  },
+  {
+   "from": "intToRea.y",
+   "to": "mulSum.u1"
+  },
+  {
+   "from": "intToRea1.y",
+   "to": "mulSum.u2"
+  },
+  {
+   "from": "intWitRes.y",
+   "to": "mulSum.u3"
+  },
+  {
+   "from": "intGreEquThr1.y",
+   "to": "preRes.u"
+  },
+  {
+   "from": "lim.y",
+   "to": "sub1.u1"
+  },
+  {
+   "from": "mulSum.y",
+   "to": "sub1.u2"
+  },
+  {
+   "from": "triSam1.y",
+   "to": "timDif.u1"
+  },
+  {
+   "from": "triSam2.y",
+   "to": "timDif.u2"
+  },
+  {
+   "from": "disWse.y",
+   "to": "triSam1.trigger"
+  },
+  {
+   "from": "wseEnaTim.y",
+   "to": "triSam1.u"
+  },
+  {
+   "from": "disWse.y",
+   "to": "triSam2.trigger"
+  },
+  {
+   "from": "accTim1.y",
+   "to": "triSam2.u"
+  },
+  {
+   "from": "delWseDis.y",
+   "to": "wseEnaTim.reset"
+  },
+  {
+   "from": "uWseSta",
+   "to": "wseEnaTim.u"
+  },
+  {
+   "from": "lim.y",
+   "to": "y"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Economizers.Subsequences.Tuning",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Economizers.Subsequences.Validation.Tuning_uEcoSta_uTowFanSpeMax.wseTun",
+  "placeholders": [
+   "delWseDis.t_past"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

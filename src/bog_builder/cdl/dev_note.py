@@ -79,6 +79,9 @@ def _what_it_does(document: dict[str, Any]) -> str:
     desc = document.get("description")
     if desc:
         return _sentence(desc)
+    source = class_docs().get(document.get("cdl_class") or "", {})
+    if source:
+        return _sentence(_trim_summary(source.get("summary", "")) or source.get("description", ""))
     blocks = document.get("blocks", [])
     if len(blocks) == 1:
         cls = blocks[0]["class"]
@@ -148,6 +151,18 @@ def build_dev_note(document: dict[str, Any], diagnostics, policy: str) -> str:
     lines = [title]
     if source_class:
         lines.append(f"Source class: {source_class}")
+    prov = document.get("provenance") or {}
+    if prov:
+        lines.append(
+            f"Flattened from Modelica Buildings Library {prov.get('buildings', '?')} with "
+            f"modelica-json {prov.get('modelica_json', '?')}; parameters from "
+            f"{prov.get('parameters', 'declared defaults')}."
+        )
+        if prov.get("placeholders"):
+            lines.append(
+                f"{len(prov['placeholders'])} parameter(s) had no value anywhere and use a "
+                "placeholder; set them before commissioning."
+            )
     lines += ["", "What it does:", _what_it_does(document), "", "How it works:"]
     lines += _how_it_works(document, targets)
     lines += [

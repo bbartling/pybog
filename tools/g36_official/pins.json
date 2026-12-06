@@ -1,0 +1,13 @@
+{
+  "buildings": {
+    "repository": "https://github.com/lbl-srg/modelica-buildings",
+    "tag": "v14.0.0",
+    "commit": "ad48324b",
+    "subtree": "Buildings/Controls/OBC"
+  },
+  "modelica_json": {
+    "repository": "https://github.com/lbl-srg/modelica-json",
+    "commit": "9f6ec3d",
+    "mode": "json"
+  }
+}

@@ -1,0 +1,299 @@
+{
+ "name": "TerminalUnits_DualDuctColdDuctMin_Subsequences_ActiveAirFlow",
+ "inputs": [
+  {
+   "name": "VOccMin_flow",
+   "type": "real"
+  },
+  {
+   "name": "uOpeMod",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "VActCooMax_flow",
+   "type": "real"
+  },
+  {
+   "name": "VActMin_flow",
+   "type": "real"
+  },
+  {
+   "name": "VActHeaMax_flow",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "occMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "cooDowMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "setUpMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 3
+   }
+  },
+  {
+   "id": "or3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "actCooMax",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 0.5,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "occModInd",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "pro",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "heaMaxFlo",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 0.4,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "setBacMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 5
+   }
+  },
+  {
+   "id": "warUpMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 4
+   }
+  },
+  {
+   "id": "ifOcc",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "ifCooDow",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "ifSetUp",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "ifWarUp",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "ifSetBac",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "or1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "add2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "gre",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Greater",
+   "parameters": {
+    "h": 0.01,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "heaMax",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.4
+   }
+  },
+  {
+   "id": "cooMax",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "actCooMax.y",
+   "to": "VActCooMax_flow"
+  },
+  {
+   "from": "heaMaxFlo.y",
+   "to": "VActHeaMax_flow"
+  },
+  {
+   "from": "pro.y",
+   "to": "VActMin_flow"
+  },
+  {
+   "from": "or2.y",
+   "to": "actCooMax.u"
+  },
+  {
+   "from": "VOccMin_flow",
+   "to": "add2.u1"
+  },
+  {
+   "from": "heaMax.y",
+   "to": "add2.u2"
+  },
+  {
+   "from": "cooMax.y",
+   "to": "gre.u1"
+  },
+  {
+   "from": "add2.y",
+   "to": "gre.u2"
+  },
+  {
+   "from": "or4.y",
+   "to": "heaMaxFlo.u"
+  },
+  {
+   "from": "cooDowMod.y",
+   "to": "ifCooDow.u1"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "ifCooDow.u2"
+  },
+  {
+   "from": "occMod.y",
+   "to": "ifOcc.u1"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "ifOcc.u2"
+  },
+  {
+   "from": "setBacMod.y",
+   "to": "ifSetBac.u1"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "ifSetBac.u2"
+  },
+  {
+   "from": "setUpMod.y",
+   "to": "ifSetUp.u1"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "ifSetUp.u2"
+  },
+  {
+   "from": "warUpMod.y",
+   "to": "ifWarUp.u1"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "ifWarUp.u2"
+  },
+  {
+   "from": "ifOcc.y",
+   "to": "occModInd.u"
+  },
+  {
+   "from": "ifOcc.y",
+   "to": "or1.u1"
+  },
+  {
+   "from": "ifWarUp.y",
+   "to": "or1.u2"
+  },
+  {
+   "from": "or3.y",
+   "to": "or2.u1"
+  },
+  {
+   "from": "ifSetUp.y",
+   "to": "or2.u2"
+  },
+  {
+   "from": "ifOcc.y",
+   "to": "or3.u1"
+  },
+  {
+   "from": "ifCooDow.y",
+   "to": "or3.u2"
+  },
+  {
+   "from": "or1.y",
+   "to": "or4.u1"
+  },
+  {
+   "from": "ifSetBac.y",
+   "to": "or4.u2"
+  },
+  {
+   "from": "occModInd.y",
+   "to": "pro.u1"
+  },
+  {
+   "from": "VOccMin_flow",
+   "to": "pro.u2"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctColdDuctMin.Subsequences.ActiveAirFlow",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctColdDuctMin.Subsequences.Validation.ActiveAirFlow.actAirSet",
+  "placeholders": [],
+  "dropped_asserts": [
+   "assMes"
+  ],
+  "net_problems": []
+ }
+}

@@ -77,4 +77,4 @@ The loop's memory is the `out` of the `Or`/`And`, which a station starts at fals
 
 ## Chiller staging example
 
-`examples/cdl_bogs/g36/chiller_staging.bog` divides load by unit capacity and clamps the result to 1–4. At 250 tons and 200 tons per unit it outputs 1.25. The output is named `Chiller_Capacity_Demand`: a fractional capacity demand in chiller-equivalents, not a stage count. Turning it into a stage request would need a ceiling and a stage-up/stage-down enable policy (minimum run and off times, proving periods), which the example does not define.
+`examples/cdl_bogs/importer_fixtures/chiller_staging.bog` divides load by unit capacity and clamps the result to 1–4. At 250 tons and 200 tons per unit it outputs 1.25. The output is named `Chiller_Capacity_Demand`: a fractional capacity demand in chiller-equivalents, not a stage count. Turning it into a stage request would need a ceiling and a stage-up/stage-down enable policy (minimum run and off times, proving periods), which the example does not define.

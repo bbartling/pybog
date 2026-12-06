@@ -1,0 +1,507 @@
+{
+ "name": "AHUs_MultiZone_VAV_SetPoints_PlantRequests",
+ "inputs": [
+  {
+   "name": "TAirSup",
+   "type": "real"
+  },
+  {
+   "name": "TAirSupSet",
+   "type": "real"
+  },
+  {
+   "name": "uCooCoiSet",
+   "type": "real"
+  },
+  {
+   "name": "uHeaCoiSet",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yChiWatResReq",
+   "type": "real"
+  },
+  {
+   "name": "yChiPlaReq",
+   "type": "real"
+  },
+  {
+   "name": "yHotWatResReq",
+   "type": "real"
+  },
+  {
+   "name": "yHotWatPlaReq",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "cooSupTemDif",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "greThr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 3,
+    "h": 0.1,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "greThr1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 2,
+    "h": 0.1,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "truDel",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 120,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "truDel1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 120,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "greThr2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.95,
+    "h": 0.05,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "thr",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 3
+   }
+  },
+  {
+   "id": "chiWatRes3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "chiWatRes2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "two",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "lesThr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+   "parameters": {
+    "t": 0.85,
+    "h": 0.05,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "lat",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "chiWatRes1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "one",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "zer",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "lat1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "lesThr1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+   "parameters": {
+    "t": 0.1,
+    "h": 0.05,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "intSwi3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "heaSupTemDif",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "greThr3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 17,
+    "h": 0.1,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "greThr4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 8,
+    "h": 0.1,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "truDel2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 300,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "truDel3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 300,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "hotWatRes3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "hotWatRes2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "lesThr2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+   "parameters": {
+    "t": 0.85,
+    "h": 0.05,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "greThr5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.95,
+    "h": 0.05,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "lat2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "hotWatRes1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "lesThr3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+   "parameters": {
+    "t": 0.1,
+    "h": 0.05,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "lat3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "intSwi1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "one.y",
+   "to": "chiWatRes1.u1"
+  },
+  {
+   "from": "lat.y",
+   "to": "chiWatRes1.u2"
+  },
+  {
+   "from": "zer.y",
+   "to": "chiWatRes1.u3"
+  },
+  {
+   "from": "two.y",
+   "to": "chiWatRes2.u1"
+  },
+  {
+   "from": "truDel1.y",
+   "to": "chiWatRes2.u2"
+  },
+  {
+   "from": "chiWatRes1.y",
+   "to": "chiWatRes2.u3"
+  },
+  {
+   "from": "thr.y",
+   "to": "chiWatRes3.u1"
+  },
+  {
+   "from": "truDel.y",
+   "to": "chiWatRes3.u2"
+  },
+  {
+   "from": "chiWatRes2.y",
+   "to": "chiWatRes3.u3"
+  },
+  {
+   "from": "TAirSup",
+   "to": "cooSupTemDif.u1"
+  },
+  {
+   "from": "TAirSupSet",
+   "to": "cooSupTemDif.u2"
+  },
+  {
+   "from": "cooSupTemDif.y",
+   "to": "greThr.u"
+  },
+  {
+   "from": "cooSupTemDif.y",
+   "to": "greThr1.u"
+  },
+  {
+   "from": "uCooCoiSet",
+   "to": "greThr2.u"
+  },
+  {
+   "from": "heaSupTemDif.y",
+   "to": "greThr3.u"
+  },
+  {
+   "from": "heaSupTemDif.y",
+   "to": "greThr4.u"
+  },
+  {
+   "from": "uHeaCoiSet",
+   "to": "greThr5.u"
+  },
+  {
+   "from": "TAirSupSet",
+   "to": "heaSupTemDif.u1"
+  },
+  {
+   "from": "TAirSup",
+   "to": "heaSupTemDif.u2"
+  },
+  {
+   "from": "one.y",
+   "to": "hotWatRes1.u1"
+  },
+  {
+   "from": "lat2.y",
+   "to": "hotWatRes1.u2"
+  },
+  {
+   "from": "zer.y",
+   "to": "hotWatRes1.u3"
+  },
+  {
+   "from": "two.y",
+   "to": "hotWatRes2.u1"
+  },
+  {
+   "from": "truDel3.y",
+   "to": "hotWatRes2.u2"
+  },
+  {
+   "from": "hotWatRes1.y",
+   "to": "hotWatRes2.u3"
+  },
+  {
+   "from": "thr.y",
+   "to": "hotWatRes3.u1"
+  },
+  {
+   "from": "truDel2.y",
+   "to": "hotWatRes3.u2"
+  },
+  {
+   "from": "hotWatRes2.y",
+   "to": "hotWatRes3.u3"
+  },
+  {
+   "from": "one.y",
+   "to": "intSwi1.u1"
+  },
+  {
+   "from": "lat3.y",
+   "to": "intSwi1.u2"
+  },
+  {
+   "from": "zer.y",
+   "to": "intSwi1.u3"
+  },
+  {
+   "from": "one.y",
+   "to": "intSwi3.u1"
+  },
+  {
+   "from": "lat1.y",
+   "to": "intSwi3.u2"
+  },
+  {
+   "from": "zer.y",
+   "to": "intSwi3.u3"
+  },
+  {
+   "from": "lesThr.y",
+   "to": "lat.clr"
+  },
+  {
+   "from": "greThr2.y",
+   "to": "lat.u"
+  },
+  {
+   "from": "lesThr1.y",
+   "to": "lat1.clr"
+  },
+  {
+   "from": "greThr2.y",
+   "to": "lat1.u"
+  },
+  {
+   "from": "lesThr2.y",
+   "to": "lat2.clr"
+  },
+  {
+   "from": "greThr5.y",
+   "to": "lat2.u"
+  },
+  {
+   "from": "lesThr3.y",
+   "to": "lat3.clr"
+  },
+  {
+   "from": "greThr5.y",
+   "to": "lat3.u"
+  },
+  {
+   "from": "uCooCoiSet",
+   "to": "lesThr.u"
+  },
+  {
+   "from": "uCooCoiSet",
+   "to": "lesThr1.u"
+  },
+  {
+   "from": "uHeaCoiSet",
+   "to": "lesThr2.u"
+  },
+  {
+   "from": "uHeaCoiSet",
+   "to": "lesThr3.u"
+  },
+  {
+   "from": "greThr.y",
+   "to": "truDel.u"
+  },
+  {
+   "from": "greThr1.y",
+   "to": "truDel1.u"
+  },
+  {
+   "from": "greThr3.y",
+   "to": "truDel2.u"
+  },
+  {
+   "from": "greThr4.y",
+   "to": "truDel3.u"
+  },
+  {
+   "from": "intSwi3.y",
+   "to": "yChiPlaReq"
+  },
+  {
+   "from": "chiWatRes3.y",
+   "to": "yChiWatResReq"
+  },
+  {
+   "from": "intSwi1.y",
+   "to": "yHotWatPlaReq"
+  },
+  {
+   "from": "hotWatRes3.y",
+   "to": "yHotWatResReq"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.PlantRequests",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.Validation.PlantRequests.plaReq",
+  "placeholders": [
+   "truDel.t_past",
+   "truDel1.t_past",
+   "truDel2.t_past",
+   "truDel3.t_past"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

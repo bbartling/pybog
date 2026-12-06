@@ -1,0 +1,95 @@
+{
+ "name": "ZoneGroups_ZoneGroupSystem",
+ "inputs": [
+  {
+   "name": "uOpeMod_1",
+   "type": "real"
+  },
+  {
+   "name": "uOpeMod_2",
+   "type": "real"
+  },
+  {
+   "name": "uOpeMod_3",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yAhuOpeMod",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "intToRea_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
+   "parameters": {}
+  },
+  {
+   "id": "intToRea_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
+   "parameters": {}
+  },
+  {
+   "id": "intToRea_3",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
+   "parameters": {}
+  },
+  {
+   "id": "mulMin",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiMin",
+   "parameters": {
+    "nin": 3
+   }
+  },
+  {
+   "id": "ahuMod",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "mulMin.y",
+   "to": "ahuMod.u"
+  },
+  {
+   "from": "uOpeMod_1",
+   "to": "intToRea_1.u"
+  },
+  {
+   "from": "uOpeMod_2",
+   "to": "intToRea_2.u"
+  },
+  {
+   "from": "uOpeMod_3",
+   "to": "intToRea_3.u"
+  },
+  {
+   "from": "intToRea_1.y",
+   "to": "mulMin.u1"
+  },
+  {
+   "from": "intToRea_2.y",
+   "to": "mulMin.u2"
+  },
+  {
+   "from": "intToRea_3.y",
+   "to": "mulMin.u3"
+  },
+  {
+   "from": "ahuMod.y",
+   "to": "yAhuOpeMod"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.ZoneGroups.ZoneGroupSystem",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.ZoneGroups.Validation.ZoneGroupSystem.ahuMod",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

@@ -1,0 +1,138 @@
+{
+ "name": "Plants_Chillers_Staging_SetPoints_Subsequences_FailsafeCondition",
+ "inputs": [
+  {
+   "name": "TChiWatSupSet",
+   "type": "real"
+  },
+  {
+   "name": "TChiWatSup",
+   "type": "real"
+  },
+  {
+   "name": "dpChiWatSet_local",
+   "type": "real"
+  },
+  {
+   "name": "dpChiWat_local",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "y",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "hysdpSup",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 10342.5,
+    "uHigh": 13790,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "hysTSup",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0,
+    "uHigh": 1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "truDel",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 900,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "or1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "sub0",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "sub1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "truDel2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 900,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "sub0.y",
+   "to": "hysTSup.u"
+  },
+  {
+   "from": "sub1.y",
+   "to": "hysdpSup.u"
+  },
+  {
+   "from": "truDel.y",
+   "to": "or1.u1"
+  },
+  {
+   "from": "truDel2.y",
+   "to": "or1.u2"
+  },
+  {
+   "from": "TChiWatSup",
+   "to": "sub0.u1"
+  },
+  {
+   "from": "TChiWatSupSet",
+   "to": "sub0.u2"
+  },
+  {
+   "from": "dpChiWatSet_local",
+   "to": "sub1.u1"
+  },
+  {
+   "from": "dpChiWat_local",
+   "to": "sub1.u2"
+  },
+  {
+   "from": "hysTSup.y",
+   "to": "truDel.u"
+  },
+  {
+   "from": "hysdpSup.y",
+   "to": "truDel2.u"
+  },
+  {
+   "from": "or1.y",
+   "to": "y"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.FailsafeCondition",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Validation.FailsafeCondition.faiSafCon0",
+  "placeholders": [
+   "truDel.t_past",
+   "truDel2.t_past"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

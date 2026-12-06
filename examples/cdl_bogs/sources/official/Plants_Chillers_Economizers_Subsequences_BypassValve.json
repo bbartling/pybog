@@ -1,0 +1,213 @@
+{
+ "name": "Plants_Chillers_Economizers_Subsequences_BypassValve",
+ "inputs": [
+  {
+   "name": "uPla",
+   "type": "boolean"
+  },
+  {
+   "name": "uWSE",
+   "type": "boolean"
+  },
+  {
+   "name": "dpChiWat",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yConWatIsoVal",
+   "type": "boolean"
+  },
+  {
+   "name": "yRetVal",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "conPID__conPID",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 0.1,
+    "Ti": 10,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": false,
+    "y_reset": 1,
+    "revAct": -1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "conPID__swiInp",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conPID__swiOut",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conPID__valDis",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "con1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 6000
+   }
+  },
+  {
+   "id": "div1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "and1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "disWse",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "truDel",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 1,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "enaWse",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "uPla",
+   "to": "and1.u1"
+  },
+  {
+   "from": "uWSE",
+   "to": "and1.u2"
+  },
+  {
+   "from": "enaWse.y",
+   "to": "conPID__conPID.trigger"
+  },
+  {
+   "from": "div1.y",
+   "to": "conPID__conPID.u_m"
+  },
+  {
+   "from": "conPID__swiInp.y",
+   "to": "conPID__conPID.u_s"
+  },
+  {
+   "from": "con.y",
+   "to": "conPID__swiInp.u1"
+  },
+  {
+   "from": "enaWse.y",
+   "to": "conPID__swiInp.u2"
+  },
+  {
+   "from": "div1.y",
+   "to": "conPID__swiInp.u3"
+  },
+  {
+   "from": "conPID__conPID.y",
+   "to": "conPID__swiOut.u1"
+  },
+  {
+   "from": "enaWse.y",
+   "to": "conPID__swiOut.u2"
+  },
+  {
+   "from": "conPID__valDis.y",
+   "to": "conPID__swiOut.u3"
+  },
+  {
+   "from": "and1.y",
+   "to": "disWse.u"
+  },
+  {
+   "from": "dpChiWat",
+   "to": "div1.u1"
+  },
+  {
+   "from": "con1.y",
+   "to": "div1.u2"
+  },
+  {
+   "from": "truDel.y",
+   "to": "enaWse.u"
+  },
+  {
+   "from": "conPID__swiOut.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "enaWse.y",
+   "to": "swi.u2"
+  },
+  {
+   "from": "con.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "disWse.y",
+   "to": "truDel.u"
+  },
+  {
+   "from": "enaWse.y",
+   "to": "yConWatIsoVal"
+  },
+  {
+   "from": "swi.y",
+   "to": "yRetVal"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Economizers.Subsequences.BypassValve",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Economizers.Subsequences.Validation.BypassValve.wseVal",
+  "placeholders": [
+   "truDel.t_past"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

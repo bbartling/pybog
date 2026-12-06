@@ -1,0 +1,198 @@
+{
+ "name": "ThermalZones_ZoneStates",
+ "inputs": [
+  {
+   "name": "uHea",
+   "type": "real"
+  },
+  {
+   "name": "uCoo",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yZonSta",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "booToIntHea",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "booToIntCoo",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 3,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "isDea",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Nor",
+   "parameters": {}
+  },
+  {
+   "id": "booToIntDea",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 2,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "isHea",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "hysUHea",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.01,
+    "uHigh": 0.05,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "hysUCoo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.01,
+    "uHigh": 0.05,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "uHeaMinUCoo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "isCoo",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "hysU",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -0.01,
+    "uHigh": 0.01,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "notHea",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "addInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Add",
+   "parameters": {}
+  },
+  {
+   "id": "addInt1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Add",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "booToIntHea.y",
+   "to": "addInt.u1"
+  },
+  {
+   "from": "booToIntCoo.y",
+   "to": "addInt.u2"
+  },
+  {
+   "from": "addInt.y",
+   "to": "addInt1.u1"
+  },
+  {
+   "from": "booToIntDea.y",
+   "to": "addInt1.u2"
+  },
+  {
+   "from": "isCoo.y",
+   "to": "booToIntCoo.u"
+  },
+  {
+   "from": "isDea.y",
+   "to": "booToIntDea.u"
+  },
+  {
+   "from": "isHea.y",
+   "to": "booToIntHea.u"
+  },
+  {
+   "from": "uHeaMinUCoo.y",
+   "to": "hysU.u"
+  },
+  {
+   "from": "uCoo",
+   "to": "hysUCoo.u"
+  },
+  {
+   "from": "uHea",
+   "to": "hysUHea.u"
+  },
+  {
+   "from": "notHea.y",
+   "to": "isCoo.u1"
+  },
+  {
+   "from": "hysUCoo.y",
+   "to": "isCoo.u2"
+  },
+  {
+   "from": "isHea.y",
+   "to": "isDea.u1"
+  },
+  {
+   "from": "isCoo.y",
+   "to": "isDea.u2"
+  },
+  {
+   "from": "hysUHea.y",
+   "to": "isHea.u1"
+  },
+  {
+   "from": "hysU.y",
+   "to": "isHea.u2"
+  },
+  {
+   "from": "isHea.y",
+   "to": "notHea.u"
+  },
+  {
+   "from": "uHea",
+   "to": "uHeaMinUCoo.u1"
+  },
+  {
+   "from": "uCoo",
+   "to": "uHeaMinUCoo.u2"
+  },
+  {
+   "from": "addInt1.y",
+   "to": "yZonSta"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.ThermalZones.ZoneStates",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.ThermalZones.Validation.ZoneStates.zonSta",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

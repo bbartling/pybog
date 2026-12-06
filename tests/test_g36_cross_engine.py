@@ -5,16 +5,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from bog_builder.cdl import import_cdl_json
 from validation.harness.cdl_normalize import (
-    TRIM_AND_RESPOND_REASON,
     normalize_cdl_document,
     unsupported_engine_reason,
 )
 from validation.harness.g36_pairwise import values_agree
 
 ROOT = Path(__file__).resolve().parents[1]
-G36 = ROOT / "examples" / "cdl_bogs" / "sources" / "g36"
+G36 = ROOT / "examples" / "cdl_bogs" / "sources" / "importer_fixtures"
 
 
 def test_values_agree_documented_tolerance() -> None:
@@ -62,26 +60,10 @@ def test_normalize_division_and_gain_aliases() -> None:
     assert classes["gain"].endswith("Reals.MultiplyByParameter")
 
 
-def test_trim_and_respond_is_unsupported_for_official_engines() -> None:
-    doc = json.loads((G36 / "g36_duct_static_trim_respond.json").read_text(encoding="utf-8"))
-    assert unsupported_engine_reason(doc) == TRIM_AND_RESPOND_REASON
-    mixed = json.loads((G36 / "g36_sat_trim_respond.json").read_text(encoding="utf-8"))
-    assert unsupported_engine_reason(mixed) == TRIM_AND_RESPOND_REASON
-    plain = json.loads((G36 / "economizer_high_limit.json").read_text(encoding="utf-8"))
-    assert unsupported_engine_reason(plain) is None
-
-
-def test_trim_and_respond_wires_request_into_excess() -> None:
-    doc = json.loads((G36 / "g36_duct_static_trim_respond.json").read_text(encoding="utf-8"))
-    builder = import_cdl_json(doc)
-    links = {
-        (link["source_name"], link["source_slot"], link["target_name"], link["target_slot"])
-        for link in builder._links
-    }
-    assert ("TotalRequests", "out", "tr__is_resp", "inA") in links
-    assert ("TotalRequests", "out", "tr__excess", "inA") in links
-    assert ("tr__ign", "out", "tr__excess", "inB") in links
-    assert ("UpdatePulse", "out", "tr__state", "clock") in links
+def test_example_fixtures_are_all_official_cdl() -> None:
+    for path in sorted(G36.glob("*.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        assert unsupported_engine_reason(doc) is None, path.name
 
 
 def test_pybog_runs_combinational_g36_fixture() -> None:

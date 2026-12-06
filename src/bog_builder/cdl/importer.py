@@ -52,7 +52,6 @@ from .compose import (
     install_time_suppression,
     install_time_table,
     install_triggered_sampler,
-    install_trim_and_respond,
     install_wetbulb_tdrybul_phi,
     round_scale,
 )
@@ -129,7 +128,6 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Reals.Sources.Sin": install_sin_source,
     "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse": install_pulse_source,
     "Buildings.Controls.OBC.CDL.Reals.MultiSum": install_multisum,
-    "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond": install_trim_and_respond,
     "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset": install_integrator_with_reset,
     "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal": install_boolean_to_real,
     "Buildings.Controls.OBC.CDL.Conversions.RealToBoolean": install_real_to_boolean,
@@ -403,17 +401,6 @@ def _composite_port_map(
                     (f"{block_id}__gt", "inA"),
                     (f"{block_id}__lt", "inA"),
                 ]
-            },
-        )
-    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond":
-        return _PortMap(
-            out_id,
-            inputs={
-                "uNumReq": [
-                    (f"{block_id}__is_resp", "inA"),
-                    (f"{block_id}__excess", "inA"),
-                ],
-                "uTim": (f"{block_id}__state", "clock"),
             },
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal":

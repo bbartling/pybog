@@ -9,20 +9,21 @@ Current counts (from `bog_builder.cdl.mapping.coverage_summary()`):
 | Kind | Count |
 |------|------:|
 | **exact** | 41 |
-| **approximate** | 63 |
+| **approximate** | 64 |
 | **unsupported** | 0 |
-| **total** | 104 |
+| **total** | 105 |
 
 **Derivative:** `CDL.Reals.Derivative` maps to stock `kitControl:Derivative` on the wire sheet; the official filtered CDL algorithm is simulated offline (approximate).
 
 Authoritative rows: `CDL_KITCONTROL_MAPPINGS` in `src/bog_builder/cdl/mapping.py`.
 
-Composite blocks (Gain, Limiter, Line, Hysteresis, LimPID, G36 TrimAndRespond, conversions, edges, Nand/Nor, integrator approximation) live in `src/bog_builder/cdl/compose.py`.
+Composite blocks (Gain, Limiter, Line, Hysteresis, LimPID, conversions, edges, Nand/Nor, integrator approximation) live in `src/bog_builder/cdl/compose.py`.
 
 ## Example wire sheets
 
 - **Elementary:** `examples/cdl_bogs/elementary/*.bog` (75 sequences)
-- **G36 / HVAC:** `examples/cdl_bogs/g36/*.bog` (14 sequences)
+- **Official Guideline 36:** `examples/cdl_bogs/official/*.bog`, one per G36 block class of the Modelica Buildings Library v14.0.0 that imports today. Counts and blockers: [g36-official-sweep.md](g36-official-sweep.md)
+- **Importer fixtures:** `examples/cdl_bogs/importer_fixtures/*.bog` (12 small hand-written HVAC sequences, not official G36)
 
 Regenerate: `python examples/cdl_bogs/build_cdl_bogs.py`
 
@@ -48,6 +49,6 @@ For which exported blocks behave like the offline result, and the `commissioning
 pytest tests/cdl/test_parity.py -q
 ```
 
-## modelica-json
+## modelica-json and the flattener
 
-CDL-JSON shape follows [LBNL modelica-json](https://github.com/lbl-srg/modelica-json). Fixture sources are under `examples/cdl_bogs/sources/` (see `sources/README.md`).
+CDL-JSON shape follows [LBNL modelica-json](https://github.com/lbl-srg/modelica-json). `bog_builder.cdl.flatten` turns modelica-json `-o json` output of a composite CDL class into the flat document the importer reads (parameters evaluated, conditional instances removed, arrays expanded, composites expanded down to elementary CDL blocks). `tools/g36_official/sweep.py` applies it to every Guideline 36 block class. The whole path from the Modelica library to a `.bog` is in [making-cdl.md](making-cdl.md). Fixture sources are under `examples/cdl_bogs/sources/` (see `sources/README.md`).

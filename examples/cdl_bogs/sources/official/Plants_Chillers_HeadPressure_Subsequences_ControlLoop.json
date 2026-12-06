@@ -1,0 +1,146 @@
+{
+ "name": "Plants_Chillers_HeadPressure_Subsequences_ControlLoop",
+ "inputs": [
+  {
+   "name": "uHeaPreEna",
+   "type": "boolean"
+  },
+  {
+   "name": "TConWatRet",
+   "type": "real"
+  },
+  {
+   "name": "TChiWatSup",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yHeaPreCon",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "conPID__conPID",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 1,
+    "Ti": 0.5,
+    "Td": 0.5,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": true,
+    "y_reset": 0,
+    "revAct": 1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "conPID__swiInp",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conPID__swiOut",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conPID__valDis",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "lif",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "gai",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 0.1
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "uHeaPreEna",
+   "to": "conPID__conPID.trigger"
+  },
+  {
+   "from": "gai.y",
+   "to": "conPID__conPID.u_m"
+  },
+  {
+   "from": "conPID__swiInp.y",
+   "to": "conPID__conPID.u_s"
+  },
+  {
+   "from": "con.y",
+   "to": "conPID__swiInp.u1"
+  },
+  {
+   "from": "uHeaPreEna",
+   "to": "conPID__swiInp.u2"
+  },
+  {
+   "from": "gai.y",
+   "to": "conPID__swiInp.u3"
+  },
+  {
+   "from": "conPID__conPID.y",
+   "to": "conPID__swiOut.u1"
+  },
+  {
+   "from": "uHeaPreEna",
+   "to": "conPID__swiOut.u2"
+  },
+  {
+   "from": "conPID__valDis.y",
+   "to": "conPID__swiOut.u3"
+  },
+  {
+   "from": "lif.y",
+   "to": "gai.u"
+  },
+  {
+   "from": "TConWatRet",
+   "to": "lif.u1"
+  },
+  {
+   "from": "TChiWatSup",
+   "to": "lif.u2"
+  },
+  {
+   "from": "conPID__swiOut.y",
+   "to": "yHeaPreCon"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.HeadPressure.Subsequences.ControlLoop",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.HeadPressure.Subsequences.Validation.ControlLoop.chiHeaPreLoo",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}
