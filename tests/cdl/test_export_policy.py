@@ -62,11 +62,14 @@ def test_time_suppression_commissioning_rejected() -> None:
 
 
 def test_pid_derivative_is_reported_not_silently_dropped(tmp_path: Path) -> None:
-    pi, pid = import_cdl_json(_pid_doc(0.0)), import_cdl_json(_pid_doc(180.0))
+    pi = import_cdl_json(_pid_doc(0.0), dev_note=False)
+    pid = import_cdl_json(_pid_doc(180.0), dev_note=False)
     pi.save(str(tmp_path / "pi.bog"))
     pid.save(str(tmp_path / "pid.bog"))
     # The archive still cannot carry Td (LoopPoint mapping not demonstrated) ...
     assert read_bog_xml(tmp_path / "pi.bog") == read_bog_xml(tmp_path / "pid.bog")
+    # ... the wire-sheet note on a default import discloses it ...
+    assert "Td=180" in import_cdl_json(_pid_doc(180.0)).get_text_note()
     # ... so the concrete instance says so.
     dropped = [d for d in pid.export_diagnostics if d.fidelity is Fidelity.DROPPED_PARAMETER]
     assert dropped and "Td=180" in dropped[0].message

@@ -29,6 +29,13 @@ from .models import (
     resolve_link_conversion,
     validate_link_slot,
 )
+from .notes import (
+    LINE_BREAK_TOKEN,
+    encode_note_text,
+    note_box_size,
+    note_position,
+    wrap_note_text,
+)
 
 
 def _debug_print(message: str) -> None:
@@ -75,6 +82,8 @@ class BogFolderBuilder:
         # Offline sim-only type/property overrides (never written to .bog files).
         self._sim_types: dict[str, str] = {}
         self._sim_properties: dict[str, dict] = {}
+        # Wire-sheet text notes (b:WsTextBlock), one per folder.
+        self._text_notes: dict[tuple[str, ...], dict] = {}
         self.START_X = 10
         self.START_Y = 10
         self.X_COLUMN_WIDTH = 20  # DONT MODIFY HUMAN VERIFY VISUALLY GOOD
@@ -368,6 +377,31 @@ class BogFolderBuilder:
             name,
             properties={"fallback": {"value": str(default_value).lower()}},
         )
+
+    def set_text_note(self, text: str, name: str = "DevNote") -> None:
+        """Put a wire-sheet text note (``b:WsTextBlock``) in the current folder.
+
+        The text is hard-wrapped at :data:`bog_builder.notes.NOTE_WRAP_COLUMNS`
+        and the block is placed on the layout grid below every component, so it
+        never overlaps one. Calling this again replaces the note.
+        """
+        folder = self._current_folder_path
+        existing = self._text_notes.get(folder)
+        handle = existing["handle"] if existing else self._get_next_handle()
+        self._text_notes[folder] = {"name": name, "text": text, "handle": handle}
+
+    def append_text_note(self, text: str, name: str = "DevNote") -> None:
+        """Append a paragraph to the current folder's note (creating it if needed)."""
+        existing = self._text_notes.get(self._current_folder_path)
+        if existing is None:
+            self.set_text_note(text, name=name)
+        else:
+            existing["text"] = existing["text"].rstrip("\n") + "\n\n" + text
+
+    def get_text_note(self, folder: tuple[str, ...] | None = None) -> str | None:
+        """Unwrapped text of a folder's note (root folder by default)."""
+        note = self._text_notes.get(folder or (self.folder_name,))
+        return note["text"] if note else None
 
     def add_string_writable(self, name: str, default_value: str = "") -> None:
         """Add a StringWritable (stock control point) with a default fallback value."""
@@ -1280,6 +1314,9 @@ class BogFolderBuilder:
         rough_string = ET.tostring(final_xml_root, "utf-8")
         reparsed = minidom.parseString(rough_string)
         pretty_string = reparsed.toprettyxml(indent="  ", encoding="utf-8")
+        pretty_string = pretty_string.replace(
+            LINE_BREAK_TOKEN.encode("utf-8"), b"&#xa;"
+        )
         try:
             with zipfile.ZipFile(file_path, "w") as bog_zip:
                 bog_zip.writestr("file.xml", pretty_string)
@@ -1354,6 +1391,7 @@ class BogFolderBuilder:
             if self._component_to_folder.get(l["target_name"]) == folder_path_tuple
         ]
         self._add_link_xml_tags(folder_element, links_targeting_this_folder)
+        self._add_text_note_xml(folder_element, folder_path_tuple, comp_coords)
 
         # Recurse into subfolders
         for sub_folder_name in self._sub_folders.get(folder_path_tuple, []):
@@ -1364,6 +1402,32 @@ class BogFolderBuilder:
             self._build_folder_contents(
                 folder_element, folder_path_tuple + (sub_folder_name,)
             )
+
+    def _add_text_note_xml(
+        self,
+        folder_element: ET.Element,
+        folder_path_tuple: tuple[str, ...],
+        comp_coords: dict[str, tuple[int, int]],
+    ) -> None:
+        """Write the folder's ``b:WsTextBlock`` below every component."""
+        note = self._text_notes.get(folder_path_tuple)
+        if not note:
+            return
+        lines = wrap_note_text(note["text"])
+        width, height = note_box_size(lines)
+        x, y = note_position(comp_coords, self.START_X, self.START_Y, self.Y_INCREMENT)
+        element = ET.SubElement(
+            folder_element,
+            "p",
+            {"n": note["name"], "h": note["handle"], "t": "b:WsTextBlock"},
+        )
+        ET.SubElement(element, "p", {"n": "text", "v": encode_note_text(lines)})
+        ET.SubElement(element, "p", {"n": "border", "v": "true"})
+        ET.SubElement(
+            element,
+            "p",
+            {"n": "wsAnnotation", "t": "b:WsAnnotation", "v": f"{x},{y},{width},{height}"},
+        )
 
     def _position_top_level_interface(
         self, components: dict[str, dict], sub_folders: list[str]

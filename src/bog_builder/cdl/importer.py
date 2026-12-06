@@ -56,6 +56,7 @@ from .compose import (
     install_wetbulb_tdrybul_phi,
     round_scale,
 )
+from .dev_note import build_dev_note
 from .export_policy import (
     CommissioningExportError,
     ExportDiagnostic,
@@ -212,6 +213,7 @@ def import_cdl_json(
     *,
     allow_approximate: bool = True,
     policy: ExportPolicy | str = ExportPolicy.EXPLORATORY,
+    dev_note: bool = True,
 ) -> BogFolderBuilder:
     """Build a :class:`BogFolderBuilder` from a CDL-JSON document.
 
@@ -224,6 +226,10 @@ def import_cdl_json(
     raises :class:`CommissioningExportError` listing every block whose deployed
     behavior would differ from the offline result. In both cases the per-block
     findings are on ``builder.export_diagnostics``.
+
+    ``dev_note`` (default ``True``) adds a wire-sheet text note describing the
+    sequence, its inputs and outputs, and any stand-in blocks
+    (see :mod:`bog_builder.cdl.dev_note`).
     """
     policy = ExportPolicy(policy)
     name = document.get("name", "CDL_Sequence")
@@ -351,6 +357,8 @@ def import_cdl_json(
         rejected = blocking(diagnostics)
         if rejected:
             raise CommissioningExportError(rejected, diagnostics)
+    if dev_note:
+        builder.set_text_note(build_dev_note(document, diagnostics, policy.value))
     return builder
 
 

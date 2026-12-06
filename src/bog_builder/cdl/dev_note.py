@@ -1,0 +1,153 @@
+"""Plain-English developer note for CDL-generated wire sheets.
+
+Every sequence imported with :func:`bog_builder.cdl.import_cdl_json` gets a
+``b:WsTextBlock`` note: what the sequence does, how its blocks work, its
+inputs and outputs, and how faithfully the exported blocks follow the CDL
+reference. Callers append the cross-engine verdict and source fingerprint
+(see :func:`bog_builder.cdl.validation_note.add_cross_engine_validation_note`).
+
+Class descriptions come from the Modelica Buildings Library v14.0.0
+(``cdl_class_docs.json``, extracted with modelica-json; BSD-3-Clause).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from .mapping import lookup_cdl_mapping
+
+_DOCS = Path(__file__).with_name("cdl_class_docs.json")
+_PREFIX = "Buildings.Controls.OBC."
+#: Above this many blocks the note groups blocks by class instead of listing them.
+MAX_LISTED_BLOCKS = 12
+#: Interface names listed before the note says how many more there are.
+MAX_LISTED_POINTS = 24
+_SIM_TYPE = re.compile(r"cdlSim:(\w+)")
+
+
+@lru_cache(maxsize=1)
+def class_docs() -> dict[str, dict[str, str]]:
+    """CDL class documentation keyed by full class name."""
+    if not _DOCS.is_file():
+        return {}
+    return json.loads(_DOCS.read_text(encoding="utf-8"))
+
+
+def short_class(cdl_class: str) -> str:
+    return cdl_class[len(_PREFIX):] if cdl_class.startswith(_PREFIX) else cdl_class
+
+
+def class_description(cdl_class: str) -> str:
+    """One-sentence description for a CDL class, from the library or the mapping notes."""
+    doc = class_docs().get(cdl_class)
+    if doc and doc.get("description"):
+        text = doc["description"].strip()
+        return text if text.endswith(".") else text + "."
+    mapping = lookup_cdl_mapping(cdl_class)
+    if mapping is not None and mapping.notes:
+        return mapping.notes.strip()
+    return "No library description (PyBog-only class name)."
+
+
+def _sentence(text: str) -> str:
+    text = " ".join(str(text).split())
+    return text if not text or text.endswith((".", "!", "?")) else text + "."
+
+
+def _trim_summary(text: str) -> str:
+    """Drop a trailing sentence that introduces a list the note cannot show."""
+    text = " ".join(str(text).split())
+    if text.endswith(":") and ". " in text:
+        text = text.rsplit(". ", 1)[0] + "."
+    return text
+
+
+def _points(entries: list[dict[str, Any]]) -> str:
+    if not entries:
+        return "none"
+    names = [f"{e['name']} ({e.get('type', 'real')})" for e in entries[:MAX_LISTED_POINTS]]
+    more = len(entries) - MAX_LISTED_POINTS
+    return ", ".join(names) + (f", and {more} more" if more > 0 else "")
+
+
+def _what_it_does(document: dict[str, Any]) -> str:
+    desc = document.get("description")
+    if desc:
+        return _sentence(desc)
+    blocks = document.get("blocks", [])
+    if len(blocks) == 1:
+        cls = blocks[0]["class"]
+        doc = class_docs().get(cls, {})
+        return _sentence(_trim_summary(doc.get("summary", "")) or class_description(cls))
+    classes = Counter(short_class(b["class"]).rsplit(".", 1)[-1] for b in blocks)
+    top = ", ".join(f"{n} {c}" for c, n in classes.most_common(6))
+    return _sentence(
+        f"Generated summary: {len(blocks)} CDL blocks ({top}) read "
+        f"{len(document.get('inputs', []))} input(s) and drive "
+        f"{len(document.get('outputs', []))} output(s)"
+    )
+
+
+def _how_it_works(document: dict[str, Any], targets: dict[str, str]) -> list[str]:
+    blocks = document.get("blocks", [])
+    lines: list[str] = []
+    if len(blocks) <= MAX_LISTED_BLOCKS:
+        for b in blocks:
+            cls = b["class"]
+            target = targets.get(b["id"], "")
+            arrow = f" -> {target}" if target else ""
+            lines.append(f"- {b['id']}: {short_class(cls)}{arrow}. {class_description(cls)}")
+        return lines
+    counts = Counter(b["class"] for b in blocks)
+    for cls, n in counts.most_common():
+        lines.append(f"- {n} x {short_class(cls)}: {class_description(cls)}")
+    return lines
+
+
+def _fidelity_lines(diagnostics, policy: str) -> list[str]:
+    non_stock = [d for d in diagnostics if d.fidelity.value != "stock"]
+    if not non_stock:
+        return ["Export: every block is a stock kitControl block that the offline "
+                "replay evaluates directly (no known stand-ins)."]
+    blocking = [d for d in non_stock if d.blocking]
+    lines: list[str] = []
+    if blocking:
+        lines.append(
+            "APPROXIMATION: this wire sheet is NOT equivalent to the CDL sequence. "
+            f"{len(blocking)} block(s) are stock stand-ins or drop behavior; a "
+            "commissioning export refuses this sequence."
+        )
+    for d in non_stock:
+        tag = "Stand-in" if d.blocking else "Note"
+        lines.append(
+            f"- {tag}: {d.block_id} ({short_class(d.cdl_class)}) is exported as "
+            f"{d.niagara_target} [{d.fidelity.value}]. {_sentence(d.message)}"
+        )
+    return lines
+
+
+def build_dev_note(document: dict[str, Any], diagnostics, policy: str) -> str:
+    """Return the note text (unwrapped) for one imported CDL document."""
+    targets = {d.block_id: d.niagara_target for d in diagnostics}
+    name = document.get("name", "CDL_Sequence")
+    source_class = document.get("cdl_class")
+    title = f"{name}: CDL sequence imported by PyBog ({policy} export)"
+    lines = [title]
+    if source_class:
+        lines.append(f"Source class: {source_class}")
+    lines += ["", "What it does:", _what_it_does(document), "", "How it works:"]
+    lines += _how_it_works(document, targets)
+    lines += [
+        "",
+        f"Inputs: {_points(document.get('inputs', []))}.",
+        f"Outputs: {_points(document.get('outputs', []))}.",
+        "",
+    ]
+    lines += _fidelity_lines(diagnostics, policy)
+    # Simulator-only type names never appear in a saved archive, not even as text.
+    return _SIM_TYPE.sub(lambda m: f"offline CDL {m.group(1)} model", "\n".join(lines))

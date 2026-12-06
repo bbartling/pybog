@@ -1,0 +1,1282 @@
+{
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Controller": {
+  "description": "Multizone VAV air handling unit controller",
+  "summary": "Block that is applied for multizone VAV AHU control. It outputs the supply fan status and the operation speed, outdoor and return air damper position, supply air temperature setpoint and the valve position of the cooling and heating coils. It is implemented according to the Section 5.16 of ASHRAE Guideline 36, May 2020. The sequence consists of eight types of subsequences."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Controller": {
+  "description": "Multi zone VAV AHU economizer control sequence",
+  "summary": "Multi zone VAV AHU economizer control sequence that calculates outdoor and return air damper positions based on ASHRAE Guidline 36, May 2020, Sections: 5.16.2.3,5.16.4, 5.16.5, 5.16.6, 5.16.7. The sequence consists of three sets of subsequences."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Enable": {
+  "description": "Multi zone VAV AHU economizer enable/disable switch",
+  "summary": "This is a multi zone VAV AHU economizer enable/disable sequence based on the Section 5.16.7 of the ASHRAE Guideline 36, May 2020. Additional conditions included in the sequence are: freeze protection (freeze protection stage 0-3, see Section 5.16.12), supply fan status (on or off, see Section 5.16.5). The economizer is disabled whenever the outdoor air conditions exceed the economizer high limit setpoint."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Limits.Common": {
+  "description": "Outdoor air and return air damper position limits for units with common damper",
+  "summary": "This block models the multi zone VAV AHU minimum outdoor air control with a single common damper for minimum outdoor air and economizer functions based on outdoor airflow measurement, designed in line with the Section 5.16.6 of the ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Limits.SeparateWithAFMS": {
+  "description": "Outdoor air and return air damper position limits for units with separated minimum outdoor air damper and airflow measurement",
+  "summary": "Block that outputs the position limits of the return and outdoor air damper for units with a separated minimum outdoor air damper and airflow measurement. It is implemented according to Section 5.16.5 of the ASHRAE Guideline 36, May 2020. Calculate the outdoor air set point with Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.OutdoorAirFlow."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Limits.SeparateWithDP": {
+  "description": "Outdoor air and return air damper position limits for units with separated minimum outdoor air damper and differential pressure control",
+  "summary": "Block that outputs the position limits of the return and outdoor air damper for units with a separated minimum outdoor air damper and differential pressure control. It is implemented according to Section 5.16.4 of the ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Modulations.Reliefs": {
+  "description": "Modulates dampers of economizer in buildings using relief damper or fan to control the pressure",
+  "summary": "This is a multi zone VAV AHU economizer modulation block. It calculates the outdoor and return air damper positions based on the supply air temperature control loop signal. It is implemented according to Section 5.16.2.3.d, Figure 5.16.2.3-1 of ASHRAE Guideline 36, May 2020. Damper positions are linearly mapped to the supply air control loop signal."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Modulations.ReturnFan": {
+  "description": "Modulates dampers of economizer in buildings using return fan to control the pressure",
+  "summary": "Block modulates the damper of economizers of buildings with pressure controlled by return fan and airflow tracking. It is implemented according to Section 5.16.2.3.d, Figure 5.16.2.3-2 and Figure 5.16.2.3-3 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.FreezeProtection": {
+  "description": "Freeze protection sequence for multizone air handling unit",
+  "summary": "Freeze protection sequence for multizone AHU system. It is developed based on Section 5.16.12 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.OutdoorAirFlow.ASHRAE62_1.AHU": {
+  "description": "Outdoor airflow related calculations at the AHU level",
+  "summary": "This sequence outputs AHU level uncorrected minimum outdoor airflow rate VUncOutAir_flow and effective minimum outdoor airflow rate VEffOutAir_flow when complying with ASHRAE Standard 62.1 ventilation requirements. It is implemented according to Section 5.16.3.1 of ASHRAE Guideline G36, May 2020. It requires following inputs which are sum or maximum of the outputs from the zone level calculation."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.OutdoorAirFlow.ASHRAE62_1.SumZone": {
+  "description": "Calculate the sum of zone level setpoints",
+  "summary": "This sequence sums up zone level minimum outdoor airflow setpoints and find the maximum outdoor air fraction. It is implemented according to Section 5.16.3.1 of ASHRAE Guideline G36, May 2020. It calculates following values:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.OutdoorAirFlow.Title24.AHU": {
+  "description": "AHU level setpoint calculation",
+  "summary": "This sequence outputs AHU level effective outdoor air absolute minimum and design minimum setpoints VEffAbsOutAir_flow, VEffDesOutAir_flow and the nomalized minimum setpoint effOutAir_normalized when complying with California Title 24 ventilation requirements. It is implemented according to Section 5.16.3.2 of ASHRAE Guideline G36, May 2020. It calculates as below:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.OutdoorAirFlow.Title24.SumZone": {
+  "description": "Sum of the zone level setpoints calculation",
+  "summary": "This sequence sums up zone level minimum outdoor airflow setpoints when complying with California Title 24 ventilation requirements. It is implemented according to Section 5.16.3.2 of ASHRAE Guideline G36, May 2020. It calculates following values:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.PlantRequests": {
+  "description": "Output plant requests for multizone air handling unit",
+  "summary": "This sequence outputs the system reset requests for multiple zone air handling unit. The implementation is according to the Section 5.16.16 of ASHRAE Guideline 36, May 2020. Send the chiller plant that serves the system a chiller plant request as follows:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.ReliefDamper": {
+  "description": "Relief damper control for AHUs using actuated dampers without fan",
+  "summary": "Sequence for controlling actuated relief damper yRelDam for AHUs using actuated relief damper without a fan. It is implemented according to Section 5.16.8 of ASHRAE Guideline G36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.ReliefFan": {
+  "description": "Sequence for control of relief fan in AHU",
+  "summary": "Sequence for controling relief fan that is part of AHU. It is developed based on Section 5.16.9 of ASHRAE Guideline 36, May 2020, with the modification to accommodate the single relief fan control."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.ReliefFanGroup": {
+  "description": "Sequence for controlling relief fan group",
+  "summary": "Sequence for controlling group of relief fans and their dampers for AHUs using actuated relief dampers with relief fan(s). It is developed based on Section 5.16.9 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.ReturnFanAirflowTracking": {
+  "description": "Return fan control for AHUs using return fan with airflow tracking",
+  "summary": "Sequence for controlling return fan yRetFan for AHUs using return fan with airflow tracking. It is implemented according to Section 5.16.11 of ASHRAE Guideline G36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.ReturnFanDirectPressure": {
+  "description": "Return fan control with direct building pressure control",
+  "summary": "Setpoint for return fan discharge pressure and relief air damper for a multi zone VAV AHU according to Section 5.16.10 of ASHRAE Guideline G36, May 2020. Note that this sequence assumes that the AHU units with return fan having the return fan with direct building pressure control have the minimum outdoor air damper."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.SupplyFan": {
+  "description": "Block to control multi zone VAV AHU supply fan",
+  "summary": "Supply fan control for a multi zone VAV AHU according to Section 5.16.1 of ASHRAE Guideline G36, May 2020. Static pressure setpoint shall be reset using trim-respond logic using following parameters as a starting point:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.SupplySignals": {
+  "description": "Multizone VAV AHU supply air temperature control loop and coil valves position",
+  "summary": "Block that outputs the supply temperature control loop signal, and the coil valve postions for VAV system with multiple zones, implemented according to Section 5.16.2.3 of the ASHRAE Guideline G36, May 2020. The supply air temperature control loop signal uTSup is computed using a PI controller that tracks the supply air temperature setpoint TSupSet. If the fan is off, then uTSup = 0."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.SupplyTemperature": {
+  "description": "Supply air temperature setpoint for multi zone system",
+  "summary": "Block that outputs the supply air temperature setpoint and the coil valve control inputs for VAV system with multiple zones, implemented according to Section 5.16.2 of the ASHRAE Guideline G36, May 2020. The control loop is enabled when the supply air fan u1SupFan is proven on, and disabled and the output set to deadband (no heating, minimum economizer) otherwise."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.Controller": {
+  "description": "Single Zone AHU controller that composes subsequences for controlling fan speed, economizer, and supply air temperature",
+  "summary": "Block for single zone VAV control. It outputs supply fan speed, supply air temperature setpoints for heating, economizer and cooling, zone air heating and cooling setpoints, outdoor and return air damper positions, and valve positions of heating and cooling coils. It is implemented according to the ASHRAE Guideline 36, Section 5.18. The sequences consist of the following subsequences."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.Economizers.Controller": {
+  "description": "Single zone VAV AHU economizer control sequence",
+  "summary": "Single zone VAV AHU economizer control sequence that calculates outdoor and return air damper positions based on Section 5.18.5, 5.18.6, 5.18.7, 5.1.17 of ASHRAE Guidline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.Economizers.Subsequences.Enable": {
+  "description": "Single zone VAV AHU economizer enable/disable switch",
+  "summary": "This is a single zone VAV AHU economizer enable/disable sequence based on Section 5.18.7 and Section 5.1.17 of ASHRAE Guideline 36, May 2020. Additional conditions included in the sequence are: The economizer is disabled whenever the outdoor air conditions exceed the economizer high limit cutoff setpoint plus the hysteresis low limit parameter (TOutHigLimCutLow or hOutHigLimCutLow) as shown in the figure."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.Economizers.Subsequences.Limits": {
+  "description": "Single zone VAV AHU minimum outdoor air control - damper position limits",
+  "summary": "This block implements the single zone VAV AHU minimum outdoor air control with a single common damper for minimum outdoor air and economizer functions based on outdoor airflow setpoint (VOutMinSet_flow) and supply fan speed (uSupFanSpe_actual), designed in line with Section 5.18.6 of ASHRAE Guidline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.Economizers.Subsequences.Modulation": {
+  "description": "Outdoor and return air damper position modulation sequence for single zone VAV AHU",
+  "summary": "This is a single zone VAV AHU economizer modulation block. It calculates the outdoor and return air damper positions based on the single zone VAV AHU supply air temperature control loop signal. Economizer dampers are modulated based on the calculated heating supply air temperature setpoint. The implementation is in line with Section 5.18.5.1 and 5.18.5.2 of ASHRAE Guidline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil": {
+  "description": "Controller for cooling coil valve",
+  "summary": "This block outputs the cooling coil control signal if the fan is on and the zone is in cooling status (see Buildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates). Otherwise, the control signal for the coil is set to 0. The implementation is according to the Section 5.18.5.3 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.FreezeProtection": {
+  "description": "Freeze protection sequence for single zone air handling unit",
+  "summary": "Freeze protection sequence for single zone AHU system. It is developed based on Section 5.18.11 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.ModeAndSetPoints": {
+  "description": "Output zone setpoint with operation mode selection",
+  "summary": "Block that outputs the zone setpoint temperature (TCooSet, THeaSet) and system operation mode (yOpeMod). The sequence consists of the following two subsequences."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.PlantRequests": {
+  "description": "Output plant requests for single zone air handling unit",
+  "summary": "This sequence outputs the system reset requests for single zone air handling unit. The implementation is according to the Section 5.18.15 of ASHRAE Guideline 36, May 2020. Send the chiller plant that serves the system a chiller plant request as follows:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.ReliefDamper": {
+  "description": "Relief damper control for AHUs using actuated dampers without fan",
+  "summary": "Sequence for controlling actuated relief damper yRelDam for AHUs using actuated relief damper without a fan. It is implemented according to Section 5.18.8 of ASHRAE Guideline G36, May 2020. In Section 3.2.2.3, find the relief damper position setpoint limits:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.ReliefFan": {
+  "description": "Sequence for control of relief fan in AHU",
+  "summary": "Sequence for controling relief fan that is part of AHU. It is developed based on Section 5.16.9 of ASHRAE Guideline 36, May 2020, with the modification to accommodate the single relief fan control."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.ReliefFanGroup": {
+  "description": "Sequence for relief fans control for AHUs using actuated relief dampers with relief fan(s)",
+  "summary": "Sequence for controlling relief fans and their dampers for AHUs using actuated relief dampers with relief fan(s). It is developed based on Section 5.16.9 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.ReturnFan": {
+  "description": "Return fan control for single zone AHU",
+  "summary": "Sequence for controlling return fan yRetFan for single AHUs. It is implemented according to Section 5.18.10 of ASHRAE Guideline G36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.Supply": {
+  "description": "Supply air set point for single zone VAV system",
+  "summary": "Block that outputs the set points for the supply air temperature for cooling, heating and economizer control, and the fan speed for a single zone VAV system. The implementation is according to the Section 5.18.4 of ASHRAE Guideline 36, May 2020. The speed setpoint is calculated in Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.SupplyFan."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.SupplyFan": {
+  "description": "Supply fan speed setpoint for single zone VAV system",
+  "summary": "Block that outputs the set points for the fan speed for a single zone VAV system. The implementation is according to the Section 5.18.4 of ASHRAE Guideline 36, May 2020. The supply fan shall run whenever the unit is in any mode other than unoccupied mode. Also, a ramp function should be applied to prevent changes in fan speed of more than 10% per minute."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.SupplyTemperature": {
+  "description": "Supply air temperature set point for single zone VAV system",
+  "summary": "Block that outputs the set points for the supply air temperature for cooling, heating and economizer control for a single zone VAV system. The implementation is according to the Section 5.18.4 of ASHRAE Guideline 36, May 2020. The output TSupCooSet is to be used to control the cooling coil, and the output TSupHeaEcoSet is to be used to control the heating coil and the economizer dampers."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.FanCoilUnits.Controller": {
+  "description": "Fan coil unit controller that comprises subsequences for controlling fan speed and supply air temperature",
+  "summary": "Block for fan coil unit control. It outputs supply fan enable signal and speed signal, the supply air temperature setpoint, the zone air heating and cooling setpoints, and commanded valve positions for heating and cooling coils. It is implemented according to the ASHRAE Guideline 36-2021, Part 5.22."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.FanCoilUnits.Subsequences.FanSpeed": {
+  "description": "Fan speed setpoint subsequence",
+  "summary": "Block that outputs the fan enable signal and the fan speed signal based on the heating and cooling loop signals. The implemented sequence is based on ASHRAE Guideline 36, 2021, Part 5.22.4. The fan enable signal y1Fan is set to false when the operating mode signal opeMod is unoccupied, and is set to true otherwise."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.FanCoilUnits.Subsequences.PlantRequests": {
+  "description": "Output plant requests for fan coil unit",
+  "summary": "This sequence outputs the system reset requests for fan coil unit. The implementation is according to the Section 5.22.8 of ASHRAE Guideline 36, 2021. Send the chiller plant that serves the system a chiller plant request as follows:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.FanCoilUnits.Subsequences.SupplyAirTemperature": {
+  "description": "Subsequence for calculating supply air temperature setpoint",
+  "summary": "Block that outputs the supply air temperature setpoint, as well as the control signals for the cooling and heating coils in a fan coil unit system. The implemented sequence is based on ASHRAE Guideline 36, 2021, Part 5.22.4."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Generic.AirEconomizerHighLimits": {
+  "description": "Specify the economizer high liimits",
+  "summary": "This block outputs the air economizer high limits according to the energy standard, device type and climate zone. The implementation is according to the Section 5.1.17 of ASHRAE Guideline 36, May 2020. When ASHRAE 90.1-2016 is used."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression": {
+  "description": "Calculate a time-delay period after change in set point",
+  "summary": "This sequence checks if there is setpoint change and if the time-based suppression has finished. The implementation is according to the Section 5.1.20 of ASHRAE Guideline 36, May 2020. Calculate a time-delay period after any change in setpoint based on the difference between the controlled variable at the time of the change and the new setpoint. The default time delay period shall be as follows:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Generic.TrimAndRespond": {
+  "description": "Block to inplement trim and respond logic",
+  "summary": "This block implements the trim and respond logic according to Section 5.1.14.3 and 5.1.14.4 of ASHRAE Guideline 36, May 2020. For each upstream system or plant set point being controlled by a trim and respond loop, define the initial values in system or plant sequences. Values for trim, respond, time step, etc. shall be tuned to provide stable control."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Controller": {
+  "description": "Chiller plant controller",
+  "summary": "The chiller plant control sequence is implemented according to ASHRAE Guideline 36-2021. It is composed by the subsequences in this package. The applicability of some sequences is listed in the table below. The yes means that the sequence is applicable to the system type. In Guideline 36-2021, the sequences for following types of plant have been specified. However, they have not yet been implemented in this library."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Economizers.Controller": {
+  "description": "Waterside economizer (WSE) enable/disable status",
+  "summary": "Waterside economizer (WSE) control sequence per ASHRAE Guideline 36-2021, section 5.20.3. The sequence controls the WSE status as follows:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Economizers.Subsequences.BypassValve": {
+  "description": "Valves control when chilled water flow through economizer is controlled using bypass valve",
+  "summary": "Waterside economizer valves control when the chilled water flow through the economizer is controlled using a modulating heat exchanger bypass valve. It is implemented according to ASHRAE Guideline 36-2021, section 5.20.3.4-6."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Economizers.Subsequences.HeatExchangerPump": {
+  "description": "Pump control for economizer when the chilled water flow is controlled by a variable speed heat exchanger pump",
+  "summary": "It implements the control of the waterside economizer valves when the chilled water flow through the economizer is controlled by the variable speed heat exchanger pump. It is implemented according to ASHRAE Guideline 36-2021, section 5.20.3.7-10."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Economizers.Subsequences.PredictedOutletTemperature": {
+  "description": "Waterside economizer predicted outlet temperature",
+  "summary": "The waterside economizer (WSE) is enabled or disabled based on the predicted WSE heat exchanger (HX) leaving water temperature, y. This block predicts y based on current plant load and ambient wet bulb temperature with respect to the design conditions, as described in ASHRAE Guideline 36-2021, section 5.20.3.1. The block calculates the predicted WSE output temperature y as a sum of these three components:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Economizers.Subsequences.Tuning": {
+  "description": "Defines a tuning parameter for the temperature prediction downstream of WSE",
+  "summary": "Waterside economizer outlet temperature prediction tuning parameter subsequence per ASHRAE Guideline 36-2021, section 5.20.3.3. The subsequence calculates the tuning parameter y as follows:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Generic.ChillerLifts": {
+  "description": "Calculate the maximum and minimum enabled chiller lifts",
+  "summary": "Block that outputs the maximum and minimum lifts of the enabled chillers. It is based on ASHRAE Guideline 36-2021, section 5.20.4.14. yLifMin and yLifMax shall be calculated as the averages of minChiLif and maxChiLif for operating chillers, respectively."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Generic.IdentifyStage": {
+  "description": "Identify current chiller stage according to the proven on status of the chillers",
+  "summary": "This subsequence is not directly specified in ASHRAE Guideline 36-2021 as it provides a side calculation about the generalization of the staging sequences for any number of chillers and stages provided by the user."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Generic.PlantEnable.DisableChillers": {
+  "description": "Disable devices when the plant is disabled from chiller mode",
+  "summary": "It disables the devices when the chiller plant is disabled in chiller mode. It is implemented as ASHRAE Guideline 36-2021, section 5.20.2.5 and 5.20.2.7. When the plant is disabled:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Generic.PlantEnable.Enable": {
+  "description": "Sequence to enable and disable plant",
+  "summary": "Block that generates chiller plant enabling signals and outputs the initial plant stage, according to ASHRAE Guideline 36-2021, section 5.20.2.1, 5.20.2.2 and 5.20.2.3. The chiller plant should be enabled and disabled according to the following sequences:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Generic.PlantEnable.EnableDevices": {
+  "description": "Enable devices when plants is enabled in chiller mode or waterside economizer mode",
+  "summary": "It controls the devices when the chiller plant is enabled in chiller mode or waterside economizer mode. It is implemented as provided in sections 5.20.2.4, section a and b."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Generic.TimerWithReset": {
+  "description": "Timer measuring the time from the time instant where the Boolean input became true",
+  "summary": "This block is similar to Buildings.Controls.OBC.CDL.Logical.Timer, but introduces an additional Boolean input signal reset, which resets the timer. When reset becomes true: y=0 and passed=false."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.HeadPressure.Controller": {
+  "description": "Head pressure controller for plants with headered condenser water pumps",
+  "summary": "Block that generates control signals for chiller head pressure control, according to ASHRAE Guideline 36-2021, section 5.20.10 head pressure control. Note that if a plant has the waterside economizer, the condenser water pump must be variable speed."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.HeadPressure.Subsequences.ControlLoop": {
+  "description": "Sequence to generate head pressure control signal if it is not available from the chiller controller",
+  "summary": "Block that generates chiller head pressure control loop signal when the signal is not available from chiller controller, according to ASHRAE Guideline 36-2021, section 5.20.10 head pressure control, part 5.20.10.1, and 5.20.10.2. 1."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.HeadPressure.Subsequences.MappingWithWSE": {
+  "description": "Equipment setpoints when chiller head pressure control is enabled, for plants with waterside economizer and headered condenser water pumps",
+  "summary": "Block that resets maximum cooling tower speed setpoint yMaxTowSpeSet, controls condenser water pump speed yConWatPumSpeSet, and head pressure control valve position yHeaPreConVal for plants with water side economizers and headered condenser water pumps. The development follows ASHRAE Guideline 36-2021, section 5.20.10 Head pressure control, part 5.20.10.5, 5.20.10.6, and 5.20.10.7. 1."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.HeadPressure.Subsequences.MappingWithoutWSE": {
+  "description": "Equipment setpoints when chiller head pressure control is enabled, for plants without waterside economizer",
+  "summary": "Block that resets maximum cooling tower speed setpoint yMaxTowSpeSet, controls head pressure control valve position yHeaPreConVal or condenser water pump speed yConWatPumSpeSet for plants without water side economizers. The development follows ASHRAE Guideline 36-2021, section 5.20.10 head pressure control, part 5.20.10.3, part 5.20.10.4, and 5.20.10.7. 1."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.MinimumFlowBypass.Controller": {
+  "description": "Controller for chilled water minimum flow bypass valve",
+  "summary": "Block that controls chilled water minimum flow for primary-only plants with a minimum flow bypass valve, according to ASHRAE Guideline 36-2021, section 5.20.8 Chilled water minimum flow bypass valve. The minimum chilled water flow setpoint VChiWatSet_flow is specified by the block Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.MinimumFlowBypass.FlowSetpoint."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.MinimumFlowBypass.FlowSetpoint": {
+  "description": "Chilled water minimum flow setpoint for primary-only plants",
+  "summary": "Block that outputs chilled water minimum flow setpoint for primary-only plants with a minimum flow bypass valve, according to ASHRAE Guideline 36-2021, section 5.20.8 Chilled water minimum flow bypass valve. 1."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Controller": {
+  "description": "Sequences to control chilled water pumps in primary-only plant system",
+  "summary": "Primary chilled water pump control sequence per ASHRAE Guideline 36-2021, section 5.20.6.1 to section 5.20.6.11, except section 3 and 4. It includes:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Subsequences.EnableLag_primary_dP": {
+  "description": "Sequences for enabling and disabling lag pumps for primary-only plants using differential pressure pump speed control",
+  "summary": "Block that enables and disables lag primary chilled water pump, for plants with headered primary chilled water pumps, according to ASHRAE Guideline 36-2021, section 5.20.6 Primary chilled water pumps, part 5.20.6.6."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Subsequences.EnableLead_dedicated": {
+  "description": "Sequence to enable or disable the lead pump of plants with dedicated primary chilled water pumps",
+  "summary": "Block that enables and disables the leading primary chilled water pump, for plants with dedicated primary chilled water pumps and parallel chillers, according to ASHRAE Guideline 36-2021, section 5.20.6.6. The lead primary chilled water pump should be enabled when the plant is enabled (uPla = true)."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Subsequences.EnableLead_headered": {
+  "description": "Sequence to enable or disable the lead pump of plants with headered primary chilled water pumps",
+  "summary": "Block that enables and disables the leading primary chilled water pump, for plants with headered primary chilled water pumps and parallel chillers, according to ASHRAE Guideline 36-2021, section 5.20.6 Primary chilled water pumps, part 1, 2, and 3."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Subsequences.LocalDp_setpoint": {
+  "description": "Pump speed control for primary-only plants where the remote DP sensor(s) is not hardwired to the plant controller, but a local DP sensor is hardwired",
+  "summary": "Block that calculates the local DP setpoint for the local primary loop DP sensor hardwired to the plant controller. It is applicable for the primary-only plants where the remote pressure differential (DP) sensor(s) are not hardwired to the plant controller, but a local DP sensor is hardwired to the plant controller, according to ASHRAE Guideline 36-2021, section 5.20.6 Primary chilled water pumps, part 5.20.6.10."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Subsequences.Speed_primary_localDp": {
+  "description": "Pump speed control for primary-only plants where the remote DP sensor(s) is not hardwired to the plant controller, but a local DP sensor is hardwired",
+  "summary": "Block that controls speed of enabled chilled water pumps for primary-only plants where the remote pressure differential (DP) sensor(s) is not hardwired to the plant controller, but a local DP sensor is hardwired to the plant controller, according to ASHRAE Guideline 36-2021, section 5.20.6 Primary chilled water pumps, part 5.20.6.10, 5.20.6.11, and 5.20.6.12."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Subsequences.Speed_primary_remoteDp": {
+  "description": "Pump speed control for primary-only plants where the remote DP sensor(s) is hardwired to the plant controller",
+  "summary": "Block that outputs chilled water pump speed setpoint for primary-only plants where the remote pressure differential sensor is hardwired to the plant controller, according to ASHRAE Guideline 36-2021, section 5.20.6 Primary chilled water pumps, part 5.20.6.7 and 5.20.6.8."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.CondenserWater.Controller": {
+  "description": "Condenser water pump controller",
+  "summary": "Block that generates control signals for condenser water pumps control, according to ASHRAE Guideline 36-2021, section 5.20.9 Condenser water pumps. This sequence contains three subsequences:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.CondenserWater.Subsequences.EnableLead_dedicated": {
+  "description": "Sequence for enabling lead pump of plants with dedicated condenser water pumps",
+  "summary": "Block that enables and disables the lead condenser water pump, for plants with dedicated condenser water pumps, according to ASHRAE Guideline 36-2021, section 5.20.9 Condenser water pumps, part 5.20.9.4. The lead condenser water pump should be enabled when the lead chiller is commanded to run (uLeaChiEna = true)."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.CondenserWater.Subsequences.EnableLead_headered": {
+  "description": "Sequence for enabling lead pump of plants with headered condenser water pumps",
+  "summary": "Block that enables and disables the lead condenser water pump, for plants with headered condenser water pumps, according to ASHRAE Guideline 36-2021, section 5.20.9 Condenser water pumps, part 5.20.9.2-3."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.CondenserWater.Subsequences.Speed": {
+  "description": "Output design speed of condenser water pumps at current stage",
+  "summary": "Block that outputs the number of operating condenser water pumps and design pump speed for current stage, according to ASHRAE Guideline 36-2021, section 5.20.9 Condenser water pumps, part 5.20.9.5, and 5.20.9.6. If the plant has the fixed speed condenser water pump (fixSpe=true) and does not have the wateside economizer (have_WSE=false):"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.SetPoints.ChilledWaterPlantReset": {
+  "description": "Sequences to generate chilled water plant reset",
+  "summary": "Block that output chilled water plant reset yChiWatPlaRes according to ASHRAE Guideline 36-2021, section 5.20.5.2. Following implementation is for plants with primary-only and primary-secondary systems serving differential pressure controlled pumps."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.SetPoints.ChilledWaterSupply": {
+  "description": "Sequences to generate setpoints of chilled water supply temperature and the differential pressure",
+  "summary": "Block that outputs setpoints for the chilled water supply of primary-only and primary-secondary systems serving differential pressure controlled pumps. The outputs include supply temperature setpoint TChiWatSupSet and the differential pressure setpoint dpChiWatSet, according to ASHRAE Guideline 36-2021, section 5.20.5.2."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Down": {
+  "description": "Sequence for controlling devices when there is a stage-down command",
+  "summary": "Block that controls devices when there is a stage-down command. This sequence is for water-cooled primary-only parallel chiller plants with headered chilled water pumps and headered condenser water pumps, or air-cooled primary-only parallel chiller plants with headered chilled water pumps."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.CHWIsoVal": {
+  "description": "Sequence of enable or disable chilled water isolation valve",
+  "summary": "Block updates chiller chilled water isolation valve enabling-disabling status when there is stage change command (uStaPro=true). It will also generate status to indicate if the valve reset process has finished."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.DisableChiller": {
+  "description": "Sequence for disabling chiller in stage-down process",
+  "summary": "Block that controlls chiller when there is a staging down command uStaDow=true. This implementation is based on ASHRAE Guideline 36-2021, section 5.20.4.17, items a.5 and a.6. These two sections specify how to start the smaller chiller and shut off larger chiller when the stage change requires large chiller off and small chiller on."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.DownStart": {
+  "description": "Sequence for starting stage-down process",
+  "summary": "Block that controls devices at the first step of the chiller staging down process. This development is based on ASHRAE Guideline 36-2021, section 5.20.4.17, item a and b. The sections specifies the first step of the staging down process. For the stage-down process that requires a smaller chiller being enabled and a larger chiller being disabled (uOnOff=true):"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.EnableCWPump": {
+  "description": "Generate staging index for condenser water pump control",
+  "summary": "This block generates stage signal as input for the condenser water pump control."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.EnableChiller": {
+  "description": "Sequence for enabling chiller",
+  "summary": "Block that controlls chiller when there is a staging up command uStaUp=true. This implementation is based on ASHRAE Guideline 36-2021, section 5.20.4.16, item f and item g.1. These sections specify when the next chiller should be enabled and when the running smaller chiller should be disabled."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.HeadControl": {
+  "description": "Sequences for enabling or disabling head pressure control for the chiller being enabled or disabled",
+  "summary": "Block that generates chiller head pressure control enabling status array when there is a stage change command (chaPro=true). It also generates status to indicate if the head pressure control status change process has finished. This development is based on ASHRAE Guideline 36-2021. In the stage-up process, section 5.20.4.16, item d:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.NextChiller": {
+  "description": "Identify next enable and disable chillers",
+  "summary": "This block identifies the index of next enabling (yNexEnaChi and yEnaSmaChi) or disabling chiller (yDisSmaChi and yLasDisChi) based on the current chiller stage setpoint uStaSet and the chiller status setpoint uChiSet."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.ReduceDemand": {
+  "description": "Sequence for reducing operating chiller demand",
+  "summary": "Block that reduces demand of current operating chillers when there is a stage-up command, according to ASHRAE Guideline 36-2021, section 5.20.4.16, item a which specifies how to start the stage-up process of the current operating chillers; and section 5.20.4.17, item a.1 which specifies how to start the stage-down process of the current operating chiller when the stage-down process requires one chiller off and anothe."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.ResetMinBypass": {
+  "description": "Sequence for minimum chilled water flow setpoint reset",
+  "summary": "Block that generates minimum bypass flow reset status when there is a stage-change command. This development is based on ASHRAE Guideline 36-2021, section 5.20.4.16, item b."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.UpEnd": {
+  "description": "Sequence for ending stage-up process",
+  "summary": "Block that controls devices at the ending step of the chiller staging up process. This development is based on ASHRAE Guideline 36-2021, section 5.20.4.16, item f and g. These sections specify the controls of devices at the ending step of the staging up process. For the stage-up process that does not require a smaller chiller being disabled and a larger chiller being enabled (uOnOff=false),"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Up": {
+  "description": "Sequence for control devices when there is stage-up command",
+  "summary": "Block that controls devices when there is a stage-up command. This sequence is for water-cooled primary-only parallel chiller plants with headered chilled water pumps and headered condenser water pumps, or air-cooled primary-only parallel chiller plants with headered chilled water pumps."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.SetpointController": {
+  "description": "Calculates the chiller stage status setpoint signal",
+  "summary": "The sequence is a chiller stage status setpoint controller that outputs the chiller stage integer index ySta, chiller stage change trigger signal y and a chiller status vector for the current stage yChi. It is implemented according to ASHRAE Guideline 36-2021, section 5.20.4.1 - 15."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Capacities": {
+  "description": "Returns design and minimal stage capacities for current and next available higher and lower stage",
+  "summary": "This subsequence is not directly specified in Guideline36 as it provides a side calculation pertaining to generalization of the staging sequences for any number of chillers and stages provided by the user. Based on:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.CapacityRequirement": {
+  "description": "Cooling capacity requirement",
+  "summary": "Calculates cooling capacity requirement based on the measured chilled water return temperature TChiWatRet, calculated chilled water supply temperature setpoint TChiWatSupSet, and the measured chilled water flow VChiWat_flow. The calculation is according to Guideline 36-2021, section 5.20.4.8."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Change": {
+  "description": "Calculates the chiller stage signal",
+  "summary": "This subsequence is not directly specified in Guideline36 as it provides a side calculation pertaining to the generalization of the staging sequences for any number of chillers and stages provided by the user. This subsequence is used to generate the chiller stage setpoint ySta and a boolean vector of chiller status setpoint indices y for the ySta stage."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.ChillerIndices": {
+  "description": "Returns chiller indices for the current stage",
+  "summary": "This subsequence is not directly specified in Guideline 36-2021 as it provides a side calculation about the generalization of the staging sequences for any number of chillers and stages provided by the user. The subsequence outputs a vector of chiller indices yChi for a stage index input u given a staging matrix staMat."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Configurator": {
+  "description": "Configures chiller staging",
+  "summary": "This subsequence is not directly specified in Guideline 36-2021 as it provides a side calculation about the generalization of the staging sequences for any number of chillers and stages provided by the user. Given the staging matrix input parameter staMat the staging configurator calculates:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Down": {
+  "description": "Generates a stage down signal",
+  "summary": "Outputs a boolean stage down signal y when: If the plant has a WSE, staging from the lowest available chiller stage to WSE stage occurs when: The implementation is according to ASHRAE Guideline 36-2021, section 5.20.4.15. and can be used for both primary-only plants with and without a WSE."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.EfficiencyCondition": {
+  "description": "Efficiency condition used in staging up and down",
+  "summary": "Efficiency condition used in staging up and down for plants primary-only and primary-secondary plants, both with and without a water side economizer. It is implemented according to the specification provided in section 5.20.4.15 of Guideline 36-2021."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.FailsafeCondition": {
+  "description": "Failsafe condition used in staging up and down",
+  "summary": "Failsafe condition used in staging up and down, implemented according to the specification provided in section 5.20.4.15 of Guideline 36-2021. The subsequence applies to primary-only plants with and without a WSE. The sequence contains a boolean flag to differentiate between parallel and series chiller plants."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Initial": {
+  "description": "Outputs the initial stage",
+  "summary": "This subsequence is not directly specified in Guideline 36-2021 as it provides a side calculation about the generalization of the staging sequences for any number of chillers and stages provided by the user. Determines the initial stage upon plant startup for both plants with and without a WSE. It is implemented according to section 5.20.4.15 of Guideline 36-2021, under part g. (primary-only) and part p."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.PartLoadRatios": {
+  "description": "Operating and staging part load ratios with chiller type reset",
+  "summary": "Calculates operative part load ratios (OPLR) per sections 5.20.4.5, section 5.20.4.9, section 5.20.4.10 and stage part load ratios (SPLR, up or down) per section 5.20.4.14 of Guideline 36-2021. OPLR is a ratio of the current capacity requirement to a given design or minimal stage capacity, such as:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Status": {
+  "description": "Outputs current stage chiller index vector, current, next available lower and higher stage index and whether curent stage is the lowest and/or the highest available stage",
+  "summary": "This subsequence is not directly specified in Guideline 36-2021 as it provides a side calculation about the generalization of the staging sequences for any number of chillers and stages provided by the user. Based on the current stage u and stage availability vector uAva the sequence outputs:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Up": {
+  "description": "Generates a stage up signal",
+  "summary": "Outputs a boolean stage up signal y based on the various plant operation conditions that get provided as input signals. It is implemented according to Guideline 36-2021, section 5.20.4.15 and applies to primary-only plant with and without a WSE. The stage up signal becomes true when:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.Controller": {
+  "description": "Cooling tower controller",
+  "summary": "Block that controls the cooling tower cells enabling status yTowSta, the supply isolation valve positions yIsoVal of each cell and the cell fan operating speed ySpeSet. This is implemented according to ASHRAE Guideline 36-2021, section 5.20.12. The section specifies sequences to control the cooling tower. It includes three subsequences:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.Controller": {
+  "description": "Tower fan speed control",
+  "summary": "Block that outputs cooling tower fan speed ySpeSet. This is implemented according to ASHRAE Guideline 36-2021, section 5.20.12.2, item a and c. These sections specify sequences to control tower fan speed in the mode when waterside economizer (if the plant does have it) is enabled or disabled, for maintaining condenser water return temperature at its setpoint."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.EnabledWSE.Controller": {
+  "description": "Tower fan speed control when waterside economizer is enabled",
+  "summary": "Block that outputs cooling tower fan speed ySpeSet when waterside economizer is enabled. This is implemented according to ASHRAE Guideline 36-2021, section 5.20.12.2, item c. It includes two subsequences:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.EnabledWSE.Subsequences.IntegratedOperation": {
+  "description": "Tower fan speed control when the waterside economizer is enabled and the chillers are running",
+  "summary": "Block that outputs cooling tower fan speed ySpeSet when both waterside economizer and chillers are enabled, i.e., integrated operation. This is implemented according to ASHRAE Guideline 36-2021, section 5.20.12.2, item c.1. When the waterside economizer is enabled (uWse=true) and chillers are running (uChi=true):"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.EnabledWSE.Subsequences.WSEOperation": {
+  "description": "Tower fan speed control when the waterside economizer is running alone",
+  "summary": "Block that output cooling tower fan speed yTowSpe when only the waterside economizer is running. This is implemented according to ASHRAE Guideline 36-2021, section 5.20.12.2, item c.2."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.ReturnWaterTemperature.Controller": {
+  "description": "Cooling tower speed control to maintain condenser water return temperature at setpoint",
+  "summary": "Block that outputs cooling tower fan speed ySpeSet for maintaining condenser water return temperature at setpoint. This is implemented according to ASHRAE Guideline 36-2021, section 5.20.12.2, item a. It includes four subsequences:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.ReturnWaterTemperature.Subsequences.Coupled": {
+  "description": "Sequence of defining cooling tower fan speed when the plant is close coupled",
+  "summary": "Block that outputs cooling tower fan speed ySpeSet based on the control of condenser water return temperature for the plant that is close coupled. This is implemented according to ASHRAE Guideline 36-2021, section 5.20.12.2, item a.6-7."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.ReturnWaterTemperature.Subsequences.Enable": {
+  "description": "Sequence for enabling and disabling tower fan",
+  "summary": "Block that outputs signal yTowSta for enabling and disabling the cooling tower fan. This is implemented according to ASHRAE Guideline 36-2021, section 5.20.12.2, item a.11-l2. Note that the tower temperature TTow could be condenser water return temperature or condenser water supply temperature, depending on whether the fan speed control is to maintain return temperature or supply temperature."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.ReturnWaterTemperature.Subsequences.LessCoupled": {
+  "description": "Sequence of defining cooling tower fan speed when the plant is not close coupled",
+  "summary": "Block that outputs cooling tower fan speed ySpeSet based on the control of condenser water return temperature for the plant that is not closed coupled. This is implemented according to ASHRAE Guideline 36-2021, section 5.20.12.2, item a.8-10."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.ReturnWaterTemperature.Subsequences.Setpoint": {
+  "description": "Calculate condenser return water temperature setpoint",
+  "summary": "Block that outputs the condenser water return temperature setpoint TConWatRetSet for the tower fan speed control to maintain the return temperature at the setpoint. This implementation is for plants with parallel chiller plants only. It is based on ASHRAE Guideline 36-2021, section 5.20.12.2, item a.5 and a.14. The return water temperature setpoint TConWatRetSet shall be the output of the following equations."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.Staging.Controller": {
+  "description": "Sequence of staging cooling tower cells",
+  "summary": "Block controls cooling tower fan staging. This is implemented according to ASHRAE Guideline 36-2021, section 5.20.12.1, which specifies tower fan staging process. It includes two subsequences: Note that in this implementation, input uTowStaCha is from chiller staging process sequence. The input is also used for the condenser water pump staging."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.Staging.Subsequences.CellsNumber": {
+  "description": "Sequence for identifying total number of enabling cells",
+  "summary": "This block outputs total number of enabling tower cells according to current plant stage and generates boolean output to enable or disable lead tower cell(s). It is implemented according to ASHRAE Guideline 36-2021, section 5.20.12.1, The number of enabled tower cells shall be set by plant stage (chiller and economizer) per the table below."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.Staging.Subsequences.ChangeCells": {
+  "description": "Identify changing cells",
+  "summary": "This block identifies the cooling tower cells that should change the enabling status, either should be enabled or disabled. It assumes that the cells are enabled in order as cell 1, 2, 3, etc."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.Staging.Subsequences.StageProcesses": {
+  "description": "Sequence for process of staging cells",
+  "summary": "This block outputs new status vector of cells. When staging up cells, the cells should be enabled only when their supply isolation valves have been proven fully open. It is implemented according to ASHRAE Guideline 36-2021, section 5.20.12.1, item e and f which specifies the process of enabling and disabling tower fan cells."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.WaterLevel": {
+  "description": "Sequences to control water level in cooling tower",
+  "summary": "Block that outputs yMakUp to control the cooling tower make-up water valve. It is implemented according to ASHRAE Guideline 36-2021, section 5.20.13, tower make-up water. Make-up water valve shall cycle based on tower water fill level sensor. The valve shall open when the water level watLev falls below the minimum fill level watLevMin recommended by the tower manufacturer."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.CoolingOnly.Controller": {
+  "description": "Controller for cooling only VAV box",
+  "summary": "Controller for cooling only terminal box according to Section 5.5 of ASHRAE Guideline 36, May 2020. It outputs discharge airflow setpoint VSet_flow, damper position setpoint yDam, AHU cooling supply temperature setpoint reset request yZonTemResReq, and static pressure setpoint reset request yZonPreResReq."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.CoolingOnly.Subsequences.ActiveAirFlow": {
+  "description": "Active maximum and minimum setpoints for cooling only terminal unit",
+  "summary": "This block outputs the active maximum and minimum airflow setpoint for cooling only terminal unit. The implementation is according to the Section 5.5.4 of ASHRAE Guideline 36, May 2020. The setpoints shall vary depending on the mode of the zone group."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.CoolingOnly.Subsequences.Alarms": {
+  "description": "Generate alarms of cooling only terminal unit",
+  "summary": "This block outputs alarms of cooling only terminal unit. The implementation is according to the Section 5.5.6 of ASHRAE Guideline 36, May 2020. If the fan serving the zone has been OFF (uFan=false) for 10 minutes (fanOffTim), and airflow sensor reading VDis_flow is above 10% of the cooling maximum airflow setpoint VCooMax_flow, generate a Level 3 alarm."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.CoolingOnly.Subsequences.Dampers": {
+  "description": "Output signals for controlling VAV cooling only box damper position",
+  "summary": "This sequence sets the damper position for VAV cooling only terminal unit. The implementation is according to Section 5.5.5 and 5.5.7 of ASHRAE Guideline 36 (G36), May 2020. The sequences of controlling damper position for the cooling only terminal unit are described in the following figure below."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.CoolingOnly.Subsequences.SystemRequests": {
+  "description": "Output system requests for VAV cooling only terminal unit",
+  "summary": "This sequence outputs the system reset requests for cooling only terminal unit. The implementation is according to the Section 5.5.8 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctColdDuctMin.Controller": {
+  "description": "Controller for dual-duct terminal unit with cold-duct minimum control",
+  "summary": "Controller for dual-duct terminal unit with cold-duct minimum control according to Section 5.14 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctColdDuctMin.Subsequences.ActiveAirFlow": {
+  "description": "Output the active airflow setpoint for dual-duct terminal unit with cold-duct minimum control",
+  "summary": "This sequence sets the active cooling and heating maximum and the active minimum setpoints for dual-duct terminal unit with cold-duct minimum control. The implementation is according to the Section 5.14.4 of ASHRAE Guideline 36, May 2020. The setpoints shall vary depending on the mode of the zone group."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctColdDuctMin.Subsequences.Alarms": {
+  "description": "Generate alarms of dual-duct terminal unit with cold-duct minimum control",
+  "summary": "This block outputs alarms of dual-duct terminal unit with cold-duct minimum control. The implementation is according to the Section 5.14.6 of ASHRAE Guideline 36, May 2020. Note that the sequence uses two airflow sensors, one at each inlet."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctColdDuctMin.Subsequences.Dampers": {
+  "description": "Output signals for controlling dampers of dual-duct terminal unit with cold-duct minimum control",
+  "summary": "This sequence sets the dampers for dual-duct terminal unit with cold-duct minimum control. The implementation is according to Section 5.14.5 of ASHRAE Guideline 36, May 2020. The calculation is done following the steps below. The sequences of controlling dampers position for dual-duct terminal unit with cold-duct minimum control are described in the following figure below."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctColdDuctMin.Subsequences.Overrides": {
+  "description": "Software switches to override setpoints",
+  "summary": "This block considers the overrides to the setpoints for dual-duct terminal unit with cold-duct minimum control. The implementation is according to the Section 5.14.7 of ASHRAE Guideline 36, May 2020. Provide software switches that interlock to a system-level point to:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctColdDuctMin.Subsequences.SystemRequests": {
+  "description": "Output system requests for dual-duct unit with cold-duct minimum control",
+  "summary": "This sequence outputs the system reset requests for dual-duct terminal unit with cold-duct minimum control. The implementation is according to the Section 5.14.8 of ASHRAE Guideline 36, May 2020. Send the heating fan that serves the zone a heating-fan request as follows:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctMixConDischargeSensor.Controller": {
+  "description": "Controller for dual-duct terminal unit using mixing control with discharge flow sensor",
+  "summary": "Controller for dual-duct terminal unit using mixing control with discharge flow sensor according to Section 5.13 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctMixConDischargeSensor.Subsequences.ActiveAirFlow": {
+  "description": "Output the active airflow setpoint for dual-duct terminal unit using mixing control with discharge flow sensor",
+  "summary": "This sequence sets the active cooling and heating maximum and the active minimum setpoints for dual-duct terminal unit using mixing control with discharge flow sensor. The implementation is according to the Section 5.13.4 of ASHRAE Guideline 36, May 2020. The setpoints shall vary depending on the mode of the zone group."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctMixConDischargeSensor.Subsequences.Alarms": {
+  "description": "Generate alarms of dual-duct terminal unit using mixing control with discharge flow sensor",
+  "summary": "This block outputs alarms of dual-duct terminal unit using mixing control with discharge flow sensor. The implementation is according to the Section 5.13.6 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctMixConDischargeSensor.Subsequences.Dampers": {
+  "description": "Output signals for controlling dampers of dual-duct terminal unit using mixing control with discharge flow sensor",
+  "summary": "This sequence sets the dampers for dual-duct terminal unit using mixing control with discharge flow sensor. The implementation is according to Section 5.13.5 of ASHRAE Guideline 36, May 2020. The calculation is done following the steps below. The sequences of controlling dampers position for dual-duct terminal unit using mixing control with inlet flow sensor are described in the following figure below."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctMixConDischargeSensor.Subsequences.Overrides": {
+  "description": "Software switches to override setpoints",
+  "summary": "This block considers the overrides to the setpoints for dual-duct terminal unit using mixing control with discharge flow sensor. The implementation is according to the Section 5.13.7 of ASHRAE Guideline 36, May 2020. Provide software switches that interlock to a system-level point to:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctMixConDischargeSensor.Subsequences.SystemRequests": {
+  "description": "Output system requests for dual-duct unit using mixing control with discharge flow sensor",
+  "summary": "This sequence outputs the system reset requests for dual-duct terminal unit using mixing control with discharge flow sensor. The implementation is according to the Section 5.13.8 of ASHRAE Guideline 36, May 2020. When the zone is in cooling or deadband state:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctMixConInletSensor.Controller": {
+  "description": "Controller for dual-duct terminal unit using mixing control with inlet flow sensor",
+  "summary": "Controller for dual-duct terminal unit using mixing control with inlet flow sensor according to Section 5.12 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctMixConInletSensor.Subsequences.ActiveAirFlow": {
+  "description": "Output the active airflow setpoint for dual-duct terminal unit using mixing control with inlet flow sensor",
+  "summary": "This sequence sets the active cooling and heating maximum and the active minimum setpoints for dual-duct terminal unit using mixing control with inlet flow sensor. The implementation is according to the Section 5.12.4 of ASHRAE Guideline 36, May 2020. The setpoints shall vary depending on the mode of the zone group."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctMixConInletSensor.Subsequences.Alarms": {
+  "description": "Generate alarms of dual-duct terminal unit using mixing control with inlet sensor",
+  "summary": "This block outputs alarms of dual-duct terminal unit using mixing control with inlet sensor. The implementation is according to the Section 5.12.6 of ASHRAE Guideline 36, May 2020. Note that the sequence uses two airflow sensors, one at each inlet."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctMixConInletSensor.Subsequences.Dampers": {
+  "description": "Output signals for controlling dampers of dual-duct terminal unit using mixing control with inlet flow sensor",
+  "summary": "This sequence sets the dampers for dual-duct terminal unit using mixing control with inlet flow sensor. The implementation is according to Section 5.12.5 of ASHRAE Guideline 36, May 2020. The calculation is done following the steps below. The sequences of controlling dampers position for dual-duct terminal unit using mixing control with inlet flow sensor are described in the following figure below."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctMixConInletSensor.Subsequences.Overrides": {
+  "description": "Software switches to override setpoints",
+  "summary": "This block considers the overrides to the setpoints for dual-duct terminal unit using mixing control with inlet flow sensor. The implementation is according to the Section 5.12.7 of ASHRAE Guideline 36, May 2020. Provide software switches that interlock to a system-level point to:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctMixConInletSensor.Subsequences.SystemRequests": {
+  "description": "Output system requests for dual-duct unit using mixing control with inlet flow sensor",
+  "summary": "This sequence outputs the system reset requests for dual-duct terminal unit using mixing control with inlet flow sensor. The implementation is according to the Section 5.12.8 of ASHRAE Guideline 36, May 2020. Send the heating fan that serves the zone a heating-fan request as follows:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctSnapActing.Controller": {
+  "description": "Controller for snap-acting controlled dual-duct terminal unit",
+  "summary": "Controller for snap-acting controlled dual-duct terminal unit according to Section 5.11 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctSnapActing.Subsequences.ActiveAirFlow": {
+  "description": "Output the active airflow setpoint for snap-acting controlled dual-duct terminal unit",
+  "summary": "This sequence sets the active cooling and heating maximum and the active minimum setpoints for snap-acting controlled dual-duct terminal unit. The implementation is according to the Section 5.11.4 of ASHRAE Guideline 36, May 2020. The setpoints shall vary depending on the mode of the zone group."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctSnapActing.Subsequences.Alarms": {
+  "description": "Generate alarms of snap-acting controlled dual-duct terminal unit",
+  "summary": "This block outputs alarms of snap-acting controlled dual-duct terminal unit. The implementation is according to the Section 5.11.6 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctSnapActing.Subsequences.DampersDualSensors": {
+  "description": "Output signals for controlling dampers of snap-acting controlled dual-duct terminal unit with dual inlet airflow sensors",
+  "summary": "This sequence sets the dampers for snap-acting controlled dual-duct terminal unit with dual inlet airflow sensors. The implementation is according to Section 5.11.5.1 of ASHRAE Guideline 36, May 2020. The calculation is done following the steps below."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctSnapActing.Subsequences.DampersSingleSensors": {
+  "description": "Output signals for controlling dampers of snap-acting controlled dual-duct terminal unit with single discharge airflow sensors",
+  "summary": "This sequence sets the dampers for snap-acting controlled dual-duct terminal unit with single discharge airflow sensors. The implementation is according to Section 5.11.5.2 of ASHRAE Guideline 36, May 2020. The calculation is done following the steps below."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctSnapActing.Subsequences.Overrides": {
+  "description": "Software switches to override setpoints",
+  "summary": "This block considers the overrides to the setpoints for snap-acting controlled dual-duct terminal unit. The implementation is according to the Section 5.11.7 of ASHRAE Guideline 36, May 2020. Provide software switches that interlock to a system-level point to:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctSnapActing.Subsequences.SystemRequests": {
+  "description": "Output system requests for VAV terminal unit with reheat",
+  "summary": "This sequence outputs the system reset requests for snap-acting controlled dual-duct terminal unit. The implementation is according to the Section 5.11.8 of ASHRAE Guideline 36, May 2020. Send the heating fan that serves the zone a heating-fan request as follows:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.ParallelFanCVF.Controller": {
+  "description": "Controller for constant-volume parallel fan-powered terminal unit",
+  "summary": "Controller for constant-volume parallel fan-powered terminal unit according to Section 5.7 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.ParallelFanCVF.Subsequences.ActiveAirFlow": {
+  "description": "Output the active primary airflow setpoint for constant-volume parallel fan-powered terminal unit",
+  "summary": "This sequence sets the active primary cooling maximum and minimum setpoints for parallel fan-powered terminal unit with constant volume fan. The implementation is according to the Section 5.7.4 of ASHRAE Guideline 36, May 2020. The setpoints shall vary depending on the mode of the zone group."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.ParallelFanCVF.Subsequences.Alarms": {
+  "description": "Generate alarms of parallel fan-powered terminal unit with constant-volume fan",
+  "summary": "This block outputs alarms of parallel fan-powered terminal unit with constant volume fan. The implementation is according to the Section 5.7.6 of ASHRAE Guideline 36, May 2020. Fan alarm is indicated by the status input being different from the output command after a period of 15 seconds after a change in output status."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.ParallelFanCVF.Subsequences.DamperValves": {
+  "description": "Output signals for controlling constant-volume parallel fan-powered terminal unit",
+  "summary": "This sequence sets the fan status, damper and valve position for constant-volume parallel fan-powered terminal unit. The implementation is according to Section 5.7.5 of ASHRAE Guideline 36, May 2020. The calculation is done following the steps below. The sequences of controlling fan, damper position for constant-volume parallel fan-powered terminal unit are described in the following figure below."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.ParallelFanCVF.Subsequences.Overrides": {
+  "description": "Software switches to override setpoints",
+  "summary": "This block considers the overrides to the setpoints for parallel fan-powered unit with constant-volume fan. The implementation is according to the Section 5.7.7 of ASHRAE Guideline 36, May 2020. Provide software switches that interlock to a system-level point to:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.ParallelFanCVF.Subsequences.SystemRequests": {
+  "description": "Output system requests for parallel fan-powered terminal unit with constant-volume fan",
+  "summary": "This sequence outputs the system reset requests for parallel fan-powered terminal unit with constant-voume fan. The implementation is according to the Section 5.7.8 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.ParallelFanVVF.Controller": {
+  "description": "Controller for variable-volume parallel fan-powered terminal unit",
+  "summary": "Controller for variable-volume parallel fan-powered terminal unit according to Section 5.8 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.ParallelFanVVF.Subsequences.ActiveAirFlow": {
+  "description": "Output the active primary airflow setpoint for variable-volume parallel fan-powered terminal unit",
+  "summary": "This sequence sets the active primary cooling maximum and minimum setpoints for parallel fan-powered terminal unit with variable volume fan. The implementation is according to the Section 5.8.4 of ASHRAE Guideline 36, May 2020. The setpoints shall vary depending on the mode of the zone group."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.ParallelFanVVF.Subsequences.Alarms": {
+  "description": "Generate alarms of parallel fan-powered terminal unit with variable-volume fan",
+  "summary": "This block outputs alarms of parallel fan-powered terminal unit with variable volume fan. The implementation is according to the Section 5.8.6 of ASHRAE Guideline 36, May 2020. Fan alarm is indicated by the status input being different from the output command after a period of 15 seconds after a change in output status."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.ParallelFanVVF.Subsequences.DamperValves": {
+  "description": "Output signals for controlling variable-volume parallel fan-powered terminal unit",
+  "summary": "This sequence sets the parallel fan flow rate setpoint, damper and valve position for variable-volume parallel fan-powered terminal unit. The implementation is according to Section 5.8.5 of ASHRAE Guideline 36, May 2020. The calculation is done following the steps below. The sequences of controlling damper and the parallel fan for the unit are described in the following figure below."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.ParallelFanVVF.Subsequences.Overrides": {
+  "description": "Software switches to override setpoints",
+  "summary": "This block considers the overrides to the setpoints for parallel fan-powered unit with variable-volume fan. The implementation is according to the Section 5.8.7 of ASHRAE Guideline 36, May 2020. Provide software switches that interlock to a system-level point to:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.ParallelFanVVF.Subsequences.SystemRequests": {
+  "description": "Output system requests for parallel fan-powered terminal unit with variable-volume fan",
+  "summary": "This sequence outputs the system reset requests for parallel fan-powered terminal unit with variable-voume fan. The implementation is according to the Section 5.8.8 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.Reheat.Controller": {
+  "description": "Controller for room VAV box with reheat",
+  "summary": "Controller for terminal box of VAV system with reheat according to Section 5.6 of ASHRAE Guideline 36, May 2020. It outputs discharge airflow setpoint VSet_flow, damper position setpoint yDam, hot water valve position setpoint yVal, AHU cooling supply temperature setpoint reset request yZonTemResReq, and static pressure setpoint reset request yZonPreResReq, hot water reset request yHeaValResReq and yHotWatPlaReq."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.Reheat.Subsequences.ActiveAirFlow": {
+  "description": "Output the active airflow setpoint for VAV reheat terminal unit",
+  "summary": "This sequence sets the active cooling and heating maximum and minimum setpoints for VAV reheat terminal unit. The implementation is according to the Section 5.6.4 of ASHRAE Guideline 36, May 2020. The setpoints shall vary depending on the mode of the zone group."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.Reheat.Subsequences.Alarms": {
+  "description": "Generate alarms of terminal unit with reheat",
+  "summary": "This block outputs alarms of terminal unit with reheat. The implementation is according to the Section 5.6.6 of ASHRAE Guideline 36, May 2020. If the fan serving the zone has been OFF (u1Fan=false) for 10 minutes (fanOffTim), and airflow sensor reading VDis_flow is above 10% of the cooling maximum airflow setpoint VCooMax_flow, generate a Level 3 alarm."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.Reheat.Subsequences.DamperValves": {
+  "description": "Output signals for controlling VAV reheat box damper and valve position",
+  "summary": "This sequence sets the damper and valve position for VAV reheat terminal unit. The implementation is according to Section 5.6.5 of ASHRAE Guideline 36, May 2020. The calculation is done following the steps below. The sequences of controlling damper and valve position for VAV reheat terminal unit are described in the following figure below."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.Reheat.Subsequences.Overrides": {
+  "description": "Software switches to override setpoints",
+  "summary": "This block considers the overrides to the setpoints for terminal unit with reheat. The implementation is according to the Section 5.6.7 of ASHRAE Guideline 36, May 2020. Provide software switches that interlock to a system-level point to:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.Reheat.Subsequences.SystemRequests": {
+  "description": "Output system requests for VAV terminal unit with reheat",
+  "summary": "This sequence outputs the system reset requests for terminal unit with reheat. The implementation is according to the Section 5.6.8 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanCVF.Controller": {
+  "description": "Controller for constant-volume series fan-powered terminal unit",
+  "summary": "Controller for constant-volume series fan-powered terminal unit according to Section 5.9 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanCVF.Subsequences.ActiveAirFlow": {
+  "description": "Output the active primary airflow setpoint for constant-volume series fan-powered terminal unit",
+  "summary": "This sequence sets the active primary cooling maximum and minimum setpoints for series fan-powered terminal unit with constant volume fan. The implementation is according to the Section 5.9.4 of ASHRAE Guideline 36, May 2020. The setpoints shall vary depending on the mode of the zone group."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanCVF.Subsequences.Alarms": {
+  "description": "Generate alarms of parallerl fan-powered terminal unit with constant-volume fan",
+  "summary": "This block outputs alarms of series fan-powered terminal unit with constant volume fan. The implementation is according to the Section 5.9.6 of ASHRAE Guideline 36, May 2020. Fan alarm is indicated by the status input being different from the output command after a period of 15 seconds after a change in output status."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanCVF.Subsequences.DamperValves": {
+  "description": "Output signals for controlling constant-volume series fan-powered terminal unit",
+  "summary": "This sequence sets the fan status, damper and valve position for constant-volume series fan-powered terminal unit. The implementation is according to Section 5.9.5 of ASHRAE Guideline 36, May 2020. The calculation is done following the steps below. The sequences of controlling fan, damper position for constant-volume series fan-powered terminal unit are described in the following figure below."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanCVF.Subsequences.Overrides": {
+  "description": "Software switches to override setpoints",
+  "summary": "This block considers the overrides to the setpoints for series fan-powered unit with constant-volume fan. The implementation is according to the Section 5.9.7 of ASHRAE Guideline 36, May 2020. Provide software switches that interlock to a system-level point to:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanCVF.Subsequences.SystemRequests": {
+  "description": "Output system requests for parallel fan-powered terminal unit with constant-volume fan",
+  "summary": "This sequence outputs the system reset requests for series fan-powered terminal unit with constant-voume fan. The implementation is according to the Section 5.9.8 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanVVF.Controller": {
+  "description": "Controller for variable-volume series fan-powered terminal unit",
+  "summary": "Controller for variable-volume series fan-powered terminal unit according to Section 5.8 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanVVF.Subsequences.ActiveAirFlow": {
+  "description": "Output the active airflow setpoint for variable-volume series fan-powered terminal unit",
+  "summary": "This sequence sets the active cooling maximum and minimum setpoints for series fan-powered terminal unit with variable volume fan. The implementation is according to the Section 5.10.4 of ASHRAE Guideline 36, May 2020. The setpoints shall vary depending on the mode of the zone group."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanVVF.Subsequences.Alarms": {
+  "description": "Generate alarms of series fan-powered terminal unit with variable-volume fan",
+  "summary": "This block outputs alarms of series fan-powered terminal unit with variable volume fan. The implementation is according to the Section 5.10.6 of ASHRAE Guideline 36, May 2020. Fan alarm is indicated by the status input being different from the output command after a period of 15 seconds after a change in output status."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanVVF.Subsequences.DamperValves": {
+  "description": "Output signals for controlling variable-volume series fan-powered terminal unit",
+  "summary": "This sequence sets the series fan flow rate setpoint, damper and valve position for variable-volume series fan-powered terminal unit. The implementation is according to Section 5.10.5 of ASHRAE Guideline 36, May 2020. The calculation is done following the steps below. The sequences of controlling fan, damper position for variable-volume series fan-powered terminal unit are described in the following figure below."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanVVF.Subsequences.Overrides": {
+  "description": "Software switches to override setpoints",
+  "summary": "This block considers the overrides to the setpoints for series fan-powered unit with variable-volume fan. The implementation is according to the Section 5.10.7 of ASHRAE Guideline 36, May 2020. Provide software switches that interlock to a system-level point to:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanVVF.Subsequences.SystemRequests": {
+  "description": "Output system requests for series fan-powered terminal unit with variable-volume fan",
+  "summary": "This sequence outputs the system reset requests for series fan-powered terminal unit with variable-voume fan. The implementation is according to the Section 5.10.8 of ASHRAE Guideline 36, May 2020."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.ThermalZones.Alarms": {
+  "description": "Zone level alarms",
+  "summary": "This block outputs zone alarms. The implementation is according to the ASHRAE Guideline 36, Section 5.3.6."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.ThermalZones.ControlLoops": {
+  "description": "Heating and cooling control loops",
+  "summary": "This block outputs the heating and cooling control loop signal. The implementation is according to the ASHRAE Guideline 36, Section 5.3.4."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.ThermalZones.Setpoints": {
+  "description": "Block outputs thermal zone cooling and heating active setpoint",
+  "summary": "This sequence sets the thermal zone cooling and heating active setpoints. The implementation is according to the ASHRAE Guideline 36, Section 5.3.2. The calculation is done following the steps below."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.ThermalZones.ZoneStates": {
+  "description": "Select the zone state",
+  "summary": "Block that outputs the zone state. It first checks if the zone is in heating state; if not, it checks if the zone is in cooling state; otherwise it is in deadband state. These states are defined in Buildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.VentilationZones.ASHRAE62_1.Setpoints": {
+  "description": "Specify zone minimum outdoor air and minimum airflow set points for compliance with ASHRAE standard 62.1",
+  "summary": "This sequence sets the zone minimum outdoor air and minimum airflow setpoints, for compliance with the ventilation rate procedure of ASHRAE Standard 62.1. The implementation is according to ASHRAE Guideline36, Section 5.2.1.3. The calculation is done following the steps below. 1."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.VentilationZones.Title24.Setpoints": {
+  "description": "Specify zone minimum outdoor air and minimum airflow set points for compliance with California Title 24",
+  "summary": "This sequence sets the zone minimum outdoor air and minimum airflow setpoints, for compliance with the ventilation rate procedure of California Title 24. The implementation is according to Section 5.2.1.4 of ASHRAE Guideline36, May 2020. The calculation is done following the steps below. 1."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.ZoneGroups.GroupStatus": {
+  "description": "Block that outputs the zone group status",
+  "summary": "This sequence sums up the zone level status calculation to find the outputs that are needed to define the zone group operation mode. It requires following inputs from zone lelvel calculation:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.ZoneGroups.OperationMode": {
+  "description": "Block that outputs the operation mode",
+  "summary": "This block outputs VAV system operating mode. It is implemented according to ASHRAE guideline G36, section 5.4.3, section 5.4.4, section 5.4.5 and section 5.4.6. Note that, from the user's point of view, schedules can be a set for individual zones, or they can be set for an entire zone group, depending on how the user interface is implemented."
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.ZoneGroups.ZoneGroupSystem": {
+  "description": "Compute the AHU operating mode from the group operating mode",
+  "summary": "This sequence specifies the operation mode of a AHU system, which may serve multiple zone group. It is implemented according to Section 5.15.1 of ASHRAE Guideline G36, May 2020. When zone group served by an air-handling system are in different modes, the following hierarchy applies (highest one sets AHU mode):"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.ZoneGroups.ZoneStatus": {
+  "description": "Block that outputs zone temperature status",
+  "summary": "This block outputs single zone status. It includes outputs as following:"
+ },
+ "Buildings.Controls.OBC.ASHRAE.G36.ZoneGroups.ZoneStatusDuplicator": {
+  "description": "Duplicate zone status output",
+  "summary": "This block duplicates the signals of nZon by converting the input vector-valued signals of dimension nZon to a matrix-valued output of dimension [nZonGro, nZon]. This block prevent the use of for loops in the connectors between zones and zone groups by connecting all the zones to each Buildings.Controls.OBC.ASHRAE.G36.ZoneGroups.GroupStatus."
+ },
+ "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger": {
+  "description": "Convert Boolean to Integer signal",
+  "summary": "Block that outputs the Integer equivalent of the Boolean input. where u is of Boolean and y of Integer type, and integerTrue and integerFalse are parameters."
+ },
+ "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal": {
+  "description": "Convert Boolean to Real signal",
+  "summary": "Block that outputs the Real equivalent of the Boolean input. where u is of Boolean and y of Real type, and realTrue and realFalse are parameters."
+ },
+ "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal": {
+  "description": "Convert Integer to Real signals",
+  "summary": "Block that outputs the Real equivalent of the Integer input. where u is of Integer and y of Real type."
+ },
+ "Buildings.Controls.OBC.CDL.Conversions.RealToInteger": {
+  "description": "Convert Real to Integer signal",
+  "summary": "Block that outputs y as the nearest integer value of the input u. The block outputs"
+ },
+ "Buildings.Controls.OBC.CDL.Discrete.FirstOrderHold": {
+  "description": "First order hold of a sampled-data system",
+  "summary": "Block that outputs the extrapolation through the values of the last two sampled input signals."
+ },
+ "Buildings.Controls.OBC.CDL.Discrete.Sampler": {
+  "description": "Ideal sampler of a continuous signal",
+  "summary": "Block that outputs the input signal, sampled at a sampling rate defined via parameter samplePeriod."
+ },
+ "Buildings.Controls.OBC.CDL.Discrete.TriggeredMax": {
+  "description": "Output the maximum, absolute value of a continuous signal at trigger instants",
+  "summary": "Block that outputs the input signal whenever the trigger input signal is rising (i.e., trigger changes to true). The maximum, absolute value of the input signal at the sampling point is provided as the output signal."
+ },
+ "Buildings.Controls.OBC.CDL.Discrete.TriggeredMovingMean": {
+  "description": "Triggered discrete moving mean of an input signal",
+  "summary": "Block that outputs the triggered moving mean value of an input signal. At the start of the simulation, and whenever the trigger signal is rising (i.e., the trigger changes to true), the block samples the input, computes the moving mean value over the past n samples, and produces this value at its output y."
+ },
+ "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler": {
+  "description": "Triggered sampling of continuous signals",
+  "summary": "Samples the continuous input signal whenever the trigger input signal is rising (i.e., trigger changes from false to true) and provides the sampled input signal as output. Before the first sampling, the output signal is equal to the initial value defined via parameter y_start."
+ },
+ "Buildings.Controls.OBC.CDL.Discrete.UnitDelay": {
+  "description": "Output the input signal with a unit delay",
+  "summary": "Block that outputs the input signal with a unit delay: that is, the output signal y is the input signal u of the previous sample instant. Before the second sample instant, the output y is identical to parameter y_start."
+ },
+ "Buildings.Controls.OBC.CDL.Discrete.ZeroOrderHold": {
+  "description": "Output the input signal with a zero order hold",
+  "summary": "Block that outputs the sampled input signal at sample time instants. The output signal is held at the value of the last sample instant during the sample points. At initial time, the block feeds the input directly to the output."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.Abs": {
+  "description": "Output the absolute value of the input",
+  "summary": "Block that outputs y = abs(u), where u is an Integer input."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.Add": {
+  "description": "Output the sum of the two inputs",
+  "summary": "Block that outputs y as the sum of the two Integer input signals u1 and u2,"
+ },
+ "Buildings.Controls.OBC.CDL.Integers.AddParameter": {
+  "description": "Output the sum of an input plus a parameter",
+  "summary": "Block that outputs y = u + p, where p is parameter and u is an input."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.Change": {
+  "description": "Output whether the Integer input changes values, increases or decreases",
+  "summary": "Block that evaluates the integer input u to check if its value changes."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.Equal": {
+  "description": "Output y is true, if input u1 is equal to input u2",
+  "summary": "Block that outputs true if the Integer input u1 is equal to the Integer input u2. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.Greater": {
+  "description": "Output y is true, if input u1 is greater than input u2",
+  "summary": "Block that outputs true if the Integer input u1 is greater than the Integer input u2. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.GreaterEqual": {
+  "description": "Output y is true, if input u1 is greater or equal than input u2",
+  "summary": "Block that outputs true if Integer the input u1 is greater than or equal to the Integer input u2. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.GreaterEqualThreshold": {
+  "description": "Output y is true, if input u is greater or equal than a threshold",
+  "summary": "Block that outputs true if the Integer input is greater than or equal to the parameter t. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.GreaterThreshold": {
+  "description": "Output y is true, if input u is greater than a threshold",
+  "summary": "Block that outputs true if the Integer input is greater than the parameter t. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.Less": {
+  "description": "Output y is true, if input u1 is less than input u2",
+  "summary": "Block that outputs true if the Integer input u1 is less than the Integer input u2. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.LessEqual": {
+  "description": "Output y is true, if input u1 is less or equal than input u2",
+  "summary": "Block that outputs true if the Integer input u1 is less than or equal to the Integer input u2. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold": {
+  "description": "Output y is true, if input u is less or equal than a threshold",
+  "summary": "Block that outputs true if the Integer input is less than or equal to the parameter t. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.LessThreshold": {
+  "description": "Output y is true, if input u is less than a threshold",
+  "summary": "Block that outputs true if the Integer input is less than the parameter t. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.Max": {
+  "description": "Pass through the largest signal",
+  "summary": "Block that outputs y = max(u1, u2), where u1 and u2 are inputs."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.Min": {
+  "description": "Pass through the smallest signal",
+  "summary": "Block that outputs y = min(u1, u2), where u1 and u2 are inputs."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.MultiSum": {
+  "description": "Sum of Integers, y = k[1]*u[1] + k[2]*u[2] + ... + k[n]*u[n]",
+  "summary": "Block that outputs where k is a parameter with n elements and u is an input of the same length. The dimension of u can be enlarged by drawing an additional connection line. The connection is automatically connected to this new free index."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.Multiply": {
+  "description": "Output product of the two inputs",
+  "summary": "Block that outputs y = u1 * u2, where u1 and u2 are Integer inputs."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.OnCounter": {
+  "description": "Increment the output if the input switches to true",
+  "summary": "Block that outputs how often the trigger input changed to true since the last invocation of reset. This block may be used as a counter. Its output y starts at the parameter value y_start. Whenever the input signal trigger changes to true, the output is incremented by 1. When the input reset changes to true, then the output is reset to y = y_start."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.Sources.Constant": {
+  "description": "Output constant signal of type Integer",
+  "summary": "Block that outputs a constant signal y = k, where k is an Integer-valued parameter."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.Sources.Pulse": {
+  "description": "Generate pulse signal of type Integer",
+  "summary": "Block that outputs a pulse signal as shown below. The pulse signal is generated an infinite number of times, and aligned with time=shift."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.Sources.TimeTable": {
+  "description": "Table look-up with respect to time with constant segments",
+  "summary": "Block that outputs Integer time table values. The block takes as a parameter a time table of a format:"
+ },
+ "Buildings.Controls.OBC.CDL.Integers.Stage": {
+  "description": "Output total stages that should be enabled",
+  "summary": "Block that outputs the total number of stages to be enabled. The block compares the input u with the threshold of each stage. If the input is greater than a stage threshold, the output is set to that stage. The block outputs the total number of stages to be enabled."
+ },
+ "Buildings.Controls.OBC.CDL.Integers.Subtract": {
+  "description": "Output the difference of the two inputs",
+  "summary": "Block that outputs y as the difference of the two input signals u1 and u2,"
+ },
+ "Buildings.Controls.OBC.CDL.Integers.Switch": {
+  "description": "Switch between two integer signals",
+  "summary": "Block that outputs one of two integer input signals based on a boolean input signal. If the input signal u2 is true, the block outputs y = u1. Otherwise, it outputs y = u3."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.And": {
+  "description": "Logical 'and': y = u1 and u2",
+  "summary": "Block that outputs true if all inputs are true. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Change": {
+  "description": "Output y is true, if the input u has a rising or falling edge (y = change(u))",
+  "summary": "Block that outputs true if the Boolean input has either a rising edge from false to true or a falling edge from true to false. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Edge": {
+  "description": "Output y is true, if the input u has a rising edge (y = edge(u))",
+  "summary": "Block that outputs true if the Boolean input has a rising edge from false to true. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.FallingEdge": {
+  "description": "Output y is true, if the input u has a falling edge (y = edge(not u))",
+  "summary": "Block that outputs true if the Boolean input has a falling edge from true to false. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Latch": {
+  "description": "Maintains a true signal until cleared",
+  "summary": "Block that generates a true output when the latch input u rises from false to true, provided that the clear input clr is false or also became at the same time false. The output remains true until the clear input clr rises from false to true. If the clear input clr is true, the output y switches to false (if it was true) and it remains false, regardless of the value of the latch input u."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.MultiAnd": {
+  "description": "Logical MultiAnd, y = u[1] and u[2] and u[3] and ...",
+  "summary": "Block that outputs y = true if and only if all elements of the input vector u are true. If no connection to the input connector u is present, the output is y=false. See Buildings.Controls.OBC.CDL.Logical.Validation.MultiAnd for an example."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.MultiOr": {
+  "description": "Logical MultiOr, y = u[1] or u[2] or u[3] or ...",
+  "summary": "Block that outputs y = true if any element in the input vector u is true. If no connection to the input connector u is present, the output is y=false. See Buildings.Controls.OBC.CDL.Logical.Validation.MultiOr for an example."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Nand": {
+  "description": "Logical 'nand': y = not (u1 and u2)",
+  "summary": "Block that outputs true if at least one input is false. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Nor": {
+  "description": "Logical 'nor': y = not (u1 or u2)",
+  "summary": "Block that outputs true if none of the inputs is true. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Not": {
+  "description": "Logical not",
+  "summary": "Block that outputs true if the input is false, and false if the input is true."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Or": {
+  "description": "Logical 'or': y = u1 or u2",
+  "summary": "Block that outputs true if at least one input is true. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Pre": {
+  "description": "Breaks algebraic loops by adding a delay of the output without advancing time (y = pre(u): event iteration continues until u = pre(u))",
+  "summary": "This block delays the Boolean input by an infinitesimal small time delay and therefore breaks algebraic loops. In a network of logical blocks, in every closed connection loop, at least one logical block must have a delay, since algebraic systems of Boolean equations are not solvable. This block returns the value of the input signal u from the last event iteration."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Proof": {
+  "description": "Verify two boolean inputs",
+  "summary": "Block that compares a boolean set point u_s with a measured signal u_m and produces two outputs that may be used to raise alarms about malfunctioning equipment. The block sets the output yLocFal = true if the set point is u_s = true but the measured signal is locked at false, i.e., u_m = false."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Sources.Constant": {
+  "description": "Output constant signal of type Boolean",
+  "summary": "Block that outputs a constant signal y = k, where k is a Boolean-valued parameter."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse": {
+  "description": "Generate pulse signal of type Boolean",
+  "summary": "Block that outputs a pulse signal as shown below. The pulse signal is generated an infinite number of times, and aligned with time=shift."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Sources.SampleTrigger": {
+  "description": "Generate sample trigger signal",
+  "summary": "The Boolean output y is a trigger signal that is only true at sample times (defined by parameter period) and is otherwise false. The trigger signal is generated an infinite number of times, and aligned with time=delay."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Sources.TimeTable": {
+  "description": "Table look-up with respect to time with constant segments",
+  "summary": "Block that outputs true/false time table values. The block takes as a parameter a time table of a format:"
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Switch": {
+  "description": "Switch between two boolean signals",
+  "summary": "Block that outputs one of two boolean input signals based on a boolean input signal. If the input signal u2 is true, the block outputs y = u1. Otherwise, it outputs y = u3."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Timer": {
+  "description": "Timer measuring the time from the time instant where the Boolean input became true",
+  "summary": "If the Boolean input u is true, the output y is the time that has elapsed since u became true. Otherwise, y is 0. If the output y becomes greater than the threshold time t, the output passed is true. Otherwise it is false. In the limiting case where the timer value reaches the threshold t and the input u becomes false simultaneously, the output passed remains false."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.TimerAccumulating": {
+  "description": "Accumulating timer that can be reset",
+  "summary": "Timer that accumulates time until it is reset by an input signal. If the Boolean input u is true, the output y is the time that has elapsed while u has been true since the last time reset became true. If u is false, the output y holds its value. If the output y becomes greater than the threshold time t, the output passed is true. Otherwise it is false."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Toggle": {
+  "description": "Toggles output value whenever its input turns true",
+  "summary": "Block that generates a true output when toggle input u rises from false to true, provided that the clear input clr is false or also became at the same time false. The output remains true until If the clear input clr is true, the output y switches to false (if it was true) and it remains false, regardless of the value of the toggle input u."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.TrueDelay": {
+  "description": "Delay a rising edge of the input, but do not delay a falling edge",
+  "summary": "Block that delays a signal when it becomes true. A rising edge of the Boolean input u gives a delayed output. A falling edge of the input is immediately given to the output. If delayOnInit = true, then a true input signal at the start time is also delayed, otherwise the input signal is produced immediately at the output."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold": {
+  "description": "Block that holds an output signal for at least a specified duration",
+  "summary": "Block that holds a true or false signal for at least a defined time period. Whenever the input u switches to true (resp. false), the output y switches and remains true for at least the duration specified by the parameter trueHoldDuration (resp. falseHoldDuration). After this duration has elapsed, the output will be y = u."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.VariablePulse": {
+  "description": "Generate boolean pulse with the width specified by input",
+  "summary": "Block that outputs a boolean pulse. The output of this block is a pulse with a constant period and a width as obtained from the input 0 ≤ u ≤ 1, which is the width relative to the period."
+ },
+ "Buildings.Controls.OBC.CDL.Logical.Xor": {
+  "description": "Logical 'xor': y = u1 xor u2",
+  "summary": "Block that outputs true if exactly one input is true. Otherwise the output is false."
+ },
+ "Buildings.Controls.OBC.CDL.Psychrometrics.DewPoint_TDryBulPhi": {
+  "description": "Block to compute the dew point temperature based on relative humidity",
+  "summary": "Dew point temperature calculation for moist air above freezing temperature. The correlation used in this model is valid for dew point temperatures between 0°C and 93°C. It is the correlation from 2009 ASHRAE Handbook Fundamentals, p. 1.9, equation 39."
+ },
+ "Buildings.Controls.OBC.CDL.Psychrometrics.SpecificEnthalpy_TDryBulPhi": {
+  "description": "Block to compute the specific enthalpy based on relative humidity",
+  "summary": "This block computes the specific enthalpy for a given dry bulb temperature, relative air humidity and atmospheric pressure. The specific enthalpy is zero if the temperature is 0°C and if there is no moisture. The correlation used in this model is from the 2009 ASHRAE Handbook Fundamentals, p. 1.9, equation 32."
+ },
+ "Buildings.Controls.OBC.CDL.Psychrometrics.WetBulb_TDryBulPhi": {
+  "description": "Block to compute the wet bulb temperature based on relative humidity",
+  "summary": "This block computes the wet bulb temperature for a given dry bulb temperature, relative air humidity and atmospheric pressure. The block uses the approximation of Stull (2011) to compute the wet bulb temperature without requiring a nonlinear equation. The approximation by Stull is valid for a relative humidity of 5% to 99%, a temperature range from -20°C to 50°C and standard sea level pressure."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Abs": {
+  "description": "Output the absolute value of the input",
+  "summary": "Block that outputs y = abs(u), where u is an input."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Acos": {
+  "description": "Output the arc cosine of the input",
+  "summary": "Block that outputs y = acos(u), where u is an input."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Add": {
+  "description": "Output the sum of the two inputs",
+  "summary": "Block that outputs y as the sum of the two input signals u1 and u2,"
+ },
+ "Buildings.Controls.OBC.CDL.Reals.AddParameter": {
+  "description": "Output the sum of an input plus a parameter",
+  "summary": "Block that outputs y = u + p, where p is parameter and u is an input."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Asin": {
+  "description": "Output the arc sine of the input",
+  "summary": "Block that outputs y = asin(u), where u is an input."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Atan": {
+  "description": "Output the arc tangent of the input",
+  "summary": "Block that outputs y = atan(u), where u is an input."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Atan2": {
+  "description": "Output atan(u1/u2) of the inputs u1 and u2",
+  "summary": "Block that outputs the tangent-inverse y = atan2(u1, u2) of the input u1 divided by the input u2. u1 and u2 shall not be zero at the same time instant. Atan2 uses the sign of u1 and u2 in order to construct the solution in the range -π ≤ y ≤ π, whereas Buildings.Controls.OBC.CDL.Reals.Atan gives a solution in the range -π/2 ≤ y ≤ π/2."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Average": {
+  "description": "Output the average of its two inputs",
+  "summary": "Block that outputs y = (u1 + u2) / 2, where u1 and u2 are inputs."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Cos": {
+  "description": "Output the cosine of the input",
+  "summary": "Block that outputs y = cos(u), where u is an input."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Derivative": {
+  "description": "Block that approximates the derivative of the input",
+  "summary": "This blocks defines the transfer function between the input u and the output y as approximated derivative: If k=0, the block reduces to y=0."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Divide": {
+  "description": "Output first input divided by second input",
+  "summary": "Block that outputs y = u1 / u2, where u1 and u2 are inputs."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Exp": {
+  "description": "Output the exponential (base e) of the input",
+  "summary": "Block that outputs y = exp(u), where u is an input and exp() is the base-e exponential function."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Greater": {
+  "description": "Output y is true, if input u1 is greater than input u2 with hysteresis",
+  "summary": "Block that outputs true if the Real input u1 is greater than the Real input u2, optionally within a hysteresis h. The parameter h ≥ 0 is used to specify a hysteresis. For any h ≥ 0, the output switches to true if u1 > u2, and it switches to false if u1 ≤ u2 - h. Note that in the special case of h = 0, this produces the output y=u1 > u2."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold": {
+  "description": "Output y is true, if input u is greater than threshold with hysteresis",
+  "summary": "Block that outputs true if the Real input u is greater than a threshold t, optionally within a hysteresis h. The parameter h ≥ 0 is used to specify a hysteresis. For any h ≥ 0, the output switches to true if u > t, where t is the threshold, and it switches to false if u ≤ t - h. Note that in the special case of h = 0, this produces the output y=u > t."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Hysteresis": {
+  "description": "Transform Real to Boolean signal with Hysteresis",
+  "summary": "Block that transforms a Real input signal into a Boolean output signal: The start value of the output is defined via parameter pre_y_start (= value of pre(y) at initial time). The default value of this parameter is false."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset": {
+  "description": "Output the integral of the input signal",
+  "summary": "Block that outputs Whenever the input signal trigger changes from false to true, the integrator is reset by setting ystart to the value of the input signal y_reset_in."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Less": {
+  "description": "Output y is true, if input u1 is less than input u2",
+  "summary": "Block that outputs true if the Real input u1 is less than the Real input u2, optionally within a hysteresis h. The parameter h ≥ 0 is used to specify a hysteresis. For any h ≥ 0, the output switches to true if u1 < u2, and it switches to false if u1 ≥ u2 + h. Note that in the special case of h = 0, this produces the output y=u1 < u2."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.LessThreshold": {
+  "description": "Output y is true, if input u is less than threshold with hysteresis",
+  "summary": "Block that outputs true if the Real input u is less than a threshold t, optionally within a hysteresis h. The parameter h ≥ 0 is used to specify a hysteresis. For any h ≥ 0, the output switches to true if u < t, where t is the threshold, and it switches to false if u ≥ t + h. Note that in the special case of h = 0, this produces the output y=u < t."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.LimitSlewRate": {
+  "description": "Limit the increase or decrease rate of input",
+  "summary": "The block limits the rate of change of the input by a ramp. This block computes a threshold for the rate of change of the output y as thr = (u-y)/Td, where Td > 0 is parameter. The output y is computed as follows: Implementation For the block to work with arbitrary inputs and in order to produce a differentiable output, the input is numerically differentiated with derivative time constant Td."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Limiter": {
+  "description": "Limit the range of a signal",
+  "summary": "Block that outputs y = min(uMax, max(uMin, u)), where u is an input and uMax and uMin are parameters. If uMax < uMin, an error occurs."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Line": {
+  "description": "Output the value of the input x along a line specified by two points",
+  "summary": "Block that outputs y = a + b u, where u is an input and the coefficients a and b are determined so that the line intercepts the two input points specified by the two points x1 and f1, and x2 and f2. The parameters limitBelow and limitAbove determine whether x1 and x2 are also used to limit the input u."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Log": {
+  "description": "Output the natural (base e) logarithm of the input (input > 0 required)",
+  "summary": "Block that outputs y = log(u), where u is an input and log() is the natural logarithm (base-e) function. An error occurs if the input u is zero or negative."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Log10": {
+  "description": "Output the base 10 logarithm of the input (input > 0 required)",
+  "summary": "Block that outputs y = log10(u), where u is an input and log10() is the logarithm (base-10) function. An error occurs if the input u is zero or negative."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.MatrixGain": {
+  "description": "Output the product of a gain matrix with the input signal vector",
+  "summary": "This blocks computes output vector y as the product of the gain matrix K with the input signal vector u as y = K u. For example, results in"
+ },
+ "Buildings.Controls.OBC.CDL.Reals.MatrixMax": {
+  "description": "Output vector of row- or column-wise maximum of the input matrix",
+  "summary": "If rowMax = true, this block outputs the row-wise maximum of the input matrix u, otherwise it outputs the column-wise maximum of the input matrix u."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.MatrixMin": {
+  "description": "Output vector of row- or column-wise minimum values",
+  "summary": "If rowMin = true, this block outputs the row-wise minimum of the input matrix u, otherwise it outputs the column-wise minimum of the input matrix u."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Max": {
+  "description": "Pass through the largest signal",
+  "summary": "Block that outputs y = max(u1, u2), where u1 and u2 are inputs."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Min": {
+  "description": "Pass through the smallest signal",
+  "summary": "Block that outputs y = min(u1, u2), where u1 and u2 are inputs."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Modulo": {
+  "description": "Output the remainder of first input divided by second input (~=0)",
+  "summary": "Block that outputs y = mod(u1/u2), where u1 and u2 are inputs."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.MovingAverage": {
+  "description": "Block to output moving average",
+  "summary": "This block outputs the mean value of its input signal as where δ is a parameter that determines the time window over which the input is averaged. For t < δ seconds, it outputs"
+ },
+ "Buildings.Controls.OBC.CDL.Reals.MultiMax": {
+  "description": "Output the maximum element of the input vector",
+  "summary": "Outputs the maximum element of the input vector."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.MultiMin": {
+  "description": "Output the minimum element of the input vector",
+  "summary": "Outputs the minimum element of the input vector."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.MultiSum": {
+  "description": "Sum of Reals, y = k[1]*u[1] + k[2]*u[2] + ... + k[n]*u[n]",
+  "summary": "Block that outputs where k is a parameter with n elements and u is an input of the same length. The dimension of u can be enlarged by drawing an additional connection line. The connection is automatically connected to this new free index."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Multiply": {
+  "description": "Output product of the two inputs",
+  "summary": "Block that outputs y = u1 * u2, where u1 and u2 are inputs."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter": {
+  "description": "Output the product of a gain value with the input signal",
+  "summary": "Block that outputs y = k * u, where k is a parameter and u is an input."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.PID": {
+  "description": "P, PI, PD, and PID controller",
+  "summary": "PID controller in the standard form where yu is the control signal before output limitation, e(t) = us(t) - um(t) is the control error, with us being the set point and um being the measured quantity, k is the gain, Ti is the time constant of the integral term, Td is the time constant of the derivative term, and r is a scaling factor, with default r=1."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.PIDWithReset": {
+  "description": "P, PI, PD, and PID controller with output reset",
+  "summary": "PID controller in the standard form with output reset, where yu is the control signal before output limitation, e(t) = us(t) - um(t) is the control error, with us being the set point and um being the measured quantity, k is the gain, Ti is the time constant of the integral term, Td is the time constant of the derivative term, and r is a scaling factor, with default r=1."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Ramp": {
+  "description": "Limit the changing rate of the input",
+  "summary": "Block that limits the rate of change of the input u by a ramp if the boolean input active is true, otherwise the block outputs y = u. This block computes a threshold for the rate of change between input u and output y as thr = (u-y)/Td, where Td > 0 is a parameter. The output y is computed as follows: A smaller time constant Td > 0 means a higher accuracy for the derivative approximation."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Round": {
+  "description": "Round real number to given digits",
+  "summary": "Block that outputs the input after rounding it to n digits. For example,"
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Sin": {
+  "description": "Output the sine of the input",
+  "summary": "Block that outputs y = sin(u), where u is an input."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Sort": {
+  "description": "Sort elements of input vector in ascending or descending order",
+  "summary": "Block that sorts the elements of the input signal u. If the parameter ascending = true, then the output signal y satisfies yi <= yi+1 for all i ∈ {1, ..., n-1}. Otherwise, it satisfies yi >= yi+1 for all i ∈ {1, ..., n-1}. The output signal yIdx contains the indices of the sorted elements, with respect to the input vector u. Note that this block shall only be used for input signals u that are time sampled."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Sources.CalendarTime": {
+  "description": "Computes the unix time stamp and calendar time from the simulation time",
+  "summary": "Block that outputs minute, hour, day of the month, month, year and weekday. The implementation only supports date computations from year 2010 up to and including 2020. Daylight saving and time zones are not supported."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Sources.CivilTime": {
+  "description": "Civil time",
+  "summary": "Block that outputs the civil time. This block outputs the time of the model. In the case of a building automation system, the building automation system synchronizes time, and hence need to assign a value for the output of this block. Daylight saving time shall not be taken into account, e.g, the block always outputs civil time rather than daylight savings time."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Sources.Constant": {
+  "description": "Output constant signal of type Real",
+  "summary": "Block that outputs a constant signal y = k, where k is a real-valued parameter."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Sources.Pulse": {
+  "description": "Generate pulse signal of type Real",
+  "summary": "Block that outputs a pulse signal as shown below. The pulse signal is generated an infinite number of times, and aligned with time=shift."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp": {
+  "description": "Generate ramp signal",
+  "summary": "The Real output y is a ramp signal:"
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Sources.Sin": {
+  "description": "Generate sine signal",
+  "summary": "Block that outputs a sine."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Sources.TimeTable": {
+  "description": "Table look-up with respect to time and linear or periodic extrapolation",
+  "summary": "Block that outputs values of a time table. The block takes as a parameter a time table of a format:"
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Sqrt": {
+  "description": "Output the square root of the input (input >= 0 required)",
+  "summary": "Block that outputs square root of the input y = sqrt(u), where u is an input. The input u must be non-negative."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Subtract": {
+  "description": "Output the difference of the two inputs",
+  "summary": "Block that outputs y as the difference of the two input signals u1 and u2,"
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Switch": {
+  "description": "Switch between two Real signals",
+  "summary": "Block that outputs one of two real input signals based on a boolean input signal. If the input signal u2 is true, the block outputs y = u1. Otherwise, it outputs y = u3."
+ },
+ "Buildings.Controls.OBC.CDL.Reals.Tan": {
+  "description": "Output the tangent of the input",
+  "summary": "Block that outputs y = tan(u), where u is an input."
+ },
+ "Buildings.Controls.OBC.CDL.Routing.BooleanExtractSignal": {
+  "description": "Extract signals from a boolean input signal vector",
+  "summary": "Extract signals from the vector-valued boolean input signal and transfer them to the vector-valued boolean output signal. The extraction scheme is specified by the integer vector extract. This vector specifies which input signals are taken and in which order they are transferred to the output vector."
+ },
+ "Buildings.Controls.OBC.CDL.Routing.BooleanExtractor": {
+  "description": "Extract scalar signal out of boolean signal vector dependent on integer input index",
+  "summary": "Block that returns where u is a vector-valued Boolean input signal and index is an Integer input signal. When the index is out of range,"
+ },
+ "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator": {
+  "description": "Boolean signal replicator",
+  "summary": "This block replicates the Boolean input signal to an array of nout identical Boolean output signals."
+ },
+ "Buildings.Controls.OBC.CDL.Routing.BooleanVectorFilter": {
+  "description": "Filter a boolean vector based on a boolean mask",
+  "summary": "This block filters a Boolean vector of size nin to a vector of size nout given a Boolean mask msk. If an entry in msk is true, then the value of this input will be sent to the output y, otherwise it will be discarded."
+ },
+ "Buildings.Controls.OBC.CDL.Routing.BooleanVectorReplicator": {
+  "description": "Boolean vector signal replicator",
+  "summary": "This block replicates a Boolean vector input signal of size nin, to a matrix with nout rows and nin columns, where each row is duplicating the input vector."
+ },
+ "Buildings.Controls.OBC.CDL.Routing.IntegerExtractSignal": {
+  "description": "Extract signals from an integer input signal vector",
+  "summary": "Extract signals from the vector-valued integer input signal and transfer them to the vector-valued integer output signal. The extraction scheme is specified by the integer vector extract. This vector specifies which input signals are taken and in which order they are transferred to the output vector."
+ },
+ "Buildings.Controls.OBC.CDL.Routing.IntegerExtractor": {
+  "description": "Extract scalar signal out of integer signal vector dependent on integer input index",
+  "summary": "Block that returns where u is a vector-valued Integer input signal and index is an Integer input signal. When the index is out of range,"
+ },
+ "Buildings.Controls.OBC.CDL.Routing.IntegerScalarReplicator": {
+  "description": "Integer signal replicator",
+  "summary": "This block replicates the Integer input signal to an array of nout identical Integer output signals."
+ },
+ "Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter": {
+  "description": "Filter an integer vector based on a boolean mask",
+  "summary": "This block filters a Integer vector of size nin to a vector of size nout given a Boolean mask msk. If an entry in msk is true, then the value of this input will be sent to the output y, otherwise it will be discarded."
+ },
+ "Buildings.Controls.OBC.CDL.Routing.IntegerVectorReplicator": {
+  "description": "Integer vector signal replicator",
+  "summary": "This block replicates an Integer vector input signal of size nin, to a matrix with nout rows and nin columns, where each row is duplicating the input vector."
+ },
+ "Buildings.Controls.OBC.CDL.Routing.RealExtractSignal": {
+  "description": "Extract signals from a real input signal vector",
+  "summary": "Extract signals from the vector-valued real input signal and transfer them to the vector-valued real output signal. The extraction scheme is specified by the integer vector extract. This vector specifies which input signals are taken and in which order they are transferred to the output vector."
+ },
+ "Buildings.Controls.OBC.CDL.Routing.RealExtractor": {
+  "description": "Extract scalar signal out of real signal vector dependent on integer input index",
+  "summary": "Block that returns where u is a vector-valued Real input signal and index is an Integer input signal. When the index is out of range,"
+ },
+ "Buildings.Controls.OBC.CDL.Routing.RealScalarReplicator": {
+  "description": "Real signal replicator",
+  "summary": "This block replicates the Real input signal to an array of nout identical Real output signals."
+ },
+ "Buildings.Controls.OBC.CDL.Routing.RealVectorFilter": {
+  "description": "Filter a real vector of based on a boolean mask",
+  "summary": "This block filters a Real vector of size nin to a vector of size nout given a boolean mask msk. If an entry in msk is true, then the value of this input will be sent to the output y, otherwise it will be discarded."
+ },
+ "Buildings.Controls.OBC.CDL.Routing.RealVectorReplicator": {
+  "description": "Real vector signal replicator",
+  "summary": "This block replicates an Real vector input signal of size nin, to a matrix with nout rows and nin columns, where each row is duplicating the input vector."
+ },
+ "Buildings.Controls.OBC.CDL.Utilities.Assert": {
+  "description": "Print a warning message when input becomes false",
+  "summary": "Block that writes a warning if the input becomes false. Tools or control systems are expected to write message together with a time stamp to an output device and/or a log file."
+ },
+ "Buildings.Controls.OBC.CDL.Utilities.SunRiseSet": {
+  "description": "Next sunrise and sunset time",
+  "summary": "This block outputs the next sunrise and sunset time. The sunrise time keeps constant until the model time reaches the next sunrise, at which time the output gets updated. Similarly, the output for the next sunset is updated at each sunset. The time zone parameter is based on UTC time; for instance, Eastern Standard Time is -5h. Note that daylight savings time is not considered in this component."
+ },
+ "Buildings.Controls.OBC.Utilities.PIDWithEnable": {
+  "description": "PID controller with enable signal",
+  "summary": "Controller that is identical to Buildings.Controls.OBC.CDL.Reals.PIDWithReset, except that it has an enable input signal that can be used to deactivate the PID output and instead output a constant signal."
+ }
+}

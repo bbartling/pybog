@@ -50,7 +50,9 @@ def test_build_cdl_bogs_script() -> None:
         assert "cdlSim" not in text, bog
         unexpected = _module_prefixes(xml) - STOCK_MODULE_PREFIXES
         assert not unexpected, f"{bog} uses non-stock modules: {unexpected}"
-        assert 't="control:StringWritable"' in text, bog
+        assert 't="control:StringWritable"' not in text, bog
+        assert 't="b:WsTextBlock"' in text, bog
+        assert "Validation (cross-engine)" in text, bog
         assert "Validation (cross-engine)" in text, bog
         assert "PyBog:" in text, bog
         assert "obc (e9f382d):" in text, bog
