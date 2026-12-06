@@ -220,13 +220,14 @@ def cdl_document_to_cxf(document: dict[str, Any], *, case_id: str) -> dict[str, 
     graph: list[dict[str, Any]] = []
     blocks = document.get("blocks", [])
     block_ids = {str(b["id"]) for b in blocks}
-    graph.append(
-        {
-            "@id": _bid(case_id, "root"),
-            "@type": "S231:Block",
-            "S231:containsBlock": [{"@id": _bid(case_id, b["id"])} for b in blocks],
-        }
-    )
+    root_node: dict[str, Any] = {
+        "@id": _bid(case_id, "root"),
+        "@type": "S231:Block",
+        "S231:containsBlock": [{"@id": _bid(case_id, b["id"])} for b in blocks],
+    }
+    if document.get("name"):
+        root_node["S231:label"] = str(document["name"])
+    graph.append(root_node)
 
     incoming: dict[str, list[tuple[str, str]]] = {}
     for conn in document.get("connections", []):

@@ -1,0 +1,183 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:pybog:validation#plant_enable.root",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "urn:pybog:validation#plant_enable.nalm"
+        },
+        {
+          "@id": "urn:pybog:validation#plant_enable.and1"
+        },
+        {
+          "@id": "urn:pybog:validation#plant_enable.and2"
+        }
+      ],
+      "S231:label": "Plant_Enable",
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#plant_enable.Alarm"
+        },
+        {
+          "@id": "urn:pybog:validation#plant_enable.Enable_Schedule"
+        },
+        {
+          "@id": "urn:pybog:validation#plant_enable.Proof_of_Flow"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:pybog:validation#plant_enable.Plant_Enable"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#plant_enable.nalm.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#plant_enable.nalm.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#plant_enable.Alarm"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#plant_enable.nalm",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Not",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#plant_enable.nalm.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#plant_enable.nalm.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#plant_enable.and1.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#plant_enable.and1.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#plant_enable.Enable_Schedule"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#plant_enable.and1.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#plant_enable.Proof_of_Flow"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#plant_enable.and1",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#plant_enable.and1.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#plant_enable.and1.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#plant_enable.and1.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#plant_enable.and2.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#plant_enable.Plant_Enable"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#plant_enable.and2.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#plant_enable.and1.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#plant_enable.and2.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#plant_enable.nalm.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#plant_enable.and2",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#plant_enable.and2.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#plant_enable.and2.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#plant_enable.and2.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#plant_enable.Alarm",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#plant_enable.Enable_Schedule",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#plant_enable.Proof_of_Flow",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#plant_enable.Plant_Enable",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

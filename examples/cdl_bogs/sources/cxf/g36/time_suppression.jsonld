@@ -1,0 +1,96 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:pybog:validation#time_suppression.root",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "urn:pybog:validation#time_suppression.timSup"
+        }
+      ],
+      "S231:label": "G36_TimeSuppression",
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#time_suppression.TSet"
+        },
+        {
+          "@id": "urn:pybog:validation#time_suppression.TZon"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:pybog:validation#time_suppression.yAftSup"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#time_suppression.timSup.yAftSup",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#time_suppression.yAftSup"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#time_suppression.timSup.TSet",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#time_suppression.TSet"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#time_suppression.timSup.TZon",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#time_suppression.TZon"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#time_suppression.timSup",
+      "@type": "http://example.org#Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#time_suppression.timSup.yAftSup"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#time_suppression.timSup.TSet"
+        },
+        {
+          "@id": "urn:pybog:validation#time_suppression.timSup.TZon"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#time_suppression.TSet",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#time_suppression.TZon",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#time_suppression.yAftSup",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:pybog:validation#min_outdoor_air_enable.root",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "urn:pybog:validation#min_outdoor_air_enable.and1"
+        }
+      ],
+      "S231:label": "Min_Outdoor_Air_Enable",
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#min_outdoor_air_enable.Fan_Proof"
+        },
+        {
+          "@id": "urn:pybog:validation#min_outdoor_air_enable.Occ_Schedule"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:pybog:validation#min_outdoor_air_enable.Min_OA_Damper"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#min_outdoor_air_enable.and1.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#min_outdoor_air_enable.Min_OA_Damper"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#min_outdoor_air_enable.and1.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#min_outdoor_air_enable.Fan_Proof"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#min_outdoor_air_enable.and1.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#min_outdoor_air_enable.Occ_Schedule"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#min_outdoor_air_enable.and1",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#min_outdoor_air_enable.and1.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#min_outdoor_air_enable.and1.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#min_outdoor_air_enable.and1.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#min_outdoor_air_enable.Fan_Proof",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#min_outdoor_air_enable.Occ_Schedule",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#min_outdoor_air_enable.Min_OA_Damper",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

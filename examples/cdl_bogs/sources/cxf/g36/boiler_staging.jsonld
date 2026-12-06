@@ -1,0 +1,150 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:pybog:validation#boiler_staging.root",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "urn:pybog:validation#boiler_staging.div"
+        },
+        {
+          "@id": "urn:pybog:validation#boiler_staging.lim"
+        }
+      ],
+      "S231:label": "Boiler_Staging",
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#boiler_staging.Heating_Load"
+        },
+        {
+          "@id": "urn:pybog:validation#boiler_staging.Boiler_Size"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:pybog:validation#boiler_staging.Boilers_On"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#boiler_staging.div.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#boiler_staging.div.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#boiler_staging.Heating_Load"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#boiler_staging.div.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#boiler_staging.Boiler_Size"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#boiler_staging.div",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Division",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#boiler_staging.div.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#boiler_staging.div.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#boiler_staging.div.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#boiler_staging.lim.uMin",
+      "S231:value": {
+        "@value": "1.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#boiler_staging.lim.uMax",
+      "S231:value": {
+        "@value": "3.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#boiler_staging.lim.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#boiler_staging.Boilers_On"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#boiler_staging.lim.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#boiler_staging.div.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#boiler_staging.lim",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Limiter",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:pybog:validation#boiler_staging.lim.uMin"
+        },
+        {
+          "@id": "urn:pybog:validation#boiler_staging.lim.uMax"
+        }
+      ],
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#boiler_staging.lim.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#boiler_staging.lim.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#boiler_staging.Heating_Load",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#boiler_staging.Boiler_Size",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#boiler_staging.Boilers_On",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    }
+  ]
+}

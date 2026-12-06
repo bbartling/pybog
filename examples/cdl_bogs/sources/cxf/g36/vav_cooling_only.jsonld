@@ -1,0 +1,206 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.root",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "urn:pybog:validation#vav_cooling_only.gt"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_cooling_only.ge"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_cooling_only.and1"
+        }
+      ],
+      "S231:label": "VAV_Cooling_Only",
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#vav_cooling_only.Zone_Temp"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_cooling_only.Cooling_Setpoint"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_cooling_only.Damper_Pos"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_cooling_only.Damper_Min"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:pybog:validation#vav_cooling_only.Cooling_Call"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.gt.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.gt.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_cooling_only.Zone_Temp"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.gt.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_cooling_only.Cooling_Setpoint"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.gt",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Greater",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#vav_cooling_only.gt.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#vav_cooling_only.gt.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_cooling_only.gt.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.ge.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.ge.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_cooling_only.Damper_Pos"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.ge.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_cooling_only.Damper_Min"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.ge",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterEqual",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#vav_cooling_only.ge.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#vav_cooling_only.ge.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_cooling_only.ge.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.and1.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_cooling_only.Cooling_Call"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.and1.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_cooling_only.gt.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.and1.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_cooling_only.ge.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.and1",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#vav_cooling_only.and1.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#vav_cooling_only.and1.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_cooling_only.and1.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.Zone_Temp",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.Cooling_Setpoint",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.Damper_Pos",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.Damper_Min",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_cooling_only.Cooling_Call",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

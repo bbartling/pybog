@@ -3,7 +3,7 @@
 pybog generates Niagara N4 wire sheets (`.bog` files) from Python, including from ASHRAE Standard 231P CDL sequences, instead of assembling blocks by hand in Workbench.
 
 - Typed Python builder for `kitControl` components, with link and slot validation
-- CDL-JSON importer covering 104 mapped blocks (41 exact, 63 approximate)
+- CXF (ASHRAE S231 JSON-LD) importer — primary CDL path; CDL-JSON secondary — 104 mapped blocks (41 exact, 63 approximate)
 - Guideline 36 example library, plus 75 elementary CDL sequences
 - Headless `.bog` decode checks with BogCheck under a local Niagara 4.15 `nre` (archive decode only, not a station test)
 - Cross-engine validation against LBNL Dymola reference traces and other CDL engines
@@ -53,7 +53,7 @@ Import the `.bog` in Niagara Workbench. Example scripts accept `-o /path/to/outp
 | Item | Status |
 | --- | --- |
 | Typed `kitControl` graph, slot validation, converters | Done |
-| CDL-JSON import (41 exact / 63 approximate / 0 unsupported) | In progress — [CDL_COVERAGE.md](docs/CDL_COVERAGE.md), [examples/cdl_bogs/](examples/cdl_bogs/README.md) |
+| CXF / CDL-JSON import (41 exact / 63 approximate / 0 unsupported) | In progress — [CXF.md](docs/CXF.md), [CDL_COVERAGE.md](docs/CDL_COVERAGE.md), [examples/cdl_bogs/](examples/cdl_bogs/README.md) |
 | Offline CDL parity simulator (Add, Greater, And traces) | In progress |
 | Full CDL sequences, G36 trim/respond, PID semantics | Planned |
 | Headless Niagara `.bog` **decode** with 4.15 BogCheck (`tools/bogcheck`) — [headless-validation.md](docs/headless-validation.md). Station runtime is UNTESTED. | Done (decode) |
@@ -63,7 +63,7 @@ Details: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## How the three engines split the work
 
-PyBog emits Niagara `kitControl` wire sheets (`.bog` files) from CDL-JSON. Two independent engines check the same sequences:
+PyBog emits Niagara `kitControl` wire sheets (`.bog` files) from CXF or CDL-JSON. Two independent engines check the same sequences:
 
 - **obc** (the Normal Framework CDL compiler, pinned in `validation/pins.json`) is the reference compiler and structure check. Official CDL JS factories are also stepped on example sequences that have no Dymola trace.
 - **Open Control Engine (OCE)** is an independent simulation check against the same reference traces, or pairwise against PyBog and obc when no reference exists.
@@ -81,6 +81,7 @@ PyBog emits Niagara `kitControl` wire sheets (`.bog` files) from CDL-JSON. Two i
 | Analyzer / comparator | [analyzer.md](docs/analyzer.md) |
 | `kitControl` checklist | [kitcontrol-components.md](docs/kitcontrol-components.md) |
 | CDL mapping | [CDL_COVERAGE.md](docs/CDL_COVERAGE.md) |
+| CXF input and parity graph | [CXF.md](docs/CXF.md) |
 
 ## License
 

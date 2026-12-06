@@ -1,0 +1,115 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:pybog:validation#duct_static_oat_reset.root",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "urn:pybog:validation#duct_static_oat_reset.ln"
+        }
+      ],
+      "S231:label": "G36_Duct_Static_OAT_Reset",
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#duct_static_oat_reset.OAT_F"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:pybog:validation#duct_static_oat_reset.Duct_Static_SP"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#duct_static_oat_reset.ln.x1",
+      "S231:value": {
+        "@value": "20.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#duct_static_oat_reset.ln.x2",
+      "S231:value": {
+        "@value": "70.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#duct_static_oat_reset.ln.f1",
+      "S231:value": {
+        "@value": "0.15",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#duct_static_oat_reset.ln.f2",
+      "S231:value": {
+        "@value": "0.05",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#duct_static_oat_reset.ln.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#duct_static_oat_reset.Duct_Static_SP"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#duct_static_oat_reset.ln.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#duct_static_oat_reset.OAT_F"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#duct_static_oat_reset.ln",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Line",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:pybog:validation#duct_static_oat_reset.ln.x1"
+        },
+        {
+          "@id": "urn:pybog:validation#duct_static_oat_reset.ln.x2"
+        },
+        {
+          "@id": "urn:pybog:validation#duct_static_oat_reset.ln.f1"
+        },
+        {
+          "@id": "urn:pybog:validation#duct_static_oat_reset.ln.f2"
+        }
+      ],
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#duct_static_oat_reset.ln.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#duct_static_oat_reset.ln.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#duct_static_oat_reset.OAT_F",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#duct_static_oat_reset.Duct_Static_SP",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    }
+  ]
+}

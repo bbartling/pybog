@@ -1,0 +1,183 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:pybog:validation#vav_reheat_terminal.root",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "urn:pybog:validation#vav_reheat_terminal.lt"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_reheat_terminal.ncl"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_reheat_terminal.and1"
+        }
+      ],
+      "S231:label": "VAV_Reheat_Terminal",
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#vav_reheat_terminal.Zone_Temp"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_reheat_terminal.Heating_SP"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_reheat_terminal.Cooling_Active"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:pybog:validation#vav_reheat_terminal.Reheat_Enable"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#vav_reheat_terminal.lt.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_reheat_terminal.lt.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_reheat_terminal.Zone_Temp"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_reheat_terminal.lt.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_reheat_terminal.Heating_SP"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_reheat_terminal.lt",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Less",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#vav_reheat_terminal.lt.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#vav_reheat_terminal.lt.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_reheat_terminal.lt.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#vav_reheat_terminal.ncl.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_reheat_terminal.ncl.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_reheat_terminal.Cooling_Active"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_reheat_terminal.ncl",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Not",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#vav_reheat_terminal.ncl.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#vav_reheat_terminal.ncl.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#vav_reheat_terminal.and1.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_reheat_terminal.Reheat_Enable"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_reheat_terminal.and1.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_reheat_terminal.lt.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_reheat_terminal.and1.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_reheat_terminal.ncl.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_reheat_terminal.and1",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#vav_reheat_terminal.and1.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#vav_reheat_terminal.and1.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_reheat_terminal.and1.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#vav_reheat_terminal.Zone_Temp",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_reheat_terminal.Heating_SP",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_reheat_terminal.Cooling_Active",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_reheat_terminal.Reheat_Enable",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}
