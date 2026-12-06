@@ -45,7 +45,7 @@ doc = {
         {"from": "andOcc", "to": "yFan"},
     ],
 }
-builder = import_cdl_json(doc, policy="commissioning")  # refuses approximations
+builder = import_cdl_json(doc, policy="commissioning")  # refuses known blocking differences
 builder.append_text_note("Request: run the exhaust fan when occupied and warm "
                          "(on above 78 degF, off below 76 degF).")
 builder.save("exhaust_fan_enable.bog")

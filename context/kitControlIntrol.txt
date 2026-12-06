@@ -33,7 +33,7 @@ Sub-Folders: Use sub-folders (builder.start_sub_folder()) to organize complex lo
 This is your primary reference for available functions. Only use methods from this list.
 
 CDL import (Paths A and B)
-bog_builder.cdl.import_cdl_json(document: dict, *, allow_approximate: bool = True, policy: str = "exploratory", dev_note: bool = True) -> BogFolderBuilder: Builds the wire sheet from a CDL-JSON document. Use policy="commissioning" for anything that may go to a station: it refuses any block that would only be approximated. Keep dev_note=True. Call save() on the returned builder.
+bog_builder.cdl.import_cdl_json(document: dict, *, allow_approximate: bool = True, policy: str = "exploratory", dev_note: bool = True) -> BogFolderBuilder: Builds the wire sheet from a CDL-JSON document. Use policy="commissioning" for anything that may go to a station: it refuses blocks with a known blocking difference between the offline result and the archive (non-blocking approximate mappings are accepted, and the archive still needs station validation). Keep dev_note=True. Call save() on the returned builder.
 
 Developer note (every sheet)
 set_text_note(text: str, name: str = "DevNote"): Writes the TextBlock note on the wire sheet, replacing its text.

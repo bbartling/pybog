@@ -7,8 +7,11 @@ does not short-cycle."
 
 The sequence has memory (a deadband), so it is written as CDL rather than
 hand-wired Python. CDL Hysteresis gives the deadband and CDL And gates it with
-occupancy. Commissioning mode refuses the export if any block would only be
-approximated, and the importer writes a TextBlock developer note on the sheet.
+occupancy. Commissioning mode refuses the export when a block has a known
+blocking difference between the offline result and the archive (Hysteresis
+here is an approximate mapping with no blocking finding, so it is accepted);
+the result still needs station validation. The importer writes a TextBlock
+developer note on the sheet.
 The agent appends the original request to that note.
 """
 
