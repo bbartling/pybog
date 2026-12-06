@@ -364,6 +364,8 @@ def _composite_port_map(
     cdl_class: str, block_id: str, out_id: str, parameters: dict[str, Any] | None = None
 ) -> _PortMap:
     parameters = parameters or {}
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Line":
+        return _default_port_map(cdl_class, "kitControl:Reset", block_id)
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Limiter":
         return _PortMap(out_id, inputs={"u": (f"{block_id}__max", "inA")})
     if cdl_class in (
@@ -378,6 +380,8 @@ def _composite_port_map(
         return _PortMap(
             out_id,
             inputs={
+                "u_s": (block_id, "setpoint"),
+                "u_m": (block_id, "controlledVariable"),
                 "u": (block_id, "controlledVariable"),
                 "yMea": (block_id, "controlledVariable"),
                 "ySet": (block_id, "setpoint"),
@@ -388,6 +392,8 @@ def _composite_port_map(
         return _PortMap(
             out_id,
             inputs={
+                "u_s": (pid, "setpoint"),
+                "u_m": (pid, "controlledVariable"),
                 "u": (pid, "controlledVariable"),
                 "yMea": (pid, "controlledVariable"),
                 "ySet": (pid, "setpoint"),
@@ -579,10 +585,24 @@ def _default_port_map(cdl_class: str, kit_type: str, block_id: str) -> _PortMap:
                 "u3": (block_id, "inFalse"),
             },
         )
+    if kit_type == "kitControl:Reset":
+        # CDL Line points (x1, f1) and (x2, f2) are inputs in Buildings v14.
+        return _PortMap(
+            block_id,
+            inputs={
+                "u": (block_id, "inA"),
+                "x1": (block_id, "inputLowLimit"),
+                "f1": (block_id, "outputLowLimit"),
+                "x2": (block_id, "inputHighLimit"),
+                "f2": (block_id, "outputHighLimit"),
+            },
+        )
     if kit_type == "kitControl:LoopPoint":
         return _PortMap(
             block_id,
             inputs={
+                "u_s": (block_id, "setpoint"),
+                "u_m": (block_id, "controlledVariable"),
                 "u": (block_id, "controlledVariable"),
                 "yMea": (block_id, "controlledVariable"),
                 "ySet": (block_id, "setpoint"),
@@ -695,6 +715,8 @@ def _cdl_slot_to_kit(slot: str, is_const: bool, *, as_target: bool = False) -> s
         "in": "in",
         "yMea": "controlledVariable",
         "ySet": "setpoint",
+        "u_s": "setpoint",
+        "u_m": "controlledVariable",
         "sp": "setpoint",
         "enable": "loopEnable",
         "uNumReq": "inA",
