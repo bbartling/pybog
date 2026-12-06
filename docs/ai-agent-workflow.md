@@ -6,9 +6,9 @@ You can prototype wire sheets by uploading this repository to a coding agent (e.
 
 ## Typical flow
 
-1. **Upload** a zip of the project (or point the agent at the repo). The agent inspects `examples/` and the builder API.
-2. **Describe** the sequence — setpoints, deadbands, equipment count, modes, etc. Specificity improves results.
-3. **Iterate** — the agent writes a script using `BogFolderBuilder`, runs it, reads tracebacks, and fixes errors until `save()` succeeds.
+1. **Upload** a zip of the project (or point the agent at the repo). The agent reads `context/llms.txt` (CDL-JSON sources and kitControl primitive examples) and the builder API. New sequences should be written as CDL-JSON and imported with `bog_builder.cdl.import_cdl_json`; do not copy anything from `archive/`.
+2. **Describe** the sequence â€” setpoints, deadbands, equipment count, modes, etc. Specificity improves results.
+3. **Iterate** â€” the agent writes a script using `BogFolderBuilder`, runs it, reads tracebacks, and fixes errors until `save()` succeeds.
 4. **Download** the `.bog` and import it into Niagara Workbench for review.
 
 Advantages for quick experiments: no local Python setup required in the chat environment, fast iteration in conversation.
@@ -50,9 +50,9 @@ For local, reproducible builds, prefer editable install + pytest as in [installa
 
 A green Python run is not a station pass. Treat these as separate results and do not let one stand in for another:
 
-1. **Archive produced** � `save()` and the PyBog validator (`assert_valid_bog` / `inspect_bog_archive`) succeed. Under `policy="commissioning"` the export policy also refuses known offline/deploy differences.
-2. **Offline parity** � the case row in `validation/RESULTS.md` (or `unverified` when no peer ran). Bound to the source digests in `validation/results_sources.json`.
-3. **Native behavior** � a Niagara station replay of the same inputs. Until that is recorded, mark `native_runtime` **UNTESTED** in the evidence sidecar.
-4. **Visual inspection** � open the wire sheet in Workbench and confirm a technician can trace inputs, decisions, stored values and outputs. Mark `visual_inspection` **UNTESTED** until then.
+1. **Archive produced** — `save()` and the PyBog validator (`assert_valid_bog` / `inspect_bog_archive`) succeed. Under `policy="commissioning"` the export policy also refuses known offline/deploy differences.
+2. **Offline parity** — the case row in `validation/RESULTS.md` (or `unverified` when no peer ran). Bound to the source digests in `validation/results_sources.json`.
+3. **Native behavior** — a Niagara station replay of the same inputs. Until that is recorded, mark `native_runtime` **UNTESTED** in the evidence sidecar.
+4. **Visual inspection** — open the wire sheet in Workbench and confirm a technician can trace inputs, decisions, stored values and outputs. Mark `visual_inspection` **UNTESTED** until then.
 
 The sidecar `<name>.evidence.json` next to each generated `.bog` holds these verdicts together with the archive's SHA-256. See [validation/README.md](../validation/README.md#evidence-levels).

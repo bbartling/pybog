@@ -141,7 +141,7 @@ Central Plant Rotation:
 
 Use with Caution: The LeadLag... components can rotate equipment at undesirable times (e.g., during peak load).
 
-Preferred Method: For simple lead/lag/failover, use the logic pattern in hvac_two_pump_rotator.py. This gives the human engineer more predictable control.
+Preferred Method: For simple lead/lag/failover, write the sequence in CDL (see examples/cdl_bogs/sources and docs/CDL_COVERAGE.md) and import it with bog_builder.cdl.import_cdl_json, so the rotation logic is explicit and gives the human engineer more predictable control.
 
 Staging Exception: LeadLag... components are appropriate when staging multiple units on/off based on demand (e.g., bringing on a second or third chiller).
 

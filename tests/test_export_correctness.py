@@ -158,7 +158,7 @@ def test_debug_example_runs_with_cp1252_redirected_output(tmp_path: Path) -> Non
     env = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
     env["PYTHONPATH"] = os.pathsep.join([str(REPO / "src"), str(REPO)])
     result = subprocess.run(
-        [sys.executable, str(REPO / "examples" / "complex_modular_data_center_control.py"), "-o", str(tmp_path)],
+        [sys.executable, str(REPO / "examples" / "lead_lag_cycles_block_playground.py"), "-o", str(tmp_path)],
         cwd=REPO,
         env=env,
         capture_output=True,

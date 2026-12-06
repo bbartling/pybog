@@ -52,7 +52,7 @@ Each import prints its blocking findings and non-stock notes (`--quiet`: blockin
 
 | Bog | Description | Gaps |
 |-----|-------------|------|
-| `g36/g36_duct_static_trim_respond.bog` | Duct static SP trim & respond | No fan enable/startup/OAT reset (see hand `hvac_g36_ahu_duct_static_reset.py`) |
+| `g36/g36_duct_static_trim_respond.bog` | Duct static SP trim & respond | No fan enable/startup/OAT reset |
 | `g36/g36_sat_trim_respond.bog` | SAT max trim & respond + OAT line min | Simplified vs full G36 SAT sequence |
 | `g36/duct_static_oat_reset.bog` | OAT → duct static line reset only | No trim/respond |
 | `g36/economizer_free_cool.bog` | OAT vs RAT − Δ | No enthalpy / damper modulation |
