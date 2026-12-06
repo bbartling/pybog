@@ -1,8 +1,8 @@
 # LLM context bundles
 
-The `context/` directory holds documentation formatted for LLM agents (see [FastMCP LLM-friendly docs](https://gofastmcp.com/getting-started/welcome#llm-friendly-docs) for the general idea).
+The `context/` directory holds documentation formatted for LLM agents.
 
-**CDL first.** Author control sequences as CDL-JSON and import them with `bog_builder.cdl.import_cdl_json`; see [CDL_COVERAGE.md](CDL_COVERAGE.md) and [export-policy.md](export-policy.md). The Python scripts left in `examples/` and `playgrounds/` show single kitControl primitives (PID, schedules, lead/lag, linear reset, math). Retired hand-written sequences live in [`archive/`](../archive/README.md) and are deliberately left out of the bundle.
+**CDL first.** Author control sequences as CDL-JSON and import them with `bog_builder.cdl.import_cdl_json`; see [CDL_COVERAGE.md](CDL_COVERAGE.md) and [export-policy.md](export-policy.md). The Python scripts left in `examples/` and `playgrounds/` show single kitControl primitives (PID, schedules, lead/lag, linear reset, math). Retired hand-written sequences live in [`archive/`](../archive/README.md) and are deliberately left out of the bundle. Agents use the PyBog Python API and command-line scripts directly; the old MCP server experiments are archived in `archive/mcp_efforts/` and are not part of the bundle.
 
 Outputs:
 
