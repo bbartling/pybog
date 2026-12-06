@@ -274,15 +274,16 @@ def add_cross_engine_validation_note(
     *,
     results_text: str | None = None,
     pins: dict[str, Any] | None = None,
-    component_name: str = "Validation",
     export_line: str | None = None,
     source_sha256: str | None = None,
     evidence_file: str | None = None,
 ) -> str:
-    """Add a stock control:StringWritable with the three-engine verdict.
+    """Append the three-engine verdict and source fingerprint to the wire-sheet note.
 
-    The note carries the source digest but not the archive digest (writing
-    the note changes the archive); the archive digest is in the sidecar
+    The verdict goes into the folder's ``b:WsTextBlock`` developer note (see
+    :meth:`BogFolderBuilder.append_text_note`), not into a control point. It
+    carries the source digest but not the archive digest (writing the note
+    changes the archive); the archive digest is in the sidecar
     ``<name>.evidence.json`` named by ``evidence_file``.
     """
     note = verdict_note_for_source(
@@ -293,5 +294,5 @@ def add_cross_engine_validation_note(
         source_sha256=source_sha256,
         evidence_file=evidence_file,
     )
-    builder.add_string_writable(component_name, default_value=note)
+    builder.append_text_note(note)
     return note

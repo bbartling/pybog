@@ -26,6 +26,7 @@ from .type_maps import (
 )
 
 LINK_TYPES = ("b:Link", "b:ConversionLink")
+TEXT_NOTE_TYPE = "b:WsTextBlock"
 _WRITABLE_PRIORITY_SLOTS = frozenset({f"in{i}" for i in range(1, 17)})
 
 
@@ -246,6 +247,52 @@ def _check_multiple_drivers(links: list[BogLinkRecord], handles: dict[str, tuple
             )
 
 
+def _annotation(element: ET.Element) -> list[int] | None:
+    for child in element:
+        if child.tag == "p" and child.attrib.get("n") == "wsAnnotation":
+            try:
+                return [int(v) for v in child.attrib.get("v", "").split(",")]
+            except ValueError:
+                return None
+    return None
+
+
+def _check_text_notes(root: ET.Element, report: BogInspection) -> None:
+    """Wire-sheet notes need text, an x,y,width,height annotation, and no
+    sibling component anchored inside their rectangle."""
+
+    def walk(folder: ET.Element) -> None:
+        children = [c for c in folder if _is_component(c)]
+        for note in children:
+            if note.attrib["t"] != TEXT_NOTE_TYPE:
+                continue
+            name = note.attrib.get("n", "?")
+            text = next(
+                (c.attrib.get("v", "") for c in note if c.attrib.get("n") == "text"), ""
+            )
+            if not text.strip():
+                report.errors.append(f"Text note {name} has no text")
+            box = _annotation(note)
+            if box is None or len(box) != 4:
+                report.errors.append(
+                    f"Text note {name} wsAnnotation must be x,y,width,height (got {box})"
+                )
+                continue
+            x, y, w, h = box
+            for other in children:
+                if other is note:
+                    continue
+                pos = _annotation(other)
+                if pos and len(pos) >= 2 and x <= pos[0] <= x + w and y <= pos[1] <= y + h:
+                    report.errors.append(
+                        f"Text note {name} overlaps {other.attrib.get('n', '?')} at {pos[0]},{pos[1]}"
+                    )
+        for child in children:
+            walk(child)
+
+    walk(root)
+
+
 def inspect_xml(xml_bytes: bytes) -> BogInspection:
     """Validate ``file.xml`` content (see :func:`inspect_bog_archive`)."""
     report = BogInspection()
@@ -259,6 +306,7 @@ def inspect_xml(xml_bytes: bytes) -> BogInspection:
     for link in report.links:
         _check_link(link, handles, report)
     _check_multiple_drivers(report.links, handles, report)
+    _check_text_notes(root, report)
     return report
 
 
