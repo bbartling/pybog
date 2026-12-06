@@ -1,15 +1,33 @@
 #!/usr/bin/env python3
-"""Generate .bog wire sheets from CDL-JSON sources under ``sources/``."""
+"""Generate .bog wire sheets from CDL-JSON sources under ``sources/``.
+
+Every source is imported with an export policy (see
+``bog_builder.cdl.export_policy``) and its per-block diagnostics are printed:
+
+    python examples/cdl_bogs/build_cdl_bogs.py                      # exploratory (default)
+    python examples/cdl_bogs/build_cdl_bogs.py --policy commissioning
+    python examples/cdl_bogs/build_cdl_bogs.py --diagnostics-json out.json
+
+``commissioning`` skips (and exits non-zero for) any sequence with a blocking
+finding, naming each one, and removes that sequence's archive from an earlier
+run so the output folder only holds accepted archives. It refuses known
+differences only; accepted archives still need station validation.
+
+The console shows blocking findings and non-stock notes (``--quiet``: blocking
+only); stock diagnostics are never printed. ``--diagnostics-json`` always
+records every finding, blocking or not, including for rejected sequences.
+"""
 
 from __future__ import annotations
 
+import argparse
 import json
 import subprocess
 import sys
 from pathlib import Path
 
 from bog_builder.bog_inspect import assert_valid_bog
-from bog_builder.cdl import import_cdl_json
+from bog_builder.cdl import CommissioningExportError, import_cdl_json
 from bog_builder.cdl.validation_note import add_cross_engine_validation_note
 
 HERE = Path(__file__).resolve().parent
@@ -17,7 +35,23 @@ SOURCES = HERE / "sources"
 OUTPUT = HERE
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--policy",
+        choices=("exploratory", "commissioning"),
+        default="exploratory",
+        help="export policy (default: exploratory)",
+    )
+    parser.add_argument(
+        "--diagnostics-json",
+        type=Path,
+        default=None,
+        help="write per-sequence export diagnostics to this JSON file",
+    )
+    parser.add_argument("--quiet", action="store_true", help="only print blocking findings")
+    args = parser.parse_args(argv)
+
     gen = HERE / "generate_elementary_sources.py"
     subprocess.run([sys.executable, str(gen)], check=True)
 
@@ -25,17 +59,48 @@ def main() -> None:
     if not json_files:
         raise SystemExit(f"No JSON sources under {SOURCES}")
 
+    report: dict[str, dict] = {}
+    rejected = 0
     for path in json_files:
         document = json.loads(path.read_text(encoding="utf-8"))
         rel = path.relative_to(SOURCES)
+        key = rel.with_suffix("").as_posix()
+        try:
+            builder = import_cdl_json(document, policy=args.policy)
+        except CommissioningExportError as exc:
+            rejected += 1
+            report[key] = {
+                "written": False,
+                "diagnostics": [d.as_dict() for d in exc.all_diagnostics],
+            }
+            stale = OUTPUT / rel.with_suffix(".bog")
+            if stale.is_file():
+                stale.unlink()  # generated output of an earlier run; never ship it
+            print(f"REJECTED {key}")
+            for diag in exc.diagnostics:
+                print(f"    {diag}")
+            continue
         out_bog = OUTPUT / rel.with_suffix(".bog")
         out_bog.parent.mkdir(parents=True, exist_ok=True)
-        builder = import_cdl_json(document)
         add_cross_engine_validation_note(builder, rel)
         builder.save(str(out_bog))
         assert_valid_bog(out_bog)
+        diags = builder.export_diagnostics
+        report[key] = {"written": True, "diagnostics": [d.as_dict() for d in diags]}
         print(f"Wrote {out_bog.relative_to(HERE)}")
+        for diag in diags:
+            if diag.blocking or (not args.quiet and diag.fidelity.value != "stock"):
+                print(f"    {diag}")
+
+    if args.diagnostics_json:
+        args.diagnostics_json.write_text(
+            json.dumps({"policy": args.policy, "sequences": report}, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    written = sum(1 for r in report.values() if r["written"])
+    print(f"policy={args.policy} written={written} rejected={rejected}")
+    return 1 if rejected else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

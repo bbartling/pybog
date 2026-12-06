@@ -9,6 +9,10 @@ python examples/cdl_bogs/generate_elementary_sources.py   # writes sources/eleme
 python examples/cdl_bogs/build_cdl_bogs.py                # runs generator, then imports every sources/**/*.json
 ```
 
+Each import prints its blocking findings and non-stock notes (`--quiet`: blocking only; stock diagnostics are not printed). `--diagnostics-json FILE` records every finding, blocking or not, for written and rejected sequences.
+
+`--policy commissioning` refuses any sequence with a blocking finding, removes that sequence's archive from an earlier run, and exits non-zero. It refuses known differences only: non-blocking notes (for example the default `TriggeredSampler` initialization rule) still apply, and accepted archives have not been validated on a station. See [export-policy.md](../../docs/export-policy.md).
+
 ## Elementary library (`elementary/`)
 
 | Bog | CDL focus |
@@ -59,7 +63,7 @@ python examples/cdl_bogs/build_cdl_bogs.py                # runs generator, then
 | `g36/vav_reheat_terminal.bog` | Reheat when cold and not cooling | — |
 | `g36/single_zone_vav.bog` | Occ-based SP + PI-ish damper | Approximate gain/limit only |
 | `g36/plant_enable.bog` | Plant enable interlocks | — |
-| `g36/chiller_staging.bog` | Load ÷ capacity, clamped | No lead/lag |
+| `g36/chiller_staging.bog` | Load ÷ capacity clamped to 1–4: fractional capacity demand in chiller-equivalents (250 t / 200 t = 1.25), not a stage count | No ceiling, lead/lag, or stage-up/stage-down policy |
 | `g36/boiler_staging.bog` | Heating load staging | Same |
 
 Mapping table and counts: [docs/CDL_COVERAGE.md](../../docs/CDL_COVERAGE.md).

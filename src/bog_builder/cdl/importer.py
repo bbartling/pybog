@@ -56,6 +56,13 @@ from .compose import (
     install_wetbulb_tdrybul_phi,
     round_scale,
 )
+from .export_policy import (
+    CommissioningExportError,
+    ExportDiagnostic,
+    ExportPolicy,
+    blocking,
+    diagnose_block,
+)
 from .mapping import MappingKind, lookup_cdl_mapping
 
 _BUILDER_HOOKS = {
@@ -166,13 +173,33 @@ class _PortMap:
     output_names: tuple[str, ...] = ("y", "out")
 
 
+def _created(builder: BogFolderBuilder, n_before: int) -> list[str]:
+    """Component names added since ``n_before`` (insertion order is preserved)."""
+    return list(builder._components)[n_before:]
+
+
 def import_cdl_json(
     document: dict[str, Any],
     *,
     allow_approximate: bool = True,
+    policy: ExportPolicy | str = ExportPolicy.EXPLORATORY,
 ) -> BogFolderBuilder:
+    """Build a :class:`BogFolderBuilder` from a CDL-JSON document.
+
+    ``allow_approximate=False`` accepts only blocks mapped ``exact`` that also
+    have a stock Niagara target (simulation-only classes are rejected here
+    rather than at :meth:`BogFolderBuilder.save`).
+
+    ``policy`` selects the export policy (see :mod:`bog_builder.cdl.export_policy`).
+    ``"exploratory"`` (default) emits every mappable block. ``"commissioning"``
+    raises :class:`CommissioningExportError` listing every block whose deployed
+    behavior would differ from the offline result. In both cases the per-block
+    findings are on ``builder.export_diagnostics``.
+    """
+    policy = ExportPolicy(policy)
     name = document.get("name", "CDL_Sequence")
     builder = BogFolderBuilder(name, debug=False)
+    diagnostics: list[ExportDiagnostic] = []
 
     for entry in document.get("inputs", []):
         _add_interface_point(builder, entry, writable=True)
@@ -195,8 +222,20 @@ def import_cdl_json(
                 f"CDL class {cdl_class!r} is {mapping.kind.value}; "
                 "set allow_approximate=True to import."
             )
+        if (
+            not allow_approximate
+            and mapping.kitcontrol_type
+            and mapping.kitcontrol_type.startswith("cdlSim:")
+        ):
+            raise ValueError(
+                f"CDL class {cdl_class!r} (block {block['id']!r}) is simulation-only: "
+                f"{mapping.kitcontrol_type} has no stock Niagara block, so the result "
+                "cannot be saved as a .bog. Set allow_approximate=True to import it for "
+                "offline replay only."
+            )
 
         params = block.get("parameters", {})
+        n_before = len(builder._components)
         if (
             cdl_class == "Buildings.Controls.OBC.CDL.Reals.Greater"
             and float(params.get("h", 0.0)) >= 1e-10
@@ -204,6 +243,9 @@ def import_cdl_json(
             out_id = install_greater_hysteresis(builder, block_id, params)
             port_maps[block_id] = _composite_port_map(
                 "cdlSim:GreaterHysteresis", block_id, out_id, params
+            )
+            diagnostics.extend(
+                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before))
             )
             continue
         if (
@@ -214,10 +256,16 @@ def import_cdl_json(
             port_maps[block_id] = _composite_port_map(
                 "cdlSim:LessHysteresis", block_id, out_id, params
             )
+            diagnostics.extend(
+                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before))
+            )
             continue
         if cdl_class in _COMPOSITE_BY_CLASS:
             out_id = _COMPOSITE_BY_CLASS[cdl_class](builder, block_id, params)
             port_maps[block_id] = _composite_port_map(cdl_class, block_id, out_id, params)
+            diagnostics.extend(
+                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before))
+            )
             continue
 
         kit_type = mapping.kitcontrol_type
@@ -245,6 +293,9 @@ def import_cdl_json(
             getattr(builder, hook)(block_id)
 
         port_maps[block_id] = _default_port_map(cdl_class, kit_type, block_id)
+        diagnostics.extend(
+                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before))
+            )
 
     for conn in document.get("connections", []):
         src, src_slot = _parse_endpoint(
@@ -258,6 +309,11 @@ def import_cdl_json(
     builder._cdl_output_alias = {
         block_id: pm.output_component for block_id, pm in port_maps.items()
     }
+    builder.export_diagnostics = diagnostics
+    if policy is ExportPolicy.COMMISSIONING:
+        rejected = blocking(diagnostics)
+        if rejected:
+            raise CommissioningExportError(rejected, diagnostics)
     return builder
 
 

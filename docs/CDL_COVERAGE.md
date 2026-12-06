@@ -28,6 +28,8 @@ Regenerate: `python examples/cdl_bogs/build_cdl_bogs.py`
 
 ## CDL-JSON importer
 
+For which exported blocks behave like the offline result, and the `commissioning` export policy that refuses the ones that do not, see [export-policy.md](export-policy.md).
+
 `import_cdl_json(document, allow_approximate=True)` builds a `BogFolderBuilder` from blocks, connections, and I/O points. Unsupported classes fail at import with a clear error. Multi-target ports (e.g. hysteresis `u` → two comparisons) are supported.
 
 ## Offline simulator

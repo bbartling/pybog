@@ -14,7 +14,7 @@
   ],
   "outputs": [
     {
-      "name": "Chillers_Needed",
+      "name": "Chiller_Capacity_Demand",
       "type": "real"
     }
   ],
@@ -24,7 +24,7 @@
       "class": "Buildings.Controls.OBC.CDL.Reals.Division"
     },
     {
-      "id": "ceil",
+      "id": "lim",
       "class": "Buildings.Controls.OBC.CDL.Reals.Limiter",
       "parameters": {
         "uMin": 1.0,
@@ -43,11 +43,11 @@
     },
     {
       "from": "div",
-      "to": "ceil.u"
+      "to": "lim.u"
     },
     {
-      "from": "ceil",
-      "to": "Chillers_Needed"
+      "from": "lim",
+      "to": "Chiller_Capacity_Demand"
     }
   ]
 }

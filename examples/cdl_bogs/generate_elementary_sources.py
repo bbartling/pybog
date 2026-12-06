@@ -640,16 +640,19 @@ def main() -> None:
                 {"name": "Load_Tons", "type": "real", "default": 250.0},
                 {"name": "Chiller_Capacity", "type": "real", "default": 200.0},
             ],
-            "outputs": [{"name": "Chillers_Needed", "type": "real"}],
+            # Fractional capacity demand in chiller-equivalents, clamped to 1..4.
+            # Not a stage count: integer staging needs a ceiling plus an
+            # enable/disable (stage-up/stage-down) policy, which this example omits.
+            "outputs": [{"name": "Chiller_Capacity_Demand", "type": "real"}],
             "blocks": [
                 {"id": "div", "class": f"{r}.Division"},
-                {"id": "ceil", "class": f"{r}.Limiter", "parameters": {"uMin": 1.0, "uMax": 4.0}},
+                {"id": "lim", "class": f"{r}.Limiter", "parameters": {"uMin": 1.0, "uMax": 4.0}},
             ],
             "connections": [
                 {"from": "Load_Tons", "to": "div.u1"},
                 {"from": "Chiller_Capacity", "to": "div.u2"},
-                {"from": "div", "to": "ceil.u"},
-                {"from": "ceil", "to": "Chillers_Needed"},
+                {"from": "div", "to": "lim.u"},
+                {"from": "lim", "to": "Chiller_Capacity_Demand"},
             ],
         },
         subdir="g36",

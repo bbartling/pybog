@@ -10,6 +10,7 @@ Pydantic models defined in :mod:`bog_builder.models`.
 from __future__ import annotations
 
 import re
+import sys
 import xml.etree.ElementTree as ET
 import zipfile
 from collections import defaultdict, deque
@@ -28,6 +29,19 @@ from .models import (
     resolve_link_conversion,
     validate_link_slot,
 )
+
+
+def _debug_print(message: str) -> None:
+    """Print a debug line without letting the console encoding abort a build.
+
+    On Windows a redirected stdout is often CP1252, which cannot encode some
+    characters (for example U+2011) that appear in component names or
+    docstrings. Unencodable characters are escaped instead of raising.
+    """
+    stream = sys.stdout
+    encoding = getattr(stream, "encoding", None) or "utf-8"
+    safe = message.encode(encoding, errors="backslashreplace").decode(encoding, errors="replace")
+    print(safe, file=stream)
 
 
 class BogFolderBuilder:
@@ -73,7 +87,7 @@ class BogFolderBuilder:
         """Print a debug message if debugging is enabled and the message
         relates to layout calculation."""
         if self.debug and is_layout_log:
-            print(f"[BOG LAYOUT DEBUG] {message}")
+            _debug_print(f"[BOG LAYOUT DEBUG] {message}")
 
     def _get_next_handle(self) -> str:
         handle = hex(self._next_handle)[2:]
@@ -281,7 +295,7 @@ class BogFolderBuilder:
             else:
                 normalized_props[prop_name] = prop_value
         if comp_def.comp_type not in COMPONENT_SLOT_MAP and self.debug:
-            print(
+            _debug_print(
                 f"[BOG VALIDATION WARNING] Component type '{comp_def.comp_type}' is not in the src on models.py in the COMPONENT_SLOT_MAP. "
                 f"This should be reported on a gitissue and tested.",
             )
@@ -1128,13 +1142,14 @@ class BogFolderBuilder:
             ) from exc
 
         if final_converter_type and self.debug:
-            print(
+            _debug_print(
                 f"[BOG BUILDER DEBUG] Auto-applying '{final_converter_type}' for link "
                 f"{source_comp_name}.{source_slot} ({source_data_type}) -> "
                 f"{target_comp_name}.{target_slot} ({target_data_type})."
             )
 
         # --- 4. Store the Link ---
+        self._assert_single_driver(source_comp_name, source_slot, target_comp_name, target_slot)
         link_data = {
             "source_name": source_comp_name,
             "source_slot": source_slot,
@@ -1144,6 +1159,24 @@ class BogFolderBuilder:
             "converter_type": final_converter_type,
         }
         self._links.append(link_data)
+
+    def _assert_single_driver(
+        self, source_name: str, source_slot: str, target_name: str, target_slot: str
+    ) -> None:
+        """Reject a second link into an input slot that already has a driver.
+
+        Niagara accepts several links into one slot, but the slot then takes
+        whichever source fired last, which is never what a CDL connection
+        means. Fan-out (one source, many targets) and separate priority slots
+        (``in10``, ``in16``) are unaffected.
+        """
+        for link in self._links:
+            if link["target_name"] == target_name and link["target_slot"] == target_slot:
+                raise ValueError(
+                    f"Multiple drivers for {target_name}.{target_slot}: "
+                    f"{link['source_name']}.{link['source_slot']} is already linked; "
+                    f"refusing {source_name}.{source_slot}."
+                )
 
     # ------------------------------------------------------------------
     # Reduction blocks
@@ -1516,6 +1549,7 @@ class BogFolderBuilder:
             and target_slot.lower() == "period"
         ):
             # Only append the single, correct conversion link to lowercase "period"
+            self._assert_single_driver(source_name, source_slot, target_name, "period")
             self._links.append(
                 {
                     "source_name": source_name,
@@ -1554,6 +1588,7 @@ class BogFolderBuilder:
             link_type = "b:ConversionLink"
             converter_type = "conv:StatusNumericToNumber"
 
+        self._assert_single_driver(source_name, source_slot, target_name, target_slot)
         self._links.append(
             {
                 "source_name": source_name,

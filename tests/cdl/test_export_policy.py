@@ -1,0 +1,158 @@
+"""Export policy: offline CDL behavior vs what the emitted .bog deploys."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from bog_builder.bog_inspect import read_bog_xml
+from bog_builder.cdl import CommissioningExportError, Fidelity, import_cdl_json
+from bog_builder.cdl.timed_simulator import timed_graph_from_builder
+
+REPO = Path(__file__).resolve().parents[2]
+SOURCES = REPO / "examples" / "cdl_bogs" / "sources"
+R = "Buildings.Controls.OBC.CDL.Reals"
+
+
+def _load(rel: str) -> dict:
+    return json.loads((SOURCES / rel).read_text(encoding="utf-8"))
+
+
+def _pid_doc(td: float) -> dict:
+    return {
+        "name": "pid",
+        "inputs": [
+            {"name": "m", "type": "real", "default": 1.0},
+            {"name": "s", "type": "real", "default": 2.0},
+        ],
+        "outputs": [{"name": "y", "type": "real"}],
+        "blocks": [
+            {
+                "id": "pid",
+                "class": f"{R}.PID",
+                "parameters": {"k": 2.0, "Ti": 60.0, "Td": td,
+                               "controllerType": "PID" if td else "PI"},
+            }
+        ],
+        "connections": [
+            {"from": "m", "to": "pid.yMea"},
+            {"from": "s", "to": "pid.ySet"},
+            {"from": "pid", "to": "y"},
+        ],
+    }
+
+
+def test_time_suppression_exploratory_flags_substitute(tmp_path: Path) -> None:
+    builder = import_cdl_json(_load("g36/time_suppression.json"))
+    (diag,) = [d for d in builder.export_diagnostics if d.block_id == "timSup"]
+    assert diag.fidelity is Fidelity.OFFLINE_SUBSTITUTE
+    assert diag.blocking
+    assert diag.niagara_target == "kitControl:GreaterThan"
+    assert "cdlSim:TimeSuppression" in diag.message
+    builder.save(str(tmp_path / "ts.bog"))  # exploratory path still emits
+
+
+def test_time_suppression_commissioning_rejected() -> None:
+    with pytest.raises(CommissioningExportError) as info:
+        import_cdl_json(_load("g36/time_suppression.json"), policy="commissioning")
+    assert [d.block_id for d in info.value.diagnostics] == ["timSup"]
+    assert "GreaterThan" in str(info.value)
+
+
+def test_pid_derivative_is_reported_not_silently_dropped(tmp_path: Path) -> None:
+    pi, pid = import_cdl_json(_pid_doc(0.0)), import_cdl_json(_pid_doc(180.0))
+    pi.save(str(tmp_path / "pi.bog"))
+    pid.save(str(tmp_path / "pid.bog"))
+    # The archive still cannot carry Td (LoopPoint mapping not demonstrated) ...
+    assert read_bog_xml(tmp_path / "pi.bog") == read_bog_xml(tmp_path / "pid.bog")
+    # ... so the concrete instance says so.
+    dropped = [d for d in pid.export_diagnostics if d.fidelity is Fidelity.DROPPED_PARAMETER]
+    assert dropped and "Td=180" in dropped[0].message
+    assert not [d for d in pi.export_diagnostics if d.fidelity is Fidelity.DROPPED_PARAMETER]
+    with pytest.raises(CommissioningExportError, match="Td=180"):
+        import_cdl_json(_pid_doc(180.0), policy="commissioning")
+
+
+def test_civil_time_strict_import_fails_early() -> None:
+    doc = {
+        "name": "ct",
+        "inputs": [],
+        "outputs": [{"name": "y", "type": "real"}],
+        "blocks": [{"id": "civ", "class": f"{R}.Sources.CivilTime"}],
+        "connections": [{"from": "civ", "to": "y"}],
+    }
+    with pytest.raises(ValueError, match="simulation-only"):
+        import_cdl_json(doc, allow_approximate=False)
+    builder = import_cdl_json(doc)  # exploratory import for offline replay
+    assert any(d.fidelity is Fidelity.SIMULATION_ONLY for d in builder.export_diagnostics)
+
+
+def test_stock_only_sequence_passes_commissioning(tmp_path: Path) -> None:
+    builder = import_cdl_json(_load("elementary/reals_add.json"), policy="commissioning")
+    assert builder.export_diagnostics
+    assert all(d.fidelity is Fidelity.STOCK and not d.blocking for d in builder.export_diagnostics)
+    builder.save(str(tmp_path / "add.bog"))
+
+
+@pytest.mark.parametrize(
+    ("load", "expected"),
+    [(250.0, 1.25), (100.0, 1.0), (1000.0, 4.0), (400.0, 2.0)],
+)
+def test_chiller_example_is_fractional_capacity_demand(load: float, expected: float) -> None:
+    graph = timed_graph_from_builder(import_cdl_json(_load("g36/chiller_staging.json")))
+    graph.reset(0.0)
+    out = graph.evaluate({"Load_Tons": load, "Chiller_Capacity": 200.0})
+    assert out["Chiller_Capacity_Demand"]["out"] == pytest.approx(expected)
+
+
+def test_block_diagnostics_use_only_that_blocks_components() -> None:
+    from bog_builder.cdl import Fidelity
+
+    doc = {
+        "name": "own",
+        "inputs": [
+            {"name": "a1", "type": "real", "default": 1.0},
+            {"name": "a2", "type": "real", "default": 2.0},
+            {"name": "TSet", "type": "real", "default": 295.15},
+            {"name": "TZon", "type": "real", "default": 298.15},
+        ],
+        "outputs": [{"name": "y", "type": "real"}, {"name": "s", "type": "boolean"}],
+        "blocks": [
+            {"id": "a", "class": "Buildings.Controls.OBC.CDL.Reals.Add"},
+            {"id": "a__b", "class": "Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression"},
+        ],
+        "connections": [
+            {"from": "a1", "to": "a.u1"},
+            {"from": "a2", "to": "a.u2"},
+            {"from": "a", "to": "y"},
+            {"from": "TSet", "to": "a__b.TSet"},
+            {"from": "TZon", "to": "a__b.TZon"},
+            {"from": "a__b.yAftSup", "to": "s"},
+        ],
+    }
+    from bog_builder.cdl import import_cdl_json
+
+    diags = import_cdl_json(doc).export_diagnostics
+    mine = [d for d in diags if d.block_id == "a"]
+    assert mine and all(d.fidelity is Fidelity.STOCK and not d.blocking for d in mine)
+    assert any(d.block_id == "a__b" and d.blocking for d in diags)
+
+
+def test_commissioning_build_removes_stale_rejected_archive(tmp_path) -> None:
+    import importlib.util
+
+    script = REPO / "examples" / "cdl_bogs" / "build_cdl_bogs.py"
+    spec = importlib.util.spec_from_file_location("build_cdl_bogs_under_test", script)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    stale = REPO / "examples" / "cdl_bogs" / "g36" / "time_suppression.bog"
+    stale.parent.mkdir(parents=True, exist_ok=True)
+    stale.write_bytes(b"stale")
+    report = tmp_path / "diag.json"
+    code = mod.main(["--policy", "commissioning", "--quiet", "--diagnostics-json", str(report)])
+    assert code == 1
+    assert not stale.exists()
+    data = json.loads(report.read_text(encoding="utf-8"))["sequences"]["g36/time_suppression"]
+    assert data["written"] is False and data["diagnostics"]
