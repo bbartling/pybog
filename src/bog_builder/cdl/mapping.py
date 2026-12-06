@@ -304,9 +304,10 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.Latch",
-        "kitControl:BooleanLatch",
+        "kitControl:And",
         MappingKind.APPROXIMATE,
-        "CDL Latch semantics differ slightly from BooleanLatch clock handling.",
+        "Set/clear loop: And(Not(clr), Or(OneShot(u), y)). Offline the OneShot is "
+        "a one-step pulse (CDL edge); on a station it lasts its time slot.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
@@ -527,9 +528,10 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.Sources.SampleTrigger",
-        "cdlSim:SampleTrigger",
-        MappingKind.EXACT,
-        "Sample trigger aligned to simulation dt (cdl.compose.install_sample_trigger).",
+        "kitControl:MultiVibrator",
+        MappingKind.APPROXIMATE,
+        "MultiVibrator(period) clocks a OneShot: one pulse per period. The pulse lasts "
+        "the OneShot time and ignores shift; offline replay keeps the CDL sample event.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.MultiAnd",
@@ -614,7 +616,22 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Logical.Timer",
         "kitControl:BooleanDelay",
         MappingKind.APPROXIMATE,
-        "Sampling and hold semantics differ from CDL timer blocks.",
+        "passed = BooleanDelay(On Delay t, Off Delay 0); the elapsed-time output y "
+        "has no stock block and links from it are refused.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+        "kitControl:BooleanDelay",
+        MappingKind.APPROXIMATE,
+        "BooleanDelay(On Delay delayTime, Off Delay 0); delayOnInit=false start-up "
+        "pass-through is not carried by the archive.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+        "kitControl:Or",
+        MappingKind.APPROXIMATE,
+        "OneShot true/false hold windows on y with And/Or/Not; the start-up hold "
+        "window (pre(y) = u) has not been demonstrated on a station.",
     ),
 )
 

@@ -30,8 +30,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 720,
-    "delayOnInit": true,
-    "t_past": 1.0
+    "delayOnInit": true
    }
   },
   {
@@ -76,8 +75,7 @@
    "class": "Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
    "parameters": {
     "samplePeriod": 120,
-    "y_start": 120,
-    "t0": 1.0
+    "y_start": 120
    }
   },
   {
@@ -104,8 +102,7 @@
    "id": "staPreSetRes__sampler",
    "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
    "parameters": {
-    "samplePeriod": 120,
-    "t0": 1.0
+    "samplePeriod": 120
    }
   },
   {
@@ -288,8 +285,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.Sources.SampleTrigger",
    "parameters": {
     "period": 120,
-    "shift": 0,
-    "t0": 1.0
+    "shift": 0
    }
   },
   {
@@ -424,8 +420,7 @@
    "id": "firOrdHol",
    "class": "Buildings.Controls.OBC.CDL.Discrete.FirstOrderHold",
    "parameters": {
-    "samplePeriod": 120,
-    "t0": 1.0
+    "samplePeriod": 120
    }
   },
   {
@@ -777,13 +772,7 @@
   "buildings": "v14.0.0 (ad48324b)",
   "modelica_json": "9f6ec3d",
   "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.Validation.SupplyFan.conSupFan",
-  "placeholders": [
-   "staPreSetRes.tim.t_past",
-   "staPreSetRes.uniDel.t0",
-   "staPreSetRes.sampler.t0",
-   "staPreSetRes.samTri.t0",
-   "firOrdHol.t0"
-  ],
+  "placeholders": [],
   "dropped_asserts": [
    "staPreSetRes.assMes",
    "staPreSetRes.assMes2"

@@ -6,7 +6,7 @@
       "type": "boolean"
     },
     {
-      "name": "clk",
+      "name": "clr",
       "type": "boolean"
     }
   ],
@@ -28,8 +28,8 @@
       "to": "lat.u"
     },
     {
-      "from": "clk",
-      "to": "lat.clock"
+      "from": "clr",
+      "to": "lat.clr"
     },
     {
       "from": "lat",

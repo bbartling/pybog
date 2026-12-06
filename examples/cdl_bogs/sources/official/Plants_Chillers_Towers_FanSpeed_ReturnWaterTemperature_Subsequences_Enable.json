@@ -99,8 +99,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 300,
-    "delayOnInit": true,
-    "t_past": 1.0
+    "delayOnInit": true
    }
   },
   {
@@ -191,8 +190,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 60,
-    "delayOnInit": true,
-    "t_past": 1.0
+    "delayOnInit": true
    }
   },
   {
@@ -280,8 +278,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 300,
-    "delayOnInit": true,
-    "t_past": 1.0
+    "delayOnInit": true
    }
   },
   {
@@ -590,11 +587,7 @@
   "buildings": "v14.0.0 (ad48324b)",
   "modelica_json": "9f6ec3d",
   "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.ReturnWaterTemperature.Subsequences.Validation.Enable.enaTow",
-  "placeholders": [
-   "truDel2.t_past",
-   "truDel.t_past",
-   "truDel1.t_past"
-  ],
+  "placeholders": [],
   "dropped_asserts": [],
   "net_problems": []
  }

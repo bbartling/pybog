@@ -1,0 +1,246 @@
+{
+  "name": "CDL.Logical.Validation.TrueFalseHold",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "booPul",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": {
+        "width": 0.5,
+        "period": 1500,
+        "shift": 0
+      }
+    },
+    {
+      "id": "truFalHol",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+      "parameters": {
+        "trueHoldDuration": 1000,
+        "falseHoldDuration": 1000,
+        "pre_u_start": false
+      }
+    },
+    {
+      "id": "booPul1",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": {
+        "width": 0.25,
+        "period": 1000,
+        "shift": 0
+      }
+    },
+    {
+      "id": "truFalHol1",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+      "parameters": {
+        "trueHoldDuration": 1000,
+        "falseHoldDuration": 1000,
+        "pre_u_start": false
+      }
+    },
+    {
+      "id": "booPul2",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": {
+        "width": 0.5,
+        "period": 1500,
+        "shift": 0
+      }
+    },
+    {
+      "id": "truFalHol2",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+      "parameters": {
+        "trueHoldDuration": 1000,
+        "falseHoldDuration": 1000,
+        "pre_u_start": false
+      }
+    },
+    {
+      "id": "booPul3",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": {
+        "width": 0.25,
+        "period": 1000,
+        "shift": 0
+      }
+    },
+    {
+      "id": "truFalHol3",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+      "parameters": {
+        "trueHoldDuration": 1000,
+        "falseHoldDuration": 1000,
+        "pre_u_start": false
+      }
+    },
+    {
+      "id": "not1",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+      "parameters": {}
+    },
+    {
+      "id": "not3",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+      "parameters": {}
+    },
+    {
+      "id": "booPul4",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": {
+        "width": 0.5,
+        "period": 1500,
+        "shift": 100
+      }
+    },
+    {
+      "id": "truFalHol4",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+      "parameters": {
+        "trueHoldDuration": 1000,
+        "falseHoldDuration": 1000,
+        "pre_u_start": false
+      }
+    },
+    {
+      "id": "booPul5",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": {
+        "width": 0.25,
+        "period": 1000,
+        "shift": 100
+      }
+    },
+    {
+      "id": "truFalHol5",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+      "parameters": {
+        "trueHoldDuration": 1000,
+        "falseHoldDuration": 1000,
+        "pre_u_start": false
+      }
+    },
+    {
+      "id": "booPul6",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": {
+        "width": 0.5,
+        "period": 1500,
+        "shift": 100
+      }
+    },
+    {
+      "id": "truFalHol6",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+      "parameters": {
+        "trueHoldDuration": 1000,
+        "falseHoldDuration": 1000,
+        "pre_u_start": false
+      }
+    },
+    {
+      "id": "booPul7",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": {
+        "width": 0.25,
+        "period": 1000,
+        "shift": 100
+      }
+    },
+    {
+      "id": "truFalHol7",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+      "parameters": {
+        "trueHoldDuration": 1000,
+        "falseHoldDuration": 1000,
+        "pre_u_start": false
+      }
+    },
+    {
+      "id": "not2",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+      "parameters": {}
+    },
+    {
+      "id": "not4",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+      "parameters": {}
+    },
+    {
+      "id": "truFalHol8",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+      "parameters": {
+        "trueHoldDuration": 0,
+        "falseHoldDuration": 1000,
+        "pre_u_start": false
+      }
+    },
+    {
+      "id": "edg",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+      "parameters": {
+        "pre_u_start": false
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "booPul6.y",
+      "to": "edg.u"
+    },
+    {
+      "from": "booPul2.y",
+      "to": "not1.u"
+    },
+    {
+      "from": "booPul6.y",
+      "to": "not2.u"
+    },
+    {
+      "from": "booPul3.y",
+      "to": "not3.u"
+    },
+    {
+      "from": "booPul7.y",
+      "to": "not4.u"
+    },
+    {
+      "from": "booPul.y",
+      "to": "truFalHol.u"
+    },
+    {
+      "from": "booPul1.y",
+      "to": "truFalHol1.u"
+    },
+    {
+      "from": "not1.y",
+      "to": "truFalHol2.u"
+    },
+    {
+      "from": "not3.y",
+      "to": "truFalHol3.u"
+    },
+    {
+      "from": "booPul4.y",
+      "to": "truFalHol4.u"
+    },
+    {
+      "from": "booPul5.y",
+      "to": "truFalHol5.u"
+    },
+    {
+      "from": "not2.y",
+      "to": "truFalHol6.u"
+    },
+    {
+      "from": "not4.y",
+      "to": "truFalHol7.u"
+    },
+    {
+      "from": "edg.y",
+      "to": "truFalHol8.u"
+    }
+  ],
+  "cdl_class": "Buildings.Controls.OBC.CDL.Logical.Validation.TrueFalseHold"
+}

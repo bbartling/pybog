@@ -1,0 +1,138 @@
+{
+  "name": "CDL.Logical.Validation.Latch",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "falCleTruIni",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+      "parameters": {}
+    },
+    {
+      "id": "truCleTruIni",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+      "parameters": {}
+    },
+    {
+      "id": "falCleFalIni",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+      "parameters": {}
+    },
+    {
+      "id": "truCleFalIni",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+      "parameters": {}
+    },
+    {
+      "id": "swiCleInp",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+      "parameters": {}
+    },
+    {
+      "id": "swiCleInp1",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+      "parameters": {}
+    },
+    {
+      "id": "cleInp",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": {
+        "width": 0.5,
+        "period": 6,
+        "shift": 0
+      }
+    },
+    {
+      "id": "not1",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+      "parameters": {}
+    },
+    {
+      "id": "fal",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+      "parameters": {
+        "k": false
+      }
+    },
+    {
+      "id": "latInp",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": {
+        "width": 0.5,
+        "period": 2,
+        "shift": 0
+      }
+    },
+    {
+      "id": "tru",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+      "parameters": {
+        "k": true
+      }
+    },
+    {
+      "id": "not2",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "fal.y",
+      "to": "falCleFalIni.clr"
+    },
+    {
+      "from": "not2.y",
+      "to": "falCleFalIni.u"
+    },
+    {
+      "from": "fal.y",
+      "to": "falCleTruIni.clr"
+    },
+    {
+      "from": "latInp.y",
+      "to": "falCleTruIni.u"
+    },
+    {
+      "from": "cleInp.y",
+      "to": "not1.u"
+    },
+    {
+      "from": "latInp.y",
+      "to": "not2.u"
+    },
+    {
+      "from": "cleInp.y",
+      "to": "swiCleInp.clr"
+    },
+    {
+      "from": "latInp.y",
+      "to": "swiCleInp.u"
+    },
+    {
+      "from": "not1.y",
+      "to": "swiCleInp1.clr"
+    },
+    {
+      "from": "latInp.y",
+      "to": "swiCleInp1.u"
+    },
+    {
+      "from": "tru.y",
+      "to": "truCleFalIni.clr"
+    },
+    {
+      "from": "not2.y",
+      "to": "truCleFalIni.u"
+    },
+    {
+      "from": "tru.y",
+      "to": "truCleTruIni.clr"
+    },
+    {
+      "from": "latInp.y",
+      "to": "truCleTruIni.u"
+    }
+  ],
+  "cdl_class": "Buildings.Controls.OBC.CDL.Logical.Validation.Latch"
+}

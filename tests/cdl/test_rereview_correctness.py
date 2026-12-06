@@ -122,13 +122,13 @@ def _compare_doc(cls: str, h: float) -> dict:
 
 
 @pytest.mark.parametrize("cls", ["Greater", "Less"])
-def test_strict_import_rejects_parameter_dependent_lowering(cls: str) -> None:
-    with pytest.raises(ValueError, match="allow_approximate=True"):
-        import_cdl_json(_compare_doc(cls, 1.0), allow_approximate=False)
-    # The same block without hysteresis is stock and stays importable in strict mode.
+def test_hysteresis_compare_lowers_to_stock_blocks(cls: str) -> None:
+    # h > 0 is a stock set/hold loop, so strict mode accepts it.
+    b = import_cdl_json(_compare_doc(cls, 1.0), allow_approximate=False)
+    types = {c["type"] for c in b._components.values()}
+    assert not any(t.startswith("cdlSim:") for t in types), types
+    assert {"kitControl:And", "kitControl:Or"} <= types
     import_cdl_json(_compare_doc(cls, 0.0), allow_approximate=False)
-    # Exploratory keeps the offline path.
-    import_cdl_json(_compare_doc(cls, 1.0))
 
 
 @pytest.mark.parametrize("slot", [f"in{i}" for i in range(1, 17)])

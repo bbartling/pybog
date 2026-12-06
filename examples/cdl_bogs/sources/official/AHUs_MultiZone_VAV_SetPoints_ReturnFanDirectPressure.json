@@ -41,8 +41,7 @@
    "id": "movMea",
    "class": "Buildings.Controls.OBC.CDL.Reals.MovingAverage",
    "parameters": {
-    "delta": 300,
-    "tStart": 1.0
+    "delta": 300
    }
   },
   {
@@ -344,9 +343,7 @@
   "buildings": "v14.0.0 (ad48324b)",
   "modelica_json": "9f6ec3d",
   "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.Validation.ReturnFanDirectPressure.retFanPre",
-  "placeholders": [
-   "movMea.tStart"
-  ],
+  "placeholders": [],
   "dropped_asserts": [],
   "net_problems": []
  }
