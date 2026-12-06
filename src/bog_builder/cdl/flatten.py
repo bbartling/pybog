@@ -233,7 +233,12 @@ def _merge_mod(base: dict | None, override: dict) -> dict:
                 "modification": _merge_mod(old_em.get("modification"), new_mod),
             },
         }
-        each = new.get("each") if new_mod.get("equal") else (new.get("each") or old.get("each"))
+        if new_mod.get("equal"):
+            each = new.get("each")
+        elif (old_em.get("modification") or {}).get("equal"):
+            each = old.get("each")  # an attribute-only override leaves the binding's prefix
+        else:
+            each = new.get("each") or old.get("each")
         if each:
             emr["each"] = each
         else:

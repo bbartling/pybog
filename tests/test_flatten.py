@@ -180,6 +180,8 @@ def test_extends_attribute_only_override_keeps_the_binding(cases: Flattener) -> 
     doc, _ = flatten_class(cases, "FlattenCases.AttrOnly", use_validation_parameters=False)
     p = _params(doc)  # extends ArrayMods(eacGai(each k(min=0)))
     assert [p["eacGai_1"]["k"], p["eacGai_2"]["k"]] == [5, 5]
+    # eleGai(each k(min=0)): "each" on an attribute-only override keeps k={1,2} split
+    assert [p["eleGai_1"]["k"], p["eleGai_2"]["k"]] == [1, 2]
 
 
 def test_array_arithmetic_is_element_wise(cases: Flattener) -> None:
