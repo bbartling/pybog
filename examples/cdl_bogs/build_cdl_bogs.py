@@ -8,6 +8,11 @@ Every source is imported with an export policy (see
     python examples/cdl_bogs/build_cdl_bogs.py --policy commissioning
     python examples/cdl_bogs/build_cdl_bogs.py --diagnostics-json out.json
     python examples/cdl_bogs/build_cdl_bogs.py -o /tmp/bogs                # another folder
+    python examples/cdl_bogs/build_cdl_bogs.py -o out --bogcheck C:\\Niagara\\Niagara-4.15
+
+``--bogcheck NIAGARA_HOME`` (Windows, licensed Niagara 4 install) then decodes
+every written archive with BogCheck under that install's ``nre`` (archive
+decode only, not a station test); see ``tools/bogcheck/README.md``.
 
 ``commissioning`` skips (and exits non-zero for) any sequence with a blocking
 finding, naming each one, and removes that sequence's archive from an earlier
@@ -25,6 +30,7 @@ import argparse
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from bog_builder.bog_inspect import assert_valid_bog
@@ -87,6 +93,13 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=OUTPUT,
         help="folder for the .bog files and evidence sidecars (default: next to this script)",
+    )
+    parser.add_argument(
+        "--bogcheck",
+        metavar="NIAGARA_HOME",
+        type=Path,
+        default=None,
+        help="after the build, decode every archive with BogCheck under this Niagara 4 install",
     )
     args = parser.parse_args(argv)
     output = args.output_dir.resolve()
@@ -176,7 +189,28 @@ def main(argv: list[str] | None = None) -> int:
         )
     written = sum(1 for r in report.values() if r["written"])
     print(f"policy={args.policy} written={written} rejected={rejected} skipped={skipped}")
-    return 1 if rejected else 0
+    status = 1 if rejected else 0
+    if args.bogcheck is not None:
+        status = max(status, run_bogcheck(args.bogcheck, output))
+    return status
+
+
+def run_bogcheck(niagara_home: Path, target: Path) -> int:
+    """Compile BogCheck for ``niagara_home`` and decode every archive under ``target``."""
+    tools = HERE.parents[1] / "tools" / "bogcheck"
+    work = Path(tempfile.gettempdir()) / "pybog-bogcheck"
+    ps = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
+    home = ["-NiagaraHome", str(niagara_home)]
+    try:
+        subprocess.run([*ps, str(tools / "build.ps1"), *home, "-OutDir", str(work)], check=True)
+        done = subprocess.run(
+            [*ps, str(tools / "run.ps1"), *home, "-Target", str(target), "-OutDir", str(work)]
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(f"BogCheck could not run: {exc}")
+        return 1
+    print(f"BogCheck log: {work / 'bogcheck-log.txt'}")
+    return 0 if done.returncode == 0 else 1
 
 
 if __name__ == "__main__":
