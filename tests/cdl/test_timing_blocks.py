@@ -1,0 +1,184 @@
+"""Timing and memory blocks: TrueDelay, TrueFalseHold, Timer.passed, Latch, SampleTrigger."""
+
+from __future__ import annotations
+
+import pytest
+
+from bog_builder.cdl import import_cdl_json
+from bog_builder.cdl.export_policy import ExportPolicy
+from bog_builder.cdl.timed_simulator import timed_graph_from_builder
+
+L = "Buildings.Controls.OBC.CDL.Logical"
+
+
+def _doc(cls: str, params: dict, out_port: str = "y") -> dict:
+    return {
+        "name": "timing",
+        "inputs": [{"name": "u", "type": "boolean"}],
+        "outputs": [{"name": "y", "type": "boolean"}],
+        "blocks": [{"id": "b", "class": f"{L}.{cls}", "parameters": params}],
+        "connections": [{"from": "u", "to": "b.u"}, {"from": f"b.{out_port}", "to": "y"}],
+    }
+
+
+def _trace(builder, inputs: list[bool], dt: float = 1.0) -> list[bool]:
+    graph = timed_graph_from_builder(builder)
+    graph.reset(0.0)
+    out = []
+    for i, u in enumerate(inputs):
+        if i:
+            graph.advance(dt)
+        out.append(bool(graph.evaluate({"u": u})["b"]["out"]))
+    return out
+
+
+def test_true_delay_is_stock_boolean_delay() -> None:
+    b = import_cdl_json(_doc("TrueDelay", {"delayTime": 3}), dev_note=False)
+    assert b._components["b"]["type"] == "kitControl:BooleanDelay"
+    assert str(b._components["b"]["properties"]["onDelay"]) == "3000"
+    assert str(b._components["b"]["properties"]["offDelay"]) == "0"
+
+
+def test_true_delay_delays_rise_not_fall() -> None:
+    b = import_cdl_json(_doc("TrueDelay", {"delayTime": 2}), dev_note=False)
+    u = [False, True, True, True, True, False, True, False, True, True, True]
+    assert _trace(b, u) == [
+        False, False, False, True, True, False, False, False, False, False, True
+    ]
+
+
+def test_true_delay_on_init_follows_cdl_offline() -> None:
+    passes = import_cdl_json(_doc("TrueDelay", {"delayTime": 2}), dev_note=False)
+    assert _trace(passes, [True, True, True]) == [True, True, True]
+    delays = import_cdl_json(
+        _doc("TrueDelay", {"delayTime": 2, "delayOnInit": True}), dev_note=False
+    )
+    assert _trace(delays, [True, True, True]) == [False, False, True]
+
+
+def test_true_delay_commissioning_flags_start_up_pass_through() -> None:
+    with pytest.raises(ValueError, match="delayOnInit=false"):
+        import_cdl_json(
+            _doc("TrueDelay", {"delayTime": 2}), policy=ExportPolicy.COMMISSIONING
+        )
+    import_cdl_json(
+        _doc("TrueDelay", {"delayTime": 2, "delayOnInit": True}),
+        policy=ExportPolicy.COMMISSIONING,
+    )
+
+
+def test_true_false_hold_holds_both_edges() -> None:
+    b = import_cdl_json(
+        _doc("TrueFalseHold", {"trueHoldDuration": 3, "falseHoldDuration": 2}),
+        dev_note=False,
+    )
+    types = {c["type"] for c in b._components.values()}
+    assert types <= {
+        "kitControl:OneShot", "kitControl:Not", "kitControl:And", "kitControl:Or",
+        "control:BooleanWritable",
+    }, types
+    # t=0 starts a false hold (u false); u rises at 2 -> true at 2, held to 5.
+    u = [False, False, True, False, False, False, True, True, False, False, False]
+    assert _trace(b, u) == [
+        False, False, True, True, True, False, False, True, True, True, False
+    ]
+
+
+def test_timer_passed_and_elapsed_output_refused() -> None:
+    b = import_cdl_json(_doc("Timer", {"t": 2}, out_port="passed"), dev_note=False)
+    assert _trace(b, [True, True, True, False, True]) == [False, False, True, False, False]
+    with pytest.raises(ValueError, match="elapsed-time output y"):
+        import_cdl_json(_doc("Timer", {"t": 2}, out_port="y"), dev_note=False)
+
+
+def _latch_doc() -> dict:
+    return {
+        "name": "latch",
+        "inputs": [{"name": "u", "type": "boolean"}, {"name": "clr", "type": "boolean"}],
+        "outputs": [{"name": "y", "type": "boolean"}],
+        "blocks": [{"id": "lat", "class": f"{L}.Latch", "parameters": {}}],
+        "connections": [
+            {"from": "u", "to": "lat.u"},
+            {"from": "clr", "to": "lat.clr"},
+            {"from": "lat", "to": "y"},
+        ],
+    }
+
+
+def _cdl_latch(us: list[bool], cs: list[bool]) -> list[bool]:
+    """CDL v14 Latch: y = not clr and u at start and whenever u or clr rises."""
+    out, y, pu, pc = [], False, False, False
+    for i, (u, c) in enumerate(zip(us, cs, strict=True)):
+        if i == 0 or (u and not pu) or (c and not pc):
+            y = (not c) and u
+        out.append(y)
+        pu, pc = u, c
+    return out
+
+
+def test_latch_is_stock_set_clear_loop() -> None:
+    b = import_cdl_json(_latch_doc(), dev_note=False)
+    types = {n: c["type"] for n, c in b._components.items()}
+    assert types["lat"] == "kitControl:And"
+    assert "kitControl:BooleanLatch" not in types.values()
+    links = {(lk["source_name"], lk["target_name"], lk["target_slot"]) for lk in b._links}
+    assert ("clr", "lat__notClr", "in") in links
+    assert ("u", "lat__edge", "in") in links
+    assert ("lat", "lat__hold", "inB") in links
+
+
+def test_latch_matches_cdl_on_random_traces() -> None:
+    import random
+
+    rng = random.Random(7)
+    b = import_cdl_json(_latch_doc(), dev_note=False)
+    for _ in range(100):
+        us = [rng.random() < 0.5 for _ in range(25)]
+        cs = [rng.random() < 0.3 for _ in range(25)]
+        graph = timed_graph_from_builder(b)
+        graph.reset(0.0)
+        got = []
+        for i, (u, c) in enumerate(zip(us, cs, strict=True)):
+            if i:
+                graph.advance(1.0)
+            got.append(bool(graph.evaluate({"u": u, "clr": c})["lat"]["out"]))
+        assert got == _cdl_latch(us, cs), (us, cs)
+
+
+def test_not_of_a_source_does_not_fire_a_held_one_shot_at_start() -> None:
+    """A Not between a source and a self-holding loop must not glitch at t=0."""
+    doc = _latch_doc()
+    doc["blocks"].append({"id": "inv", "class": f"{L}.Not", "parameters": {}})
+    doc["connections"] = [
+        {"from": "u", "to": "inv.u"},
+        {"from": "inv", "to": "lat.u"},
+        {"from": "clr", "to": "lat.clr"},
+        {"from": "lat", "to": "y"},
+    ]
+    b = import_cdl_json(doc, dev_note=False)
+    graph = timed_graph_from_builder(b)
+    graph.reset(0.0)
+    assert graph.evaluate({"u": True, "clr": False})["lat"]["out"] is False
+
+
+def test_sample_trigger_saves_as_stock_and_is_refused_in_commissioning(tmp_path) -> None:
+    doc = {
+        "name": "trig",
+        "inputs": [],
+        "outputs": [{"name": "y", "type": "boolean"}],
+        "blocks": [
+            {
+                "id": "samTri",
+                "class": f"{L}.Sources.SampleTrigger",
+                "parameters": {"period": 120, "shift": 0},
+            }
+        ],
+        "connections": [{"from": "samTri", "to": "y"}],
+    }
+    b = import_cdl_json(doc, dev_note=False)
+    types = {n: c["type"] for n, c in b._components.items()}
+    assert types["samTri"] == "kitControl:OneShot"
+    assert types["samTri__clk"] == "kitControl:MultiVibrator"
+    b.save(str(tmp_path / "trig.bog"))
+    with pytest.raises(ValueError, match="SampleTrigger"):
+        import_cdl_json(doc, policy=ExportPolicy.COMMISSIONING)

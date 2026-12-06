@@ -1589,8 +1589,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 300,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -1598,8 +1597,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 300,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -1661,8 +1659,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 300,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -1670,8 +1667,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 300,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -3990,12 +3986,7 @@
   "buildings": "v14.0.0 (ad48324b)",
   "modelica_json": "9f6ec3d",
   "parameters": "Buildings.Controls.OBC.ASHRAE.G36.FanCoilUnits.Validation.Controller.conFCU",
-  "placeholders": [
-   "fcuPlaReq.truDel.t_past",
-   "fcuPlaReq.truDel1.t_past",
-   "fcuPlaReq.truDel2.t_past",
-   "fcuPlaReq.truDel3.t_past"
-  ],
+  "placeholders": [],
   "dropped_asserts": [
    "modSetPoi.opeModSel.assMes",
    "modSetPoi.opeModSel.winOpe"

@@ -204,8 +204,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 120,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -213,8 +212,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 120,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -222,8 +220,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 60,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -253,32 +250,28 @@
    "id": "sampler",
    "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
    "parameters": {
-    "samplePeriod": 120,
-    "t0": 1.0
+    "samplePeriod": 120
    }
   },
   {
    "id": "sampler1",
    "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
    "parameters": {
-    "samplePeriod": 120,
-    "t0": 1.0
+    "samplePeriod": 120
    }
   },
   {
    "id": "sampler2",
    "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
    "parameters": {
-    "samplePeriod": 120,
-    "t0": 1.0
+    "samplePeriod": 120
    }
   },
   {
    "id": "sampler3",
    "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
    "parameters": {
-    "samplePeriod": 120,
-    "t0": 1.0
+    "samplePeriod": 120
    }
   }
  ],
@@ -481,15 +474,7 @@
   "buildings": "v14.0.0 (ad48324b)",
   "modelica_json": "9f6ec3d",
   "parameters": "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.CoolingOnly.Subsequences.Validation.SystemRequests.sysReq",
-  "placeholders": [
-   "tim1.t_past",
-   "tim2.t_past",
-   "tim3.t_past",
-   "sampler.t0",
-   "sampler1.t0",
-   "sampler2.t0",
-   "sampler3.t0"
-  ],
+  "placeholders": [],
   "dropped_asserts": [],
   "net_problems": []
  }

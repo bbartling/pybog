@@ -265,13 +265,13 @@ def main() -> None:
             "name": "logical_latch",
             "inputs": [
                 {"name": "u", "type": "boolean"},
-                {"name": "clk", "type": "boolean"},
+                {"name": "clr", "type": "boolean"},
             ],
             "outputs": [{"name": "y", "type": "boolean"}],
             "blocks": [{"id": "lat", "class": f"{lo}.Latch"}],
             "connections": [
                 {"from": "u", "to": "lat.u"},
-                {"from": "clk", "to": "lat.clock"},
+                {"from": "clr", "to": "lat.clr"},
                 {"from": "lat", "to": "y"},
             ],
         },

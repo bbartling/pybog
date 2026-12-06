@@ -65,6 +65,9 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 | `lbnl.logical.edge` — CDL.Logical.Validation.Edge | pass; max_err=0; 101/101 | fail; verify failures_total=1 (320/321 passed) | pass; max_err=0; 101/101 |
 | `lbnl.logical.falling_edge` — CDL.Logical.Validation.FallingEdge | pass; max_err=0; 101/101 | pass | pass; max_err=0; 101/101 |
 | `lbnl.logical.change` — CDL.Logical.Validation.Change | pass; max_err=0; 101/101 | fail; verify failures_total=1 (320/321 passed) | pass; max_err=0; 101/101 |
+| `lbnl.logical.latch` — CDL.Logical.Validation.Latch | pass; max_err=0; 606/606 | fail; verify failures_total=7 (599/606 passed) | pass; max_err=0; 606/606 |
+| `lbnl.logical.true_delay` — CDL.Logical.Validation.TrueDelay | pass; max_err=0; 1616/1616 | fail; verify failures_total=51 (1565/1616 passed) | pass; max_err=0; 1616/1616 |
+| `lbnl.logical.true_false_hold` — CDL.Logical.Validation.TrueFalseHold | pass; max_err=0; 909/909 | error; subject-load-failed [unknown-parameter, unknown-parameter, unknown-parameter, unknown-parameter, unknown-parameter, unknown-parameter, unknown-parameter, unknown-parameter, unknown-parameter] | pass; max_err=0; 909/909 |
 | `g36.import.boiler_staging` — G36 boiler_staging CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
 | `g36.import.chiller_staging` — G36 chiller_staging CDL import | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 | pass; max_err=0; 8/8 |
 | `g36.import.duct_static_oat_reset` — G36 duct_static_oat_reset CDL import | pass; max_err=0; 10/10 | pass; max_err=0; 10/10 | pass; max_err=0; 10/10 |
@@ -79,9 +82,9 @@ _Generated pins.json pinned toolchains (full cross-engine run). Pinned dependenc
 
 ## Parity summary (case counts)
 
-- **PyBog:** fail=2, pass=70
-- **Open Control Engine:** fail=22, pass=46, unsupported=4
-- **obc (NF CDL compiler JS):** fail=8, pass=61, skip=3
+- **PyBog:** fail=2, pass=73
+- **Open Control Engine:** error=1, fail=24, pass=46, unsupported=4
+- **obc (NF CDL compiler JS):** fail=8, pass=64, skip=3
 
 ## Known drift: `lbnl.reals.integrator_reset`
 

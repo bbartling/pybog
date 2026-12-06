@@ -147,6 +147,21 @@ def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
         ignored = sorted(set(params) - exported)
         if ignored:
             findings.append(f"parameters not exported: {', '.join(sorted(set(ignored)))}")
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.TrueDelay":
+        if not _truthy(params.get("delayOnInit", False)) and float(
+            params.get("delayTime", 0.0)
+        ) > 0:
+            findings.append(
+                "delayOnInit=false is not exported: BooleanDelay starts its On Delay "
+                "when in changes from null to true at station start (kitControl "
+                "guide), so a true input at start is delayed instead of passed through"
+            )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold":
+        findings.append(
+            "start-up hold is not demonstrated: CDL opens a hold window at time zero "
+            "(pre(y) = u); a OneShot fires on a false-to-true change of in, and a "
+            "station start has not been shown to count as one"
+        )
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Line":
         for name, side in (("limitBelow", "below x1"), ("limitAbove", "above x2")):
             if not _truthy(params.get(name, True)):

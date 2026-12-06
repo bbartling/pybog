@@ -805,6 +805,73 @@
       "tol": 0.001
     },
     {
+      "id": "lbnl.logical.latch",
+      "name": "CDL.Logical.Validation.Latch",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Logical_Validation_Latch.txt",
+      "cdl_document": "cdl_documents/logical_validation_latch.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/Latch",
+      "signals": [
+        "falCleTruIni.y",
+        "falCleFalIni.y",
+        "truCleTruIni.y",
+        "truCleFalIni.y",
+        "swiCleInp.y",
+        "swiCleInp1.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.logical.true_delay",
+      "name": "CDL.Logical.Validation.TrueDelay",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Logical_Validation_TrueDelay.txt",
+      "cdl_document": "cdl_documents/logical_validation_true_delay.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/TrueDelay",
+      "signals": [
+        "onDelay0.y",
+        "onDelay1.y",
+        "onDelay2.y",
+        "onDelay3.y",
+        "onDelay4.y",
+        "onDelay5.y",
+        "onDelay6.y",
+        "onDelay7.y",
+        "onDelay00.y",
+        "onDelay11.y",
+        "onDelay22.y",
+        "onDelay33.y",
+        "onDelay44.y",
+        "onDelay55.y",
+        "onDelay66.y",
+        "onDelay77.y"
+      ],
+      "dt": 0.01,
+      "tol": 0.001
+    },
+    {
+      "id": "lbnl.logical.true_false_hold",
+      "name": "CDL.Logical.Validation.TrueFalseHold",
+      "kind": "lbnl_reference",
+      "reference": "references/CDL_Logical_Validation_TrueFalseHold.txt",
+      "cdl_document": "cdl_documents/logical_validation_true_false_hold.json",
+      "obc_model": "Buildings/Controls/OBC/CDL/Logical/Validation/TrueFalseHold",
+      "signals": [
+        "truFalHol.y",
+        "truFalHol1.y",
+        "truFalHol2.y",
+        "truFalHol3.y",
+        "truFalHol4.y",
+        "truFalHol5.y",
+        "truFalHol6.y",
+        "truFalHol7.y",
+        "truFalHol8.y"
+      ],
+      "dt": 1.0,
+      "tol": 0.001
+    },
+    {
       "id": "g36.import.boiler_staging",
       "name": "G36 boiler_staging CDL import",
       "kind": "cdl_import",
