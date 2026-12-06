@@ -170,6 +170,18 @@ def test_array_instance_modifications(cases: Flattener) -> None:
     assert not info["net_problems"]
 
 
+def test_extends_override_rebinding_an_each_value(cases: Flattener) -> None:
+    doc, _ = flatten_class(cases, "FlattenCases.Rebound", use_validation_parameters=False)
+    p = _params(doc)  # extends ArrayMods(eacGai(k={7,8})): no longer "each"
+    assert [p["eacGai_1"]["k"], p["eacGai_2"]["k"]] == [7, 8]
+
+
+def test_extends_attribute_only_override_keeps_the_binding(cases: Flattener) -> None:
+    doc, _ = flatten_class(cases, "FlattenCases.AttrOnly", use_validation_parameters=False)
+    p = _params(doc)  # extends ArrayMods(eacGai(each k(min=0)))
+    assert [p["eacGai_1"]["k"], p["eacGai_2"]["k"]] == [5, 5]
+
+
 def test_array_arithmetic_is_element_wise(cases: Flattener) -> None:
     assert list(cases.evaluate("{1,2}+{3,4}", {})) == [4, 6]
     assert list(cases.evaluate("2*{1,2}", {})) == [2, 4]

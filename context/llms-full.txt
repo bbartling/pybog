@@ -1556,6 +1556,8 @@ OUTPUT = HERE
 BEST_EFFORT = {"official"}
 #: Output folders of earlier layouts: old folder -> current source folder.
 LEGACY_OUTPUT = {"g36": "importer_fixtures", "g36_official": "official"}
+#: Archives of sources that were removed outright (no current source to match).
+RETIRED_OUTPUT = ("g36/g36_duct_static_trim_respond", "g36/g36_sat_trim_respond")
 
 
 def remove_outputs(output: Path, rel: Path) -> None:
@@ -1572,6 +1574,8 @@ def remove_legacy_outputs(output: Path) -> None:
         for bog in sorted((output / old).glob("*.bog")):
             if (SOURCES / new / f"{bog.stem}.json").is_file():
                 remove_outputs(output, Path(old) / f"{bog.stem}.json")
+    for retired in RETIRED_OUTPUT:
+        remove_outputs(output, Path(f"{retired}.json"))
 
 
 def main(argv: list[str] | None = None) -> int:

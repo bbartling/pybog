@@ -24,11 +24,14 @@ def test_archives_at_a_pre_move_path_are_removed(tmp_path: Path) -> None:
     moved = old / "time_suppression.bog"  # source now in importer_fixtures/
     moved.write_bytes(b"old")
     (old / "time_suppression.evidence.json").write_text("{}", encoding="utf-8")
+    retired = old / "g36_sat_trim_respond.bog"  # source removed outright
+    retired.write_bytes(b"old")
     unrelated = old / "not_a_source.bog"
     unrelated.write_bytes(b"keep")
     build.remove_legacy_outputs(tmp_path)
     assert not moved.exists()
     assert not (old / "time_suppression.evidence.json").exists()
+    assert not retired.exists()
     assert unrelated.exists()
 
 

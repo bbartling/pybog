@@ -195,16 +195,52 @@ def _each_names(mod: dict | None) -> set[str]:
     return names
 
 
+def _em_name(cm: dict) -> str | None:
+    em = (cm.get("element_modification_or_replaceable") or {}).get("element_modification")
+    return em.get("name") if em else None
+
+
 def _merge_mod(base: dict | None, override: dict) -> dict:
-    """``override`` (from an ``extends`` clause) applied on top of ``base``."""
+    """``override`` (from an ``extends`` clause) applied on top of ``base``.
+
+    Sub-modifications are merged by name, recursively: an override that only
+    changes attributes keeps the inherited binding, and ``each`` belongs to
+    whichever modification supplies the binding that wins.
+    """
     merged = dict(base or {})
     if override.get("equal"):
         merged["equal"] = True
         merged["expression"] = override.get("expression")
-    if override.get("class_modification"):
-        merged["class_modification"] = list(merged.get("class_modification") or []) + list(
-            override["class_modification"]
-        )
+    subs = list(merged.get("class_modification") or [])
+    index = {n: i for i, cm in enumerate(subs) if (n := _em_name(cm))}
+    for cm in override.get("class_modification") or []:
+        name = _em_name(cm)
+        if name is None or name not in index:
+            subs.append(cm)
+            if name:
+                index[name] = len(subs) - 1
+            continue
+        old = subs[index[name]]["element_modification_or_replaceable"]
+        new = cm["element_modification_or_replaceable"]
+        old_em, new_em = old["element_modification"], new["element_modification"]
+        new_mod = new_em.get("modification") or {}
+        emr = {
+            **old,
+            **new,
+            "element_modification": {
+                **old_em,
+                **new_em,
+                "modification": _merge_mod(old_em.get("modification"), new_mod),
+            },
+        }
+        each = new.get("each") if new_mod.get("equal") else (new.get("each") or old.get("each"))
+        if each:
+            emr["each"] = each
+        else:
+            emr.pop("each", None)
+        subs[index[name]] = {**subs[index[name]], **cm, "element_modification_or_replaceable": emr}
+    if subs:
+        merged["class_modification"] = subs
     return merged
 
 
