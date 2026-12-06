@@ -178,6 +178,7 @@ public final class BogCheck
         BComponent comp = (BComponent) components.get(i);
         checkLinks(comp, handleMap, result);
       }
+      checkTextNotes(components, result);
     }
     catch (Throwable t)
     {
@@ -233,6 +234,60 @@ public final class BogCheck
       {
         walk((BComplex) val, components, handleMap, result);
       }
+    }
+  }
+
+  /**
+   * Wire-sheet notes (baja:WsTextBlock): the text must be non-empty, the
+   * wsAnnotation must carry x,y,width,height, and no sibling component's
+   * anchor point may fall inside the note's rectangle.
+   */
+  static void checkTextNotes(List components, Result result)
+  {
+    for (int i = 0; i < components.size(); i++)
+    {
+      BComponent note = (BComponent) components.get(i);
+      if (!typeName(note).endsWith("WsTextBlock")) continue;
+      String where = pathOf(note);
+      BValue text = note.get("text");
+      String body = text == null ? "" : text.toString();
+      if (body.trim().length() == 0) result.errors.add("NOTE: empty text on " + where);
+      BValue ann = note.get("wsAnnotation");
+      String[] parts = ann == null ? new String[0] : ann.toString().split(",");
+      if (parts.length != 4)
+      {
+        result.errors.add("NOTE: wsAnnotation on " + where + " is '" + ann + "', expected x,y,width,height");
+        continue;
+      }
+      int x, y, w, h;
+      try
+      {
+        x = Integer.parseInt(parts[0].trim()); y = Integer.parseInt(parts[1].trim());
+        w = Integer.parseInt(parts[2].trim()); h = Integer.parseInt(parts[3].trim());
+      }
+      catch (NumberFormatException e)
+      {
+        result.errors.add("NOTE: non-integer wsAnnotation on " + where + ": " + ann);
+        continue;
+      }
+      BComplex parent = note.getParent();
+      for (int j = 0; j < components.size(); j++)
+      {
+        BComponent other = (BComponent) components.get(j);
+        if (other == note || other.getParent() != parent) continue;
+        BValue oa = other.get("wsAnnotation");
+        if (oa == null) continue;
+        String[] op = oa.toString().split(",");
+        if (op.length < 2) continue;
+        try
+        {
+          int ox = Integer.parseInt(op[0].trim()), oy = Integer.parseInt(op[1].trim());
+          if (ox >= x && ox <= x + w && oy >= y && oy <= y + h)
+            result.errors.add("NOTE_OVERLAP: " + pathOf(other) + " at " + ox + "," + oy + " lies inside " + where);
+        }
+        catch (NumberFormatException ignore) {}
+      }
+      result.noteCount++;
     }
   }
 
@@ -500,6 +555,7 @@ public final class BogCheck
     out.println("  rootType=" + r.rootType +
         "  components=" + r.componentCount +
         "  links=" + r.linkCount +
+        "  notes=" + r.noteCount +
         "  decoderWarnings=" + r.decodeWarnings);
     if (!r.typeCounts.isEmpty())
     {
@@ -527,6 +583,7 @@ public final class BogCheck
     String rootType = "<undecoded>";
     int componentCount;
     int linkCount;
+    int noteCount;
     int decodeWarnings;
     final List errors = new ArrayList();
     final List capturedWarnings = new ArrayList();

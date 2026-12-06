@@ -9,6 +9,8 @@ python examples/cdl_bogs/generate_elementary_sources.py   # writes sources/eleme
 python examples/cdl_bogs/build_cdl_bogs.py                # runs generator, then imports every sources/**/*.json
 ```
 
+Every generated bog carries a developer note on the wire sheet (`b:WsTextBlock` named `DevNote`, below the blocks on the same grid). It says what the sequence does (from the CDL class documentation of the Modelica Buildings Library v14.0.0 where available), how its blocks map to kitControl, its inputs and outputs, and how faithful the export is: any stock stand-in is listed under an `APPROXIMATION` heading. The cross-engine verdict and the source sha256 are appended. Pass `dev_note=False` to `import_cdl_json` to omit it.
+
 Each import prints its blocking findings and non-stock notes (`--quiet`: blocking only; stock diagnostics are not printed). `--diagnostics-json FILE` records every finding, blocking or not, for written and rejected sequences.
 
 `--policy commissioning` refuses any sequence with a blocking finding, removes that sequence's archive from an earlier run, and exits non-zero. It refuses known differences only: non-blocking notes (for example the default `TriggeredSampler` initialization rule) still apply, and accepted archives have not been validated on a station. See [export-policy.md](../../docs/export-policy.md).

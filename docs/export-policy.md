@@ -63,7 +63,7 @@ The official block samples the zone-to-setpoint difference when the setpoint cha
 
 **Model time vs station time.** The offline replay advances a model clock by a fixed `dt` per step and samples on that clock. A station runs blocks on its own execution cycle against wall-clock time, so timers such as the suppression duration depend on the station's scan, not on `dt`. A native composition would have to be checked on a station by replaying timestamped inputs, not by the offline replay.
 
-**Status.** No native composition has been demonstrated, so the export guard is the fix: `exploratory` marks `timSup` as a blocking `offline_substitute`, and `commissioning` refuses the sequence. A native composition (sample-and-hold of the error on setpoint change, a timer for the suppression duration, and hysteresis on release) needs a station test before it replaces the guard; see the checklist in [headless-validation.md](headless-validation.md#what-still-needs-a-station).
+**Status.** No native composition has been demonstrated, so the export guard is the fix: `exploratory` marks `timSup` as a blocking `offline_substitute`, and `commissioning` refuses the sequence. The exploratory archive's wire-sheet note opens its export section with `APPROXIMATION: this wire sheet is NOT equivalent to the CDL sequence` and names the stand-in. A native composition (sample-and-hold of the error on setpoint change, a timer for the suppression duration, and hysteresis on release) needs a station test before it replaces the guard; see the checklist in [headless-validation.md](headless-validation.md#what-still-needs-a-station).
 
 ## PID
 
