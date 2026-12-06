@@ -1,0 +1,167 @@
+{
+ "name": "TerminalUnits_SeriesFanVVF_Subsequences_ActiveAirFlow",
+ "inputs": [
+  {
+   "name": "uOpeMod",
+   "type": "real"
+  },
+  {
+   "name": "VOccMin_flow",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "VActCooMax_flow",
+   "type": "real"
+  },
+  {
+   "name": "VActMin_flow",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "occMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "cooDowMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "setUpMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 3
+   }
+  },
+  {
+   "id": "or3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "actCooMax",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 0.5,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "occModInd",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "pro",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "ifOcc",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "ifCooDow",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "ifSetUp",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "actCooMax.y",
+   "to": "VActCooMax_flow"
+  },
+  {
+   "from": "pro.y",
+   "to": "VActMin_flow"
+  },
+  {
+   "from": "or2.y",
+   "to": "actCooMax.u"
+  },
+  {
+   "from": "cooDowMod.y",
+   "to": "ifCooDow.u1"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "ifCooDow.u2"
+  },
+  {
+   "from": "occMod.y",
+   "to": "ifOcc.u1"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "ifOcc.u2"
+  },
+  {
+   "from": "setUpMod.y",
+   "to": "ifSetUp.u1"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "ifSetUp.u2"
+  },
+  {
+   "from": "ifOcc.y",
+   "to": "occModInd.u"
+  },
+  {
+   "from": "or3.y",
+   "to": "or2.u1"
+  },
+  {
+   "from": "ifSetUp.y",
+   "to": "or2.u2"
+  },
+  {
+   "from": "ifOcc.y",
+   "to": "or3.u1"
+  },
+  {
+   "from": "ifCooDow.y",
+   "to": "or3.u2"
+  },
+  {
+   "from": "occModInd.y",
+   "to": "pro.u1"
+  },
+  {
+   "from": "VOccMin_flow",
+   "to": "pro.u2"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanVVF.Subsequences.ActiveAirFlow",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanVVF.Subsequences.Validation.ActiveAirFlow.actAirSet",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

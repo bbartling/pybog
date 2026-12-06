@@ -1,0 +1,600 @@
+{
+ "name": "TerminalUnits_CoolingOnly_Subsequences_Alarms",
+ "inputs": [
+  {
+   "name": "VDis_flow",
+   "type": "real"
+  },
+  {
+   "name": "VActSet_flow",
+   "type": "real"
+  },
+  {
+   "name": "u1Fan",
+   "type": "boolean"
+  },
+  {
+   "name": "uOpeMod",
+   "type": "real"
+  },
+  {
+   "name": "uDam",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yLowFloAla",
+   "type": "real"
+  },
+  {
+   "name": "yFloSenAla",
+   "type": "real"
+  },
+  {
+   "name": "yLeaDamAla",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "gai",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "les",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Less",
+   "parameters": {
+    "h": 0.01,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "truDel",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 300,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "greThr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.01,
+    "h": 0.005,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "gre",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Greater",
+   "parameters": {
+    "h": 0.01,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "gai1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 0.7
+   }
+  },
+  {
+   "id": "truDel1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 300,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "lowFloAla",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "booToInt",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 3,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "conInt1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "greThr1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "booToInt1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "proInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "and8",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "and4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "not2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "cooMaxFlo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "gai2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "not3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "truDel2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 600,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "gre1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Greater",
+   "parameters": {
+    "h": 0.01,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "and5",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "not4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "booToInt2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 3,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "truDel3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 600,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "cloDam",
+   "class": "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+   "parameters": {
+    "t": 0.01,
+    "h": 0.005,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "leaDamAla1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "leaDamAla2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "not5",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "booToInt3",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 4,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "truDel4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 300,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "and11",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and10",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "fanIni",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 1800,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "occMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "isOcc",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "and6",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and7",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "truDel4.y",
+   "to": "and1.u1"
+  },
+  {
+   "from": "truDel1.y",
+   "to": "and1.u2"
+  },
+  {
+   "from": "les.y",
+   "to": "and10.u1"
+  },
+  {
+   "from": "fanIni.y",
+   "to": "and10.u2"
+  },
+  {
+   "from": "gre.y",
+   "to": "and11.u1"
+  },
+  {
+   "from": "fanIni.y",
+   "to": "and11.u2"
+  },
+  {
+   "from": "truDel.y",
+   "to": "and2.u1"
+  },
+  {
+   "from": "truDel4.y",
+   "to": "and2.u2"
+  },
+  {
+   "from": "and4.y",
+   "to": "and3.u1"
+  },
+  {
+   "from": "isOcc.y",
+   "to": "and3.u2"
+  },
+  {
+   "from": "and1.y",
+   "to": "and4.u1"
+  },
+  {
+   "from": "greThr1.y",
+   "to": "and4.u2"
+  },
+  {
+   "from": "gre1.y",
+   "to": "and5.u1"
+  },
+  {
+   "from": "not3.y",
+   "to": "and5.u2"
+  },
+  {
+   "from": "truDel2.y",
+   "to": "and6.u1"
+  },
+  {
+   "from": "isOcc.y",
+   "to": "and6.u2"
+  },
+  {
+   "from": "and8.y",
+   "to": "and7.u1"
+  },
+  {
+   "from": "isOcc.y",
+   "to": "and7.u2"
+  },
+  {
+   "from": "and2.y",
+   "to": "and8.u1"
+  },
+  {
+   "from": "greThr1.y",
+   "to": "and8.u2"
+  },
+  {
+   "from": "and3.y",
+   "to": "booToInt.u"
+  },
+  {
+   "from": "greThr1.y",
+   "to": "booToInt1.u"
+  },
+  {
+   "from": "and6.y",
+   "to": "booToInt2.u"
+  },
+  {
+   "from": "truDel3.y",
+   "to": "booToInt3.u"
+  },
+  {
+   "from": "uDam",
+   "to": "cloDam.u"
+  },
+  {
+   "from": "u1Fan",
+   "to": "fanIni.u"
+  },
+  {
+   "from": "VActSet_flow",
+   "to": "gai.u"
+  },
+  {
+   "from": "VActSet_flow",
+   "to": "gai1.u"
+  },
+  {
+   "from": "cooMaxFlo.y",
+   "to": "gai2.u"
+  },
+  {
+   "from": "gai1.y",
+   "to": "gre.u1"
+  },
+  {
+   "from": "VDis_flow",
+   "to": "gre.u2"
+  },
+  {
+   "from": "VDis_flow",
+   "to": "gre1.u1"
+  },
+  {
+   "from": "gai2.y",
+   "to": "gre1.u2"
+  },
+  {
+   "from": "VActSet_flow",
+   "to": "greThr.u"
+  },
+  {
+   "from": "conInt1.y",
+   "to": "greThr1.u"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "isOcc.u1"
+  },
+  {
+   "from": "occMod.y",
+   "to": "isOcc.u2"
+  },
+  {
+   "from": "u1Fan",
+   "to": "leaDamAla1.u1"
+  },
+  {
+   "from": "cloDam.y",
+   "to": "leaDamAla1.u2"
+  },
+  {
+   "from": "leaDamAla1.y",
+   "to": "leaDamAla2.u1"
+  },
+  {
+   "from": "gre1.y",
+   "to": "leaDamAla2.u2"
+  },
+  {
+   "from": "VDis_flow",
+   "to": "les.u1"
+  },
+  {
+   "from": "gai.y",
+   "to": "les.u2"
+  },
+  {
+   "from": "conInt.y",
+   "to": "lowFloAla.u1"
+  },
+  {
+   "from": "and7.y",
+   "to": "lowFloAla.u2"
+  },
+  {
+   "from": "booToInt.y",
+   "to": "lowFloAla.u3"
+  },
+  {
+   "from": "and7.y",
+   "to": "not1.u"
+  },
+  {
+   "from": "and3.y",
+   "to": "not2.u"
+  },
+  {
+   "from": "u1Fan",
+   "to": "not3.u"
+  },
+  {
+   "from": "and6.y",
+   "to": "not4.u"
+  },
+  {
+   "from": "truDel3.y",
+   "to": "not5.u"
+  },
+  {
+   "from": "lowFloAla.y",
+   "to": "proInt.u1"
+  },
+  {
+   "from": "booToInt1.y",
+   "to": "proInt.u2"
+  },
+  {
+   "from": "and10.y",
+   "to": "truDel.u"
+  },
+  {
+   "from": "and11.y",
+   "to": "truDel1.u"
+  },
+  {
+   "from": "and5.y",
+   "to": "truDel2.u"
+  },
+  {
+   "from": "leaDamAla2.y",
+   "to": "truDel3.u"
+  },
+  {
+   "from": "greThr.y",
+   "to": "truDel4.u"
+  },
+  {
+   "from": "booToInt2.y",
+   "to": "yFloSenAla"
+  },
+  {
+   "from": "booToInt3.y",
+   "to": "yLeaDamAla"
+  },
+  {
+   "from": "proInt.y",
+   "to": "yLowFloAla"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.CoolingOnly.Subsequences.Alarms",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.CoolingOnly.Subsequences.Validation.Alarms.ala",
+  "placeholders": [
+   "truDel.t_past",
+   "truDel1.t_past",
+   "truDel2.t_past",
+   "truDel3.t_past",
+   "truDel4.t_past",
+   "fanIni.t_past"
+  ],
+  "dropped_asserts": [
+   "assMes",
+   "assMes1",
+   "assMes2",
+   "assMes3"
+  ],
+  "net_problems": []
+ }
+}

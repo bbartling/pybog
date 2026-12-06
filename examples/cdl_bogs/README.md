@@ -5,7 +5,7 @@
 Regenerate fixtures and bogs:
 
 ```bash
-python examples/cdl_bogs/generate_elementary_sources.py   # writes sources/elementary/ and sources/g36/
+python examples/cdl_bogs/generate_elementary_sources.py   # writes sources/elementary/ and sources/importer_fixtures/
 python examples/cdl_bogs/build_cdl_bogs.py                # runs generator, then imports every sources/**/*.json
 ```
 
@@ -52,22 +52,26 @@ Each import prints its blocking findings and non-stock notes (`--quiet`: blockin
 | `elementary/discrete_zero_order_hold.bog` | `Discrete.ZeroOrderHold` |
 | `elementary/integers_add.bog` | `Integers.Add` |
 
-## G36 / HVAC sequences (`g36/`)
+## Official Guideline 36 sequences (`official/`)
+
+One archive per G36 block class of the Modelica Buildings Library v14.0.0 that imports today; pass counts and blockers are in [docs/g36-official-sweep.md](../../docs/g36-official-sweep.md). Sequences that do not import yet are reported and skipped.
+
+## Importer fixtures (`importer_fixtures/`)
+
+Small hand-written HVAC sequences that exercise the importer. They are not the official Guideline 36 sequences.
 
 | Bog | Description | Gaps |
 |-----|-------------|------|
-| `g36/g36_duct_static_trim_respond.bog` | Duct static SP trim & respond | No fan enable/startup/OAT reset |
-| `g36/g36_sat_trim_respond.bog` | SAT max trim & respond + OAT line min | Simplified vs full G36 SAT sequence |
-| `g36/duct_static_oat_reset.bog` | OAT → duct static line reset only | No trim/respond |
-| `g36/economizer_free_cool.bog` | OAT vs RAT − Δ | No enthalpy / damper modulation |
-| `g36/economizer_high_limit.bog` | OAT high limit interlock | — |
-| `g36/min_outdoor_air_enable.bog` | Min OA when fan + schedule | No airflow trim |
-| `g36/vav_damper_min_flow.bog` | Cooling + minimum damper | — |
-| `g36/vav_cooling_only.bog` | Zone cooling call | — |
-| `g36/vav_reheat_terminal.bog` | Reheat when cold and not cooling | — |
-| `g36/single_zone_vav.bog` | Occ-based SP + PI-ish damper | Approximate gain/limit only |
-| `g36/plant_enable.bog` | Plant enable interlocks | — |
-| `g36/chiller_staging.bog` | Load ÷ capacity clamped to 1–4: fractional capacity demand in chiller-equivalents (250 t / 200 t = 1.25), not a stage count | No ceiling, lead/lag, or stage-up/stage-down policy |
-| `g36/boiler_staging.bog` | Heating load staging | Same |
+| `importer_fixtures/duct_static_oat_reset.bog` | OAT → duct static line reset only | No trim and respond |
+| `importer_fixtures/economizer_free_cool.bog` | OAT vs RAT − Δ | No enthalpy / damper modulation |
+| `importer_fixtures/economizer_high_limit.bog` | OAT high limit interlock | — |
+| `importer_fixtures/min_outdoor_air_enable.bog` | Min OA when fan + schedule | No airflow trim |
+| `importer_fixtures/vav_damper_min_flow.bog` | Cooling + minimum damper | — |
+| `importer_fixtures/vav_cooling_only.bog` | Zone cooling call | — |
+| `importer_fixtures/vav_reheat_terminal.bog` | Reheat when cold and not cooling | — |
+| `importer_fixtures/single_zone_vav.bog` | Occ-based SP + PI-ish damper | Approximate gain/limit only |
+| `importer_fixtures/plant_enable.bog` | Plant enable interlocks | — |
+| `importer_fixtures/chiller_staging.bog` | Load ÷ capacity clamped to 1–4: fractional capacity demand in chiller-equivalents (250 t / 200 t = 1.25), not a stage count | No ceiling, lead/lag, or stage-up/stage-down policy |
+| `importer_fixtures/boiler_staging.bog` | Heating load staging | Same |
 
 Mapping table and counts: [docs/CDL_COVERAGE.md](../../docs/CDL_COVERAGE.md).

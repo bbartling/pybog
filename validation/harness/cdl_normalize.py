@@ -5,13 +5,6 @@ from __future__ import annotations
 import copy
 from typing import Any
 
-TRIM_AND_RESPOND = "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond"
-TRIM_AND_RESPOND_REASON = (
-    "Unofficial Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond is not in the "
-    "OCE catalog or official CDL; official TrimAndRespond lives under "
-    "Buildings.Controls.OBC.ASHRAE.G36.Generic with different parameters and ports."
-)
-
 CLASS_ALIASES = {
     "Buildings.Controls.OBC.CDL.Reals.Division": (
         "Buildings.Controls.OBC.CDL.Reals.Divide"
@@ -46,10 +39,7 @@ def _fresh_id(base: str, used: set[str]) -> str:
 
 def unsupported_engine_reason(document: dict[str, Any]) -> str | None:
     """Return a reason if OCE/obc cannot officially run this document, else None."""
-    for block in document.get("blocks") or []:
-        cls = str(block.get("class", ""))
-        if cls == TRIM_AND_RESPOND or cls.endswith(".TrimAndRespond"):
-            return TRIM_AND_RESPOND_REASON
+    del document  # every block the examples use is in the official CDL catalog
     return None
 
 

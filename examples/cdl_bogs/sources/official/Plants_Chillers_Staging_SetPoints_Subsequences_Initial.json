@@ -1,0 +1,282 @@
+{
+ "name": "Plants_Chillers_Staging_SetPoints_Subsequences_Initial",
+ "inputs": [
+  {
+   "name": "uUp",
+   "type": "real"
+  },
+  {
+   "name": "TOutWet",
+   "type": "real"
+  },
+  {
+   "name": "uTunPar",
+   "type": "real"
+  },
+  {
+   "name": "TChiWatSupSet",
+   "type": "real"
+  },
+  {
+   "name": "uPla",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yIni",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "triSam",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+   "parameters": {
+    "y_start": 0
+   }
+  },
+  {
+   "id": "wseTOut__heaExcPlr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "wseTOut__heaExcDes_flow",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.01
+   }
+  },
+  {
+   "id": "wseTOut__heaAppDes",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "wseTOut__pro",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "wseTOut__sub1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "wseTOut__TWetDes",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 288.15
+   }
+  },
+  {
+   "id": "wseTOut__pro1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "wseTOut__towAppDes",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "wseTOut__mulSum",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+   "parameters": {
+    "nin": 4,
+    "k": [
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "wseTOut__min1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "wseTOut__con",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "intToRea",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
+   "parameters": {}
+  },
+  {
+   "id": "reaToInt",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+   "parameters": {}
+  },
+  {
+   "id": "staZer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "hys1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0,
+    "uHigh": 1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "sub1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.01
+   }
+  },
+  {
+   "id": "triSam1",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+   "parameters": {
+    "y_start": 0
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "triSam1.y",
+   "to": "hys1.u"
+  },
+  {
+   "from": "uUp",
+   "to": "intToRea.u"
+  },
+  {
+   "from": "swi.y",
+   "to": "reaToInt.u"
+  },
+  {
+   "from": "TChiWatSupSet",
+   "to": "sub1.u1"
+  },
+  {
+   "from": "wseTOut__mulSum.y",
+   "to": "sub1.u2"
+  },
+  {
+   "from": "staZer.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "hys1.y",
+   "to": "swi.u2"
+  },
+  {
+   "from": "triSam.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "uPla",
+   "to": "triSam.trigger"
+  },
+  {
+   "from": "intToRea.y",
+   "to": "triSam.u"
+  },
+  {
+   "from": "uPla",
+   "to": "triSam1.trigger"
+  },
+  {
+   "from": "sub1.y",
+   "to": "triSam1.u"
+  },
+  {
+   "from": "con3.y",
+   "to": "wseTOut__heaExcPlr.u1"
+  },
+  {
+   "from": "wseTOut__heaExcDes_flow.y",
+   "to": "wseTOut__heaExcPlr.u2"
+  },
+  {
+   "from": "wseTOut__con.y",
+   "to": "wseTOut__min1.u1"
+  },
+  {
+   "from": "wseTOut__heaExcPlr.y",
+   "to": "wseTOut__min1.u2"
+  },
+  {
+   "from": "TOutWet",
+   "to": "wseTOut__mulSum.u1"
+  },
+  {
+   "from": "wseTOut__pro.y",
+   "to": "wseTOut__mulSum.u2"
+  },
+  {
+   "from": "wseTOut__pro1.y",
+   "to": "wseTOut__mulSum.u3"
+  },
+  {
+   "from": "wseTOut__towAppDes.y",
+   "to": "wseTOut__mulSum.u4"
+  },
+  {
+   "from": "wseTOut__min1.y",
+   "to": "wseTOut__pro.u1"
+  },
+  {
+   "from": "wseTOut__heaAppDes.y",
+   "to": "wseTOut__pro.u2"
+  },
+  {
+   "from": "wseTOut__sub1.y",
+   "to": "wseTOut__pro1.u1"
+  },
+  {
+   "from": "uTunPar",
+   "to": "wseTOut__pro1.u2"
+  },
+  {
+   "from": "wseTOut__TWetDes.y",
+   "to": "wseTOut__sub1.u1"
+  },
+  {
+   "from": "TOutWet",
+   "to": "wseTOut__sub1.u2"
+  },
+  {
+   "from": "reaToInt.y",
+   "to": "yIni"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Initial",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Validation.Initial_WSE.iniStaCol",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

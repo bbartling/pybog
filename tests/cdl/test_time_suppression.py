@@ -12,7 +12,7 @@ from validation.harness.cdl_normalize import expand_time_suppression, normalize_
 
 REPO = Path(__file__).resolve().parents[2]
 DOCS = REPO / "validation" / "cdl_documents"
-SOURCES = REPO / "examples" / "cdl_bogs" / "sources" / "g36"
+SOURCES = REPO / "examples" / "cdl_bogs" / "sources" / "importer_fixtures"
 
 
 def test_time_suppression_import_emits_greater_than_and_simulates(tmp_path: Path) -> None:

@@ -1,0 +1,745 @@
+{
+ "name": "Plants_Chillers_Staging_Processes_Subsequences_NextChiller",
+ "inputs": [
+  {
+   "name": "uStaSet",
+   "type": "real"
+  },
+  {
+   "name": "uChiSet_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uChiSet_2",
+   "type": "boolean"
+  },
+  {
+   "name": "endPro",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yUp",
+   "type": "boolean"
+  },
+  {
+   "name": "yDow",
+   "type": "boolean"
+  },
+  {
+   "name": "yNexEnaChi",
+   "type": "real"
+  },
+  {
+   "name": "yDisSmaChi",
+   "type": "real"
+  },
+  {
+   "name": "yOnOff",
+   "type": "boolean"
+  },
+  {
+   "name": "yLasDisChi",
+   "type": "real"
+  },
+  {
+   "name": "yEnaSmaChi",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "booToInt_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "booToInt_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "booToInt1_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "booToInt1_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "booToInt2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "booToInt3",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "booToInt4",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "chiIndVec_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "chiIndVec_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "booRep",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "one",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "cha",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Change",
+   "parameters": {
+    "pre_u_start": 0
+   }
+  },
+  {
+   "id": "edg_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "edg_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "falEdg_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.FallingEdge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "falEdg_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.FallingEdge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "enaChi_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "enaChi_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "disChi_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "disChi_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "anyEnaChi",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "anyDisChi",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "enaDis",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "proInt_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "proInt_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "proInt1_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "proInt1_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "enaChiInd",
+   "class": "Buildings.Controls.OBC.CDL.Integers.MultiSum",
+   "parameters": {
+    "nin": 2,
+    "k": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "disChiInd",
+   "class": "Buildings.Controls.OBC.CDL.Integers.MultiSum",
+   "parameters": {
+    "nin": 2,
+    "k": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "upPro",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "dowPro",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "proInt2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "proInt3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "proInt4",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "proInt5",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "proInt6",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "proInt7",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "intSwi",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "intSwi1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "intSwi2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "intSwi3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "con_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "con2_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "con2_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "truDel_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 1,
+    "delayOnInit": true,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "truDel_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 1,
+    "delayOnInit": true,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "logSwi1_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "logSwi1_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "logSwi2_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "logSwi2_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "disChi_1.y",
+   "to": "anyDisChi.u1"
+  },
+  {
+   "from": "disChi_2.y",
+   "to": "anyDisChi.u2"
+  },
+  {
+   "from": "enaChi_1.y",
+   "to": "anyEnaChi.u1"
+  },
+  {
+   "from": "enaChi_2.y",
+   "to": "anyEnaChi.u2"
+  },
+  {
+   "from": "endPro",
+   "to": "booRep.u"
+  },
+  {
+   "from": "disChi_1.y",
+   "to": "booToInt1_1.u"
+  },
+  {
+   "from": "disChi_2.y",
+   "to": "booToInt1_2.u"
+  },
+  {
+   "from": "enaDis.y",
+   "to": "booToInt2.u"
+  },
+  {
+   "from": "upPro.y",
+   "to": "booToInt3.u"
+  },
+  {
+   "from": "dowPro.y",
+   "to": "booToInt4.u"
+  },
+  {
+   "from": "enaChi_1.y",
+   "to": "booToInt_1.u"
+  },
+  {
+   "from": "enaChi_2.y",
+   "to": "booToInt_2.u"
+  },
+  {
+   "from": "uStaSet",
+   "to": "cha.u"
+  },
+  {
+   "from": "proInt1_1.y",
+   "to": "disChiInd.u1"
+  },
+  {
+   "from": "proInt1_2.y",
+   "to": "disChiInd.u2"
+  },
+  {
+   "from": "booRep.y1",
+   "to": "disChi_1.clr"
+  },
+  {
+   "from": "logSwi1_1.y",
+   "to": "disChi_1.u"
+  },
+  {
+   "from": "booRep.y2",
+   "to": "disChi_2.clr"
+  },
+  {
+   "from": "logSwi1_2.y",
+   "to": "disChi_2.u"
+  },
+  {
+   "from": "endPro",
+   "to": "dowPro.clr"
+  },
+  {
+   "from": "cha.down",
+   "to": "dowPro.u"
+  },
+  {
+   "from": "uChiSet_1",
+   "to": "edg_1.u"
+  },
+  {
+   "from": "uChiSet_2",
+   "to": "edg_2.u"
+  },
+  {
+   "from": "proInt_1.y",
+   "to": "enaChiInd.u1"
+  },
+  {
+   "from": "proInt_2.y",
+   "to": "enaChiInd.u2"
+  },
+  {
+   "from": "booRep.y1",
+   "to": "enaChi_1.clr"
+  },
+  {
+   "from": "logSwi2_1.y",
+   "to": "enaChi_1.u"
+  },
+  {
+   "from": "booRep.y2",
+   "to": "enaChi_2.clr"
+  },
+  {
+   "from": "logSwi2_2.y",
+   "to": "enaChi_2.u"
+  },
+  {
+   "from": "anyEnaChi.y",
+   "to": "enaDis.u1"
+  },
+  {
+   "from": "anyDisChi.y",
+   "to": "enaDis.u2"
+  },
+  {
+   "from": "uChiSet_1",
+   "to": "falEdg_1.u"
+  },
+  {
+   "from": "uChiSet_2",
+   "to": "falEdg_2.u"
+  },
+  {
+   "from": "proInt4.y",
+   "to": "intSwi.u1"
+  },
+  {
+   "from": "upPro.y",
+   "to": "intSwi.u2"
+  },
+  {
+   "from": "one.y",
+   "to": "intSwi.u3"
+  },
+  {
+   "from": "proInt2.y",
+   "to": "intSwi1.u1"
+  },
+  {
+   "from": "upPro.y",
+   "to": "intSwi1.u2"
+  },
+  {
+   "from": "one.y",
+   "to": "intSwi1.u3"
+  },
+  {
+   "from": "proInt7.y",
+   "to": "intSwi2.u1"
+  },
+  {
+   "from": "dowPro.y",
+   "to": "intSwi2.u2"
+  },
+  {
+   "from": "one.y",
+   "to": "intSwi2.u3"
+  },
+  {
+   "from": "proInt5.y",
+   "to": "intSwi3.u1"
+  },
+  {
+   "from": "dowPro.y",
+   "to": "intSwi3.u2"
+  },
+  {
+   "from": "one.y",
+   "to": "intSwi3.u3"
+  },
+  {
+   "from": "falEdg_1.y",
+   "to": "logSwi1_1.u1"
+  },
+  {
+   "from": "truDel_1.y",
+   "to": "logSwi1_1.u2"
+  },
+  {
+   "from": "con_1.y",
+   "to": "logSwi1_1.u3"
+  },
+  {
+   "from": "falEdg_2.y",
+   "to": "logSwi1_2.u1"
+  },
+  {
+   "from": "truDel_2.y",
+   "to": "logSwi1_2.u2"
+  },
+  {
+   "from": "con_2.y",
+   "to": "logSwi1_2.u3"
+  },
+  {
+   "from": "edg_1.y",
+   "to": "logSwi2_1.u1"
+  },
+  {
+   "from": "truDel_1.y",
+   "to": "logSwi2_1.u2"
+  },
+  {
+   "from": "con_1.y",
+   "to": "logSwi2_1.u3"
+  },
+  {
+   "from": "edg_2.y",
+   "to": "logSwi2_2.u1"
+  },
+  {
+   "from": "truDel_2.y",
+   "to": "logSwi2_2.u2"
+  },
+  {
+   "from": "con_2.y",
+   "to": "logSwi2_2.u3"
+  },
+  {
+   "from": "chiIndVec_1.y",
+   "to": "proInt1_1.u1"
+  },
+  {
+   "from": "booToInt1_1.y",
+   "to": "proInt1_1.u2"
+  },
+  {
+   "from": "chiIndVec_2.y",
+   "to": "proInt1_2.u1"
+  },
+  {
+   "from": "booToInt1_2.y",
+   "to": "proInt1_2.u2"
+  },
+  {
+   "from": "booToInt3.y",
+   "to": "proInt2.u1"
+  },
+  {
+   "from": "enaChiInd.y",
+   "to": "proInt2.u2"
+  },
+  {
+   "from": "booToInt3.y",
+   "to": "proInt3.u1"
+  },
+  {
+   "from": "booToInt2.y",
+   "to": "proInt3.u2"
+  },
+  {
+   "from": "proInt3.y",
+   "to": "proInt4.u1"
+  },
+  {
+   "from": "disChiInd.y",
+   "to": "proInt4.u2"
+  },
+  {
+   "from": "booToInt4.y",
+   "to": "proInt5.u1"
+  },
+  {
+   "from": "disChiInd.y",
+   "to": "proInt5.u2"
+  },
+  {
+   "from": "booToInt4.y",
+   "to": "proInt6.u1"
+  },
+  {
+   "from": "booToInt2.y",
+   "to": "proInt6.u2"
+  },
+  {
+   "from": "proInt6.y",
+   "to": "proInt7.u1"
+  },
+  {
+   "from": "enaChiInd.y",
+   "to": "proInt7.u2"
+  },
+  {
+   "from": "booToInt_1.y",
+   "to": "proInt_1.u1"
+  },
+  {
+   "from": "chiIndVec_1.y",
+   "to": "proInt_1.u2"
+  },
+  {
+   "from": "booToInt_2.y",
+   "to": "proInt_2.u1"
+  },
+  {
+   "from": "chiIndVec_2.y",
+   "to": "proInt_2.u2"
+  },
+  {
+   "from": "con2_1.y",
+   "to": "truDel_1.u"
+  },
+  {
+   "from": "con2_2.y",
+   "to": "truDel_2.u"
+  },
+  {
+   "from": "endPro",
+   "to": "upPro.clr"
+  },
+  {
+   "from": "cha.up",
+   "to": "upPro.u"
+  },
+  {
+   "from": "intSwi.y",
+   "to": "yDisSmaChi"
+  },
+  {
+   "from": "dowPro.y",
+   "to": "yDow"
+  },
+  {
+   "from": "intSwi2.y",
+   "to": "yEnaSmaChi"
+  },
+  {
+   "from": "intSwi3.y",
+   "to": "yLasDisChi"
+  },
+  {
+   "from": "intSwi1.y",
+   "to": "yNexEnaChi"
+  },
+  {
+   "from": "enaDis.y",
+   "to": "yOnOff"
+  },
+  {
+   "from": "upPro.y",
+   "to": "yUp"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.NextChiller",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.Validation.NextChiller.nexChi",
+  "placeholders": [
+   "truDel[1].t_past",
+   "truDel[2].t_past"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

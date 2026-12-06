@@ -1,0 +1,87 @@
+{
+ "name": "AHUs_SingleZone_VAV_SetPoints_ReturnFan",
+ "inputs": [
+  {
+   "name": "uSupFan_actual",
+   "type": "real"
+  },
+  {
+   "name": "u1SupFan",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "y1ExhDam",
+   "type": "boolean"
+  },
+  {
+   "name": "yRetFan",
+   "type": "real"
+  },
+  {
+   "name": "y1RetFan",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "addPar",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": -0.1
+   }
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "uSupFan_actual",
+   "to": "addPar.u"
+  },
+  {
+   "from": "addPar.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "swi.u2"
+  },
+  {
+   "from": "con.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "y1ExhDam"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "y1RetFan"
+  },
+  {
+   "from": "swi.y",
+   "to": "yRetFan"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.ReturnFan",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.Validation.ReturnFan.retFan",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

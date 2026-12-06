@@ -1,0 +1,278 @@
+{
+ "name": "Plants_Chillers_Staging_Processes_Subsequences_ResetMinBypass",
+ "inputs": [
+  {
+   "name": "uUpsDevSta",
+   "type": "boolean"
+  },
+  {
+   "name": "uStaPro",
+   "type": "boolean"
+  },
+  {
+   "name": "VChiWat_flow",
+   "type": "real"
+  },
+  {
+   "name": "VMinChiWat_setpoint",
+   "type": "real"
+  },
+  {
+   "name": "uSetChaPro",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yMinBypRes",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "and1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "tim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 60
+   }
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "lat",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "edg1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "and3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "notChaSet",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "and6",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "lat1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "edg3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "and5",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and7",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "truDel",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 120,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "achSet",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.95,
+    "h": 0.01,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "nonZerCon",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1e-13
+   }
+  },
+  {
+   "id": "relFlo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "nonZer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "relFlo.y",
+   "to": "achSet.u"
+  },
+  {
+   "from": "and2.y",
+   "to": "and1.u1"
+  },
+  {
+   "from": "lat.y",
+   "to": "and1.u2"
+  },
+  {
+   "from": "uUpsDevSta",
+   "to": "and2.u1"
+  },
+  {
+   "from": "uStaPro",
+   "to": "and2.u2"
+  },
+  {
+   "from": "and2.y",
+   "to": "and3.u1"
+  },
+  {
+   "from": "achSet.y",
+   "to": "and3.u2"
+  },
+  {
+   "from": "and1.y",
+   "to": "and4.u1"
+  },
+  {
+   "from": "tim.passed",
+   "to": "and4.u2"
+  },
+  {
+   "from": "uStaPro",
+   "to": "and5.u1"
+  },
+  {
+   "from": "lat1.y",
+   "to": "and5.u2"
+  },
+  {
+   "from": "and3.y",
+   "to": "and6.u1"
+  },
+  {
+   "from": "notChaSet.y",
+   "to": "and6.u2"
+  },
+  {
+   "from": "truDel.y",
+   "to": "and7.u1"
+  },
+  {
+   "from": "and5.y",
+   "to": "and7.u2"
+  },
+  {
+   "from": "not1.y",
+   "to": "edg1.u"
+  },
+  {
+   "from": "uStaPro",
+   "to": "edg3.u"
+  },
+  {
+   "from": "edg1.y",
+   "to": "lat.clr"
+  },
+  {
+   "from": "and6.y",
+   "to": "lat.u"
+  },
+  {
+   "from": "edg3.y",
+   "to": "lat1.clr"
+  },
+  {
+   "from": "and4.y",
+   "to": "lat1.u"
+  },
+  {
+   "from": "VMinChiWat_setpoint",
+   "to": "nonZer.u1"
+  },
+  {
+   "from": "nonZerCon.y",
+   "to": "nonZer.u2"
+  },
+  {
+   "from": "uStaPro",
+   "to": "not1.u"
+  },
+  {
+   "from": "uSetChaPro",
+   "to": "notChaSet.u"
+  },
+  {
+   "from": "VChiWat_flow",
+   "to": "relFlo.u1"
+  },
+  {
+   "from": "nonZer.y",
+   "to": "relFlo.u2"
+  },
+  {
+   "from": "and6.y",
+   "to": "tim.u"
+  },
+  {
+   "from": "and2.y",
+   "to": "truDel.u"
+  },
+  {
+   "from": "and7.y",
+   "to": "yMinBypRes"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.ResetMinBypass",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.Validation.ResetMinBypass.minBypRes",
+  "placeholders": [
+   "truDel.t_past"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

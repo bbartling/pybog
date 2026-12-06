@@ -1,0 +1,309 @@
+{
+ "name": "AHUs_MultiZone_VAV_SetPoints_ReliefFan",
+ "inputs": [
+  {
+   "name": "dpBui",
+   "type": "real"
+  },
+  {
+   "name": "u1SupFan",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yDpBui",
+   "type": "real"
+  },
+  {
+   "name": "y1RelDam",
+   "type": "boolean"
+  },
+  {
+   "name": "yRelFan",
+   "type": "real"
+  },
+  {
+   "name": "y1RelFan",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "movMea",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MovingAverage",
+   "parameters": {
+    "delta": 300,
+    "tStart": 1.0
+   }
+  },
+  {
+   "id": "dpBuiSetPoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 12
+   }
+  },
+  {
+   "id": "div1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "conOne",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "conP",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PID",
+   "parameters": {
+    "controllerType": "SimpleController.P",
+    "k": 0.5,
+    "Ti": 0.5,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": false,
+    "revAct": -1,
+    "with_I": false,
+    "with_D": false
+   }
+  },
+  {
+   "id": "greThr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.05,
+    "h": 0.005,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "lesThr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+   "parameters": {
+    "t": 0.005,
+    "h": 0.005,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "tim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 300
+   }
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "lat",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "greThr2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.25,
+    "h": 0.005,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "upTim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 420
+   }
+  },
+  {
+   "id": "lesThr3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+   "parameters": {
+    "t": 0.1,
+    "h": 0.005,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "dowTim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 300
+   }
+  },
+  {
+   "id": "lat1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "relDam",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "relFan",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "booToRea2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "pro1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "greThr.y",
+   "to": "and2.u1"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "and2.u2"
+  },
+  {
+   "from": "relFan.y",
+   "to": "booToRea2.u"
+  },
+  {
+   "from": "div1.y",
+   "to": "conP.u_m"
+  },
+  {
+   "from": "conOne.y",
+   "to": "conP.u_s"
+  },
+  {
+   "from": "movMea.y",
+   "to": "div1.u1"
+  },
+  {
+   "from": "dpBuiSetPoi.y",
+   "to": "div1.u2"
+  },
+  {
+   "from": "lesThr3.y",
+   "to": "dowTim.u"
+  },
+  {
+   "from": "conP.y",
+   "to": "greThr.u"
+  },
+  {
+   "from": "conP.y",
+   "to": "greThr2.u"
+  },
+  {
+   "from": "tim.passed",
+   "to": "lat.clr"
+  },
+  {
+   "from": "and2.y",
+   "to": "lat.u"
+  },
+  {
+   "from": "dowTim.passed",
+   "to": "lat1.clr"
+  },
+  {
+   "from": "upTim.passed",
+   "to": "lat1.u"
+  },
+  {
+   "from": "conP.y",
+   "to": "lesThr.u"
+  },
+  {
+   "from": "conP.y",
+   "to": "lesThr3.u"
+  },
+  {
+   "from": "dpBui",
+   "to": "movMea.u"
+  },
+  {
+   "from": "conP.y",
+   "to": "pro1.u1"
+  },
+  {
+   "from": "booToRea2.y",
+   "to": "pro1.u2"
+  },
+  {
+   "from": "lat.y",
+   "to": "relDam.u1"
+  },
+  {
+   "from": "relFan.y",
+   "to": "relDam.u2"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "relFan.u1"
+  },
+  {
+   "from": "lat1.y",
+   "to": "relFan.u2"
+  },
+  {
+   "from": "lesThr.y",
+   "to": "tim.u"
+  },
+  {
+   "from": "greThr2.y",
+   "to": "upTim.u"
+  },
+  {
+   "from": "relDam.y",
+   "to": "y1RelDam"
+  },
+  {
+   "from": "relFan.y",
+   "to": "y1RelFan"
+  },
+  {
+   "from": "movMea.y",
+   "to": "yDpBui"
+  },
+  {
+   "from": "pro1.y",
+   "to": "yRelFan"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.ReliefFan",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.Validation.ReliefFan.relFanCon",
+  "placeholders": [
+   "movMea.tStart"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

@@ -1,0 +1,611 @@
+{
+ "name": "Plants_Chillers_SetPoints_ChilledWaterPlantReset",
+ "inputs": [
+  {
+   "name": "TChiWatSupResReq",
+   "type": "real"
+  },
+  {
+   "name": "chaPro",
+   "type": "boolean"
+  },
+  {
+   "name": "uChiWatPum_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uChiWatPum_2",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yChiWatPlaRes",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "triRes__tim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 1200,
+    "delayOnInit": true,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "triRes__greThr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "triRes__netRes",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__resAmoCon",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.03
+   }
+  },
+  {
+   "id": "triRes__pro",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__pro1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__pro2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__uniDel",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+   "parameters": {
+    "samplePeriod": 300,
+    "y_start": 1,
+    "t0": 1.0
+   }
+  },
+  {
+   "id": "triRes__swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__swi1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__swi2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__swi3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__sampler",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
+   "parameters": {
+    "samplePeriod": 300,
+    "t0": 1.0
+   }
+  },
+  {
+   "id": "triRes__lesThr1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+   "parameters": {
+    "t": 0,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "triRes__greThr2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "triRes__greThr1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "triRes__gai",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": -1
+   }
+  },
+  {
+   "id": "triRes__iniSetCon",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "triRes__numIgnReqCon",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "triRes__triAmoCon",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": -0.02
+   }
+  },
+  {
+   "id": "triRes__maxResCon",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.07
+   }
+  },
+  {
+   "id": "triRes__maxSetCon",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "triRes__zerTri",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "triRes__intToRea",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__difReqIgnReq",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__add1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__add2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__minInp",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__min1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__minSetCon",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "triRes__maxInp",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__abs",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Abs",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__abs1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Abs",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__zer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "triRes__swiHol",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__notHol",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__lat",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__truHol",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+   "parameters": {
+    "trueHoldDuration": 900,
+    "falseHoldDuration": 0,
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "triRes__notHolAndTic",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "triRes__samTri",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.SampleTrigger",
+   "parameters": {
+    "period": 300,
+    "shift": 0,
+    "t0": 1.0
+   }
+  },
+  {
+   "id": "not1_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "not1_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "mulAnd",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiAnd",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "not2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "swi1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "not1_1.y",
+   "to": "mulAnd.u1"
+  },
+  {
+   "from": "not1_2.y",
+   "to": "mulAnd.u2"
+  },
+  {
+   "from": "uChiWatPum_1",
+   "to": "not1_1.u"
+  },
+  {
+   "from": "uChiWatPum_2",
+   "to": "not1_2.u"
+  },
+  {
+   "from": "mulAnd.y",
+   "to": "not2.u"
+  },
+  {
+   "from": "triRes__swi.y",
+   "to": "swi1.u1"
+  },
+  {
+   "from": "not2.y",
+   "to": "swi1.u2"
+  },
+  {
+   "from": "con1.y",
+   "to": "swi1.u3"
+  },
+  {
+   "from": "triRes__resAmoCon.y",
+   "to": "triRes__abs.u"
+  },
+  {
+   "from": "triRes__maxResCon.y",
+   "to": "triRes__abs1.u"
+  },
+  {
+   "from": "triRes__uniDel.y",
+   "to": "triRes__add1.u1"
+  },
+  {
+   "from": "triRes__swiHol.y",
+   "to": "triRes__add1.u2"
+  },
+  {
+   "from": "triRes__triAmoCon.y",
+   "to": "triRes__add2.u1"
+  },
+  {
+   "from": "triRes__swi3.y",
+   "to": "triRes__add2.u2"
+  },
+  {
+   "from": "triRes__tim.y",
+   "to": "triRes__and2.u1"
+  },
+  {
+   "from": "triRes__greThr.y",
+   "to": "triRes__and2.u2"
+  },
+  {
+   "from": "triRes__sampler.y",
+   "to": "triRes__difReqIgnReq.u1"
+  },
+  {
+   "from": "triRes__numIgnReqCon.y",
+   "to": "triRes__difReqIgnReq.u2"
+  },
+  {
+   "from": "triRes__minInp.y",
+   "to": "triRes__gai.u"
+  },
+  {
+   "from": "triRes__difReqIgnReq.y",
+   "to": "triRes__greThr.u"
+  },
+  {
+   "from": "triRes__resAmoCon.y",
+   "to": "triRes__greThr1.u"
+  },
+  {
+   "from": "triRes__pro2.y",
+   "to": "triRes__greThr2.u"
+  },
+  {
+   "from": "TChiWatSupResReq",
+   "to": "triRes__intToRea.u"
+  },
+  {
+   "from": "triRes__notHolAndTic.y",
+   "to": "triRes__lat.clr"
+  },
+  {
+   "from": "triRes__samTri.y",
+   "to": "triRes__lat.u"
+  },
+  {
+   "from": "triRes__pro1.y",
+   "to": "triRes__lesThr1.u"
+  },
+  {
+   "from": "triRes__min1.y",
+   "to": "triRes__maxInp.u1"
+  },
+  {
+   "from": "triRes__minSetCon.y",
+   "to": "triRes__maxInp.u2"
+  },
+  {
+   "from": "triRes__add1.y",
+   "to": "triRes__min1.u1"
+  },
+  {
+   "from": "triRes__maxSetCon.y",
+   "to": "triRes__min1.u2"
+  },
+  {
+   "from": "triRes__pro.y",
+   "to": "triRes__minInp.u1"
+  },
+  {
+   "from": "triRes__abs1.y",
+   "to": "triRes__minInp.u2"
+  },
+  {
+   "from": "triRes__add2.y",
+   "to": "triRes__netRes.u1"
+  },
+  {
+   "from": "triRes__and2.y",
+   "to": "triRes__netRes.u2"
+  },
+  {
+   "from": "triRes__swi1.y",
+   "to": "triRes__netRes.u3"
+  },
+  {
+   "from": "not2.y",
+   "to": "triRes__not1.u"
+  },
+  {
+   "from": "triRes__truHol.y",
+   "to": "triRes__notHol.u"
+  },
+  {
+   "from": "triRes__notHol.y",
+   "to": "triRes__notHolAndTic.u1"
+  },
+  {
+   "from": "triRes__samTri.y",
+   "to": "triRes__notHolAndTic.u2"
+  },
+  {
+   "from": "triRes__difReqIgnReq.y",
+   "to": "triRes__pro.u1"
+  },
+  {
+   "from": "triRes__abs.y",
+   "to": "triRes__pro.u2"
+  },
+  {
+   "from": "triRes__triAmoCon.y",
+   "to": "triRes__pro1.u1"
+  },
+  {
+   "from": "triRes__resAmoCon.y",
+   "to": "triRes__pro1.u2"
+  },
+  {
+   "from": "triRes__resAmoCon.y",
+   "to": "triRes__pro2.u1"
+  },
+  {
+   "from": "triRes__maxResCon.y",
+   "to": "triRes__pro2.u2"
+  },
+  {
+   "from": "triRes__intToRea.y",
+   "to": "triRes__sampler.u"
+  },
+  {
+   "from": "triRes__swi2.y",
+   "to": "triRes__swi.u1"
+  },
+  {
+   "from": "triRes__tim.y",
+   "to": "triRes__swi.u2"
+  },
+  {
+   "from": "triRes__iniSetCon.y",
+   "to": "triRes__swi.u3"
+  },
+  {
+   "from": "triRes__triAmoCon.y",
+   "to": "triRes__swi1.u1"
+  },
+  {
+   "from": "triRes__tim.y",
+   "to": "triRes__swi1.u2"
+  },
+  {
+   "from": "triRes__zerTri.y",
+   "to": "triRes__swi1.u3"
+  },
+  {
+   "from": "triRes__iniSetCon.y",
+   "to": "triRes__swi2.u1"
+  },
+  {
+   "from": "triRes__not1.y",
+   "to": "triRes__swi2.u2"
+  },
+  {
+   "from": "triRes__maxInp.y",
+   "to": "triRes__swi2.u3"
+  },
+  {
+   "from": "triRes__minInp.y",
+   "to": "triRes__swi3.u1"
+  },
+  {
+   "from": "triRes__greThr1.y",
+   "to": "triRes__swi3.u2"
+  },
+  {
+   "from": "triRes__gai.y",
+   "to": "triRes__swi3.u3"
+  },
+  {
+   "from": "triRes__zer.y",
+   "to": "triRes__swiHol.u1"
+  },
+  {
+   "from": "triRes__lat.y",
+   "to": "triRes__swiHol.u2"
+  },
+  {
+   "from": "triRes__netRes.y",
+   "to": "triRes__swiHol.u3"
+  },
+  {
+   "from": "not2.y",
+   "to": "triRes__tim.u"
+  },
+  {
+   "from": "chaPro",
+   "to": "triRes__truHol.u"
+  },
+  {
+   "from": "triRes__swi2.y",
+   "to": "triRes__uniDel.u"
+  },
+  {
+   "from": "swi1.y",
+   "to": "yChiWatPlaRes"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.SetPoints.ChilledWaterPlantReset",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.SetPoints.Validation.ChilledWaterPlantReset.plaRes",
+  "placeholders": [
+   "triRes.tim.t_past",
+   "triRes.uniDel.t0",
+   "triRes.sampler.t0",
+   "triRes.samTri.t0"
+  ],
+  "dropped_asserts": [
+   "triRes.assMes",
+   "triRes.assMes2"
+  ],
+  "net_problems": []
+ }
+}

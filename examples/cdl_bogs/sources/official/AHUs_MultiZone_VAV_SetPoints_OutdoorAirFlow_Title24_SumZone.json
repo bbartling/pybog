@@ -1,0 +1,353 @@
+{
+ "name": "AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_Title24_SumZone",
+ "inputs": [
+  {
+   "name": "uOpeMod_1",
+   "type": "real"
+  },
+  {
+   "name": "uOpeMod_2",
+   "type": "real"
+  },
+  {
+   "name": "VZonAbsMin_flow_1",
+   "type": "real"
+  },
+  {
+   "name": "VZonAbsMin_flow_2",
+   "type": "real"
+  },
+  {
+   "name": "VZonAbsMin_flow_3",
+   "type": "real"
+  },
+  {
+   "name": "VZonAbsMin_flow_4",
+   "type": "real"
+  },
+  {
+   "name": "VZonDesMin_flow_1",
+   "type": "real"
+  },
+  {
+   "name": "VZonDesMin_flow_2",
+   "type": "real"
+  },
+  {
+   "name": "VZonDesMin_flow_3",
+   "type": "real"
+  },
+  {
+   "name": "VZonDesMin_flow_4",
+   "type": "real"
+  },
+  {
+   "name": "uCO2_1",
+   "type": "real"
+  },
+  {
+   "name": "uCO2_2",
+   "type": "real"
+  },
+  {
+   "name": "uCO2_3",
+   "type": "real"
+  },
+  {
+   "name": "uCO2_4",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "VSumZonAbsMin_flow",
+   "type": "real"
+  },
+  {
+   "name": "VSumZonDesMin_flow",
+   "type": "real"
+  },
+  {
+   "name": "yMaxCO2",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "groFlo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
+   "parameters": {
+    "K": [
+     [
+      1,
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1,
+      1
+     ]
+    ],
+    "nin": 4,
+    "nout": 2
+   }
+  },
+  {
+   "id": "groFlo1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
+   "parameters": {
+    "K": [
+     [
+      1,
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1,
+      1
+     ]
+    ],
+    "nin": 4,
+    "nout": 2
+   }
+  },
+  {
+   "id": "booToRea_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "booToRea_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "mul_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "mul_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "mul1_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "mul1_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "mulSum",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+   "parameters": {
+    "nin": 2,
+    "k": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "mulSum1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+   "parameters": {
+    "nin": 2,
+    "k": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "occMod_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "occMod_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "intEqu1_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "intEqu1_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "mulMax",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiMax",
+   "parameters": {
+    "nin": 4
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "mulSum.y",
+   "to": "VSumZonAbsMin_flow"
+  },
+  {
+   "from": "mulSum1.y",
+   "to": "VSumZonDesMin_flow"
+  },
+  {
+   "from": "intEqu1_1.y",
+   "to": "booToRea_1.u"
+  },
+  {
+   "from": "intEqu1_2.y",
+   "to": "booToRea_2.u"
+  },
+  {
+   "from": "VZonAbsMin_flow_1",
+   "to": "groFlo.u1"
+  },
+  {
+   "from": "VZonAbsMin_flow_2",
+   "to": "groFlo.u2"
+  },
+  {
+   "from": "VZonAbsMin_flow_3",
+   "to": "groFlo.u3"
+  },
+  {
+   "from": "VZonAbsMin_flow_4",
+   "to": "groFlo.u4"
+  },
+  {
+   "from": "VZonDesMin_flow_1",
+   "to": "groFlo1.u1"
+  },
+  {
+   "from": "VZonDesMin_flow_2",
+   "to": "groFlo1.u2"
+  },
+  {
+   "from": "VZonDesMin_flow_3",
+   "to": "groFlo1.u3"
+  },
+  {
+   "from": "VZonDesMin_flow_4",
+   "to": "groFlo1.u4"
+  },
+  {
+   "from": "uOpeMod_1",
+   "to": "intEqu1_1.u1"
+  },
+  {
+   "from": "occMod_1.y",
+   "to": "intEqu1_1.u2"
+  },
+  {
+   "from": "uOpeMod_2",
+   "to": "intEqu1_2.u1"
+  },
+  {
+   "from": "occMod_2.y",
+   "to": "intEqu1_2.u2"
+  },
+  {
+   "from": "booToRea_1.y",
+   "to": "mul1_1.u1"
+  },
+  {
+   "from": "groFlo1.y1",
+   "to": "mul1_1.u2"
+  },
+  {
+   "from": "booToRea_2.y",
+   "to": "mul1_2.u1"
+  },
+  {
+   "from": "groFlo1.y2",
+   "to": "mul1_2.u2"
+  },
+  {
+   "from": "uCO2_1",
+   "to": "mulMax.u1"
+  },
+  {
+   "from": "uCO2_2",
+   "to": "mulMax.u2"
+  },
+  {
+   "from": "uCO2_3",
+   "to": "mulMax.u3"
+  },
+  {
+   "from": "uCO2_4",
+   "to": "mulMax.u4"
+  },
+  {
+   "from": "mul_1.y",
+   "to": "mulSum.u1"
+  },
+  {
+   "from": "mul_2.y",
+   "to": "mulSum.u2"
+  },
+  {
+   "from": "mul1_1.y",
+   "to": "mulSum1.u1"
+  },
+  {
+   "from": "mul1_2.y",
+   "to": "mulSum1.u2"
+  },
+  {
+   "from": "booToRea_1.y",
+   "to": "mul_1.u1"
+  },
+  {
+   "from": "groFlo.y1",
+   "to": "mul_1.u2"
+  },
+  {
+   "from": "booToRea_2.y",
+   "to": "mul_2.u1"
+  },
+  {
+   "from": "groFlo.y2",
+   "to": "mul_2.u2"
+  },
+  {
+   "from": "mulMax.y",
+   "to": "yMaxCO2"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.OutdoorAirFlow.Title24.SumZone",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.OutdoorAirFlow.Title24.Validation.OutdoorAirFlow.zonToAhu",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

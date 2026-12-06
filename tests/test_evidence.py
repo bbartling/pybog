@@ -109,15 +109,15 @@ def test_offline_parity_goes_stale_when_inputs_change(tmp_path: Path, monkeypatc
     fake = tmp_path / "results_sources.json"
     fake.write_text(json.dumps({"g36.import.chiller_staging": case}), encoding="utf-8")
     monkeypatch.setattr(validation_note, "_RESULTS_SOURCES", fake)
-    src = REPO / "examples" / "cdl_bogs" / "sources" / "g36" / "chiller_staging.json"
-    out = validation_note.offline_evidence_for_source("g36/chiller_staging.json", src)
+    src = REPO / "examples" / "cdl_bogs" / "sources" / "importer_fixtures" / "chiller_staging.json"
+    out = validation_note.offline_evidence_for_source("importer_fixtures/chiller_staging.json", src)
     assert out["status"] == "STALE"
     assert out["scope"] == "this source document"
 
 
 def test_wire_sheet_note_separates_replay_from_archive() -> None:
     note = validation_note.verdict_note_for_source(
-        "g36/time_suppression.json",
+        "importer_fixtures/time_suppression.json",
         export_line="1 blocking finding(s) (offline_substitute); archive differs from replay",
         source_sha256="ab" * 32,
         evidence_file="time_suppression.evidence.json",

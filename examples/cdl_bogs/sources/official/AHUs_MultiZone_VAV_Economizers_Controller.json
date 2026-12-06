@@ -1,0 +1,1493 @@
+{
+ "name": "AHUs_MultiZone_VAV_Economizers_Controller",
+ "inputs": [
+  {
+   "name": "VOutMinSet_flow_normalized",
+   "type": "real"
+  },
+  {
+   "name": "VOut_flow_normalized",
+   "type": "real"
+  },
+  {
+   "name": "uTSup",
+   "type": "real"
+  },
+  {
+   "name": "TOut",
+   "type": "real"
+  },
+  {
+   "name": "u1SupFan",
+   "type": "boolean"
+  },
+  {
+   "name": "uOpeMod",
+   "type": "real"
+  },
+  {
+   "name": "uFreProSta",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yOutDam_min",
+   "type": "real"
+  },
+  {
+   "name": "yEnaMinOut",
+   "type": "boolean"
+  },
+  {
+   "name": "yRetDam",
+   "type": "real"
+  },
+  {
+   "name": "yOutDam",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "damLim__damLimCon",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 1,
+    "Ti": 0.5,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": true,
+    "y_reset": 0,
+    "revAct": 1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "damLim__outDamPhyPosMinSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "damLim__outDamPhyPosMaxSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "damLim__retDamPhyPosMinSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "damLim__retDamPhyPosMaxSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "damLim__minSigLim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "damLim__maxSigLim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "damLim__sigFraForOutDam",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "damLim__minOutDam",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "damLim__minRetDam",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "damLim__retDamPosMinSwitch",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "damLim__outDamPosMaxSwitch",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "damLim__not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "damLim__conInt1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "damLim__intEqu",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "damLim__and3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "enaDis__truFalHol",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+   "parameters": {
+    "trueHoldDuration": 600,
+    "falseHoldDuration": 600,
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "enaDis__andEnaDis",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "enaDis__sub1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "enaDis__hysOutTem",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -1,
+    "uHigh": 0,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "enaDis__outDamSwitch",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "enaDis__retDamSwitch",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "enaDis__maxRetDamSwitch",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "enaDis__minRetDamSwitch",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "enaDis__not2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "enaDis__and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "enaDis__and1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "enaDis__and3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "enaDis__intEqu",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "enaDis__delOutDamOsc",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 15,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "enaDis__delRetDam",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 180,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "enaDis__not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "enaDis__conInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "enaDis__entSubst1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "enaDis__or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "modRel__outDamMinLimSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": -0.25
+   }
+  },
+  {
+   "id": "modRel__outDamMaxLimSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.0
+   }
+  },
+  {
+   "id": "modRel__retDamConMinLimSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.0
+   }
+  },
+  {
+   "id": "modRel__retDamMaxLimSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.25
+   }
+  },
+  {
+   "id": "modRel__outDamPos",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "modRel__retDamPos",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "modRel__min",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "modRel__max",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__fixDryBul",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "ecoHigLim__difDryBul",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__fixEntFixDryBul",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__difEntFixDryBul",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__ash1A",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "ecoHigLim__ash1B",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__ash2A",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__ash2B",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__ash3A",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__ash3B",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__ash3C",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__ash4A",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__ash4B",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__ash4C",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__ash5A",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__ash5B",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__ash5C",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__ash6A",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__ash6B",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__ash7",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__ash8",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__or23",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or6",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or7",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or5",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__and1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__and3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__con",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 297.15
+   }
+  },
+  {
+   "id": "ecoHigLim__swi1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__con1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 294.15
+   }
+  },
+  {
+   "id": "ecoHigLim__swi2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__con2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 291.15
+   }
+  },
+  {
+   "id": "ecoHigLim__or10",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or11",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or12",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or13",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or14",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or15",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__swi3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or8",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or9",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__and4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__con3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 297.15
+   }
+  },
+  {
+   "id": "ecoHigLim__swi4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__con4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 66000
+   }
+  },
+  {
+   "id": "ecoHigLim__con10",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "ecoHigLim__con11",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "ecoHigLim__fixDryBulDifDryBul",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__and12",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__min1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__swi13",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__and13",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__min2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__con12",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 294.15
+   }
+  },
+  {
+   "id": "ecoHigLim__swi14",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__and14",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__not3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__noAshCli",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ecoHigLim__noTit24Cli",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "ecoHigLim__noCli",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__not4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or22",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or24",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or25",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or26",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or27",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or28",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or29",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or30",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or31",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "ecoHigLim__or33",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "u1SupFan",
+   "to": "damLim__and3.u1"
+  },
+  {
+   "from": "damLim__intEqu.y",
+   "to": "damLim__and3.u2"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "damLim__damLimCon.trigger"
+  },
+  {
+   "from": "VOut_flow_normalized",
+   "to": "damLim__damLimCon.u_m"
+  },
+  {
+   "from": "VOutMinSet_flow_normalized",
+   "to": "damLim__damLimCon.u_s"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "damLim__intEqu.u1"
+  },
+  {
+   "from": "damLim__conInt1.y",
+   "to": "damLim__intEqu.u2"
+  },
+  {
+   "from": "damLim__outDamPhyPosMinSig.y",
+   "to": "damLim__minOutDam.f1"
+  },
+  {
+   "from": "damLim__outDamPosMaxSwitch.y",
+   "to": "damLim__minOutDam.f2"
+  },
+  {
+   "from": "damLim__damLimCon.y",
+   "to": "damLim__minOutDam.u"
+  },
+  {
+   "from": "damLim__minSigLim.y",
+   "to": "damLim__minOutDam.x1"
+  },
+  {
+   "from": "damLim__sigFraForOutDam.y",
+   "to": "damLim__minOutDam.x2"
+  },
+  {
+   "from": "damLim__retDamPhyPosMaxSig.y",
+   "to": "damLim__minRetDam.f1"
+  },
+  {
+   "from": "damLim__retDamPosMinSwitch.y",
+   "to": "damLim__minRetDam.f2"
+  },
+  {
+   "from": "damLim__damLimCon.y",
+   "to": "damLim__minRetDam.u"
+  },
+  {
+   "from": "damLim__sigFraForOutDam.y",
+   "to": "damLim__minRetDam.x1"
+  },
+  {
+   "from": "damLim__maxSigLim.y",
+   "to": "damLim__minRetDam.x2"
+  },
+  {
+   "from": "damLim__and3.y",
+   "to": "damLim__not1.u"
+  },
+  {
+   "from": "damLim__outDamPhyPosMinSig.y",
+   "to": "damLim__outDamPosMaxSwitch.u1"
+  },
+  {
+   "from": "damLim__not1.y",
+   "to": "damLim__outDamPosMaxSwitch.u2"
+  },
+  {
+   "from": "damLim__outDamPhyPosMaxSig.y",
+   "to": "damLim__outDamPosMaxSwitch.u3"
+  },
+  {
+   "from": "damLim__retDamPhyPosMaxSig.y",
+   "to": "damLim__retDamPosMinSwitch.u1"
+  },
+  {
+   "from": "damLim__not1.y",
+   "to": "damLim__retDamPosMinSwitch.u2"
+  },
+  {
+   "from": "damLim__retDamPhyPosMinSig.y",
+   "to": "damLim__retDamPosMinSwitch.u3"
+  },
+  {
+   "from": "ecoHigLim__or5.y",
+   "to": "ecoHigLim__and1.u1"
+  },
+  {
+   "from": "ecoHigLim__fixDryBul.y",
+   "to": "ecoHigLim__and1.u2"
+  },
+  {
+   "from": "ecoHigLim__or7.y",
+   "to": "ecoHigLim__and12.u1"
+  },
+  {
+   "from": "ecoHigLim__fixDryBulDifDryBul.y",
+   "to": "ecoHigLim__and12.u2"
+  },
+  {
+   "from": "ecoHigLim__fixDryBulDifDryBul.y",
+   "to": "ecoHigLim__and13.u1"
+  },
+  {
+   "from": "ecoHigLim__or5.y",
+   "to": "ecoHigLim__and13.u2"
+  },
+  {
+   "from": "ecoHigLim__fixDryBulDifDryBul.y",
+   "to": "ecoHigLim__and14.u1"
+  },
+  {
+   "from": "ecoHigLim__or9.y",
+   "to": "ecoHigLim__and14.u2"
+  },
+  {
+   "from": "ecoHigLim__or7.y",
+   "to": "ecoHigLim__and2.u1"
+  },
+  {
+   "from": "ecoHigLim__fixDryBul.y",
+   "to": "ecoHigLim__and2.u2"
+  },
+  {
+   "from": "ecoHigLim__or15.y",
+   "to": "ecoHigLim__and3.u1"
+  },
+  {
+   "from": "ecoHigLim__difDryBul.y",
+   "to": "ecoHigLim__and3.u2"
+  },
+  {
+   "from": "ecoHigLim__or9.y",
+   "to": "ecoHigLim__and4.u1"
+  },
+  {
+   "from": "ecoHigLim__difDryBul.y",
+   "to": "ecoHigLim__and4.u2"
+  },
+  {
+   "from": "ecoHigLim__con3.y",
+   "to": "ecoHigLim__min1.u1"
+  },
+  {
+   "from": "ecoHigLim__con11.y",
+   "to": "ecoHigLim__min1.u2"
+  },
+  {
+   "from": "ecoHigLim__con12.y",
+   "to": "ecoHigLim__min2.u1"
+  },
+  {
+   "from": "ecoHigLim__con11.y",
+   "to": "ecoHigLim__min2.u2"
+  },
+  {
+   "from": "ecoHigLim__noAshCli.y",
+   "to": "ecoHigLim__noCli.u1"
+  },
+  {
+   "from": "ecoHigLim__noTit24Cli.y",
+   "to": "ecoHigLim__noCli.u2"
+  },
+  {
+   "from": "ecoHigLim__and4.y",
+   "to": "ecoHigLim__not1.u"
+  },
+  {
+   "from": "ecoHigLim__and14.y",
+   "to": "ecoHigLim__not3.u"
+  },
+  {
+   "from": "ecoHigLim__noCli.y",
+   "to": "ecoHigLim__not4.u"
+  },
+  {
+   "from": "ecoHigLim__or24.y",
+   "to": "ecoHigLim__or1.u1"
+  },
+  {
+   "from": "ecoHigLim__ash4C.y",
+   "to": "ecoHigLim__or1.u2"
+  },
+  {
+   "from": "ecoHigLim__ash1B.y",
+   "to": "ecoHigLim__or10.u1"
+  },
+  {
+   "from": "ecoHigLim__ash2B.y",
+   "to": "ecoHigLim__or10.u2"
+  },
+  {
+   "from": "ecoHigLim__ash3C.y",
+   "to": "ecoHigLim__or11.u1"
+  },
+  {
+   "from": "ecoHigLim__ash4B.y",
+   "to": "ecoHigLim__or11.u2"
+  },
+  {
+   "from": "ecoHigLim__ash5A.y",
+   "to": "ecoHigLim__or12.u1"
+  },
+  {
+   "from": "ecoHigLim__ash5B.y",
+   "to": "ecoHigLim__or12.u2"
+  },
+  {
+   "from": "ecoHigLim__ash6A.y",
+   "to": "ecoHigLim__or13.u1"
+  },
+  {
+   "from": "ecoHigLim__ash6B.y",
+   "to": "ecoHigLim__or13.u2"
+  },
+  {
+   "from": "ecoHigLim__or29.y",
+   "to": "ecoHigLim__or14.u1"
+  },
+  {
+   "from": "ecoHigLim__or30.y",
+   "to": "ecoHigLim__or14.u2"
+  },
+  {
+   "from": "ecoHigLim__or3.y",
+   "to": "ecoHigLim__or15.u1"
+  },
+  {
+   "from": "ecoHigLim__ash8.y",
+   "to": "ecoHigLim__or15.u2"
+  },
+  {
+   "from": "ecoHigLim__or25.y",
+   "to": "ecoHigLim__or2.u1"
+  },
+  {
+   "from": "ecoHigLim__ash6B.y",
+   "to": "ecoHigLim__or2.u2"
+  },
+  {
+   "from": "ecoHigLim__ash1B.y",
+   "to": "ecoHigLim__or22.u1"
+  },
+  {
+   "from": "ecoHigLim__ash2B.y",
+   "to": "ecoHigLim__or22.u2"
+  },
+  {
+   "from": "ecoHigLim__or22.y",
+   "to": "ecoHigLim__or23.u1"
+  },
+  {
+   "from": "ecoHigLim__ash3B.y",
+   "to": "ecoHigLim__or23.u2"
+  },
+  {
+   "from": "ecoHigLim__ash3C.y",
+   "to": "ecoHigLim__or24.u1"
+  },
+  {
+   "from": "ecoHigLim__ash4B.y",
+   "to": "ecoHigLim__or24.u2"
+  },
+  {
+   "from": "ecoHigLim__ash5B.y",
+   "to": "ecoHigLim__or25.u1"
+  },
+  {
+   "from": "ecoHigLim__ash5C.y",
+   "to": "ecoHigLim__or25.u2"
+  },
+  {
+   "from": "ecoHigLim__or2.y",
+   "to": "ecoHigLim__or26.u1"
+  },
+  {
+   "from": "ecoHigLim__or6.y",
+   "to": "ecoHigLim__or26.u2"
+  },
+  {
+   "from": "ecoHigLim__or10.y",
+   "to": "ecoHigLim__or27.u1"
+  },
+  {
+   "from": "ecoHigLim__ash3B.y",
+   "to": "ecoHigLim__or27.u2"
+  },
+  {
+   "from": "ecoHigLim__or11.y",
+   "to": "ecoHigLim__or28.u1"
+  },
+  {
+   "from": "ecoHigLim__ash4C.y",
+   "to": "ecoHigLim__or28.u2"
+  },
+  {
+   "from": "ecoHigLim__or12.y",
+   "to": "ecoHigLim__or29.u1"
+  },
+  {
+   "from": "ecoHigLim__ash5C.y",
+   "to": "ecoHigLim__or29.u2"
+  },
+  {
+   "from": "ecoHigLim__or31.y",
+   "to": "ecoHigLim__or3.u1"
+  },
+  {
+   "from": "ecoHigLim__or14.y",
+   "to": "ecoHigLim__or3.u2"
+  },
+  {
+   "from": "ecoHigLim__or13.y",
+   "to": "ecoHigLim__or30.u1"
+  },
+  {
+   "from": "ecoHigLim__ash7.y",
+   "to": "ecoHigLim__or30.u2"
+  },
+  {
+   "from": "ecoHigLim__or27.y",
+   "to": "ecoHigLim__or31.u1"
+  },
+  {
+   "from": "ecoHigLim__or28.y",
+   "to": "ecoHigLim__or31.u2"
+  },
+  {
+   "from": "ecoHigLim__or8.y",
+   "to": "ecoHigLim__or33.u1"
+  },
+  {
+   "from": "ecoHigLim__ash1A.y",
+   "to": "ecoHigLim__or33.u2"
+  },
+  {
+   "from": "ecoHigLim__or23.y",
+   "to": "ecoHigLim__or4.u1"
+  },
+  {
+   "from": "ecoHigLim__or1.y",
+   "to": "ecoHigLim__or4.u2"
+  },
+  {
+   "from": "ecoHigLim__ash5A.y",
+   "to": "ecoHigLim__or5.u1"
+  },
+  {
+   "from": "ecoHigLim__ash6A.y",
+   "to": "ecoHigLim__or5.u2"
+  },
+  {
+   "from": "ecoHigLim__ash7.y",
+   "to": "ecoHigLim__or6.u1"
+  },
+  {
+   "from": "ecoHigLim__ash8.y",
+   "to": "ecoHigLim__or6.u2"
+  },
+  {
+   "from": "ecoHigLim__or4.y",
+   "to": "ecoHigLim__or7.u1"
+  },
+  {
+   "from": "ecoHigLim__or26.y",
+   "to": "ecoHigLim__or7.u2"
+  },
+  {
+   "from": "ecoHigLim__ash3A.y",
+   "to": "ecoHigLim__or8.u1"
+  },
+  {
+   "from": "ecoHigLim__ash2A.y",
+   "to": "ecoHigLim__or8.u2"
+  },
+  {
+   "from": "ecoHigLim__ash4A.y",
+   "to": "ecoHigLim__or9.u1"
+  },
+  {
+   "from": "ecoHigLim__or33.y",
+   "to": "ecoHigLim__or9.u2"
+  },
+  {
+   "from": "ecoHigLim__con.y",
+   "to": "ecoHigLim__swi.u1"
+  },
+  {
+   "from": "ecoHigLim__and2.y",
+   "to": "ecoHigLim__swi.u2"
+  },
+  {
+   "from": "ecoHigLim__swi1.y",
+   "to": "ecoHigLim__swi.u3"
+  },
+  {
+   "from": "ecoHigLim__con1.y",
+   "to": "ecoHigLim__swi1.u1"
+  },
+  {
+   "from": "ecoHigLim__and1.y",
+   "to": "ecoHigLim__swi1.u2"
+  },
+  {
+   "from": "ecoHigLim__swi2.y",
+   "to": "ecoHigLim__swi1.u3"
+  },
+  {
+   "from": "ecoHigLim__min1.y",
+   "to": "ecoHigLim__swi13.u1"
+  },
+  {
+   "from": "ecoHigLim__and12.y",
+   "to": "ecoHigLim__swi13.u2"
+  },
+  {
+   "from": "ecoHigLim__swi14.y",
+   "to": "ecoHigLim__swi13.u3"
+  },
+  {
+   "from": "ecoHigLim__min2.y",
+   "to": "ecoHigLim__swi14.u1"
+  },
+  {
+   "from": "ecoHigLim__and13.y",
+   "to": "ecoHigLim__swi14.u2"
+  },
+  {
+   "from": "ecoHigLim__con3.y",
+   "to": "ecoHigLim__swi14.u3"
+  },
+  {
+   "from": "ecoHigLim__con2.y",
+   "to": "ecoHigLim__swi2.u1"
+  },
+  {
+   "from": "ecoHigLim__fixDryBul.y",
+   "to": "ecoHigLim__swi2.u2"
+  },
+  {
+   "from": "ecoHigLim__swi3.y",
+   "to": "ecoHigLim__swi2.u3"
+  },
+  {
+   "from": "ecoHigLim__con11.y",
+   "to": "ecoHigLim__swi3.u1"
+  },
+  {
+   "from": "ecoHigLim__and3.y",
+   "to": "ecoHigLim__swi3.u2"
+  },
+  {
+   "from": "ecoHigLim__swi13.y",
+   "to": "ecoHigLim__swi3.u3"
+  },
+  {
+   "from": "ecoHigLim__con4.y",
+   "to": "ecoHigLim__swi4.u1"
+  },
+  {
+   "from": "ecoHigLim__fixEntFixDryBul.y",
+   "to": "ecoHigLim__swi4.u2"
+  },
+  {
+   "from": "ecoHigLim__con10.y",
+   "to": "ecoHigLim__swi4.u3"
+  },
+  {
+   "from": "enaDis__truFalHol.y",
+   "to": "enaDis__and1.u1"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "enaDis__and1.u2"
+  },
+  {
+   "from": "enaDis__not2.y",
+   "to": "enaDis__and2.u1"
+  },
+  {
+   "from": "enaDis__not1.y",
+   "to": "enaDis__and2.u2"
+  },
+  {
+   "from": "enaDis__not2.y",
+   "to": "enaDis__and3.u1"
+  },
+  {
+   "from": "enaDis__delOutDamOsc.y",
+   "to": "enaDis__and3.u2"
+  },
+  {
+   "from": "enaDis__and1.y",
+   "to": "enaDis__andEnaDis.u1"
+  },
+  {
+   "from": "enaDis__intEqu.y",
+   "to": "enaDis__andEnaDis.u2"
+  },
+  {
+   "from": "enaDis__not2.y",
+   "to": "enaDis__delOutDamOsc.u"
+  },
+  {
+   "from": "enaDis__not2.y",
+   "to": "enaDis__delRetDam.u"
+  },
+  {
+   "from": "enaDis__sub1.y",
+   "to": "enaDis__hysOutTem.u"
+  },
+  {
+   "from": "uFreProSta",
+   "to": "enaDis__intEqu.u1"
+  },
+  {
+   "from": "enaDis__conInt.y",
+   "to": "enaDis__intEqu.u2"
+  },
+  {
+   "from": "damLim__retDamPhyPosMaxSig.y",
+   "to": "enaDis__maxRetDamSwitch.u1"
+  },
+  {
+   "from": "enaDis__and2.y",
+   "to": "enaDis__maxRetDamSwitch.u2"
+  },
+  {
+   "from": "damLim__minRetDam.y",
+   "to": "enaDis__maxRetDamSwitch.u3"
+  },
+  {
+   "from": "damLim__retDamPhyPosMaxSig.y",
+   "to": "enaDis__minRetDamSwitch.u1"
+  },
+  {
+   "from": "enaDis__and2.y",
+   "to": "enaDis__minRetDamSwitch.u2"
+  },
+  {
+   "from": "enaDis__retDamSwitch.y",
+   "to": "enaDis__minRetDamSwitch.u3"
+  },
+  {
+   "from": "enaDis__delRetDam.y",
+   "to": "enaDis__not1.u"
+  },
+  {
+   "from": "enaDis__andEnaDis.y",
+   "to": "enaDis__not2.u"
+  },
+  {
+   "from": "enaDis__hysOutTem.y",
+   "to": "enaDis__or2.u1"
+  },
+  {
+   "from": "enaDis__entSubst1.y",
+   "to": "enaDis__or2.u2"
+  },
+  {
+   "from": "damLim__minOutDam.y",
+   "to": "enaDis__outDamSwitch.u1"
+  },
+  {
+   "from": "enaDis__and3.y",
+   "to": "enaDis__outDamSwitch.u2"
+  },
+  {
+   "from": "damLim__outDamPosMaxSwitch.y",
+   "to": "enaDis__outDamSwitch.u3"
+  },
+  {
+   "from": "damLim__minRetDam.y",
+   "to": "enaDis__retDamSwitch.u1"
+  },
+  {
+   "from": "enaDis__not2.y",
+   "to": "enaDis__retDamSwitch.u2"
+  },
+  {
+   "from": "damLim__retDamPosMinSwitch.y",
+   "to": "enaDis__retDamSwitch.u3"
+  },
+  {
+   "from": "TOut",
+   "to": "enaDis__sub1.u1"
+  },
+  {
+   "from": "ecoHigLim__swi.y",
+   "to": "enaDis__sub1.u2"
+  },
+  {
+   "from": "enaDis__or2.y",
+   "to": "enaDis__truFalHol.u"
+  },
+  {
+   "from": "modRel__retDamPos.y",
+   "to": "modRel__max.u1"
+  },
+  {
+   "from": "enaDis__minRetDamSwitch.y",
+   "to": "modRel__max.u2"
+  },
+  {
+   "from": "modRel__outDamPos.y",
+   "to": "modRel__min.u1"
+  },
+  {
+   "from": "enaDis__outDamSwitch.y",
+   "to": "modRel__min.u2"
+  },
+  {
+   "from": "damLim__minOutDam.y",
+   "to": "modRel__outDamPos.f1"
+  },
+  {
+   "from": "enaDis__outDamSwitch.y",
+   "to": "modRel__outDamPos.f2"
+  },
+  {
+   "from": "uTSup",
+   "to": "modRel__outDamPos.u"
+  },
+  {
+   "from": "modRel__outDamMinLimSig.y",
+   "to": "modRel__outDamPos.x1"
+  },
+  {
+   "from": "modRel__outDamMaxLimSig.y",
+   "to": "modRel__outDamPos.x2"
+  },
+  {
+   "from": "enaDis__maxRetDamSwitch.y",
+   "to": "modRel__retDamPos.f1"
+  },
+  {
+   "from": "enaDis__minRetDamSwitch.y",
+   "to": "modRel__retDamPos.f2"
+  },
+  {
+   "from": "uTSup",
+   "to": "modRel__retDamPos.u"
+  },
+  {
+   "from": "modRel__retDamConMinLimSig.y",
+   "to": "modRel__retDamPos.x1"
+  },
+  {
+   "from": "modRel__retDamMaxLimSig.y",
+   "to": "modRel__retDamPos.x2"
+  },
+  {
+   "from": "damLim__and3.y",
+   "to": "yEnaMinOut"
+  },
+  {
+   "from": "modRel__min.y",
+   "to": "yOutDam"
+  },
+  {
+   "from": "damLim__minOutDam.y",
+   "to": "yOutDam_min"
+  },
+  {
+   "from": "modRel__max.y",
+   "to": "yRetDam"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Controller",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Validation.Controller_Disable.eco",
+  "placeholders": [
+   "enaDis.delOutDamOsc.t_past",
+   "enaDis.delRetDam.t_past"
+  ],
+  "dropped_asserts": [
+   "ecoHigLim.assMes",
+   "ecoHigLim.assMes2",
+   "ecoHigLim.assMes3"
+  ],
+  "net_problems": []
+ }
+}

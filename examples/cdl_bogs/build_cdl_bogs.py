@@ -39,6 +39,9 @@ from bog_builder.evidence import build_manifest, evidence_path, text_sha256, wri
 HERE = Path(__file__).resolve().parent
 SOURCES = HERE / "sources"
 OUTPUT = HERE
+#: Source folders whose sequences may not import yet (official LBNL sequences):
+#: those are reported as skipped instead of failing the build.
+BEST_EFFORT = {"official"}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -75,10 +78,12 @@ def main(argv: list[str] | None = None) -> int:
 
     report: dict[str, dict] = {}
     rejected = 0
+    skipped = 0
     for path in json_files:
         document = json.loads(path.read_text(encoding="utf-8"))
         rel = path.relative_to(SOURCES)
         key = rel.with_suffix("").as_posix()
+        best_effort = rel.parts[0] in BEST_EFFORT
         try:
             builder = import_cdl_json(document, policy=args.policy)
         except CommissioningExportError as exc:
@@ -97,6 +102,14 @@ def main(argv: list[str] | None = None) -> int:
             for diag in exc.diagnostics:
                 print(f"    {diag}")
             continue
+        except (ValueError, KeyError) as exc:
+            if not best_effort:
+                raise
+            skipped += 1
+            report[key] = {"written": False, "skipped": str(exc).splitlines()[0]}
+            if not args.quiet:
+                print(f"SKIPPED {key}: {str(exc).splitlines()[0][:120]}")
+            continue
         out_bog = output / rel.with_suffix(".bog")
         out_bog.parent.mkdir(parents=True, exist_ok=True)
         diags = builder.export_diagnostics
@@ -107,7 +120,16 @@ def main(argv: list[str] | None = None) -> int:
             source_sha256=text_sha256(path),
             evidence_file=evidence_path(out_bog).name,
         )
-        builder.save(str(out_bog))
+        try:
+            builder.save(str(out_bog))
+        except ValueError as exc:  # a simulation-only stand-in is left in the graph
+            if not best_effort:
+                raise
+            skipped += 1
+            report[key] = {"written": False, "skipped": str(exc).splitlines()[0]}
+            if not args.quiet:
+                print(f"SKIPPED {key}: {str(exc).splitlines()[0][:120]}")
+            continue
         assert_valid_bog(out_bog)
         write_manifest(
             out_bog,
@@ -133,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
             encoding="utf-8",
         )
     written = sum(1 for r in report.values() if r["written"])
-    print(f"policy={args.policy} written={written} rejected={rejected}")
+    print(f"policy={args.policy} written={written} rejected={rejected} skipped={skipped}")
     return 1 if rejected else 0
 
 

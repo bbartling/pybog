@@ -1,0 +1,121 @@
+{
+ "name": "AHUs_MultiZone_VAV_SetPoints_ReturnFanAirflowTracking",
+ "inputs": [
+  {
+   "name": "VAirSup_flow",
+   "type": "real"
+  },
+  {
+   "name": "VAirRet_flow",
+   "type": "real"
+  },
+  {
+   "name": "u1SupFan",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yRetFan",
+   "type": "real"
+  },
+  {
+   "name": "y1RetFan",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "conP",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PID",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 0.1,
+    "Ti": 0.5,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": true,
+    "revAct": 1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conErr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "zerSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "difFlo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "VAirSup_flow",
+   "to": "conErr.u1"
+  },
+  {
+   "from": "difFlo.y",
+   "to": "conErr.u2"
+  },
+  {
+   "from": "VAirRet_flow",
+   "to": "conP.u_m"
+  },
+  {
+   "from": "conErr.y",
+   "to": "conP.u_s"
+  },
+  {
+   "from": "conP.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "swi.u2"
+  },
+  {
+   "from": "zerSpe.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "y1RetFan"
+  },
+  {
+   "from": "swi.y",
+   "to": "yRetFan"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.ReturnFanAirflowTracking",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.Validation.ReturnFanAirflowTracking.retFanAirTra",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

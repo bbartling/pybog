@@ -1,0 +1,328 @@
+{
+ "name": "Generic_TimeSuppression",
+ "inputs": [
+  {
+   "name": "TSet",
+   "type": "real"
+  },
+  {
+   "name": "TZon",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yAftSup",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "supTim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "samSet",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
+   "parameters": {
+    "samplePeriod": 120,
+    "t0": 1.0
+   }
+  },
+  {
+   "id": "uniDel",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+   "parameters": {
+    "samplePeriod": 120,
+    "y_start": 0,
+    "t0": 1.0
+   }
+  },
+  {
+   "id": "abs1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Abs",
+   "parameters": {}
+  },
+  {
+   "id": "triSam",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+   "parameters": {
+    "y_start": 0
+   }
+  },
+  {
+   "id": "edg",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "lat",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "lat1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "tim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 0
+   }
+  },
+  {
+   "id": "greThr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.25,
+    "h": 0.125,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "gai",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 540
+   }
+  },
+  {
+   "id": "sub1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "conZer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "maxSupTim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1800
+   }
+  },
+  {
+   "id": "con5",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "pre1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Pre",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "pasSupTim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "pasSup",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Greater",
+   "parameters": {
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "temDif",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "triSam1",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+   "parameters": {
+    "y_start": 0
+   }
+  },
+  {
+   "id": "abs2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Abs",
+   "parameters": {}
+  },
+  {
+   "id": "truDel",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 120,
+    "delayOnInit": true,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "con1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "swi.y",
+   "to": "abs1.u"
+  },
+  {
+   "from": "temDif.y",
+   "to": "abs2.u"
+  },
+  {
+   "from": "lat.y",
+   "to": "edg.u"
+  },
+  {
+   "from": "abs2.y",
+   "to": "gai.u"
+  },
+  {
+   "from": "abs1.y",
+   "to": "greThr.u"
+  },
+  {
+   "from": "pre1.y",
+   "to": "lat.clr"
+  },
+  {
+   "from": "greThr.y",
+   "to": "lat.u"
+  },
+  {
+   "from": "edg.y",
+   "to": "lat1.clr"
+  },
+  {
+   "from": "pasSup.y",
+   "to": "lat1.u"
+  },
+  {
+   "from": "tim.y",
+   "to": "pasSup.u1"
+  },
+  {
+   "from": "supTim.y",
+   "to": "pasSup.u2"
+  },
+  {
+   "from": "lat1.y",
+   "to": "pasSupTim.u1"
+  },
+  {
+   "from": "lat.y",
+   "to": "pasSupTim.u2"
+  },
+  {
+   "from": "con5.y",
+   "to": "pasSupTim.u3"
+  },
+  {
+   "from": "pasSup.y",
+   "to": "pre1.u"
+  },
+  {
+   "from": "TSet",
+   "to": "samSet.u"
+  },
+  {
+   "from": "samSet.y",
+   "to": "sub1.u1"
+  },
+  {
+   "from": "uniDel.y",
+   "to": "sub1.u2"
+  },
+  {
+   "from": "gai.y",
+   "to": "supTim.u1"
+  },
+  {
+   "from": "maxSupTim.y",
+   "to": "supTim.u2"
+  },
+  {
+   "from": "sub1.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "truDel.y",
+   "to": "swi.u2"
+  },
+  {
+   "from": "conZer.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "triSam.y",
+   "to": "temDif.u1"
+  },
+  {
+   "from": "triSam1.y",
+   "to": "temDif.u2"
+  },
+  {
+   "from": "lat.y",
+   "to": "tim.u"
+  },
+  {
+   "from": "edg.y",
+   "to": "triSam.trigger"
+  },
+  {
+   "from": "TSet",
+   "to": "triSam.u"
+  },
+  {
+   "from": "edg.y",
+   "to": "triSam1.trigger"
+  },
+  {
+   "from": "TZon",
+   "to": "triSam1.u"
+  },
+  {
+   "from": "con1.y",
+   "to": "truDel.u"
+  },
+  {
+   "from": "samSet.y",
+   "to": "uniDel.u"
+  },
+  {
+   "from": "pasSupTim.y",
+   "to": "yAftSup"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Generic.Validation.TimeSuppressionNegativeStartTime.timSupCooReq",
+  "placeholders": [
+   "samSet.t0",
+   "uniDel.t0",
+   "truDel.t_past"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

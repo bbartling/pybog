@@ -1,0 +1,336 @@
+{
+ "name": "Plants_Chillers_Pumps_ChilledWater_Subsequences_LocalDp_setpoint",
+ "inputs": [
+  {
+   "name": "uChiWatPum_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uChiWatPum_2",
+   "type": "boolean"
+  },
+  {
+   "name": "dpChiWat_remote_1",
+   "type": "real"
+  },
+  {
+   "name": "dpChiWat_remote_2",
+   "type": "real"
+  },
+  {
+   "name": "dpChiWatSet_remote_1",
+   "type": "real"
+  },
+  {
+   "name": "dpChiWatSet_remote_2",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "dpChiWatSet_local",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "maxRemDP",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiMax",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "locDpSet",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "conPID_1__conPID",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 1,
+    "Ti": 0.5,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": true,
+    "y_reset": 0,
+    "revAct": 1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "conPID_1__swiInp",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conPID_1__swiOut",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conPID_1__valDis",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "conPID_2__conPID",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 1,
+    "Ti": 0.5,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": true,
+    "y_reset": 0,
+    "revAct": 1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "conPID_2__swiInp",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conPID_2__swiOut",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conPID_2__valDis",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "booRep",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "zer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "locDp_min",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 34473.75
+   }
+  },
+  {
+   "id": "one",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "locDp_max",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 103421.25
+   }
+  },
+  {
+   "id": "div_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "div_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "reaRep1",
+   "class": "Buildings.Controls.OBC.CDL.Routing.RealScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "mulOr",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "mulOr.y",
+   "to": "booRep.u"
+  },
+  {
+   "from": "booRep.y1",
+   "to": "conPID_1__conPID.trigger"
+  },
+  {
+   "from": "div_1.y",
+   "to": "conPID_1__conPID.u_m"
+  },
+  {
+   "from": "conPID_1__swiInp.y",
+   "to": "conPID_1__conPID.u_s"
+  },
+  {
+   "from": "reaRep1.y1",
+   "to": "conPID_1__swiInp.u1"
+  },
+  {
+   "from": "booRep.y1",
+   "to": "conPID_1__swiInp.u2"
+  },
+  {
+   "from": "div_1.y",
+   "to": "conPID_1__swiInp.u3"
+  },
+  {
+   "from": "conPID_1__conPID.y",
+   "to": "conPID_1__swiOut.u1"
+  },
+  {
+   "from": "booRep.y1",
+   "to": "conPID_1__swiOut.u2"
+  },
+  {
+   "from": "conPID_1__valDis.y",
+   "to": "conPID_1__swiOut.u3"
+  },
+  {
+   "from": "booRep.y2",
+   "to": "conPID_2__conPID.trigger"
+  },
+  {
+   "from": "div_2.y",
+   "to": "conPID_2__conPID.u_m"
+  },
+  {
+   "from": "conPID_2__swiInp.y",
+   "to": "conPID_2__conPID.u_s"
+  },
+  {
+   "from": "reaRep1.y2",
+   "to": "conPID_2__swiInp.u1"
+  },
+  {
+   "from": "booRep.y2",
+   "to": "conPID_2__swiInp.u2"
+  },
+  {
+   "from": "div_2.y",
+   "to": "conPID_2__swiInp.u3"
+  },
+  {
+   "from": "conPID_2__conPID.y",
+   "to": "conPID_2__swiOut.u1"
+  },
+  {
+   "from": "booRep.y2",
+   "to": "conPID_2__swiOut.u2"
+  },
+  {
+   "from": "conPID_2__valDis.y",
+   "to": "conPID_2__swiOut.u3"
+  },
+  {
+   "from": "dpChiWat_remote_1",
+   "to": "div_1.u1"
+  },
+  {
+   "from": "dpChiWatSet_remote_1",
+   "to": "div_1.u2"
+  },
+  {
+   "from": "dpChiWat_remote_2",
+   "to": "div_2.u1"
+  },
+  {
+   "from": "dpChiWatSet_remote_2",
+   "to": "div_2.u2"
+  },
+  {
+   "from": "locDpSet.y",
+   "to": "dpChiWatSet_local"
+  },
+  {
+   "from": "locDp_min.y",
+   "to": "locDpSet.f1"
+  },
+  {
+   "from": "locDp_max.y",
+   "to": "locDpSet.f2"
+  },
+  {
+   "from": "maxRemDP.y",
+   "to": "locDpSet.u"
+  },
+  {
+   "from": "zer.y",
+   "to": "locDpSet.x1"
+  },
+  {
+   "from": "one.y",
+   "to": "locDpSet.x2"
+  },
+  {
+   "from": "conPID_1__swiOut.y",
+   "to": "maxRemDP.u1"
+  },
+  {
+   "from": "conPID_2__swiOut.y",
+   "to": "maxRemDP.u2"
+  },
+  {
+   "from": "uChiWatPum_1",
+   "to": "mulOr.u1"
+  },
+  {
+   "from": "uChiWatPum_2",
+   "to": "mulOr.u2"
+  },
+  {
+   "from": "one.y",
+   "to": "reaRep1.u"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Subsequences.LocalDp_setpoint",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Subsequences.Validation.LocalDp_setpoint.locDpSet",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

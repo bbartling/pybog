@@ -1,0 +1,353 @@
+{
+ "name": "AHUs_MultiZone_VAV_SetPoints_ReturnFanDirectPressure",
+ "inputs": [
+  {
+   "name": "dpBui",
+   "type": "real"
+  },
+  {
+   "name": "u1MinOutAirDam",
+   "type": "boolean"
+  },
+  {
+   "name": "u1SupFan",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yDpBui",
+   "type": "real"
+  },
+  {
+   "name": "yRelDam",
+   "type": "real"
+  },
+  {
+   "name": "dpDisSet",
+   "type": "real"
+  },
+  {
+   "name": "yRetFan",
+   "type": "real"
+  },
+  {
+   "name": "y1RetFan",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "movMea",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MovingAverage",
+   "parameters": {
+    "delta": 300,
+    "tStart": 1.0
+   }
+  },
+  {
+   "id": "conP",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PID",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 0.1,
+    "Ti": 0.5,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": true,
+    "revAct": 1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "linExhAirDam",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "linRetFanStaPre",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "swi1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "div",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "linRetFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "swi2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "dpBuiSetPoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 12
+   }
+  },
+  {
+   "id": "retFanDisPreMin",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 2.4
+   }
+  },
+  {
+   "id": "retFanDisPreMax",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 40
+   }
+  },
+  {
+   "id": "zer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "zer1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "one",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "conOne",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "enaDam",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "retFanSpeMin",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "retFanSpeMax",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.9
+   }
+  },
+  {
+   "id": "zer2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "div.y",
+   "to": "conP.u_m"
+  },
+  {
+   "from": "conOne.y",
+   "to": "conP.u_s"
+  },
+  {
+   "from": "movMea.y",
+   "to": "div.u1"
+  },
+  {
+   "from": "dpBuiSetPoi.y",
+   "to": "div.u2"
+  },
+  {
+   "from": "swi.y",
+   "to": "dpDisSet"
+  },
+  {
+   "from": "u1MinOutAirDam",
+   "to": "enaDam.u1"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "enaDam.u2"
+  },
+  {
+   "from": "zer1.y",
+   "to": "linExhAirDam.f1"
+  },
+  {
+   "from": "one.y",
+   "to": "linExhAirDam.f2"
+  },
+  {
+   "from": "conP.y",
+   "to": "linExhAirDam.u"
+  },
+  {
+   "from": "zer1.y",
+   "to": "linExhAirDam.x1"
+  },
+  {
+   "from": "con.y",
+   "to": "linExhAirDam.x2"
+  },
+  {
+   "from": "retFanSpeMin.y",
+   "to": "linRetFanSpe.f1"
+  },
+  {
+   "from": "retFanSpeMax.y",
+   "to": "linRetFanSpe.f2"
+  },
+  {
+   "from": "linRetFanStaPre.y",
+   "to": "linRetFanSpe.u"
+  },
+  {
+   "from": "retFanDisPreMin.y",
+   "to": "linRetFanSpe.x1"
+  },
+  {
+   "from": "retFanDisPreMax.y",
+   "to": "linRetFanSpe.x2"
+  },
+  {
+   "from": "retFanDisPreMin.y",
+   "to": "linRetFanStaPre.f1"
+  },
+  {
+   "from": "retFanDisPreMax.y",
+   "to": "linRetFanStaPre.f2"
+  },
+  {
+   "from": "conP.y",
+   "to": "linRetFanStaPre.u"
+  },
+  {
+   "from": "con.y",
+   "to": "linRetFanStaPre.x1"
+  },
+  {
+   "from": "one.y",
+   "to": "linRetFanStaPre.x2"
+  },
+  {
+   "from": "dpBui",
+   "to": "movMea.u"
+  },
+  {
+   "from": "linRetFanStaPre.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "swi.u2"
+  },
+  {
+   "from": "zer.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "linExhAirDam.y",
+   "to": "swi1.u1"
+  },
+  {
+   "from": "enaDam.y",
+   "to": "swi1.u2"
+  },
+  {
+   "from": "zer1.y",
+   "to": "swi1.u3"
+  },
+  {
+   "from": "linRetFanSpe.y",
+   "to": "swi2.u1"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "swi2.u2"
+  },
+  {
+   "from": "zer2.y",
+   "to": "swi2.u3"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "y1RetFan"
+  },
+  {
+   "from": "movMea.y",
+   "to": "yDpBui"
+  },
+  {
+   "from": "swi1.y",
+   "to": "yRelDam"
+  },
+  {
+   "from": "swi2.y",
+   "to": "yRetFan"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.ReturnFanDirectPressure",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.Validation.ReturnFanDirectPressure.retFanPre",
+  "placeholders": [
+   "movMea.tStart"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

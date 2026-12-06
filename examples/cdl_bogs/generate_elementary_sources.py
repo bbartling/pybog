@@ -398,118 +398,6 @@ def main() -> None:
     )
 
     # G36 / HVAC sequences
-    write(
-        "g36_duct_static_trim_respond",
-        {
-            "name": "G36_Duct_Static_Trim_Respond",
-            "inputs": [
-                {"name": "TotalRequests", "type": "real", "default": 0.0},
-                {"name": "UpdatePulse", "type": "boolean", "default": False},
-            ],
-            "outputs": [{"name": "Duct_Static_SP", "type": "real"}],
-            "blocks": [
-                {
-                    "id": "tr",
-                    "class": f"{r}.G36.TrimAndRespond",
-                    "parameters": {
-                        "SPtrim": -0.02,
-                        "SPres": 0.04,
-                        "SPResMax": 0.08,
-                        "ignore": 1.0,
-                        "SPmin": 0.4,
-                        "SPmax": 1.25,
-                    },
-                },
-            ],
-            "connections": [
-                {"from": "TotalRequests", "to": "tr.uNumReq"},
-                {"from": "UpdatePulse", "to": "tr.uTim"},
-                {"from": "tr", "to": "Duct_Static_SP"},
-            ],
-        },
-        subdir="g36",
-    )
-    write(
-        "g36_sat_trim_respond",
-        {
-            "name": "G36_SAT_Trim_Respond",
-            "inputs": [
-                {"name": "CoolingRequests", "type": "real", "default": 0.0},
-                {"name": "UpdatePulse", "type": "boolean"},
-                {"name": "OAT_F", "type": "real", "default": 40.0},
-            ],
-            "outputs": [{"name": "SAT_Setpoint_F", "type": "real"}],
-            "blocks": [
-                {
-                    "id": "tr",
-                    "class": f"{r}.G36.TrimAndRespond",
-                    "parameters": {
-                        "SPtrim": 0.5,
-                        "SPres": -0.25,
-                        "SPResMax": -1.0,
-                        "ignore": 2.0,
-                        "SPmin": 55.0,
-                        "SPmax": 65.0,
-                    },
-                },
-                {
-                    "id": "oat_line",
-                    "class": f"{r}.Line",
-                    "parameters": {"x1": 20.0, "x2": 75.0, "f1": 65.0, "f2": 55.0},
-                },
-            ],
-            "connections": [
-                {"from": "CoolingRequests", "to": "tr.uNumReq"},
-                {"from": "UpdatePulse", "to": "tr.uTim"},
-                {"from": "tr", "to": "oat_line.u"},
-                {"from": "OAT_F", "to": "oat_line.u"},
-                {"from": "oat_line", "to": "SAT_Setpoint_F"},
-            ],
-        },
-        subdir="g36",
-    )
-    # Fix g36_sat - OAT should drive line only once; tr output should feed line as offset - simplify:
-    write(
-        "g36_sat_trim_respond",
-        {
-            "name": "G36_SAT_Trim_Respond",
-            "inputs": [
-                {"name": "CoolingRequests", "type": "real"},
-                {"name": "UpdatePulse", "type": "boolean"},
-                {"name": "OAT_F", "type": "real", "default": 40.0},
-            ],
-            "outputs": [{"name": "SAT_Setpoint_F", "type": "real"}],
-            "blocks": [
-                {
-                    "id": "tr",
-                    "class": f"{r}.G36.TrimAndRespond",
-                    "parameters": {
-                        "SPtrim": 0.25,
-                        "SPres": -0.5,
-                        "SPResMax": -1.5,
-                        "ignore": 2.0,
-                        "SPmin": 55.0,
-                        "SPmax": 70.0,
-                    },
-                },
-                {
-                    "id": "oat_line",
-                    "class": f"{r}.Line",
-                    "parameters": {"x1": 20.0, "x2": 75.0, "f1": 65.0, "f2": 55.0},
-                },
-                {"id": "min_sat", "class": f"{r}.Min"},
-            ],
-            "connections": [
-                {"from": "CoolingRequests", "to": "tr.uNumReq"},
-                {"from": "UpdatePulse", "to": "tr.uTim"},
-                {"from": "OAT_F", "to": "oat_line.u"},
-                {"from": "tr", "to": "min_sat.u1"},
-                {"from": "oat_line", "to": "min_sat.u2"},
-                {"from": "min_sat", "to": "SAT_Setpoint_F"},
-            ],
-        },
-        subdir="g36",
-    )
 
     write(
         "vav_cooling_only",
@@ -537,7 +425,7 @@ def main() -> None:
                 {"from": "and1", "to": "Cooling_Call"},
             ],
         },
-        subdir="g36",
+        subdir="importer_fixtures",
     )
     write(
         "vav_reheat_terminal",
@@ -563,7 +451,7 @@ def main() -> None:
                 {"from": "and1", "to": "Reheat_Enable"},
             ],
         },
-        subdir="g36",
+        subdir="importer_fixtures",
     )
     write(
         "single_zone_vav",
@@ -593,7 +481,7 @@ def main() -> None:
                 {"from": "lim", "to": "Damper_Cmd"},
             ],
         },
-        subdir="g36",
+        subdir="importer_fixtures",
     )
     write(
         "economizer_high_limit",
@@ -611,7 +499,7 @@ def main() -> None:
                 {"from": "lt", "to": "Economizer_OK"},
             ],
         },
-        subdir="g36",
+        subdir="importer_fixtures",
     )
     write(
         "plant_enable",
@@ -637,7 +525,7 @@ def main() -> None:
                 {"from": "and2", "to": "Plant_Enable"},
             ],
         },
-        subdir="g36",
+        subdir="importer_fixtures",
     )
     write(
         "chiller_staging",
@@ -662,7 +550,7 @@ def main() -> None:
                 {"from": "lim", "to": "Chiller_Capacity_Demand"},
             ],
         },
-        subdir="g36",
+        subdir="importer_fixtures",
     )
     write(
         "boiler_staging",
@@ -684,7 +572,7 @@ def main() -> None:
                 {"from": "lim", "to": "Boilers_On"},
             ],
         },
-        subdir="g36",
+        subdir="importer_fixtures",
     )
     write(
         "duct_static_oat_reset",
@@ -701,7 +589,7 @@ def main() -> None:
             ],
             "connections": [{"from": "OAT_F", "to": "ln.u"}, {"from": "ln", "to": "Duct_Static_SP"}],
         },
-        subdir="g36",
+        subdir="importer_fixtures",
     )
     write(
         "economizer_free_cool",
@@ -725,7 +613,7 @@ def main() -> None:
                 {"from": "lt", "to": "Use_Economizer"},
             ],
         },
-        subdir="g36",
+        subdir="importer_fixtures",
     )
     write(
         "min_outdoor_air_enable",
@@ -743,7 +631,7 @@ def main() -> None:
                 {"from": "and1", "to": "Min_OA_Damper"},
             ],
         },
-        subdir="g36",
+        subdir="importer_fixtures",
     )
     write(
         "vav_damper_min_flow",
@@ -767,7 +655,7 @@ def main() -> None:
                 {"from": "and1", "to": "Min_Flow_Enable"},
             ],
         },
-        subdir="g36",
+        subdir="importer_fixtures",
     )
 
     psych = f"{CDL}.Psychrometrics"
@@ -843,7 +731,7 @@ def main() -> None:
                 {"from": "timSup.yAftSup", "to": "yAftSup"},
             ],
         },
-        subdir="g36",
+        subdir="importer_fixtures",
     )
 
     one_in = [

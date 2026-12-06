@@ -1,0 +1,490 @@
+{
+ "name": "AHUs_MultiZone_VAV_Economizers_Subsequences_Limits_SeparateWithAFMS",
+ "inputs": [
+  {
+   "name": "VOutMinSet_flow_normalized",
+   "type": "real"
+  },
+  {
+   "name": "VOut_flow_normalized",
+   "type": "real"
+  },
+  {
+   "name": "u1SupFan",
+   "type": "boolean"
+  },
+  {
+   "name": "uOpeMod",
+   "type": "real"
+  },
+  {
+   "name": "uOutDam",
+   "type": "real"
+  },
+  {
+   "name": "uSupFan",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yMinOutDam",
+   "type": "real"
+  },
+  {
+   "name": "yEnaMinOut",
+   "type": "boolean"
+  },
+  {
+   "name": "yOutDam_min",
+   "type": "real"
+  },
+  {
+   "name": "yOutDam_max",
+   "type": "real"
+  },
+  {
+   "name": "yRetDam_min",
+   "type": "real"
+  },
+  {
+   "name": "yRetDam_max",
+   "type": "real"
+  },
+  {
+   "name": "yRetDamPhy_max",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "conMinOA",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 1,
+    "Ti": 0.5,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": true,
+    "y_reset": 0,
+    "revAct": 1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "conInt1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "intEqu",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "enaMinCon",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "zer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "minOutDamPos",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "minOutDamPhyPosMinSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "minOutDamPhyPosMaxSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "one",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "con1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.05
+   }
+  },
+  {
+   "id": "con2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.8
+   }
+  },
+  {
+   "id": "minFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "moaP",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "les",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Less",
+   "parameters": {
+    "h": 0.05,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "greThr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.98,
+    "h": 0.01,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "gai",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 1.1
+   }
+  },
+  {
+   "id": "gre",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Greater",
+   "parameters": {
+    "h": 0.05,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "enaRetDamMin",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "enaDis",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "cloMinDam",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "disRetDamMin",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "outDamPhyPosMinSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "outDamPhyPosMaxSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "retDamPhyPosMinSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "retDamPhyPosMaxSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "retDamPosMinSwi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "retDamPosMaxSwi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "maxRetDamPos",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "con3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "con4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "greThr.y",
+   "to": "cloMinDam.u"
+  },
+  {
+   "from": "enaMinCon.y",
+   "to": "conMinOA.trigger"
+  },
+  {
+   "from": "VOut_flow_normalized",
+   "to": "conMinOA.u_m"
+  },
+  {
+   "from": "VOutMinSet_flow_normalized",
+   "to": "conMinOA.u_s"
+  },
+  {
+   "from": "cloMinDam.y",
+   "to": "disRetDamMin.u1"
+  },
+  {
+   "from": "gre.y",
+   "to": "disRetDamMin.u2"
+  },
+  {
+   "from": "disRetDamMin.y",
+   "to": "enaDis.clr"
+  },
+  {
+   "from": "enaRetDamMin.y",
+   "to": "enaDis.u"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "enaMinCon.u1"
+  },
+  {
+   "from": "intEqu.y",
+   "to": "enaMinCon.u2"
+  },
+  {
+   "from": "greThr.y",
+   "to": "enaRetDamMin.u1"
+  },
+  {
+   "from": "les.y",
+   "to": "enaRetDamMin.u2"
+  },
+  {
+   "from": "moaP.y",
+   "to": "gai.u"
+  },
+  {
+   "from": "uOutDam",
+   "to": "gre.u1"
+  },
+  {
+   "from": "gai.y",
+   "to": "gre.u2"
+  },
+  {
+   "from": "minOutDamPos.y",
+   "to": "greThr.u"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "intEqu.u1"
+  },
+  {
+   "from": "conInt1.y",
+   "to": "intEqu.u2"
+  },
+  {
+   "from": "uOutDam",
+   "to": "les.u1"
+  },
+  {
+   "from": "moaP.y",
+   "to": "les.u2"
+  },
+  {
+   "from": "retDamPhyPosMaxSig.y",
+   "to": "maxRetDamPos.f1"
+  },
+  {
+   "from": "retDamPhyPosMinSig.y",
+   "to": "maxRetDamPos.f2"
+  },
+  {
+   "from": "conMinOA.y",
+   "to": "maxRetDamPos.u"
+  },
+  {
+   "from": "con3.y",
+   "to": "maxRetDamPos.x1"
+  },
+  {
+   "from": "con4.y",
+   "to": "maxRetDamPos.x2"
+  },
+  {
+   "from": "minOutDamPhyPosMinSig.y",
+   "to": "minOutDamPos.f1"
+  },
+  {
+   "from": "minOutDamPhyPosMaxSig.y",
+   "to": "minOutDamPos.f2"
+  },
+  {
+   "from": "conMinOA.y",
+   "to": "minOutDamPos.u"
+  },
+  {
+   "from": "zer.y",
+   "to": "minOutDamPos.x1"
+  },
+  {
+   "from": "con.y",
+   "to": "minOutDamPos.x2"
+  },
+  {
+   "from": "con2.y",
+   "to": "moaP.f1"
+  },
+  {
+   "from": "con1.y",
+   "to": "moaP.f2"
+  },
+  {
+   "from": "uSupFan",
+   "to": "moaP.u"
+  },
+  {
+   "from": "minFanSpe.y",
+   "to": "moaP.x1"
+  },
+  {
+   "from": "one.y",
+   "to": "moaP.x2"
+  },
+  {
+   "from": "maxRetDamPos.y",
+   "to": "retDamPosMaxSwi.u1"
+  },
+  {
+   "from": "enaDis.y",
+   "to": "retDamPosMaxSwi.u2"
+  },
+  {
+   "from": "retDamPhyPosMinSig.y",
+   "to": "retDamPosMaxSwi.u3"
+  },
+  {
+   "from": "retDamPhyPosMinSig.y",
+   "to": "retDamPosMinSwi.u1"
+  },
+  {
+   "from": "enaDis.y",
+   "to": "retDamPosMinSwi.u2"
+  },
+  {
+   "from": "retDamPhyPosMaxSig.y",
+   "to": "retDamPosMinSwi.u3"
+  },
+  {
+   "from": "enaMinCon.y",
+   "to": "yEnaMinOut"
+  },
+  {
+   "from": "minOutDamPos.y",
+   "to": "yMinOutDam"
+  },
+  {
+   "from": "outDamPhyPosMaxSig.y",
+   "to": "yOutDam_max"
+  },
+  {
+   "from": "outDamPhyPosMinSig.y",
+   "to": "yOutDam_min"
+  },
+  {
+   "from": "retDamPhyPosMaxSig.y",
+   "to": "yRetDamPhy_max"
+  },
+  {
+   "from": "retDamPosMaxSwi.y",
+   "to": "yRetDam_max"
+  },
+  {
+   "from": "retDamPosMinSwi.y",
+   "to": "yRetDam_min"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Limits.SeparateWithAFMS",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Limits.Validation.SeparateWithAFMS.disMinCon",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}
