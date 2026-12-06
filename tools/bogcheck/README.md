@@ -5,7 +5,7 @@ Headless archive decode for `.bog` files under a licensed Niagara 4 install.
 - `src/bogcheck/BogCheck.java` decodes each archive with `javax.baja.io.ValueDocDecoder`, counts components and links, and reports unknown types, unresolved links, and missing or incompatible slots.
 - `src/bogcheck/Launch.java` sits on the boot classpath, finds the Niagara module class loader after `nre` boots, and loads BogCheck from its jar.
 - `build.ps1` compiles both against `modules/baja.jar` (Java 8 target).
-- `run.ps1` runs BogCheck under `nre` with a policy that only grants read access to the target.
+- `run.ps1` runs BogCheck under `nre` with a policy that only grants read access to the target. It exits 0 when every archive decodes, 1 on any FAIL, 2 on timeout and 3 when no SUMMARY line was written.
 
 Output: one `PASS`/`FAIL` line per archive followed by `sha256=<digest>`, a `RUNTIME baja=<version> java=<version>` line, and a final `SUMMARY files=N passed=N failed=N`.
 
