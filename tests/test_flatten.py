@@ -141,3 +141,51 @@ def test_committed_official_sources_have_no_net_problems() -> None:
         if (doc := json.loads(path.read_text(encoding="utf-8")))["provenance"]["net_problems"]
     }
     assert not bad
+
+
+CASES = REPO / "tests" / "fixtures" / "flatten_cases" / "json"  # modelica-json output of ../mo
+
+
+@pytest.fixture(scope="module")
+def cases() -> Flattener:
+    return Flattener(CASES)
+
+
+def _params(doc: dict) -> dict:
+    return {b["id"]: b["parameters"] for b in doc["blocks"]}
+
+
+def test_extends_clause_modification_reaches_the_base_parameter(cases: Flattener) -> None:
+    doc, _ = flatten_class(cases, "FlattenCases.Derived", use_validation_parameters=False)
+    assert _params(doc)["gai"]["k"] == 2  # extends Base(k=2); Base declares k=1
+
+
+def test_array_instance_modifications(cases: Flattener) -> None:
+    doc, info = flatten_class(cases, "FlattenCases.ArrayMods", use_validation_parameters=False)
+    p = _params(doc)
+    assert [p["eacGai_1"]["k"], p["eacGai_2"]["k"]] == [5, 5]  # each k=5
+    assert [p["eleGai_1"]["k"], p["eleGai_2"]["k"]] == [1, 2]  # k={1,2}
+    assert [p["sumGai_1"]["k"], p["sumGai_2"]["k"]] == [4, 6]  # k={1,2}+{3,4}
+    assert p["mulSum_1"]["k"] == p["mulSum_2"]["k"] == [10, 20]  # each k={10,20}
+    assert not info["net_problems"]
+
+
+def test_array_arithmetic_is_element_wise(cases: Flattener) -> None:
+    assert list(cases.evaluate("{1,2}+{3,4}", {})) == [4, 6]
+    assert list(cases.evaluate("2*{1,2}", {})) == [2, 4]
+    with pytest.raises(Unresolved):
+        cases.evaluate("{1,2}+{3,4,5}", {})
+
+
+def test_exported_id_collision_is_refused(cases: Flattener) -> None:
+    with pytest.raises(Unresolved, match="both be exported as gai_1"):
+        flatten_class(cases, "FlattenCases.Collision", use_validation_parameters=False)
+
+
+def test_connections_to_a_disabled_connector_are_removed(cases: Flattener) -> None:
+    doc, info = flatten_class(cases, "FlattenCases.DisabledConnector", use_validation_parameters=False)
+    assert sorted((c["from"], c["to"]) for c in doc["connections"]) == [
+        ("b", "chi__gai.u"),
+        ("chi__gai.y", "y"),
+    ]
+    assert not info["net_problems"]

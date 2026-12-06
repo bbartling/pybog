@@ -83,6 +83,43 @@ class ModelicaArray(list):
             return ModelicaArray(list.__getitem__(self, slice(None)))
         return list.__getitem__(self, int(k) - 1)
 
+    # Modelica arithmetic: element-wise for arrays of the same size, scalars
+    # scale every element. (A Python list would concatenate or repeat instead.)
+    def _zip(self, other, op):
+        if isinstance(other, list):
+            if len(other) != len(self):
+                raise TypeError(f"array sizes differ: {len(self)} and {len(other)}")
+            return ModelicaArray(op(a, b) for a, b in zip(self, other, strict=True))
+        raise TypeError("array plus scalar is not Modelica (use .+)")
+
+    def __add__(self, other):
+        return self._zip(other, lambda a, b: a + b)
+
+    def __radd__(self, other):
+        return self._zip(other, lambda a, b: b + a)
+
+    def __sub__(self, other):
+        return self._zip(other, lambda a, b: a - b)
+
+    def __rsub__(self, other):
+        return self._zip(other, lambda a, b: b - a)
+
+    def __mul__(self, other):
+        if isinstance(other, list):
+            raise TypeError("array product is not supported")
+        return ModelicaArray(a * other for a in self)
+
+    def __rmul__(self, other):
+        return self.__mul__(other)
+
+    def __truediv__(self, other):
+        if isinstance(other, list):
+            raise TypeError("array division is not supported")
+        return ModelicaArray(a / other for a in self)
+
+    def __neg__(self):
+        return ModelicaArray(-a for a in self)
+
 
 def _arr(*xs):
     return ModelicaArray(xs)
@@ -147,6 +184,30 @@ def _id(path: str) -> str:
     return path.replace("[", "_").replace("]", "").replace(".", "__")
 
 
+def _each_names(mod: dict | None) -> set[str]:
+    """Sub-modifications marked ``each`` (one value for every array element)."""
+    names = set()
+    for cm in (mod or {}).get("class_modification") or []:
+        emr = cm.get("element_modification_or_replaceable") or {}
+        em = emr.get("element_modification")
+        if emr.get("each") and em and "name" in em:
+            names.add(em["name"])
+    return names
+
+
+def _merge_mod(base: dict | None, override: dict) -> dict:
+    """``override`` (from an ``extends`` clause) applied on top of ``base``."""
+    merged = dict(base or {})
+    if override.get("equal"):
+        merged["equal"] = True
+        merged["expression"] = override.get("expression")
+    if override.get("class_modification"):
+        merged["class_modification"] = list(merged.get("class_modification") or []) + list(
+            override["class_modification"]
+        )
+    return merged
+
+
 def _jsonable(p: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for k, v in p.items():
@@ -186,6 +247,8 @@ class Flat:
     dropped: list[str] = field(default_factory=list)
     #: connector (interface) path at any level -> size; 0 = scalar
     connectors: dict[str, int] = field(default_factory=dict)
+    #: conditional connectors whose condition is false (their connections are removed)
+    disabled: set[str] = field(default_factory=set)
 
 
 class Flattener:
@@ -414,7 +477,13 @@ class Flattener:
                 if base.startswith(CDL + "Interfaces") or base not in self.classes:
                     continue
                 bo, be = self.decls(base)
-                out += bo
+                _, ext_mods = mod_bindings({"class_modification": ex.get("class_modification")})
+                out += [
+                    {**d, "mod": _merge_mod(d["mod"], ext_mods[d["name"]])}
+                    if d["name"] in ext_mods and ext_mods[d["name"]]
+                    else d
+                    for d in bo
+                ]
                 all_eqs += be
         for el in els:
             cc = el.get("component_clause")
@@ -498,6 +567,8 @@ class Flattener:
             if "parameter" in d["prefix"] or "constant" in d["prefix"] or d["type"] in _PRIMITIVES:
                 continue
             if d["cond"] is not None and not self.evaluate(d["cond"], scope, f"condition {prefix}{d['name']}"):
+                if d["type"].startswith(CDL + "Interfaces."):
+                    flat.disabled.add(prefix + d["name"])
                 continue
             dims = self._dims(d, scope, prefix + d["name"])
             if len(dims) > 1:
@@ -517,6 +588,7 @@ class Flattener:
             if ".Types." in t:
                 continue
             _, subs = mod_bindings(d["mod"])
+            each = _each_names(d["mod"])
             for i in [None] if not dims else range(1, dims[0] + 1):
                 inst = d["name"] + (f"[{i}]" if i else "")
                 sub_given = {}
@@ -524,7 +596,7 @@ class Flattener:
                     bexp, _ = mod_bindings(m)
                     if bexp is None:
                         continue
-                    if i:  # element i of an array modification on an array instance
+                    if i and k not in each:  # element i of an array modification on an array instance
                         sub_given[k] = ({"simple_expression": f"_pick({self.render(bexp)},{i})"}, scope)
                     else:
                         sub_given[k] = (bexp, scope)
@@ -553,6 +625,8 @@ class Flattener:
             states = [present.get(h, ("absent",))[0] for h in heads]
             if "absent" in states or "dropped" in states:
                 continue  # conditional instance removed, or an Assert
+            if any(re.sub(r"\[[^\]]*\]$", "", r) in flat.disabled for r in (a, b)):
+                continue  # conditional connector removed
             flat.edges.append((a, b))
 
     def _add_elementary(self, t: str, given: dict, bid: str, flat: Flat) -> None:
@@ -751,6 +825,11 @@ def to_document(name: str, flat: Flat) -> tuple[dict[str, Any], list[str]]:
             for p in points
         ]
 
+    owner: dict[str, str] = {}
+    for path in [b["id"] for b in flat.blocks] + [p["name"] for p in flat.inputs + flat.outputs]:
+        exported = _id(path) if path in flat.ports else endpoint(path)
+        if owner.setdefault(exported, path) != path:
+            raise Unresolved(f"{owner[exported]} and {path} would both be exported as {exported}")
     blocks = [
         {"id": _id(b["id"]), "class": b["class"], "parameters": _jsonable(b["parameters"])}
         for b in flat.blocks

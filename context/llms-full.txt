@@ -1554,6 +1554,24 @@ OUTPUT = HERE
 #: Source folders whose sequences may not import yet (official LBNL sequences):
 #: those are reported as skipped instead of failing the build.
 BEST_EFFORT = {"official"}
+#: Output folders of earlier layouts: old folder -> current source folder.
+LEGACY_OUTPUT = {"g36": "importer_fixtures", "g36_official": "official"}
+
+
+def remove_outputs(output: Path, rel: Path) -> None:
+    """Delete an earlier run's archive and evidence sidecar for source ``rel``."""
+    bog = output / rel.with_suffix(".bog")
+    for stale in (bog, evidence_path(bog)):
+        if stale.is_file():
+            stale.unlink()  # generated output of an earlier run; never ship it
+
+
+def remove_legacy_outputs(output: Path) -> None:
+    """Archives an earlier layout wrote for sources that now live elsewhere."""
+    for old, new in LEGACY_OUTPUT.items():
+        for bog in sorted((output / old).glob("*.bog")):
+            if (SOURCES / new / f"{bog.stem}.json").is_file():
+                remove_outputs(output, Path(old) / f"{bog.stem}.json")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1583,6 +1601,7 @@ def main(argv: list[str] | None = None) -> int:
 
     gen = HERE / "generate_elementary_sources.py"
     subprocess.run([sys.executable, str(gen)], check=True)
+    remove_legacy_outputs(output)
 
     json_files = sorted(SOURCES.rglob("*.json"))
     if not json_files:
@@ -1604,12 +1623,7 @@ def main(argv: list[str] | None = None) -> int:
                 "written": False,
                 "diagnostics": [d.as_dict() for d in exc.all_diagnostics],
             }
-            for stale in (
-                output / rel.with_suffix(".bog"),
-                evidence_path(output / rel.with_suffix(".bog")),
-            ):
-                if stale.is_file():
-                    stale.unlink()  # generated output of an earlier run; never ship it
+            remove_outputs(output, rel)
             print(f"REJECTED {key}")
             for diag in exc.diagnostics:
                 print(f"    {diag}")
@@ -1618,6 +1632,7 @@ def main(argv: list[str] | None = None) -> int:
             if not best_effort:
                 raise
             skipped += 1
+            remove_outputs(output, rel)
             report[key] = {"written": False, "skipped": str(exc).splitlines()[0]}
             if not args.quiet:
                 print(f"SKIPPED {key}: {str(exc).splitlines()[0][:120]}")
@@ -1638,6 +1653,7 @@ def main(argv: list[str] | None = None) -> int:
             if not best_effort:
                 raise
             skipped += 1
+            remove_outputs(output, rel)
             report[key] = {"written": False, "skipped": str(exc).splitlines()[0]}
             if not args.quiet:
                 print(f"SKIPPED {key}: {str(exc).splitlines()[0][:120]}")

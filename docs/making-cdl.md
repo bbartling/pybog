@@ -52,7 +52,7 @@ modelica-json keeps the class hierarchy: composite blocks, parameters as express
 One class:
 
 ```bash
-python -m bog_builder.cdl.flatten mj-out/json Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression -o time_suppression.json
+python -m bog_builder.cdl.flatten mj-out/json Buildings.Controls.OBC.ASHRAE.G36.Generic.AirEconomizerHighLimits -o air_economizer_high_limits.json
 ```
 
 Every Guideline 36 block class (writes `examples/cdl_bogs/sources/official/`, then the pass counts in [g36-official-sweep.md](g36-official-sweep.md)):
@@ -70,9 +70,9 @@ Each flattened document records the class (`cdl_class`) and its provenance: libr
 import json
 from bog_builder.cdl import import_cdl_json
 
-doc = json.load(open("time_suppression.json"))
+doc = json.load(open("air_economizer_high_limits.json"))
 builder = import_cdl_json(doc)                          # exploratory (default)
-builder.save("time_suppression.bog")
+builder.save("air_economizer_high_limits.bog")
 strict = import_cdl_json(doc, policy="commissioning")   # raises CommissioningExportError on any known difference
 ```
 
