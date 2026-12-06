@@ -2,14 +2,16 @@
 
 The `context/` directory holds documentation formatted for LLM agents.
 
-**CDL first.** Author control sequences as CDL-JSON and import them with `bog_builder.cdl.import_cdl_json`; see [CDL_COVERAGE.md](CDL_COVERAGE.md) and [export-policy.md](export-policy.md). The Python scripts left in `examples/` and `playgrounds/` show single kitControl primitives (PID, schedules, lead/lag, linear reset, math). Retired hand-written sequences live in [`archive/`](../archive/README.md) and are deliberately left out of the bundle. Agents use the PyBog Python API and command-line scripts directly; the old MCP server experiments are archived in `archive/mcp_efforts/` and are not part of the bundle.
+**CDL first.** The bundle teaches three paths, in order: (a) import an official CDL sequence when one fits, (b) write new CDL for anything non-trivial and import it with `bog_builder.cdl.import_cdl_json`, (c) plain Python only for simple glue. Every generated sheet carries a TextBlock developer note (`set_text_note` / `append_text_note`), and the logic has to fit stock kitControl blocks. The rules live in `context/kitControlIntrol.txt` and [ai-agent-workflow.md](ai-agent-workflow.md), which includes a worked example from a plain-English request to CDL to a `.bog`. See also [CDL_COVERAGE.md](CDL_COVERAGE.md) and [export-policy.md](export-policy.md).
+
+The bundle is an allowlist: the Python scripts directly in `examples/` and `examples/cdl_bogs/` (single kitControl primitives such as PID, schedules, lead/lag, linear reset and math, plus the ping-pong and top-five-of-fifteen examples and the CDL tools), and every CDL-JSON source under `examples/cdl_bogs/sources/`. Retired hand-written sequences live in [`archive/`](../archive/README.md) and are never bundled. Agents use the PyBog Python API and command-line scripts directly; the old MCP server experiments are archived in `archive/mcp_efforts/` and are not part of the bundle.
 
 Outputs:
 
 - **`llms.txt`** — index listing each bundled file and its directory: the primitive example scripts, the CDL example generators, and every CDL-JSON source under `examples/cdl_bogs/sources/`.
 - **`llms-full.txt`** — full text of every bundled file with delimiters (`=== FILE: ... ===`, `=== CODE START ===`, `=== CODE END ===`). Can be large (tens of thousands of tokens).
 
-Generate (any directory named `archive` is skipped):
+Generate (any directory named `archive` is skipped, and both files start with a short rules header):
 
 ```bash
 python src/bog_builder/generate_llm_docs.py --examples examples --output context

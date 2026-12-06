@@ -14,23 +14,44 @@ import os
 from collections.abc import Iterable
 from pathlib import Path
 
-#: Directory names never included in the bundle.
+#: Directory names never included in the bundle, at any depth.
 EXCLUDED_DIRS = frozenset({"archive", "__pycache__"})
+
+#: Allowlist: directories (relative to the examples folder) whose ``.py``
+#: scripts are bundled. Scripts anywhere else are left out.
+SCRIPT_DIRS = frozenset({".", "cdl_bogs"})
+
+#: Allowlist: CDL-JSON sources are bundled from this tree only.
+CDL_SOURCE_ROOT = "cdl_bogs/sources"
+
+#: Written at the top of both bundle files so an agent sees the rules first.
+HEADER = (
+    "# pybog AI context. Rules: context/kitControlIntrol.txt and docs/ai-agent-workflow.md.\n"
+    "# Three paths: (a) official CDL sequence, (b) new CDL for anything non-trivial,\n"
+    "# (c) plain Python only for simple glue. Every sheet gets a TextBlock dev note\n"
+    "# (set_text_note / append_text_note). Logic must fit stock kitControl blocks.\n"
+    "# archive/ is excluded: retired, unvalidated sequences.\n"
+)
 
 #: src/bog_builder/generate_llm_docs.py -> repository root.
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
-def _is_cdl_source(path: Path) -> bool:
-    return path.suffix == ".json" and "sources" in path.parts
+def _is_cdl_source(rel: Path) -> bool:
+    return rel.suffix == ".json" and rel.as_posix().startswith(CDL_SOURCE_ROOT + "/")
+
+
+def _is_bundled_script(rel: Path) -> bool:
+    return rel.suffix == ".py" and rel.parent.as_posix() in SCRIPT_DIRS
 
 
 def iter_example_files(examples_dir: Path) -> Iterable[Path]:
     """Yield the example files for the bundle, in sorted order.
 
-    Includes ``.py`` scripts and CDL-JSON sources (``.json`` under a
-    ``sources`` directory). Hidden files, ``UNVERIFIED_`` scripts and any
-    directory named in :data:`EXCLUDED_DIRS` (``archive`` included) are skipped.
+    Allowlist only: ``.py`` scripts directly in a directory of
+    :data:`SCRIPT_DIRS` and CDL-JSON sources under :data:`CDL_SOURCE_ROOT`.
+    Hidden files, ``UNVERIFIED_`` scripts and any directory named in
+    :data:`EXCLUDED_DIRS` (``archive`` included) are skipped.
     Traversal is recursive and deterministic.
 
     :param examples_dir: Directory containing example scripts.
@@ -42,12 +63,13 @@ def iter_example_files(examples_dir: Path) -> Iterable[Path]:
             if filename.startswith("."):
                 continue
             path = Path(root) / filename
-            if filename.endswith(".py"):
+            rel = path.relative_to(examples_dir)
+            if _is_bundled_script(rel):
                 if filename.startswith("UNVERIFIED_"):
                     print(f"[LLM DOC MAKER] Skipping {filename}")
                     continue
                 yield path
-            elif _is_cdl_source(path.relative_to(examples_dir)):
+            elif _is_cdl_source(rel):
                 yield path
 
 
@@ -64,6 +86,8 @@ def generate_docs(examples_dir: Path, output_dir: Path) -> None:
     with llms_path.open("w", encoding="utf-8") as llms_f, full_path.open(
         "w", encoding="utf-8"
     ) as full_f:
+        llms_f.write(HEADER)
+        full_f.write(HEADER + "\n")
         for file_path in iter_example_files(examples_dir):
             rel_dir = file_path.parent.relative_to(examples_dir)
             file_name = file_path.name

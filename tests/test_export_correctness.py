@@ -24,6 +24,10 @@ SOURCES = REPO / "examples" / "cdl_bogs" / "sources"
 @pytest.fixture()
 def equal_bog(tmp_path: Path) -> Path:
     doc = json.loads((SOURCES / "elementary" / "integers_equal.json").read_text(encoding="utf-8"))
+    # Boolean points into the numeric comparator force StatusBoolean -> StatusNumeric
+    # conversion links next to plain links, which the mutations below need.
+    for point in doc["inputs"]:
+        point["type"] = "boolean"
     path = tmp_path / "integers_equal.bog"
     import_cdl_json(doc).save(str(path))
     return path

@@ -1,3 +1,9 @@
+# pybog AI context. Rules: context/kitControlIntrol.txt and docs/ai-agent-workflow.md.
+# Three paths: (a) official CDL sequence, (b) new CDL for anything non-trivial,
+# (c) plain Python only for simple glue. Every sheet gets a TextBlock dev note
+# (set_text_note / append_text_note). Logic must fit stock kitControl blocks.
+# archive/ is excluded: retired, unvalidated sequences.
+
 === FILE: lead_lag_cycles_block_playground.py ===
 DIR: .
 === CODE START ===
@@ -134,41 +140,36 @@ if __name__ == "__main__":
 DIR: .
 === CODE START ===
 """
-kitControl:LeadLagRuntime with Corrected Runtime Feedback
----------------------------------------------------------
-This script creates a robust and correct demonstration for the
-kitControl:LeadLagRuntime component. It simulates a 4-chiller sequencing
-application and includes a dynamic, user-configurable rotation time.
+kitControl:LeadLagRuntime with Counter Runtime Feedback
+--------------------------------------------------------
+A demonstration of the kitControl:LeadLagRuntime component sequencing four
+chillers, with a user-configurable rotation time.
 
-The key feature of this logic is the use of a NumericLatch to correctly
-handle runtime feedback. The LeadLagRuntime component is designed to poll
-the runtime of INACTIVE equipment to decide which unit to start next.
-Therefore, feeding it a live, running counter from an active chiller will
-not work as intended. This script solves that problem by storing the final
-runtime of a chiller at the moment it shuts down.
+Runtime feedback comes from one kitControl Counter per chiller. A Counter
+only counts while its chiller is commanded ON and holds its value while the
+chiller is OFF, so LeadLagRuntime always reads the accumulated runtime of the
+inactive units when it picks the next one to start. No latch is needed.
 
-For simulation purposes, the default 'maxRuntime' is set to a short
-duration (20 seconds). In a real-world application, this would typically
-be set to a much longer period, such as 40 hours, to ensure even wear
-on the equipment over time.
+For simulation purposes the default 'maxRuntime' is short (20 seconds). In a
+real application it would be much longer, such as 40 hours, to even out
+wear on the equipment.
 
-Algorithm:
-- A master 'Chiller_Enable' signal enables the LeadLagRuntime block.
-- A 'Rotate_Seconds' input allows dynamic configuration of the 'maxRuntime'.
-  This value is converted to milliseconds before being linked.
-- A periodic timer pulses every second. When a chiller is commanded ON, an 'And'
-  gate allows these pulses to trigger the 'countUp' slot of a dedicated 'Counter',
-  which increments by 1 each time.
-- The live output of the Counter (total elapsed seconds) is fed to the 'in'
-  slot of a 'NumericLatch'.
-- When the chiller command turns OFF, a 'Not' block triggers the 'clock' of the
-  NumericLatch. This action captures and stores the final accumulated runtime.
-- The output of this latch is multiplied by 1000 to convert seconds to
-  milliseconds.
-- This final millisecond value is converted to a RelTime value and linked to
-  the corresponding 'runtime' slot on the LeadLagRuntime block.
-- The LeadLagRuntime block can now correctly read the stored runtime of all
-  inactive chillers and sequence the equipment properly.
+Graph:
+- 'Chiller_Enable' drives the LeadLagRuntime 'in' slot. An Or of the four
+  chiller commands is its 'feedback'.
+- A MultiVibrator pulses every 5 seconds into a OneShot ('TimerPulse').
+- Per chiller, an And of TimerPulse and that chiller's command drives the
+  Counter's 'countUp'; 'Count_Increment_Value' (5) is the countIncrement, so
+  the count is seconds of runtime.
+- Each Counter output is linked straight to the matching 'runtimeA'..'runtimeD'
+  slot through a StatusNumericToRelTime conversion link, and to a
+  'Chiller_X_Runtime' writable for display.
+- 'Rotate_Seconds' times 1000 ('Calc_MaxRuntime_ms') is converted to RelTime
+  and linked to 'maxRuntime'.
+- The LeadLagRuntime outputs outA..outD command the four chillers.
+- Units: maxRuntime gets Rotate_Seconds x 1000, while the runtime counters
+  are converted unscaled. Confirm in Workbench that both land in the same
+  RelTime units before reusing this pattern.
 """
 
 import os
@@ -1428,6 +1429,81 @@ if __name__ == "__main__":
     main()
 === CODE END ===
 
+=== FILE: agent_worked_example.py ===
+DIR: cdl_bogs
+=== CODE START ===
+#!/usr/bin/env python3
+"""Worked agent example: a plain-English request, written as CDL, imported to a .bog.
+
+Request: "Run the exhaust fan when the space is occupied and the space
+temperature is high. Start it above 78 degF and stop it below 76 degF so it
+does not short-cycle."
+
+The sequence has memory (a deadband), so it is written as CDL rather than
+hand-wired Python. CDL Hysteresis gives the deadband and CDL And gates it with
+occupancy. Commissioning mode refuses the export if any block would only be
+approximated, and the importer writes a TextBlock developer note on the sheet.
+The agent appends the original request to that note.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "src"))
+
+from bog_builder.cdl import import_cdl_json  # noqa: E402
+
+CDL = "Buildings.Controls.OBC.CDL"
+
+REQUEST = (
+    "Request: run the exhaust fan when occupied and the space is warm "
+    "(on above 78 degF, off below 76 degF)."
+)
+
+EXHAUST_FAN = {
+    "name": "exhaust_fan_enable",
+    "inputs": [
+        {"name": "TZon", "type": "real", "default": 74.0},
+        {"name": "uOcc", "type": "boolean", "default": False},
+    ],
+    "outputs": [{"name": "yFan", "type": "boolean"}],
+    "blocks": [
+        {
+            "id": "hysTZon",
+            "class": f"{CDL}.Reals.Hysteresis",
+            "parameters": {"uLow": 76.0, "uHigh": 78.0},
+        },
+        {"id": "andOcc", "class": f"{CDL}.Logical.And", "parameters": {}},
+    ],
+    "connections": [
+        {"from": "TZon", "to": "hysTZon.u"},
+        {"from": "hysTZon", "to": "andOcc.u1"},
+        {"from": "uOcc", "to": "andOcc.u2"},
+        {"from": "andOcc", "to": "yFan"},
+    ],
+}
+
+
+def build(output_dir: Path) -> Path:
+    """Import the CDL in commissioning mode, annotate the note, and save to output_dir."""
+    builder = import_cdl_json(EXHAUST_FAN, policy="commissioning")
+    builder.append_text_note(REQUEST)
+    out = output_dir / "exhaust_fan_enable.bog"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    builder.save(str(out))
+    return out
+
+
+def main() -> None:
+    print(f"wrote {build(Path.cwd())}")
+
+
+if __name__ == "__main__":
+    main()
+=== CODE END ===
+
 === FILE: build_cdl_bogs.py ===
 DIR: cdl_bogs
 === CODE START ===
@@ -1596,13 +1672,20 @@ def write(name: str, doc: dict, subdir: str = "elementary") -> None:
 
 
 def two_in_one_out(
-    stem: str, cdl_class: str, *, out_type: str = "real", params: dict | None = None
+    stem: str,
+    cdl_class: str,
+    *,
+    out_type: str = "real",
+    in_type: str | None = None,
+    params: dict | None = None,
 ) -> None:
+    # Inputs follow their own type: comparators take reals and return a boolean.
+    in_type = in_type or out_type
     doc = {
         "name": stem,
         "inputs": [
-            {"name": "u1", "type": "real" if out_type == "real" else "boolean", "default": 1.0},
-            {"name": "u2", "type": "real" if out_type == "real" else "boolean", "default": 2.0},
+            {"name": "u1", "type": in_type, "default": 1.0},
+            {"name": "u2", "type": in_type, "default": 2.0},
         ],
         "outputs": [{"name": "y", "type": out_type}],
         "blocks": [{"id": "b1", "class": cdl_class, "parameters": params or {}}],
@@ -1647,7 +1730,7 @@ def main() -> None:
     two_in_one_out("reals_max", f"{r}.Max")
     two_in_one_out("reals_min", f"{r}.Min")
     two_in_one_out("reals_modulo", f"{r}.Modulo")
-    two_in_one_out("reals_equal", f"{r}.Equal", out_type="boolean")
+    two_in_one_out("reals_equal", f"{r}.Equal", out_type="boolean", in_type="real")
 
     write(
         "reals_gain",
@@ -2511,7 +2594,7 @@ def main() -> None:
     one_in("reals_greater_threshold", f"{r}.GreaterThreshold", {"t": 2, "h": 1},
            out_type="boolean")
     one_in("reals_less_threshold", f"{r}.LessThreshold", {"t": 2, "h": 1}, out_type="boolean")
-    two_in_one_out("reals_less", f"{r}.Less", out_type="boolean", params={"h": 1})
+    two_in_one_out("reals_less", f"{r}.Less", out_type="boolean", in_type="real", params={"h": 1})
     one_in("reals_round", f"{r}.Round", {"n": 1}, default=2.46)
     one_in("conversion_real_to_integer", f"{conv}.RealToInteger", {}, default=-2.5)
     one_in("conversion_boolean_to_integer", f"{conv}.BooleanToInteger",
@@ -2548,7 +2631,7 @@ def main() -> None:
         ("integers_min", "Min", "real"),
         ("integers_multiply", "Multiply", "real"),
     ):
-        two_in_one_out(stem, f"{ing}.{cls}", out_type=out)
+        two_in_one_out(stem, f"{ing}.{cls}", out_type=out, in_type="real")
     write(
         "integers_multi_sum",
         {
@@ -2974,12 +3057,12 @@ DIR: cdl_bogs/sources/elementary
   "inputs": [
     {
       "name": "u1",
-      "type": "boolean",
+      "type": "real",
       "default": 1.0
     },
     {
       "name": "u2",
-      "type": "boolean",
+      "type": "real",
       "default": 2.0
     }
   ],
@@ -3021,12 +3104,12 @@ DIR: cdl_bogs/sources/elementary
   "inputs": [
     {
       "name": "u1",
-      "type": "boolean",
+      "type": "real",
       "default": 1.0
     },
     {
       "name": "u2",
-      "type": "boolean",
+      "type": "real",
       "default": 2.0
     }
   ],
@@ -3148,12 +3231,12 @@ DIR: cdl_bogs/sources/elementary
   "inputs": [
     {
       "name": "u1",
-      "type": "boolean",
+      "type": "real",
       "default": 1.0
     },
     {
       "name": "u2",
-      "type": "boolean",
+      "type": "real",
       "default": 2.0
     }
   ],
@@ -3195,12 +3278,12 @@ DIR: cdl_bogs/sources/elementary
   "inputs": [
     {
       "name": "u1",
-      "type": "boolean",
+      "type": "real",
       "default": 1.0
     },
     {
       "name": "u2",
-      "type": "boolean",
+      "type": "real",
       "default": 2.0
     }
   ],
@@ -4626,12 +4709,12 @@ DIR: cdl_bogs/sources/elementary
   "inputs": [
     {
       "name": "u1",
-      "type": "boolean",
+      "type": "real",
       "default": 1.0
     },
     {
       "name": "u2",
-      "type": "boolean",
+      "type": "real",
       "default": 2.0
     }
   ],
@@ -4878,12 +4961,12 @@ DIR: cdl_bogs/sources/elementary
   "inputs": [
     {
       "name": "u1",
-      "type": "boolean",
+      "type": "real",
       "default": 1.0
     },
     {
       "name": "u2",
-      "type": "boolean",
+      "type": "real",
       "default": 2.0
     }
   ],

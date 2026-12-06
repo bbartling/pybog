@@ -1,39 +1,34 @@
 """
-kitControl:LeadLagRuntime with Corrected Runtime Feedback
----------------------------------------------------------
-This script creates a robust and correct demonstration for the
-kitControl:LeadLagRuntime component. It simulates a 4-chiller sequencing
-application and includes a dynamic, user-configurable rotation time.
+kitControl:LeadLagRuntime with Counter Runtime Feedback
+--------------------------------------------------------
+A demonstration of the kitControl:LeadLagRuntime component sequencing four
+chillers, with a user-configurable rotation time.
 
-The key feature of this logic is the use of a NumericLatch to correctly
-handle runtime feedback. The LeadLagRuntime component is designed to poll
-the runtime of INACTIVE equipment to decide which unit to start next.
-Therefore, feeding it a live, running counter from an active chiller will
-not work as intended. This script solves that problem by storing the final
-runtime of a chiller at the moment it shuts down.
+Runtime feedback comes from one kitControl Counter per chiller. A Counter
+only counts while its chiller is commanded ON and holds its value while the
+chiller is OFF, so LeadLagRuntime always reads the accumulated runtime of the
+inactive units when it picks the next one to start. No latch is needed.
 
-For simulation purposes, the default 'maxRuntime' is set to a short
-duration (20 seconds). In a real-world application, this would typically
-be set to a much longer period, such as 40 hours, to ensure even wear
-on the equipment over time.
+For simulation purposes the default 'maxRuntime' is short (20 seconds). In a
+real application it would be much longer, such as 40 hours, to even out
+wear on the equipment.
 
-Algorithm:
-- A master 'Chiller_Enable' signal enables the LeadLagRuntime block.
-- A 'Rotate_Seconds' input allows dynamic configuration of the 'maxRuntime'.
-  This value is converted to milliseconds before being linked.
-- A periodic timer pulses every second. When a chiller is commanded ON, an 'And'
-  gate allows these pulses to trigger the 'countUp' slot of a dedicated 'Counter',
-  which increments by 1 each time.
-- The live output of the Counter (total elapsed seconds) is fed to the 'in'
-  slot of a 'NumericLatch'.
-- When the chiller command turns OFF, a 'Not' block triggers the 'clock' of the
-  NumericLatch. This action captures and stores the final accumulated runtime.
-- The output of this latch is multiplied by 1000 to convert seconds to
-  milliseconds.
-- This final millisecond value is converted to a RelTime value and linked to
-  the corresponding 'runtime' slot on the LeadLagRuntime block.
-- The LeadLagRuntime block can now correctly read the stored runtime of all
-  inactive chillers and sequence the equipment properly.
+Graph:
+- 'Chiller_Enable' drives the LeadLagRuntime 'in' slot. An Or of the four
+  chiller commands is its 'feedback'.
+- A MultiVibrator pulses every 5 seconds into a OneShot ('TimerPulse').
+- Per chiller, an And of TimerPulse and that chiller's command drives the
+  Counter's 'countUp'; 'Count_Increment_Value' (5) is the countIncrement, so
+  the count is seconds of runtime.
+- Each Counter output is linked straight to the matching 'runtimeA'..'runtimeD'
+  slot through a StatusNumericToRelTime conversion link, and to a
+  'Chiller_X_Runtime' writable for display.
+- 'Rotate_Seconds' times 1000 ('Calc_MaxRuntime_ms') is converted to RelTime
+  and linked to 'maxRuntime'.
+- The LeadLagRuntime outputs outA..outD command the four chillers.
+- Units: maxRuntime gets Rotate_Seconds x 1000, while the runtime counters
+  are converted unscaled. Confirm in Workbench that both land in the same
+  RelTime units before reusing this pattern.
 """
 
 import os

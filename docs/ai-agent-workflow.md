@@ -4,11 +4,60 @@ You can prototype wire sheets by uploading this repository to a coding agent (e.
 
 ![Agent mode in ChatGPT](https://raw.githubusercontent.com/bbartling/pybog/develop/snips/agent_mode_snip.png)
 
+## Three paths
+
+An agent picks one of three paths for each request, in this order:
+
+1. **Official CDL sequence.** If an official sequence from the Modelica Buildings Library (OBC CDL, ASHRAE Guideline 36) fits, import its CDL-JSON with `bog_builder.cdl.import_cdl_json`. Do not re-implement it by hand.
+2. **New CDL.** For anything non-trivial (memory, deadbands, timers, resets, staging, modes, PID), write a small CDL sequence and import it. Write CDL-JSON directly in the format of `examples/cdl_bogs/sources/`, or write a CDL Modelica `.mo` model, translate it with modelica-json, flatten it and import it. CDL can be simulated and compared with reference results; hand-wired Python cannot.
+3. **Plain Python.** Use the `BogFolderBuilder` helpers only for simple glue: a writable point, a unit conversion, one comparison, a constant.
+
+Every wire sheet gets a developer note, a `b:WsTextBlock` named `DevNote`. `import_cdl_json` writes it automatically (what the sequence does, its inputs and outputs, how each block maps to kitControl, and any approximation). The agent adds the original request and anything a technician must know with `builder.append_text_note(text)`. A plain-Python script calls `builder.set_text_note(text)` once.
+
+**The honest limit:** the logic has to fit stock kitControl blocks. When the importer reports a blocking finding, or `policy="commissioning"` refuses the export, the agent says so and stops. It does not swap in a lookalike block. Nothing under `archive/` is used: those are retired, unvalidated hand-written sequences.
+
+## Worked example: plain English to CDL to `.bog`
+
+Request: *"Run the exhaust fan when the space is occupied and the space temperature is high. Start it above 78 degF and stop it below 76 degF so it does not short-cycle."*
+
+The deadband has memory, so this is path 2. The agent writes the CDL as two blocks: `Reals.Hysteresis` (`uLow=76`, `uHigh=78`) on the zone temperature, and `Logical.And` with the occupancy input.
+
+```python
+from bog_builder.cdl import import_cdl_json
+
+CDL = "Buildings.Controls.OBC.CDL"
+doc = {
+    "name": "exhaust_fan_enable",
+    "inputs": [
+        {"name": "TZon", "type": "real", "default": 74.0},
+        {"name": "uOcc", "type": "boolean", "default": False},
+    ],
+    "outputs": [{"name": "yFan", "type": "boolean"}],
+    "blocks": [
+        {"id": "hysTZon", "class": f"{CDL}.Reals.Hysteresis",
+         "parameters": {"uLow": 76.0, "uHigh": 78.0}},
+        {"id": "andOcc", "class": f"{CDL}.Logical.And", "parameters": {}},
+    ],
+    "connections": [
+        {"from": "TZon", "to": "hysTZon.u"},
+        {"from": "hysTZon", "to": "andOcc.u1"},
+        {"from": "uOcc", "to": "andOcc.u2"},
+        {"from": "andOcc", "to": "yFan"},
+    ],
+}
+builder = import_cdl_json(doc, policy="commissioning")  # refuses approximations
+builder.append_text_note("Request: run the exhaust fan when occupied and warm "
+                         "(on above 78 degF, off below 76 degF).")
+builder.save("exhaust_fan_enable.bog")
+```
+
+The full script is [`examples/cdl_bogs/agent_worked_example.py`](../examples/cdl_bogs/agent_worked_example.py), and the test suite builds it on every run. Open the `.bog` in Workbench and the `DevNote` text block explains the sheet.
+
 ## Typical flow
 
-1. **Upload** a zip of the project (or point the agent at the repo). The agent reads `context/llms.txt` (CDL-JSON sources and kitControl primitive examples) and the builder API. New sequences should be written as CDL-JSON and imported with `bog_builder.cdl.import_cdl_json`; do not copy anything from `archive/`.
-2. **Describe** the sequence â€” setpoints, deadbands, equipment count, modes, etc. Specificity improves results.
-3. **Iterate** â€” the agent writes a script using `BogFolderBuilder`, runs it, reads tracebacks, and fixes errors until `save()` succeeds.
+1. **Upload** a zip of the project (or point the agent at the repo). The agent reads `context/kitControlIntrol.txt` (rules and API), `context/llms.txt` (index of the CDL-JSON sources and kitControl primitive examples) and this page.
+2. **Describe** the sequence: setpoints, deadbands, equipment count, modes, etc. Specificity improves results.
+3. **Iterate**: the agent picks a path, writes the CDL or script, runs it, reads tracebacks and importer findings, and fixes errors until `save()` succeeds.
 4. **Download** the `.bog` and import it into Niagara Workbench for review.
 
 Advantages for quick experiments: no local Python setup required in the chat environment, fast iteration in conversation.
@@ -22,7 +71,7 @@ flowchart TD
   describe --> init[Agent extracts context files and builder]
   init --> iterate{{Is first attempt?}}
 
-  iterate -- Yes --> gen[Agent generates Python script]
+  iterate -- Yes --> gen[Agent picks a path and writes CDL or a Python script]
   iterate -- No  --> fix[Agent repairs script using previous code and traceback]
 
   gen --> write[Write script to sandbox]

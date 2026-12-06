@@ -1,3 +1,8 @@
+# pybog AI context. Rules: context/kitControlIntrol.txt and docs/ai-agent-workflow.md.
+# Three paths: (a) official CDL sequence, (b) new CDL for anything non-trivial,
+# (c) plain Python only for simple glue. Every sheet gets a TextBlock dev note
+# (set_text_note / append_text_note). Logic must fit stock kitControl blocks.
+# archive/ is excluded: retired, unvalidated sequences.
 lead_lag_cycles_block_playground.py	.
 lead_lag_runtime_block_playground.py	.
 linear_reset_examples.py	.
@@ -8,6 +13,7 @@ schedule_bool_example.py	.
 schedule_enum_example.py	.
 schedule_numeric_example.py	.
 top_five_of_fifteen.py	.
+agent_worked_example.py	cdl_bogs
 build_cdl_bogs.py	cdl_bogs
 generate_elementary_sources.py	cdl_bogs
 conversion_boolean_to_integer.json	cdl_bogs/sources/elementary
