@@ -147,6 +147,13 @@ def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
         ignored = sorted(set(params) - exported)
         if ignored:
             findings.append(f"parameters not exported: {', '.join(sorted(set(ignored)))}")
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Line":
+        for name, side in (("limitBelow", "below x1"), ("limitAbove", "above x2")):
+            if not _truthy(params.get(name, True)):
+                findings.append(
+                    f"{name}=false is not exported: kitControl Reset always clamps the "
+                    f"input, so y would hold f instead of extrapolating {side}"
+                )
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Hysteresis" and _truthy(
         params.get("pre_y_start", False)
     ):
