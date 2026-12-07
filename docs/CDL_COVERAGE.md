@@ -8,10 +8,12 @@ Current counts (from `bog_builder.cdl.mapping.coverage_summary()`):
 
 | Kind | Count |
 |------|------:|
-| **exact** | 41 |
-| **approximate** | 64 |
+| **exact** | 43 |
+| **approximate** | 69 |
 | **unsupported** | 0 |
-| **total** | 105 |
+| **total** | 112 |
+
+Five of these have no stock lowering yet and run only in the offline simulator, so an archive that uses them cannot be saved. [kitcontrol-coverage.md](kitcontrol-coverage.md) lists, for every class, the `kitControl` blocks it lowers to and the example archive that proves it.
 
 **Derivative:** `CDL.Reals.Derivative` maps to stock `kitControl:Derivative` on the wire sheet; the official filtered CDL algorithm is simulated offline (approximate).
 

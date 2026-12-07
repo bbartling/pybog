@@ -189,16 +189,14 @@
    "id": "samHea",
    "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
    "parameters": {
-    "samplePeriod": 120,
-    "t0": 1.0
+    "samplePeriod": 120
    }
   },
   {
    "id": "samCoo",
    "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
    "parameters": {
-    "samplePeriod": 120,
-    "t0": 1.0
+    "samplePeriod": 120
    }
   },
   {
@@ -628,10 +626,7 @@
   "buildings": "v14.0.0 (ad48324b)",
   "modelica_json": "9f6ec3d",
   "parameters": "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctSnapActing.Subsequences.Validation.DampersSingleSensors.dam1",
-  "placeholders": [
-   "samHea.t0",
-   "samCoo.t0"
-  ],
+  "placeholders": [],
   "dropped_asserts": [],
   "net_problems": []
  }

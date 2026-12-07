@@ -30,8 +30,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 1200,
-    "delayOnInit": true,
-    "t_past": 1.0
+    "delayOnInit": true
    }
   },
   {
@@ -76,8 +75,7 @@
    "class": "Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
    "parameters": {
     "samplePeriod": 300,
-    "y_start": 1,
-    "t0": 1.0
+    "y_start": 1
    }
   },
   {
@@ -104,8 +102,7 @@
    "id": "triRes__sampler",
    "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
    "parameters": {
-    "samplePeriod": 300,
-    "t0": 1.0
+    "samplePeriod": 300
    }
   },
   {
@@ -290,8 +287,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.Sources.SampleTrigger",
    "parameters": {
     "period": 300,
-    "shift": 0,
-    "t0": 1.0
+    "shift": 0
    }
   },
   {
@@ -596,12 +592,7 @@
   "buildings": "v14.0.0 (ad48324b)",
   "modelica_json": "9f6ec3d",
   "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.SetPoints.Validation.ChilledWaterPlantReset.plaRes",
-  "placeholders": [
-   "triRes.tim.t_past",
-   "triRes.uniDel.t0",
-   "triRes.sampler.t0",
-   "triRes.samTri.t0"
-  ],
+  "placeholders": [],
   "dropped_asserts": [
    "triRes.assMes",
    "triRes.assMes2"

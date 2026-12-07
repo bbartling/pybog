@@ -8,6 +8,61 @@ This is the whole path a control sequence takes in PyBog: CDL in the LBNL Modeli
 | modelica-json | `9f6ec3d` |
 | Node.js | 20 or newer |
 
+## Worked example: a new CDL block, end to end
+
+The official sequences are already converted (steps 1 to 3 below). For logic that is not in the library, write the CDL yourself. This example is committed under [`examples/cdl_bogs/making_cdl/`](../examples/cdl_bogs/making_cdl/README.md) and `tests/test_making_cdl.py` checks it in CI.
+
+The request: *run the exhaust fan when the space is occupied and warm; start above 78 degF and stop below 76 degF so it does not short-cycle.* A deadband has memory, so it is CDL `Reals.Hysteresis`, gated by occupancy with `Logical.And`. Both map to stock kitControl blocks; logic that needs a block with no stock lowering cannot be exported (see [kitcontrol-coverage.md](kitcontrol-coverage.md)).
+
+**1. Write the block** (`PyBogExamples/ExhaustFanEnable.mo`, next to a one-line `package.mo`):
+
+```modelica
+within PyBogExamples;
+block ExhaustFanEnable
+  "Run the exhaust fan when the space is occupied and warm, with a deadband"
+  parameter Real TStart=78 "Start the fan above this space temperature (degF)";
+  parameter Real TStop=76 "Stop the fan below this space temperature (degF)";
+  Buildings.Controls.OBC.CDL.Interfaces.RealInput TZon "Space temperature (degF)";
+  Buildings.Controls.OBC.CDL.Interfaces.BooleanInput uOcc "True when the space is occupied";
+  Buildings.Controls.OBC.CDL.Interfaces.BooleanOutput yFan "Exhaust fan command";
+  Buildings.Controls.OBC.CDL.Reals.Hysteresis hys(final uLow=TStop, final uHigh=TStart)
+    "On above TStart, off below TStop";
+  Buildings.Controls.OBC.CDL.Logical.And and2 "Occupied and warm";
+equation
+  connect(TZon, hys.u);
+  connect(hys.y, and2.u1);
+  connect(uOcc, and2.u2);
+  connect(and2.y, yFan);
+end ExhaustFanEnable;
+```
+
+**2. Convert it** with modelica-json (set up as in step 2 below). `MODELICAPATH` needs both the library and the folder that holds `PyBogExamples`:
+
+```bash
+export MODELICAPATH=$PWD/mbl:$PWD/examples/cdl_bogs/making_cdl     # PowerShell: "$PWD\mbl;$PWD\examples\cdl_bogs\making_cdl"
+node modelica-json/app.js -i examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo -o json -d mj-out
+```
+
+**3. Flatten** it to a PyBog CDL-JSON document:
+
+```bash
+python -m bog_builder.cdl.flatten mj-out/json PyBogExamples.ExhaustFanEnable -o exhaust_fan_enable.json
+```
+
+**4. Import, add the request to the dev note, and save:**
+
+```python
+import json
+from bog_builder.cdl import import_cdl_json
+
+doc = json.load(open("exhaust_fan_enable.json"))
+builder = import_cdl_json(doc, policy="commissioning")   # refuses known blocking differences
+builder.append_text_note("REQUEST: run the exhaust fan when occupied and warm (start 78 degF, stop 76 degF).")
+builder.save("exhaust_fan_enable.bog")
+```
+
+The committed copy of the flattened document is `examples/cdl_bogs/sources/making_cdl/exhaust_fan_enable.json`, so the one-command build below also writes `making_cdl/exhaust_fan_enable.bog`. The archive still needs BogCheck and a station check before use.
+
 ## 1. Get the CDL
 
 CDL (ASHRAE Standard 231P) blocks and the Guideline 36 sequences live in `Buildings/Controls/OBC` of the Modelica Buildings Library. A sparse checkout of that folder is enough:
@@ -81,13 +136,17 @@ strict = import_cdl_json(doc, policy="commissioning")   # raises CommissioningEx
 
 Both policies refuse a CDL class with no kitControl mapping. Details are in [export-policy.md](export-policy.md).
 
-To build every example source (elementary blocks, importer fixtures and the official sequences) into one folder:
+To build every example source (elementary blocks, importer fixtures, the official sequences and the worked example above) into one folder:
 
 ```bash
 python examples/cdl_bogs/build_cdl_bogs.py -o out/
 ```
 
-Official sequences that do not import yet are reported as `SKIPPED` and do not fail the build.
+Official sequences that do not import yet are reported as `SKIPPED` and do not fail the build. On Windows with a licensed Niagara 4 install, add `--bogcheck` to decode every written archive with BogCheck in the same run (step 5):
+
+```powershell
+python examples/cdl_bogs/build_cdl_bogs.py -o out --bogcheck C:\Niagara\Niagara-4.15
+```
 
 ## 5. Check the archive, then the logic
 

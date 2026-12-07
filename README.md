@@ -3,8 +3,9 @@
 pybog generates Niagara N4 wire sheets (`.bog` files) from Python, including from ASHRAE Standard 231P CDL sequences, instead of assembling blocks by hand in Workbench.
 
 - Typed Python builder for `kitControl` components, with link and slot validation
-- CXF (ASHRAE S231 JSON-LD) importer — primary CDL path; CDL-JSON secondary — 104 mapped blocks (41 exact, 63 approximate)
-- Guideline 36 example library, plus 75 elementary CDL sequences
+- CXF (ASHRAE S231 JSON-LD) importer — primary CDL path; CDL-JSON secondary — 112 CDL elementary blocks: 107 lower to stock `kitControl` blocks (39 exact, 68 approximate) and 5 run in the offline simulator only ([CXF.md](docs/CXF.md), [kitcontrol-coverage.md](docs/kitcontrol-coverage.md))
+- Official ASHRAE Guideline 36 sequences from the Modelica Buildings Library v14.0.0: 180 of 187 flatten from CDL, 141 save as stock-`kitControl` `.bog` files and 56 pass the `commissioning` export policy ([g36-official-sweep.md](docs/g36-official-sweep.md))
+- 75 elementary CDL examples, and a guide to writing your own CDL block ([making-cdl.md](docs/making-cdl.md))
 - Headless `.bog` decode checks with BogCheck under a local Niagara 4.15 `nre` (archive decode only, not a station test)
 - Cross-engine validation against LBNL Dymola reference traces and other CDL engines
 
@@ -48,14 +49,28 @@ builder.save("SubtractionLogic.bog")
 
 Import the `.bog` in Niagara Workbench. Example scripts accept `-o /path/to/output` or `PYBOG_OUTPUT_DIR`; see [docs/installation-and-examples.md](docs/installation-and-examples.md).
 
+## Rebuild every CDL example
+
+One command rebuilds every committed CDL example (elementary blocks, importer fixtures, the official G36 sequences and the worked example in [making-cdl.md](docs/making-cdl.md)) from its CDL-JSON source:
+
+```bash
+python examples/cdl_bogs/build_cdl_bogs.py -o out
+```
+
+On Windows with a licensed Niagara 4 install, `--bogcheck` also decodes every archive it wrote with BogCheck under that install's `nre` (archive decode only, not a station test):
+
+```powershell
+python examples/cdl_bogs/build_cdl_bogs.py -o out --bogcheck C:\Niagara\Niagara-4.15
+```
+
 ## Status and roadmap
 
 | Item | Status |
 | --- | --- |
 | Typed `kitControl` graph, slot validation, converters | Done |
-| CXF / CDL-JSON import (41 exact / 63 approximate / 0 unsupported) | In progress — [CXF.md](docs/CXF.md), [CDL_COVERAGE.md](docs/CDL_COVERAGE.md), [examples/cdl_bogs/](examples/cdl_bogs/README.md) |
+| CXF / CDL-JSON import (39 exact / 68 approximate / 0 unsupported; 5 offline only) | In progress — [CXF.md](docs/CXF.md), [CDL_COVERAGE.md](docs/CDL_COVERAGE.md), [examples/cdl_bogs/](examples/cdl_bogs/README.md) |
 | Offline CDL parity simulator (Add, Greater, And traces) | In progress |
-| Full CDL sequences, G36 trim/respond, PID semantics | Planned |
+| Official G36 sequences (180 flattened, 141 save, 56 pass `commissioning`) | In progress — [g36-official-sweep.md](docs/g36-official-sweep.md) |
 | Headless Niagara `.bog` **decode** with 4.15 BogCheck (`tools/bogcheck`) — [headless-validation.md](docs/headless-validation.md). Station runtime is UNTESTED. | Done (decode) |
 | Niagara 4.x / 5.x field testing | Planned |
 
@@ -82,6 +97,8 @@ PyBog emits Niagara `kitControl` wire sheets (`.bog` files) from CXF or CDL-JSON
 | `kitControl` checklist | [kitcontrol-components.md](docs/kitcontrol-components.md) |
 | CDL mapping | [CDL_COVERAGE.md](docs/CDL_COVERAGE.md) |
 | CXF input and parity graph | [CXF.md](docs/CXF.md) |
+| kitControl blocks per CDL block | [kitcontrol-coverage.md](docs/kitcontrol-coverage.md) |
+| Writing CDL, Modelica to `.bog` | [making-cdl.md](docs/making-cdl.md) |
 
 ## License
 

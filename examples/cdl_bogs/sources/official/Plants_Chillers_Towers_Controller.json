@@ -239,8 +239,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 600,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -391,8 +390,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 300,
-    "delayOnInit": true,
-    "t_past": 1.0
+    "delayOnInit": true
    }
   },
   {
@@ -483,8 +481,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 60,
-    "delayOnInit": true,
-    "t_past": 1.0
+    "delayOnInit": true
    }
   },
   {
@@ -572,8 +569,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 300,
-    "delayOnInit": true,
-    "t_past": 1.0
+    "delayOnInit": true
    }
   },
   {
@@ -813,8 +809,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 600,
-    "delayOnInit": true,
-    "t_past": 1.0
+    "delayOnInit": true
    }
   },
   {
@@ -831,16 +826,14 @@
    "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__movMea",
    "class": "Buildings.Controls.OBC.CDL.Reals.MovingAverage",
    "parameters": {
-    "delta": 300,
-    "tStart": 1.0
+    "delta": 300
    }
   },
   {
    "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__sam",
    "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
    "parameters": {
-    "samplePeriod": 30,
-    "t0": 1.0
+    "samplePeriod": 30
    }
   },
   {
@@ -1309,8 +1302,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 300,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -1318,8 +1310,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 180,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -2062,8 +2053,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 90,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -2164,8 +2154,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 1,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -2173,8 +2162,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 1,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -4166,20 +4154,7 @@
   "buildings": "v14.0.0 (ad48324b)",
   "modelica_json": "9f6ec3d",
   "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.Validation.WithWSE.towCon",
-  "placeholders": [
-   "towFanSpe.fanSpeRetTem.conWatRetSet.delPlaEna.t_past",
-   "towFanSpe.fanSpeRetTem.enaTow.truDel2.t_past",
-   "towFanSpe.fanSpeRetTem.enaTow.truDel.t_past",
-   "towFanSpe.fanSpeRetTem.enaTow.truDel1.t_past",
-   "towFanSpe.fanSpeRetTem.lesCouTowSpe.truDel.t_past",
-   "towFanSpe.fanSpeRetTem.lesCouTowSpe.movMea.tStart",
-   "towFanSpe.fanSpeRetTem.lesCouTowSpe.sam.t0",
-   "towFanSpe.fanSpeWse.wseOpe.truDel.t_past",
-   "towFanSpe.fanSpeWse.wseOpe.cycOffTim.t_past",
-   "towSta.staPro.newValCha.t_past",
-   "towSta.ideChaCel.truDel[1].t_past",
-   "towSta.ideChaCel.truDel[2].t_past"
-  ],
+  "placeholders": [],
   "dropped_asserts": [
    "towFanSpe.assMes",
    "makUpWat.assMes"

@@ -580,8 +580,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 120,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -589,8 +588,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 120,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -711,8 +709,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 300,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -720,8 +717,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 300,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -1088,8 +1084,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 15,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -1097,8 +1092,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 180,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -1638,8 +1632,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 720,
-    "delayOnInit": true,
-    "t_past": 1.0
+    "delayOnInit": true
    }
   },
   {
@@ -1684,8 +1677,7 @@
    "class": "Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
    "parameters": {
     "samplePeriod": 120,
-    "y_start": 120,
-    "t0": 1.0
+    "y_start": 120
    }
   },
   {
@@ -1712,8 +1704,7 @@
    "id": "conSupFan__staPreSetRes__sampler",
    "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
    "parameters": {
-    "samplePeriod": 120,
-    "t0": 1.0
+    "samplePeriod": 120
    }
   },
   {
@@ -1896,8 +1887,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.Sources.SampleTrigger",
    "parameters": {
     "period": 120,
-    "shift": 0,
-    "t0": 1.0
+    "shift": 0
    }
   },
   {
@@ -2032,8 +2022,7 @@
    "id": "conSupFan__firOrdHol",
    "class": "Buildings.Controls.OBC.CDL.Discrete.FirstOrderHold",
    "parameters": {
-    "samplePeriod": 120,
-    "t0": 1.0
+    "samplePeriod": 120
    }
   },
   {
@@ -2124,8 +2113,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 720,
-    "delayOnInit": true,
-    "t_past": 1.0
+    "delayOnInit": true
    }
   },
   {
@@ -2170,8 +2158,7 @@
    "class": "Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
    "parameters": {
     "samplePeriod": 120,
-    "y_start": 291.15,
-    "t0": 1.0
+    "y_start": 291.15
    }
   },
   {
@@ -2198,8 +2185,7 @@
    "id": "conTSupSet__maxSupTemRes__sampler",
    "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
    "parameters": {
-    "samplePeriod": 120,
-    "t0": 1.0
+    "samplePeriod": 120
    }
   },
   {
@@ -2382,8 +2368,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.Sources.SampleTrigger",
    "parameters": {
     "period": 120,
-    "shift": 0,
-    "t0": 1.0
+    "shift": 0
    }
   },
   {
@@ -4804,23 +4789,7 @@
   "buildings": "v14.0.0 (ad48324b)",
   "modelica_json": "9f6ec3d",
   "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Validation.Controller.conAHU",
-  "placeholders": [
-   "plaReq.truDel.t_past",
-   "plaReq.truDel1.t_past",
-   "plaReq.truDel2.t_past",
-   "plaReq.truDel3.t_past",
-   "ecoCon.enaDis.delOutDamOsc.t_past",
-   "ecoCon.enaDis.delRetDam.t_past",
-   "conSupFan.staPreSetRes.tim.t_past",
-   "conSupFan.staPreSetRes.uniDel.t0",
-   "conSupFan.staPreSetRes.sampler.t0",
-   "conSupFan.staPreSetRes.samTri.t0",
-   "conSupFan.firOrdHol.t0",
-   "conTSupSet.maxSupTemRes.tim.t_past",
-   "conTSupSet.maxSupTemRes.uniDel.t0",
-   "conTSupSet.maxSupTemRes.sampler.t0",
-   "conTSupSet.maxSupTemRes.samTri.t0"
-  ],
+  "placeholders": [],
   "dropped_asserts": [
    "frePro.shuDowWar",
    "frePro.disMinVenWar",
