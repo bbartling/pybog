@@ -223,6 +223,17 @@ def test_parameter_of_an_inner_instance_is_set_by_its_path(demo: Path) -> None:
     assert _blocks(doc)["inner__gre"] == {"t": 3, "h": 0.1}
 
 
+def test_inner_parameter_that_does_not_exist_is_refused(demo: Path) -> None:
+    with pytest.raises(CxfImportError, match=r"'inner\.hh': 'hh' is not a parameter of inner \(Demo\.Inner; it has: h, thr\)"):
+        cxf_to_cdl_document(demo, parameters={"lim": 3, "inner.hh": 0.1})
+    with pytest.raises(CxfImportError, match=r"'inner\.grr\.t': 'grr' is not an instance of inner \(Demo\.Inner; it has: gre\)"):
+        cxf_to_cdl_document(demo, parameters={"lim": 3, "inner.grr.t": 1})
+    with pytest.raises(CxfImportError, match=r"'inner\.gre\.t' names a parameter of inner\.gre, an elementary block"):
+        cxf_to_cdl_document(demo, parameters={"lim": 3, "inner.gre.t": 1})
+    with pytest.raises(CxfImportError, match=r"'gai\.k' names a parameter of gai, an elementary block"):
+        cxf_to_cdl_document(demo, parameters={"lim": 3, "gai.k": 1})
+
+
 def test_unset_parameter_reaches_the_inner_block_as_its_name(demo: Path) -> None:
     assert _blocks(cxf_to_cdl_document(demo))["inner__gre"]["t"] == "lim"
     with pytest.raises(ValueError, match=r"inner__gre.*'lim'"):

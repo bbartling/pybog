@@ -1352,6 +1352,16 @@ def _sequence_document(
             }
         )
 
+    elementary = {b["id"]: b["class"] for b in blocks_out if b["class"].startswith(_CDL_PACKAGE)}
+    for name in parameters or {}:
+        first, _, rest = name.partition(".")
+        if rest and first in elementary:
+            raise CxfImportError(
+                f"parameters: {path + name!r} names a parameter of {path}{first}, an elementary block "
+                f"({elementary[first]}). Its values come from the parameters of the sequence; "
+                "set those instead."
+            )
+
     connections: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
 
@@ -1405,6 +1415,25 @@ def _sequence_document(
     return document, absent_connectors
 
 
+def _check_inner_name(name: str, rest: str, composite: CxfSequence, instance: str) -> None:
+    """Refuse ``instance.rest`` when the class of the instance has nothing named so."""
+    head, _, deeper = rest.partition(".")
+    if deeper:
+        known = sorted(block.name for block in composite.blocks)
+        kind = "an instance"
+    else:
+        known = sorted(
+            _port_name(str(_prop(composite.by_id.get(pid, {}), "label") or ""), pid)
+            for pid in _ref_ids(_prop(composite.root, "hasParameter"))
+        )
+        kind = "a parameter"
+    if head not in known:
+        raise CxfImportError(
+            f"parameters: {name!r}: {head!r} is not {kind} of {instance} "
+            f"({composite.cdl_class}; it has: {', '.join(known) or 'none'})"
+        )
+
+
 def _expand_composites(
     blocks: list[dict[str, Any]],
     connections: list[dict[str, str]],
@@ -1441,6 +1470,7 @@ def _expand_composites(
         for name, value in parameters.items():
             first, _, rest = name.partition(".")
             if first == block_id and rest:
+                _check_inner_name(name, rest, composite, f"{path}{block_id}")
                 given[rest] = value
             elif rest and first not in instance_ids:
                 given[name] = value

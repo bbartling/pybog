@@ -29,7 +29,7 @@ From the file:
 
 From the directory:
 
-- Sequences inside the sequence. An instance of a class outside the `Buildings.Controls.OBC.CDL` package is expanded from the file of that class, to any depth. Its blocks are named `instance__block`, as the flattener names them. `--param instance.name=VALUE` sets a parameter of an inner instance.
+- Sequences inside the sequence. An instance of a class outside the `Buildings.Controls.OBC.CDL` package is expanded from the file of that class, to any depth. Its blocks are named `instance__block`, as the flattener names them. `--param instance.name=VALUE` sets a parameter of an inner instance; a name the class of the instance does not have is refused.
 - Constants and enumerations. A value such as `Buildings.Controls.OBC.ASHRAE.G36.Types.OperationModes.coolDown` is read from the `package.jsonld` of its package, and an enumeration literal is compared by its full name. modelica-json does not write a package of constants unless asked, so export it to the same directory (`-i Buildings.Controls.OBC.ASHRAE.G36.Types.OperationModes`); until then the name is left as text and the block that needs the number is refused.
 - The direction of each port of an instance, from the inputs and outputs its class file lists.
 
