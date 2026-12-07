@@ -4,6 +4,10 @@
 
     pybog convert Enable.jsonld -o enable.bog
     pybog convert Alarms.jsonld --param damPosHys=0.05 --policy commissioning
+    pybog convert out/cxf/Buildings/Controls/OBC/ASHRAE/G36/Generic/TrimAndRespond.jsonld
+
+A CXF file that is where modelica-json wrote it is read together with the files
+of the classes it uses (``--cxf-dir`` names the directory when it is elsewhere).
 
 The archive is written with stock blocks only. Findings that would stop a
 ``commissioning`` export are printed to stderr; under ``--policy commissioning``
@@ -72,6 +76,13 @@ def _build_parser() -> argparse.ArgumentParser:
         help="value for a parameter of the CXF block (repeatable)",
     )
     convert.add_argument(
+        "--cxf-dir",
+        type=Path,
+        metavar="DIR",
+        help="directory modelica-json wrote the CXF files to, for the other classes the "
+        "sequence uses (default: found from the path of the input file)",
+    )
+    convert.add_argument(
         "--no-note", action="store_true", help="leave the developer note off the wire sheet"
     )
     return parser
@@ -95,12 +106,17 @@ def _convert(args: argparse.Namespace) -> int:
     if args.param and fmt != "cxf":
         print("pybog: --param applies to CXF input only", file=sys.stderr)
         return 2
+    if args.cxf_dir is not None and fmt != "cxf":
+        print("pybog: --cxf-dir applies to CXF input only", file=sys.stderr)
+        return 2
     output = args.output or args.input.with_suffix(".bog")
     options = {"policy": args.policy, "dev_note": not args.no_note}
     try:
         document = payload
         if fmt == "cxf":
-            document = cxf_to_cdl_document(payload, parameters=dict(args.param))
+            document = cxf_to_cdl_document(
+                args.input, parameters=dict(args.param), cxf_dir=args.cxf_dir
+            )
             if not any(document.get(key) for key in _CDL_CONTENT_KEYS):
                 print(f"pybog: {args.input} has no CDL blocks to convert", file=sys.stderr)
                 return 1
