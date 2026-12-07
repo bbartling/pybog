@@ -113,8 +113,10 @@ _PID_CLASSES = frozenset(
         "Buildings.Controls.OBC.CDL.Reals.LimPID",
     }
 )
-# Parameters the PID installers write to LoopPoint (or the LimPID limiter).
-_PID_EXPORTED = frozenset({"k", "Ti", "controllerType", "yMax", "yMin"})
+# Parameters the PID installers write to LoopPoint, or check and flag below.
+_PID_EXPORTED = frozenset(
+    {"k", "Ti", "r", "yMax", "yMin", "reverseActing", "controllerType", "Td"}
+)
 
 
 def _truthy(value: Any) -> bool:
@@ -139,14 +141,9 @@ def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
             findings.append(
                 "controllerType=P is not exported: LoopPoint keeps its integral term"
             )
-        if _truthy(params.get("reverseActing", True)) is False:
-            findings.append("reverseActing=false is not exported to LoopPoint loopAction")
-        exported = set(_PID_EXPORTED) | {"Td", "reverseActing"}
-        if cdl_class != "Buildings.Controls.OBC.CDL.Reals.LimPID":
-            exported -= {"yMax", "yMin"}
-        ignored = sorted(set(params) - exported)
+        ignored = sorted(set(params) - _PID_EXPORTED)
         if ignored:
-            findings.append(f"parameters not exported: {', '.join(sorted(set(ignored)))}")
+            findings.append(f"parameters not exported: {', '.join(ignored)}")
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.PIDWithReset":
         findings.append(
             "trigger is not exported: CDL resets the controller output to y_reset on "
@@ -194,8 +191,11 @@ def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
 
 _UNDEMONSTRATED = {
     "kitControl:LoopPoint": (
-        "LoopPoint gain units, anti-windup, sampling and action semantics have not "
-        "been demonstrated equal to the CDL PID"
+        "LoopPoint has not been shown equal to the CDL PID: an owner station check "
+        "confirmed the proportional and integral scaling on a Direct loop with k = 1, "
+        "but loopAction=reverse and the output limits as written have not been run on "
+        "a station, and anti-windup and the sampled execution have not been compared "
+        "with the CDL controller"
     ),
 }
 

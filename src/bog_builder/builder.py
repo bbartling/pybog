@@ -53,6 +53,14 @@ def _debug_print(message: str) -> None:
     print(safe, file=stream)
 
 
+def _loop_action(raw: Any) -> str | None:
+    """``"direct"`` or ``"reverse"`` for a LoopPoint ``loopAction`` value, else ``None``."""
+    if isinstance(raw, dict):
+        raw = raw.get("value")
+    text = str(raw).strip().lower()
+    return text if text in ("direct", "reverse") else None
+
+
 class BogFolderBuilder:
     """
     Builds a Niagara `.bog` file with an intelligent layout engine.  The builder
@@ -809,6 +817,19 @@ class BogFolderBuilder:
     def add_loop_point(
         self, name: str, properties: dict | None = None, actions: dict | None = None
     ) -> None:
+        """Add a ``kitControl:LoopPoint``.
+
+        ``properties`` may hold ``loopEnable``, ``controlledVariable``,
+        ``setpoint``, ``proportionalConstant``, ``integralConstant`` (repeats
+        per minute), ``derivativeConstant``, ``loopAction`` (``"direct"`` or
+        ``"reverse"``), ``minimumOutput`` and ``maximumOutput``. A loop with no
+        ``loopAction`` runs direct acting, and one with no limits runs 0 to 100.
+        """
+        action = (properties or {}).get("loopAction")
+        if action is not None and _loop_action(action) is None:
+            raise ValueError(
+                f"LoopPoint {name!r}: loopAction must be 'direct' or 'reverse', got {action!r}"
+            )
         self._add_component(
             "kitControl:LoopPoint", name, properties=properties, actions=actions
         )
@@ -2152,7 +2173,11 @@ class BogFolderBuilder:
                     "p",
                     {"n": "status", "v": "0;activeLevel=e:17@control:PriorityLevel"},
                 )
-                ET.SubElement(element, "p", {"n": "loopAction", "f": "L"})
+                action_slot = ET.SubElement(element, "p", {"n": "loopAction", "f": "L"})
+                # Direct is the stock default and is left unwritten, which is
+                # the form that has been loaded on a station.
+                if _loop_action(props.get("loopAction")) == "reverse":
+                    action_slot.set("v", "reverse")
                 pc_val: float = 0.0
                 pc_prop = props.get("proportionalConstant")
                 if isinstance(pc_prop, dict):
@@ -2200,6 +2225,22 @@ class BogFolderBuilder:
                             "f": "L",
                             "t": "b:Double",
                             "v": str(dc_val),
+                        },
+                    )
+                for limit_name in ("minimumOutput", "maximumOutput"):
+                    limit_prop = props.get(limit_name)
+                    if isinstance(limit_prop, dict):
+                        limit_prop = limit_prop.get("value")
+                    if limit_prop is None:
+                        continue
+                    ET.SubElement(
+                        element,
+                        "p",
+                        {
+                            "n": limit_name,
+                            "f": "L",
+                            "t": "b:Double",
+                            "v": str(float(limit_prop)),
                         },
                     )
                 for action_name in data.get("actions", {}):

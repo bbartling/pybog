@@ -6,6 +6,8 @@ from typing import Any
 
 from bog_builder import BogFolderBuilder
 
+SECONDS_PER_MINUTE = 60.0
+
 
 def install_gain(builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]) -> str:
     k = float(parameters.get("k", 1.0))
@@ -73,20 +75,55 @@ def install_line_reset(
     return block_id
 
 
-def install_pid_loop(
-    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
-) -> str:
-    """CDL PID as a stock LoopPoint, with the CDL defaults ``k = 1`` and ``Ti = 0.5``.
+def loop_point_properties(parameters: dict[str, Any]) -> dict[str, Any]:
+    """LoopPoint properties for the parameters of a CDL PID.
+
+    The CDL controller is ``y = k/r * (e + 1/Ti * integral(e))`` limited to
+    ``[yMin, yMax]``, with ``Ti`` in seconds and ``e = u_s - u_m`` when
+    ``reverseActing`` (the default), ``u_m - u_s`` otherwise. The kitControl
+    guide gives LoopPoint as ``KP * (ES + KI * ErrorSum)`` with ``ES = PV - setpt``
+    for direct action, negated for reverse, and ``KI`` in repeats per minute.
+
+    - ``proportionalConstant = k / r``: output units per unit of error, with no
+      percent-of-span scaling.
+    - ``integralConstant = 60 / Ti``: ``KP`` already multiplies the integral
+      term, so ``k`` is not in it, and a minute is 60 s.
+    - ``loopAction``: ``reverseActing=true`` is LoopPoint Reverse (the output
+      rises as the measurement falls below the set point), ``false`` is Direct.
+    - ``minimumOutput = yMin`` and ``maximumOutput = yMax`` unscaled, so ``out``
+      stays in the units the CDL blocks downstream expect (0 to 1 by default)
+      instead of LoopPoint's stock 0 to 100.
 
     A document only carries the parameters that differ from the class
-    defaults, so a missing ``k`` or ``Ti`` means the default, not zero.
+    defaults, so a missing parameter means the CDL default (``k = 1``,
+    ``Ti = 0.5``, ``r = 1``, ``yMin = 0``, ``yMax = 1``, ``reverseActing = true``).
     """
     k = float(parameters.get("k", 1.0))
     ti = float(parameters.get("Ti", 0.5))
-    props: dict[str, Any] = {"proportionalConstant": k}
+    r = float(parameters.get("r", 1.0))
+    y_min = float(parameters.get("yMin", 0.0))
+    y_max = float(parameters.get("yMax", 1.0))
+    if not r > 0:
+        raise ValueError(f"PID r ({r}) must be > 0")
+    if not y_max > y_min:
+        raise ValueError(f"PID yMax ({y_max}) must be > yMin ({y_min})")
+    reverse = truthy_param(parameters.get("reverseActing", True))
+    props: dict[str, Any] = {
+        "proportionalConstant": k / r,
+        "loopAction": "reverse" if reverse else "direct",
+        "minimumOutput": y_min,
+        "maximumOutput": y_max,
+    }
     if ti > 0:
-        props["integralConstant"] = k / ti
-    builder.add_loop_point(block_id, properties=props)
+        props["integralConstant"] = SECONDS_PER_MINUTE / ti
+    return props
+
+
+def install_pid_loop(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL PID as a stock LoopPoint; see :func:`loop_point_properties`."""
+    builder.add_loop_point(block_id, properties=loop_point_properties(parameters))
     return block_id
 
 

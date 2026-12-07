@@ -90,15 +90,19 @@ def test_pre_is_a_boolean_delay_without_delays(tmp_path) -> None:
 
 @pytest.mark.parametrize(
     ("parameters", "proportional", "integral"),
-    [({}, 1.0, 2.0), ({"k": 2.0, "Ti": 4.0}, 2.0, 0.5), ({"Ti": 4.0}, 1.0, 0.25)],
+    [({}, 1.0, 120.0), ({"k": 2.0, "Ti": 4.0}, 2.0, 15.0), ({"Ti": 4.0}, 1.0, 15.0)],
 )
 def test_pid_without_k_or_ti_uses_the_cdl_defaults(parameters, proportional, integral) -> None:
+    """``integralConstant`` is 60 / Ti repeats per minute; see ``test_pid_lowering.py``."""
     builder = import_cdl_json(
         _doc({"id": "pid", "class": CDL + "Reals.PID", "parameters": parameters}), dev_note=False
     )
     assert _props(builder, "pid") == {
         "proportionalConstant": proportional,
         "integralConstant": integral,
+        "loopAction": "reverse",
+        "minimumOutput": 0.0,
+        "maximumOutput": 1.0,
     }
 
 

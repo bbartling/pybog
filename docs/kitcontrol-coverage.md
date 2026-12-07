@@ -113,7 +113,7 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 | `Reals.Multiply` | exact | `Multiply` | `elementary/reals_multiply.bog` | `lbnl.reals.multiply` | 69 |  |
 | `Reals.MultiplyByParameter` | approximate | `Multiply`, `NumericConst` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 57 | CDL MultiplyByParameter is single input x parameter; mapped to Multiply with a NumericConst. |
 | `Reals.NotEqual` | exact | `NotEqual` | unit tests | - | 0 |  |
-| `Reals.PID` | approximate | `LoopPoint` | `elementary/reals_pid.bog` | - | 13 | Anti-windup, sampling interval, and reverse/direct action semantics differ. |
+| `Reals.PID` | approximate | `LoopPoint` | `elementary/reals_pid.bog` | - | 13 | k/r, 60/Ti (repeats per minute), reverseActing and yMin/yMax are written; Td is not. Anti-windup and the sampling interval differ. |
 | `Reals.PIDWithReset` | approximate | `LoopPoint` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 51 | External reset and tracking behavior is not modeled identically in LoopPoint. |
 | `Reals.Product` | exact | `Multiply` | unit tests | - | 0 |  |
 | `Reals.Ramp` | approximate | `NumericDelay` | unit tests | - | 0 | Ramp via delay-limited integration (cdl.compose.install_ramp). |

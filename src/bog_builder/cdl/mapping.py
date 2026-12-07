@@ -109,7 +109,8 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Reals.PID",
         "kitControl:LoopPoint",
         MappingKind.APPROXIMATE,
-        "Anti-windup, sampling interval, and reverse/direct action semantics differ.",
+        "k/r, 60/Ti (repeats per minute), reverseActing and yMin/yMax are written; "
+        "Td is not. Anti-windup and the sampling interval differ.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
