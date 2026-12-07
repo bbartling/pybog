@@ -3,11 +3,13 @@
 Every sequence imported with :func:`bog_builder.cdl.import_cdl_json` gets a
 ``b:WsTextBlock`` note: what the sequence does, how its blocks work, its
 inputs and outputs, and how faithfully the exported blocks follow the CDL
-reference. Callers append the cross-engine verdict and source fingerprint
-(see :func:`bog_builder.cdl.validation_note.add_cross_engine_validation_note`).
+reference. The repository's example build appends the cross-engine verdict
+and source fingerprint (``validation/validation_note.py``).
 
 Class descriptions come from the Modelica Buildings Library v14.0.0
-(``cdl_class_docs.json``, extracted with modelica-json; BSD-3-Clause).
+(``cdl_class_docs.json``, extracted with modelica-json). They stay under that
+library's license, which is distributed with pybog unchanged as
+``LICENSE-modelica-buildings.html``.
 """
 
 from __future__ import annotations

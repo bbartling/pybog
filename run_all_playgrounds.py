@@ -1,10 +1,9 @@
 import argparse
+import os
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
-
-from bog_builder.output_paths import default_output_dir
 
 REPO_ROOT = Path(__file__).resolve().parent
 PLAYGROUNDS_DIR = REPO_ROOT / "playgrounds"
@@ -24,7 +23,7 @@ def main() -> None:
     parser.add_argument(
         "-o",
         "--output-dir",
-        default=default_output_dir(),
+        default=os.environ.get("PYBOG_OUTPUT_DIR", "examples"),
         help="Directory for generated .bog files (PYBOG_OUTPUT_DIR).",
     )
     parser.add_argument(

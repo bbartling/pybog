@@ -9,7 +9,7 @@ description = "Translate CDL (ASHRAE 231) control sequences into Niagara .bog wi
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.10"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "LICENSE-modelica-buildings.html"]
 keywords = ["niagara", "kitControl", "bog", "CDL", "CXF", "ASHRAE 231", "Guideline 36", "HVAC", "controls"]
 authors = [
   { name = "Ben Bartling", email = "ben.bartling@gmail.com" },
@@ -36,6 +36,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    "build",
     "pytest",
     "ruff",
 ]

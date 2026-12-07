@@ -314,7 +314,6 @@ def test_loop_point_without_limits_runs_zero_to_one_hundred() -> None:
     ("properties", "match"),
     [
         ({"derivativeConstant": 1.0}, "derivative constant"),
-        ({"bias": 5.0}, "bias"),
         ({"loopEnable": False}, "loopEnable false"),
     ],
 )
@@ -322,6 +321,19 @@ def test_loop_point_refuses_what_the_guide_does_not_define(properties, match) ->
     graph = timed_graph_from_builder(_loop(proportionalConstant=1.0, **properties))
     graph.reset(0.0)
     with pytest.raises(NotImplementedError, match=match):
+        graph.evaluate({"cv": 1.0, "sp": 0.0})
+
+
+def test_loop_point_bias_is_refused_by_the_builder_and_by_the_simulator() -> None:
+    # add_loop_point does not write a bias, so it refuses the key.
+    with pytest.raises(ValueError, match="'bias'"):
+        _loop(proportionalConstant=1.0, bias=5.0)
+    # The simulator still refuses a bias that reaches it another way.
+    builder = _loop(proportionalConstant=1.0)
+    builder._components["blk"]["properties"]["bias"] = 5.0
+    graph = timed_graph_from_builder(builder)
+    graph.reset(0.0)
+    with pytest.raises(NotImplementedError, match="bias"):
         graph.evaluate({"cv": 1.0, "sp": 0.0})
 
 

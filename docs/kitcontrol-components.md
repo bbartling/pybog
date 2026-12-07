@@ -1,6 +1,6 @@
 # kitControl component coverage
 
-Reference blocks from Niagara’s kitControl palette are documented in `pdf/docKitControl.pdf`. This checklist tracks pybog wrapper support (`[x]` implemented, `[ ]` not yet).
+Reference blocks from Niagara’s kitControl palette are documented in the vendor's kitControl guide. It opens from Workbench Help and is on the vendor's documentation site, linked from the [Tridium library page](https://www.tridium.com/us/en/services-support/library) (sign-in required). The guide is the vendor's document and is not kept in this repository. This checklist tracks pybog wrapper support (`[x]` implemented, `[ ]` not yet).
 
 ## Alarm
 

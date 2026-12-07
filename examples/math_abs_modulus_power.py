@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import os
+from pathlib import Path
 
 from bog_builder import BogFolderBuilder
-from bog_builder.output_paths import add_output_dir_argument, resolve_output_path
 
 
 def build_math_example(output_directory: str) -> str:
@@ -34,7 +35,9 @@ def build_math_example(output_directory: str) -> str:
     builder.add_link("Input_B", "out", "Pow", "inB")
     builder.add_link("Pow", "out", "Pow_Out", "in16")
 
-    out_path = resolve_output_path(output_directory, "AbsModulusPower.bog")
+    out_dir = Path(output_directory)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / "AbsModulusPower.bog"
     builder.save(str(out_path))
     return str(out_path)
 
@@ -43,7 +46,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Generate a .bog demonstrating kitControl AbsValue, Modulus, and Power."
     )
-    add_output_dir_argument(parser)
+    parser.add_argument(
+        "-o",
+        "--output_dir",
+        default=os.environ.get("PYBOG_OUTPUT_DIR", "examples"),
+        help="Output directory for .bog files (env: PYBOG_OUTPUT_DIR).",
+    )
     args = parser.parse_args()
     path = build_math_example(args.output_dir)
     print(f"Created {path}")

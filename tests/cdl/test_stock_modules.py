@@ -12,7 +12,7 @@ from bog_builder.bog_inspect import read_bog_xml
 from bog_builder.builder import BogFolderBuilder
 from bog_builder.cdl import import_cdl_json
 from bog_builder.cdl.timed_simulator import timed_graph_from_builder
-from bog_builder.cdl.validation_note import (
+from validation.validation_note import (
     add_cross_engine_validation_note,
     case_id_for_source,
     parse_results_table,
@@ -107,7 +107,7 @@ def test_text_note_and_stock_modules_in_slew_bog(tmp_path: Path) -> None:
     assert not unexpected, unexpected
 
 def test_status_empty_prefix_is_skip() -> None:
-    from bog_builder.cdl.validation_note import _status
+    from validation.validation_note import _status
 
     assert _status("") == "skip"
     assert _status("; pending") == "skip"

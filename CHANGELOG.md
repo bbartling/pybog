@@ -46,6 +46,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Wire-sheet layout places feedback loops as a group, so the blocks after a loop follow it.
 - The repository's hand-written example sequences moved to `archive/`; new sequences are written as CDL.
 - Package metadata: SPDX license expression, classifiers for the supported Python versions, and project URLs. `black` and `matplotlib` are no longer in the `dev` extra.
+- `BogFolderBuilder` prints nothing. Its warnings go to the `bog_builder.builder` logger, and `debug=True` (now off by default) sends the layout trace there at `DEBUG` level. An unknown component type is warned about whether or not `debug` is set. (#71)
+- `add_link` checks its four names with `LinkDefinition`, so the exported model and the builder apply the same rules. (#74)
+- `add_loop_point` raises `ValueError` for a property it does not write; the other fixed-format blocks log a warning. Such a property used to be left out of the archive without a message. The LoopPoint property names are unchanged. (#74)
+- The wheel and sdist include the Modelica Buildings Library license, unchanged, for the class descriptions in `bog_builder/cdl/cdl_class_docs.json`. (#73)
 
 ### Fixed
 
@@ -57,6 +61,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `bog_builder.Analyzer`. It was always `None`; the analyzer is the module `bog_builder.analyzer`.
 - `_parse_time_to_ms` is no longer listed in `bog_builder.__all__`. It can still be imported.
+- `bog_builder.generate_llm_docs` is no longer in the wheel. It builds the repository's `context/` files and is now `tools/generate_llm_docs.py`; the repository's evidence, validation-note and output-folder helpers moved out of the package with it. (#70)
+- The vendor's kitControl guide PDF is no longer in the repository; the docs point to the vendor's copy. (#73)
 
 [0.2.0]: https://github.com/bbartling/pybog/blob/develop/CHANGELOG.md#020---2026-12-07
 [0.1.6]: https://pypi.org/project/pybog/0.1.6/

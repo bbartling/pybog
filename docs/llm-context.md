@@ -16,7 +16,7 @@ Outputs:
 Generate (any directory named `archive` is skipped, and both files start with a short rules header):
 
 ```bash
-python src/bog_builder/generate_llm_docs.py --examples examples --output context
+python tools/generate_llm_docs.py --examples examples --output context
 ```
 
 Use `llms.txt` for a quick index or `llms-full.txt` when the agent needs complete sources. `context/kitControlIntrol.txt` is a hand-written kitControl primer.

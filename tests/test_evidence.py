@@ -6,8 +6,9 @@ import json
 from pathlib import Path
 
 from bog_builder import BogFolderBuilder
-from bog_builder.cdl import import_cdl_json, validation_note
-from bog_builder.evidence import (
+from bog_builder.cdl import import_cdl_json
+from validation import validation_note
+from validation.evidence import (
     STALE,
     UNTESTED,
     build_manifest,
