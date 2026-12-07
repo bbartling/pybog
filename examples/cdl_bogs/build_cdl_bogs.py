@@ -35,14 +35,24 @@ from pathlib import Path
 
 from bog_builder.bog_inspect import assert_valid_bog
 from bog_builder.cdl import CommissioningExportError, import_cdl_json
-from bog_builder.cdl.validation_note import (
+
+HERE = Path(__file__).resolve().parent
+# The evidence and validation-note helpers are repository tools (validation/),
+# not part of the installed package.
+sys.path.insert(0, str(HERE.parents[1]))
+
+from validation.evidence import (  # noqa: E402
+    build_manifest,
+    evidence_path,
+    text_sha256,
+    write_manifest,
+)
+from validation.validation_note import (  # noqa: E402
     add_cross_engine_validation_note,
     export_summary,
     offline_evidence_for_source,
 )
-from bog_builder.evidence import build_manifest, evidence_path, text_sha256, write_manifest
 
-HERE = Path(__file__).resolve().parent
 SOURCES = HERE / "sources"
 OUTPUT = HERE
 #: Source folders whose sequences may not import yet (official LBNL sequences):

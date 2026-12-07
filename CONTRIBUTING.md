@@ -27,7 +27,7 @@ Some documents and examples are generated, and tests fail when they are stale. R
 | --- | --- |
 | `docs/kitcontrol-coverage.md` | `python tools/kitcontrol_coverage.py` |
 | `docs/g36-official-sweep.md` | `python tools/g36_official/sweep.py report` |
-| `context/llms.txt`, `context/llms-full.txt` | `python src/bog_builder/generate_llm_docs.py --examples examples --output context` |
+| `context/llms.txt`, `context/llms-full.txt` | `python tools/generate_llm_docs.py --examples examples --output context` |
 
 The example archives are not committed. `python examples/cdl_bogs/build_cdl_bogs.py -o out` builds all of them from the sources under `examples/cdl_bogs/sources/`.
 
