@@ -58,6 +58,28 @@ def install_extractor(
     return block_id
 
 
+def install_boolean_extractor(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Routing.BooleanExtractor``: ``y = u[index]`` with ``index`` clamped to ``1..nin``.
+
+    Same index clamp as :func:`install_extractor`, then a BooleanSelect. The
+    kitControl guide says the select components differ only in the type of
+    their inputs; that ``select`` 1 picks ``inA`` on a BooleanSelect has not
+    been checked on a station (export policy marks the block undemonstrated).
+    """
+    nin = int(parameters.get("nin", 1))
+    if not 1 <= nin <= len(NUMERIC_SELECT_INPUTS):
+        raise ValueError(
+            f"{block_id}: nin={nin} needs more than the "
+            f"{len(NUMERIC_SELECT_INPUTS)} inputs of a BooleanSelect"
+        )
+    clamp = install_limiter(builder, f"{block_id}__index", {"uMin": 1.0, "uMax": float(nin)})
+    builder.add_boolean_select(block_id)
+    builder.add_link(clamp, "out", block_id, "select")
+    return block_id
+
+
 #: NumericSelect value inputs in select order (select 1 = inA).
 NUMERIC_SELECT_INPUTS = tuple(f"in{c}" for c in "ABCDEFGHIJ")
 

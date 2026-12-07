@@ -1,9 +1,60 @@
-"""CDL elementary block to Niagara kitControl mapping."""
+"""CDL elementary block to Niagara kitControl mapping.
+
+The registry has one row for every elementary block class of the CDL package
+of the Modelica Buildings Library v14.0.0 (``CDL_V14_ELEMENTARY_CLASSES``):
+``exact`` or ``approximate`` when the importer lowers the class, ``unsupported``
+with the reason when it does not. Names the importer also accepts that are not
+classes of that package are kept apart in ``CDL_ALIAS_MAPPINGS``.
+"""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+
+CDL_PACKAGE = "Buildings.Controls.OBC.CDL."
+
+# Class files of Buildings/Controls/OBC/CDL at tag v14.0.0, without the
+# Interfaces, Types, Constants, Validation and BaseClasses packages.
+# ``python tools/kitcontrol_coverage.py --buildings PATH`` compares this list
+# with a checkout of the library.
+_V14_SHORT_NAMES = (
+    "Conversions.BooleanToInteger Conversions.BooleanToReal Conversions.IntegerToReal "
+    "Conversions.RealToInteger Discrete.FirstOrderHold Discrete.Sampler Discrete.TriggeredMax "
+    "Discrete.TriggeredMovingMean Discrete.TriggeredSampler Discrete.UnitDelay "
+    "Discrete.ZeroOrderHold Integers.Abs Integers.Add Integers.AddParameter Integers.Change "
+    "Integers.Equal Integers.Greater Integers.GreaterEqual Integers.GreaterEqualThreshold "
+    "Integers.GreaterThreshold Integers.Less Integers.LessEqual Integers.LessEqualThreshold "
+    "Integers.LessThreshold Integers.Max Integers.Min Integers.Multiply Integers.MultiSum "
+    "Integers.OnCounter Integers.Sources.Constant Integers.Sources.Pulse "
+    "Integers.Sources.TimeTable Integers.Stage Integers.Subtract Integers.Switch Logical.And "
+    "Logical.Change Logical.Edge Logical.FallingEdge Logical.Latch Logical.MultiAnd "
+    "Logical.MultiOr Logical.Nand Logical.Nor Logical.Not Logical.Or Logical.Pre "
+    "Logical.Proof Logical.Sources.Constant Logical.Sources.Pulse "
+    "Logical.Sources.SampleTrigger Logical.Sources.TimeTable Logical.Switch Logical.Timer "
+    "Logical.TimerAccumulating Logical.Toggle Logical.TrueDelay Logical.TrueFalseHold "
+    "Logical.VariablePulse Logical.Xor Psychrometrics.DewPoint_TDryBulPhi "
+    "Psychrometrics.SpecificEnthalpy_TDryBulPhi Psychrometrics.WetBulb_TDryBulPhi Reals.Abs "
+    "Reals.Acos Reals.Add Reals.AddParameter Reals.Asin Reals.Atan Reals.Atan2 Reals.Average "
+    "Reals.Cos Reals.Derivative Reals.Divide Reals.Exp Reals.Greater Reals.GreaterThreshold "
+    "Reals.Hysteresis Reals.IntegratorWithReset Reals.Less Reals.LessThreshold Reals.Limiter "
+    "Reals.LimitSlewRate Reals.Line Reals.Log Reals.Log10 Reals.MatrixGain Reals.MatrixMax "
+    "Reals.MatrixMin Reals.Max Reals.Min Reals.Modulo Reals.MovingAverage Reals.MultiMax "
+    "Reals.MultiMin Reals.Multiply Reals.MultiplyByParameter Reals.MultiSum Reals.PID "
+    "Reals.PIDWithReset Reals.Ramp Reals.Round Reals.Sin Reals.Sort "
+    "Reals.Sources.CalendarTime Reals.Sources.CivilTime Reals.Sources.Constant "
+    "Reals.Sources.Pulse Reals.Sources.Ramp Reals.Sources.Sin Reals.Sources.TimeTable "
+    "Reals.Sqrt Reals.Subtract Reals.Switch Reals.Tan Routing.BooleanExtractor "
+    "Routing.BooleanExtractSignal Routing.BooleanScalarReplicator Routing.BooleanVectorFilter "
+    "Routing.BooleanVectorReplicator Routing.IntegerExtractor Routing.IntegerExtractSignal "
+    "Routing.IntegerScalarReplicator Routing.IntegerVectorFilter "
+    "Routing.IntegerVectorReplicator Routing.RealExtractor Routing.RealExtractSignal "
+    "Routing.RealScalarReplicator Routing.RealVectorFilter Routing.RealVectorReplicator "
+    "Utilities.Assert Utilities.SunRiseSet "
+).split()
+
+#: Elementary block classes of the CDL package of the Modelica Buildings Library v14.0.0.
+CDL_V14_ELEMENTARY_CLASSES: tuple[str, ...] = tuple(CDL_PACKAGE + n for n in _V14_SHORT_NAMES)
 
 
 class MappingKind(str, Enum):
@@ -18,13 +69,30 @@ class CdlKitMapping:
     kitcontrol_type: str | None
     kind: MappingKind
     notes: str = ""
+    #: Only for a name in ``CDL_ALIAS_MAPPINGS``: the v14 class it stands for.
+    #: Empty when the v14 CDL package has no such block.
+    v14_class: str = ""
 
     @property
     def supported(self) -> bool:
         return self.kind != MappingKind.UNSUPPORTED
 
+    @property
+    def offline_only(self) -> bool:
+        """The lowering is a ``cdlSim`` block: it runs in the offline simulator
+        and :meth:`BogFolderBuilder.save` refuses it."""
+        return self.supported and (self.kitcontrol_type or "").startswith("cdlSim:")
 
-CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
+
+_EXTRACT_SIGNAL_NOTE = (
+    "Folded into links: every y[i] is wired from the block that drives u[extract[i]]."
+)
+_VECTOR_FILTER_NOTE = (
+    "Folded into links: y[i] is wired from the block that drives the i-th u whose "
+    "msk element is true."
+)
+
+_MAPPED: tuple[CdlKitMapping, ...] = (
     # Reals
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.Add",
@@ -37,49 +105,13 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         MappingKind.EXACT,
     ),
     CdlKitMapping(
-        "Buildings.Controls.OBC.CDL.Reals.Product",
-        "kitControl:Multiply",
-        MappingKind.EXACT,
-    ),
-    CdlKitMapping(
-        "Buildings.Controls.OBC.CDL.Reals.Division",
-        "kitControl:Divide",
-        MappingKind.EXACT,
-    ),
-    CdlKitMapping(
-        "Buildings.Controls.OBC.CDL.Reals.Gain",
-        "kitControl:Multiply",
-        MappingKind.APPROXIMATE,
-        "CDL Gain is single input × parameter; mapped to Multiply with a NumericConst.",
-    ),
-    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.Less",
         "kitControl:LessThan",
         MappingKind.EXACT,
     ),
     CdlKitMapping(
-        "Buildings.Controls.OBC.CDL.Reals.LessEqual",
-        "kitControl:LessThanEqual",
-        MappingKind.EXACT,
-    ),
-    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.Greater",
         "kitControl:GreaterThan",
-        MappingKind.EXACT,
-    ),
-    CdlKitMapping(
-        "Buildings.Controls.OBC.CDL.Reals.GreaterEqual",
-        "kitControl:GreaterThanEqual",
-        MappingKind.EXACT,
-    ),
-    CdlKitMapping(
-        "Buildings.Controls.OBC.CDL.Reals.Equal",
-        "kitControl:Equal",
-        MappingKind.EXACT,
-    ),
-    CdlKitMapping(
-        "Buildings.Controls.OBC.CDL.Reals.NotEqual",
-        "kitControl:NotEqual",
         MappingKind.EXACT,
     ),
     CdlKitMapping(
@@ -117,12 +149,6 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "kitControl:LoopPoint",
         MappingKind.APPROXIMATE,
         "External reset and tracking behavior is not modeled identically in LoopPoint.",
-    ),
-    CdlKitMapping(
-        "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond",
-        "kitControl:NumericLatch",
-        MappingKind.APPROXIMATE,
-        "Composed trim/respond stack (see cdl.compose.install_trim_and_respond).",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.Abs",
@@ -189,12 +215,6 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "kitControl:NumericDelay",
         MappingKind.APPROXIMATE,
         "Ramp via delay-limited integration (cdl.compose.install_ramp).",
-    ),
-    CdlKitMapping(
-        "Buildings.Controls.OBC.CDL.Reals.LimPID",
-        "kitControl:LoopPoint",
-        MappingKind.APPROXIMATE,
-        "PID + limiter chain (install_lim_pid).",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset",
@@ -299,12 +319,6 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "kitControl:Psychrometric",
         MappingKind.APPROXIMATE,
         "Stock Psychrometric is the wire-sheet stand-in; CDL enthalpy algorithm is used offline.",
-    ),
-    CdlKitMapping(
-        "Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression",
-        "kitControl:GreaterThan",
-        MappingKind.APPROXIMATE,
-        "Stock stand-in is GreaterThan (TSet vs TZon); official TimeSuppression algorithm is used offline.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.Switch",
@@ -490,11 +504,6 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         MappingKind.APPROXIMATE,
     ),
     CdlKitMapping(
-        "Buildings.Controls.OBC.CDL.Integers.Product",
-        "kitControl:Multiply",
-        MappingKind.APPROXIMATE,
-    ),
-    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Integers.Greater",
         "kitControl:GreaterThan",
         MappingKind.APPROXIMATE,
@@ -555,12 +564,6 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "kitControl:NumericSwitch",
         MappingKind.APPROXIMATE,
         "NumericSwitch with 0/1 (or parameter) constants.",
-    ),
-    CdlKitMapping(
-        "Buildings.Controls.OBC.CDL.Conversions.RealToBoolean",
-        "kitControl:GreaterThan",
-        MappingKind.APPROXIMATE,
-        "Compare to threshold constant.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
@@ -680,24 +683,261 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "element), then NumericSelect select (1 = inA); at most 10 inputs. Select "
         "numbering follows playgrounds/numeric_select.py.",
     ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Routing.BooleanExtractor",
+        "kitControl:BooleanSelect",
+        MappingKind.APPROXIMATE,
+        "index clamped to 1..nin with Maximum/Minimum, then BooleanSelect select; at "
+        "most 10 inputs. Select numbering (1 = inA) is assumed from NumericSelect and "
+        "has not been checked on a station.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Routing.BooleanExtractSignal",
+        None,
+        MappingKind.EXACT,
+        _EXTRACT_SIGNAL_NOTE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Routing.IntegerExtractSignal",
+        None,
+        MappingKind.EXACT,
+        _EXTRACT_SIGNAL_NOTE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Routing.RealExtractSignal",
+        None,
+        MappingKind.EXACT,
+        _EXTRACT_SIGNAL_NOTE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Routing.BooleanVectorFilter",
+        None,
+        MappingKind.EXACT,
+        _VECTOR_FILTER_NOTE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter",
+        None,
+        MappingKind.EXACT,
+        _VECTOR_FILTER_NOTE,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Routing.RealVectorFilter",
+        None,
+        MappingKind.EXACT,
+        _VECTOR_FILTER_NOTE,
+    ),
+    # Utilities
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Utilities.Assert",
+        None,
+        MappingKind.APPROXIMATE,
+        "Not exported. The block has no outputs; the archive carries no check and "
+        "raises no warning when u is false.",
+    ),
+)
+
+_MATRIX_PORTS = "the importer has no two-dimensional ports."
+_NO_SOURCE = "Source block. Neither a stock lowering nor an offline model has been written."
+
+# v14 classes the importer does not lower, with what is missing. Every v14
+# class must be either in ``_MAPPED`` or here (tests/cdl/test_mapping_registry.py).
+_NOT_MAPPED: dict[str, str] = {
+    "Discrete.TriggeredMax": (
+        "Largest absolute value seen at trigger instants. The kitControl guide has no "
+        "block that holds it, and a NumericLatch loop has not been written."
+    ),
+    "Discrete.TriggeredMovingMean": (
+        "Mean of the last n triggered samples. The kitControl guide has no block that "
+        "keeps a sample history."
+    ),
+    "Integers.Change": (
+        "Compares an integer with its previous value (outputs y, up and down). No stock "
+        "block has been shown to hold the previous value."
+    ),
+    "Integers.OnCounter": (
+        "kitControl Counter counts rising edges, but its Clear In sets 0, not y_start, "
+        "and the lowering has not been written."
+    ),
+    "Integers.Sources.Pulse": _NO_SOURCE,
+    "Integers.Sources.TimeTable": _NO_SOURCE,
+    "Integers.Stage": (
+        "Number of stages to enable, with hysteresis and a hold time. No lowering has "
+        "been written."
+    ),
+    "Logical.Proof": (
+        "Debounced comparison of a command with its feedback (two outputs). No lowering "
+        "has been written."
+    ),
+    "Logical.Sources.TimeTable": _NO_SOURCE,
+    "Logical.TimerAccumulating": (
+        "Accumulated on-time with reset. The kitControl guide has no block that outputs "
+        "elapsed time."
+    ),
+    "Logical.Toggle": (
+        "Toggle with clear. The kitControl guide has no toggle block, and a feedback "
+        "lowering has not been written."
+    ),
+    "Logical.VariablePulse": (
+        "Pulse whose width follows an input. The kitControl guide has no equivalent."
+    ),
+    "Reals.MatrixGain": (
+        "y = K u needs one weighted sum per output. The multiply-add lowering has not "
+        "been written."
+    ),
+    "Reals.MatrixMax": "Matrix input u[nRow, nCol]; " + _MATRIX_PORTS,
+    "Reals.MatrixMin": "Matrix input u[nRow, nCol]; " + _MATRIX_PORTS,
+    "Reals.MovingAverage": (
+        "Average over a time window. The kitControl guide has no block that keeps a "
+        "signal history."
+    ),
+    "Reals.Sort": (
+        "Sorted vector and its indices. The kitControl guide has no sort block, and a "
+        "comparator network has not been written."
+    ),
+    "Reals.Sources.CalendarTime": (
+        "Year, month, day, hour, minute and week day as numbers. kitControl CurrentTime "
+        "outputs an AbsTime instead."
+    ),
+    "Reals.Sources.Pulse": _NO_SOURCE,
+    "Routing.BooleanVectorReplicator": "Matrix output y[nout, nin]; " + _MATRIX_PORTS,
+    "Routing.IntegerVectorReplicator": "Matrix output y[nout, nin]; " + _MATRIX_PORTS,
+    "Routing.RealVectorReplicator": "Matrix output y[nout, nin]; " + _MATRIX_PORTS,
+    "Utilities.SunRiseSet": (
+        "Next sunrise and sunset from latitude, longitude and time zone. The kitControl "
+        "guide has no equivalent."
+    ),
+}
+
+#: One row per v14 CDL elementary block class: lowered (``exact`` or
+#: ``approximate``) or ``unsupported`` with the reason in ``notes``.
+CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = _MAPPED + tuple(
+    CdlKitMapping(CDL_PACKAGE + name, None, MappingKind.UNSUPPORTED, why)
+    for name, why in _NOT_MAPPED.items()
+)
+
+#: Names the importer accepts that are not classes of the v14 CDL package.
+#: ``v14_class`` names the v14 class with the same function, when there is one.
+#: They are not counted in :func:`coverage_summary`.
+CDL_ALIAS_MAPPINGS: tuple[CdlKitMapping, ...] = (
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Product",
+        "kitControl:Multiply",
+        MappingKind.EXACT,
+        v14_class="Buildings.Controls.OBC.CDL.Reals.Multiply",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Division",
+        "kitControl:Divide",
+        MappingKind.EXACT,
+        v14_class="Buildings.Controls.OBC.CDL.Reals.Divide",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Gain",
+        "kitControl:Multiply",
+        MappingKind.APPROXIMATE,
+        "CDL Gain is single input × parameter; mapped to Multiply with a NumericConst.",
+        v14_class="Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.LessEqual",
+        "kitControl:LessThanEqual",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.GreaterEqual",
+        "kitControl:GreaterThanEqual",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Equal",
+        "kitControl:Equal",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.NotEqual",
+        "kitControl:NotEqual",
+        MappingKind.EXACT,
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond",
+        "kitControl:NumericLatch",
+        MappingKind.APPROXIMATE,
+        "Composed trim/respond stack (see cdl.compose.install_trim_and_respond). Not "
+        "the Guideline 36 TrimAndRespond sequence of the library.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.LimPID",
+        "kitControl:LoopPoint",
+        MappingKind.APPROXIMATE,
+        "PID + limiter chain (install_lim_pid).",
+        v14_class="Buildings.Controls.OBC.CDL.Reals.PID",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression",
+        "kitControl:GreaterThan",
+        MappingKind.APPROXIMATE,
+        "A Guideline 36 sequence, not an elementary block, imported as one block. "
+        "Stock stand-in is GreaterThan (TSet vs TZon); official TimeSuppression "
+        "algorithm is used offline.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.Product",
+        "kitControl:Multiply",
+        MappingKind.APPROXIMATE,
+        v14_class="Buildings.Controls.OBC.CDL.Integers.Multiply",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Conversions.RealToBoolean",
+        "kitControl:GreaterThan",
+        MappingKind.APPROXIMATE,
+        "Compare to threshold constant.",
+    ),
 )
 
 
-_MAPPING_BY_CDL = {m.cdl_class: m for m in CDL_KITCONTROL_MAPPINGS}
+_MAPPING_BY_CDL = {m.cdl_class: m for m in CDL_KITCONTROL_MAPPINGS + CDL_ALIAS_MAPPINGS}
 
 
 def lookup_cdl_mapping(cdl_class: str) -> CdlKitMapping | None:
+    """The registry row for a v14 class or an accepted alias, else ``None``."""
     return _MAPPING_BY_CDL.get(cdl_class)
 
 
+def unmapped_cdl_classes() -> tuple[str, ...]:
+    """v14 CDL elementary block classes the importer does not lower, sorted."""
+    return tuple(
+        sorted(
+            name
+            for name in CDL_V14_ELEMENTARY_CLASSES
+            if (m := _MAPPING_BY_CDL.get(name)) is None or not m.supported
+        )
+    )
+
+
 def coverage_summary() -> dict[str, int]:
+    """Counts over the v14 CDL elementary block classes.
+
+    ``exact`` and ``approximate`` count classes that lower to stock blocks;
+    ``offline_only`` counts classes that lower to a ``cdlSim`` block whatever
+    their declared kind, because the archive cannot be saved. ``mapped`` is the
+    sum of the three, ``unsupported`` the classes with no lowering, and
+    ``total = mapped + unsupported``. ``aliases`` counts ``CDL_ALIAS_MAPPINGS``,
+    which are not part of ``total``.
+    """
+    rows = [m for m in CDL_KITCONTROL_MAPPINGS if m.supported]
+    offline = sum(1 for m in rows if m.offline_only)
+    exact = sum(1 for m in rows if m.kind == MappingKind.EXACT and not m.offline_only)
+    approximate = sum(
+        1 for m in rows if m.kind == MappingKind.APPROXIMATE and not m.offline_only
+    )
+    unsupported = len(unmapped_cdl_classes())
     return {
-        "exact": sum(1 for m in CDL_KITCONTROL_MAPPINGS if m.kind == MappingKind.EXACT),
-        "approximate": sum(
-            1 for m in CDL_KITCONTROL_MAPPINGS if m.kind == MappingKind.APPROXIMATE
-        ),
-        "unsupported": sum(
-            1 for m in CDL_KITCONTROL_MAPPINGS if m.kind == MappingKind.UNSUPPORTED
-        ),
-        "total": len(CDL_KITCONTROL_MAPPINGS),
+        "exact": exact,
+        "approximate": approximate,
+        "offline_only": offline,
+        "mapped": len(rows),
+        "unsupported": unsupported,
+        "total": len(rows) + unsupported,
+        "aliases": len(CDL_ALIAS_MAPPINGS),
     }

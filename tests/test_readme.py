@@ -22,10 +22,13 @@ def test_icon_comes_before_any_text() -> None:
 def test_block_counts_match_the_coverage_table() -> None:
     kinds = _table("docs/kitcontrol-coverage.md")
     exact, approximate, offline = kinds["exact"], kinds["approximate"], kinds["offline only"]
+    assert kinds["total"] == exact + approximate + offline + kinds["not mapped"]
+    assert f"Of the {kinds['total']} elementary block classes in the CDL package" in README
     assert (
         f"{exact + approximate + offline} classes are mapped: {exact} exact, "
         f"{approximate} with a documented difference, and {offline} that only run"
     ) in README
+    assert f"The other {kinds['not mapped']} are not mapped" in README
 
 
 def test_guideline_36_counts_match_the_sweep_report() -> None:

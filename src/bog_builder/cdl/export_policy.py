@@ -216,6 +216,10 @@ _UNDEMONSTRATED_CLASSES = {
         "as the remainder of inA / inB for integer inputs and does not give the sign "
         "of the result for a negative operand"
     ),
+    "Buildings.Controls.OBC.CDL.Routing.BooleanExtractor": (
+        "BooleanSelect has not been run on a station: that select 1 picks inA is "
+        "assumed from NumericSelect (station check G in examples/station_checks)"
+    ),
 }
 
 # Stock defaults that an initial-condition sim property may silently assume.

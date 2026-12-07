@@ -11,6 +11,7 @@ from bog_builder import BogFolderBuilder
 from .compose import (
     NUMERIC_SELECT_INPUTS,
     install_add_parameter,
+    install_boolean_extractor,
     install_boolean_to_integer,
     install_boolean_to_real,
     install_change,
@@ -133,6 +134,7 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Reals.PIDWithReset": install_pid_loop,
     "Buildings.Controls.OBC.CDL.Routing.RealExtractor": install_extractor,
     "Buildings.Controls.OBC.CDL.Routing.IntegerExtractor": install_extractor,
+    "Buildings.Controls.OBC.CDL.Routing.BooleanExtractor": install_boolean_extractor,
     "Buildings.Controls.OBC.CDL.Reals.LimPID": install_lim_pid,
     "Buildings.Controls.OBC.CDL.Reals.Hysteresis": install_hysteresis,
     "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond": install_trim_and_respond,
@@ -228,6 +230,10 @@ def _no_mapping_error(cdl_class: str) -> ValueError:
             "elementary CDL block. Flatten the enclosing class first "
             "(python -m bog_builder.cdl.flatten, see docs/making-cdl.md)."
         )
+    mapping = lookup_cdl_mapping(cdl_class)
+    if mapping is not None and mapping.notes:
+        # A v14 class the registry lists as not lowered, with what is missing.
+        return ValueError(f"No mapping for CDL class {cdl_class!r}\nReason: {mapping.notes}")
     return ValueError(f"No mapping for CDL class {cdl_class!r}")
 
 
@@ -326,7 +332,7 @@ def import_cdl_json(
     (see :mod:`bog_builder.cdl.dev_note`).
     """
     policy = ExportPolicy(policy)
-    document = _fold_replicators(document)
+    document = _fold_routing(document)
     name = document.get("name", "CDL_Sequence")
     builder = BogFolderBuilder(name, debug=False)
     diagnostics: list[ExportDiagnostic] = []
@@ -338,6 +344,7 @@ def import_cdl_json(
 
     const_ids: set[str] = set()
     port_maps: dict[str, _PortMap] = {}
+    not_exported: set[str] = set()
 
     for block in document.get("blocks", []):
         block_id = block["id"]
@@ -364,6 +371,15 @@ def import_cdl_json(
                 "offline replay only."
             )
 
+        if cdl_class == _ASSERT:
+            not_exported.add(block_id)
+            diagnostics.append(
+                ExportDiagnostic(
+                    block_id, cdl_class, "no block", Fidelity.STOCK, mapping.notes, False
+                )
+            )
+            continue
+
         params = block.get("parameters", {})
         n_before = len(builder._components)
         try:
@@ -379,6 +395,8 @@ def import_cdl_json(
         )
 
     for conn in document.get("connections", []):
+        if conn["to"].split(".", 1)[0] in not_exported:
+            continue
         src, src_slot = _parse_endpoint(
             conn["from"], const_ids, port_maps, is_source=True
         )
@@ -400,47 +418,122 @@ def import_cdl_json(
     return builder
 
 
-_REPLICATORS = frozenset(
-    {
-        "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
-        "Buildings.Controls.OBC.CDL.Routing.IntegerScalarReplicator",
-        "Buildings.Controls.OBC.CDL.Routing.RealScalarReplicator",
-    }
-)
+_ASSERT = "Buildings.Controls.OBC.CDL.Utilities.Assert"
+_ROUTING = "Buildings.Controls.OBC.CDL.Routing."
+_KINDS = ("Boolean", "Integer", "Real")
+_REPLICATORS = frozenset(f"{_ROUTING}{k}ScalarReplicator" for k in _KINDS)
+_EXTRACT_SIGNALS = frozenset(f"{_ROUTING}{k}ExtractSignal" for k in _KINDS)
+_VECTOR_FILTERS = frozenset(f"{_ROUTING}{k}VectorFilter" for k in _KINDS)
+_FOLDED = _REPLICATORS | _EXTRACT_SIGNALS | _VECTOR_FILTERS
 
 
-def _fold_replicators(document: dict[str, Any]) -> dict[str, Any]:
-    """Replace scalar replicators with direct links.
+def _vector_param(value: Any, block_id: str, name: str) -> list[Any]:
+    """A vector parameter as a list: a JSON array or a Modelica ``{a, b}`` literal."""
+    if isinstance(value, (list, tuple)):
+        return list(value)
+    if isinstance(value, str):
+        text = value.strip()
+        if text.startswith("{") and text.endswith("}"):
+            return [item.strip() for item in text[1:-1].split(",") if item.strip()]
+    raise ValueError(
+        f"Block {block_id!r}: parameter {name} must be a list of values, got {value!r}"
+    )
 
-    ``y[i] = u`` for every ``i``, so each connection from ``rep.y<i>`` is wired
-    from whatever drives ``rep.u`` and the replicator itself is not emitted.
+
+def _selected_inputs(block: dict[str, Any]) -> list[int] | None:
+    """For each output ``y[i]`` of a folded routing block, the 1-based index of
+    the input it copies. ``None`` for a scalar replicator (one input ``u``)."""
+    cdl_class = block["class"]
+    block_id = block["id"]
+    params = block.get("parameters", {})
+    if cdl_class in _REPLICATORS:
+        return None
+    nin = int(params["nin"]) if "nin" in params else None
+    if cdl_class in _EXTRACT_SIGNALS:
+        if "extract" in params:
+            picks = [int(float(v)) for v in _vector_param(params["extract"], block_id, "extract")]
+        elif "nout" in params:
+            picks = list(range(1, int(params["nout"]) + 1))
+        else:
+            raise ValueError(f"Block {block_id!r}: ExtractSignal needs nout or extract")
+        if "nout" in params and int(params["nout"]) != len(picks):
+            raise ValueError(
+                f"Block {block_id!r}: extract has {len(picks)} element(s) but nout is "
+                f"{params['nout']}"
+            )
+    else:
+        if "msk" in params:
+            mask = [truthy_param(v) for v in _vector_param(params["msk"], block_id, "msk")]
+        elif nin is not None:
+            mask = [True] * nin
+        else:
+            raise ValueError(f"Block {block_id!r}: VectorFilter needs nin or msk")
+        if nin is not None and nin != len(mask):
+            raise ValueError(
+                f"Block {block_id!r}: msk has {len(mask)} element(s) but nin is {nin}"
+            )
+        picks = [i for i, keep in enumerate(mask, 1) if keep]
+        nin = len(mask)
+    bad = [i for i in picks if i < 1 or (nin is not None and i > nin)]
+    if bad:
+        raise ValueError(
+            f"Block {block_id!r}: input index {bad[0]} is outside 1..{nin if nin else 'nin'}"
+        )
+    return picks
+
+
+def _fold_routing(document: dict[str, Any]) -> dict[str, Any]:
+    """Replace routing blocks that only rewire signals with direct links.
+
+    A scalar replicator has ``y[i] = u``, an ExtractSignal ``y[i] = u[extract[i]]``
+    and a VectorFilter ``y = u[the elements whose msk is true]``. Each connection
+    from such a block's ``y<i>`` is wired from whatever drives the input it
+    copies, and the block itself is not emitted.
     """
     blocks = document.get("blocks", [])
-    reps = {b["id"] for b in blocks if b["class"] in _REPLICATORS}
-    if not reps:
+    folded = {b["id"]: _selected_inputs(b) for b in blocks if b["class"] in _FOLDED}
+    if not folded:
         return document
 
     def head(endpoint: str) -> str | None:
         return endpoint.split(".", 1)[0] if "." in endpoint else None
 
     conns = document.get("connections", [])
-    feed = {head(c["to"]): c["from"] for c in conns if head(c["to"]) in reps}
+    feed = {c["to"]: c["from"] for c in conns if head(c["to"]) in folded}
+
+    def input_port(endpoint: str) -> str:
+        block_id, port = endpoint.split(".", 1)
+        picks = folded[block_id]
+        if picks is None:
+            return f"{block_id}.u"
+        if not (port.startswith("y") and port[1:].isdigit()):
+            raise ValueError(
+                f"{endpoint}: outputs of {block_id!r} are y1..y{len(picks)}"
+            )
+        index = int(port[1:])
+        if not 1 <= index <= len(picks):
+            raise ValueError(f"{endpoint}: {block_id!r} has {len(picks)} output(s)")
+        return f"{block_id}.u{picks[index - 1]}"
 
     def resolve(src: str) -> str:
         seen: set[str] = set()
-        while head(src) in reps:
-            rep = head(src)
-            if rep in seen or rep not in feed:
-                raise ValueError(f"replicator {rep!r}: input u is not connected")
-            seen.add(rep)
-            src = feed[rep]
+        while head(src) in folded:
+            port = input_port(src)
+            if port in seen or port not in feed:
+                kind = "replicator" if folded[head(src)] is None else "routing block"
+                name = "u" if folded[head(src)] is None else port.split(".", 1)[1]
+                raise ValueError(
+                    f"{kind} {head(src)!r}: input {name} is not connected"
+                )
+            seen.add(port)
+            src = feed[port]
         return src
 
     return {
         **document,
-        "blocks": [b for b in blocks if b["id"] not in reps],
+        "blocks": [b for b in blocks if b["id"] not in folded],
         "connections": [
-            {**c, "from": resolve(c["from"])} for c in conns if head(c["to"]) not in reps
+            {**c, "from": resolve(c["from"])} for c in conns if head(c["to"]) not in folded
         ],
     }
 
@@ -452,6 +545,7 @@ def _composite_port_map(
     if cdl_class in (
         "Buildings.Controls.OBC.CDL.Routing.RealExtractor",
         "Buildings.Controls.OBC.CDL.Routing.IntegerExtractor",
+        "Buildings.Controls.OBC.CDL.Routing.BooleanExtractor",
     ):
         inputs: InputMap = {
             f"u{i}": (block_id, slot) for i, slot in enumerate(NUMERIC_SELECT_INPUTS, 1)

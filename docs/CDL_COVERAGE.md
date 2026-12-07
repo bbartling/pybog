@@ -4,13 +4,15 @@ ASHRAE 231 / OpenBuildingControl (CDL) elementary blocks mapped to Niagara `kitC
 
 ## Mapping summary
 
-The counts by kind are generated, with the per-class table, in [kitcontrol-coverage.md](kitcontrol-coverage.md): for every class it lists the `kitControl` blocks it lowers to and the example archive that proves it. Classes listed there as *offline only* have no stock lowering yet and run only in the offline simulator, so an archive that uses them cannot be saved.
+The registry has one row for every elementary block class of the CDL package of the Modelica Buildings Library v14.0.0 (`CDL_V14_ELEMENTARY_CLASSES`). The counts by kind are generated, with the per-class table, in [kitcontrol-coverage.md](kitcontrol-coverage.md): for every class the importer lowers it lists the `kitControl` blocks and the example archive that proves it, and for every class it does not lower, the reason. Classes listed there as *offline only* have no stock lowering yet and run only in the offline simulator, so an archive that uses them cannot be saved.
 
-`bog_builder.cdl.coverage_summary()` counts the registry rows by their declared kind. It does not separate the offline-only classes, so use the generated table when the question is what can be exported.
+`bog_builder.cdl.coverage_summary()` returns the same counts: `exact`, `approximate`, `offline_only`, `unsupported` (not mapped), `mapped` and `total`. `unmapped_cdl_classes()` lists the classes that are not mapped.
+
+The importer also accepts a few names that are not classes of that package (`CDL_ALIAS_MAPPINGS`, for example `Reals.Product` for `Reals.Multiply`). They are listed apart in the generated table and are not counted. `python tools/kitcontrol_coverage.py --buildings PATH` compares the class list with a checkout of the library.
 
 **Derivative:** `CDL.Reals.Derivative` maps to stock `kitControl:Derivative` on the wire sheet; the official filtered CDL algorithm is simulated offline (approximate).
 
-Authoritative rows: `CDL_KITCONTROL_MAPPINGS` in `src/bog_builder/cdl/mapping.py`.
+Authoritative rows: `CDL_KITCONTROL_MAPPINGS` and `CDL_ALIAS_MAPPINGS` in `src/bog_builder/cdl/mapping.py`.
 
 Composite blocks (Gain, Limiter, Line, Hysteresis, LimPID, conversions, edges, Nand/Nor, integrator approximation) live in `src/bog_builder/cdl/compose.py`.
 
