@@ -1,6 +1,11 @@
 # Station behavior checks (CDL → kitControl lowering)
 
-Import one `.bog` at a time into **Niagara 4 Workbench**, commission the folder, watch the listed points, and fill in the results tables. These checks do not validate PyBog offline simulation; they record how **stock kitControl** behaves on a station.
+Import into **Niagara 4 Workbench**, commission the folder(s), watch the listed points, and fill in the results tables. These checks do not validate PyBog offline simulation; they record how **stock kitControl** behaves on a station.
+
+### Import options (both are safe for one station folder)
+
+1. **`bogs/station_checks_all.bog`** (recommended) — all seven checks under `station_checks_all/`, disjoint component names, one shared handle space.
+2. **Individual `bogs/<name>.bog` files** — import multiple files into the same parent folder (e.g. `BOG_TESTING`). Each file uses a **disjoint handle namespace** (`handle_base = index × 0x1000`) so `h:` ords do not collide across checks.
 
 Regenerate archives (after changing the builder script):
 
@@ -10,6 +15,8 @@ python examples/station_checks/build_station_checks.py
 
 Committed outputs live in `bogs/`.
 
+**Why handles matter when importing multiple files:** see [Lessons from the first station import](../../docs/headless-validation.md#lessons-from-the-first-station-import) in `docs/headless-validation.md` (cross-bog `h:` collision, BogCheck limits, builder + pack checks, planned station-start log scrape).
+
 **PyBog mapping notes (no station names):**
 
 | Topic | PyBog CDL lowering today |
@@ -17,7 +24,8 @@ Committed outputs live in `bogs/`.
 | PID `k`, `Ti` | `proportionalConstant = k`, `integralConstant = k / Ti` (see `install_pid_loop` in `compose.py`; not edited in this pack) |
 | `SampleTrigger` | `add_cdl_sample_trigger` → `cdlSim:SampleTrigger` (**not** importable; `BogFolderBuilder.save()` refuses `cdlSim`) |
 | `Logical.Latch` | Maps to `kitControl:BooleanLatch` (clock / `in` wiring differs from CDL; see mapping note in repo) |
-| `BooleanSelect` | **UNVERIFIED** in `type_maps.py` before this pack; slot letter order assumed to match `NumericSelect` (`inA` = first choice) |
+| `BooleanSelect` | `inA`–`inC` are **StatusBoolean**; `select` is **StatusEnum** (same as `NumericSelect`). Index → letter order **UNVERIFIED** on station. |
+| `LeadLagRuntime` outputs | `outA` used in `examples/lead_lag_runtime_block_playground.py` golden XML; if your module build differs, read output slot names on the block (**UNVERIFIED** on station). |
 
 ---
 
@@ -225,7 +233,7 @@ Layout:
 
 Defaults: `Input_A=false`, `Input_B=true`, `Input_C=false`. Toggle **`select_value`** among **1**, **2**, **3**; read **`selected_out`**.
 
-**UNVERIFIED:** `kitControl:BooleanSelect` `select` slot data type (PyBog uses `StatusNumeric` on `select_value` link; confirm in property sheet).
+**Note:** `select_value` is a `NumericWritable`; PyBog links it through **`conv:StatusNumericToStatusEnum`** into `Bool_Select.select` (declared **StatusEnum**, matching `NumericSelect`).
 
 ### Steps
 
@@ -255,7 +263,7 @@ Defaults: `Input_A=false`, `Input_B=true`, `Input_C=false`. Toggle **`select_val
 
 | Component / slot | Status |
 |------------------|--------|
-| `BooleanSelect` / `inA`–`inC` letter order | Assumed same as `NumericSelect`; not in kitControl checklist before this pack |
-| `BooleanSelect` / `select` | Linked as numeric; confirm enum/index type on station |
+| `BooleanSelect` / `inA`–`inC` letter order | Assumed same as `NumericSelect`; confirm on station |
+| `BooleanSelect` / `select` enum ordinals | Auto-converted from `select_value`; confirm display ordinals match index 1 = inA |
 | `LoopPoint` / min, max, output limits | Not exercised in these bogs |
 | `cdlSim:SampleTrigger` | No stock wire-sheet equivalent in PyBog yet |

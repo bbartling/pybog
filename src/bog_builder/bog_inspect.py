@@ -21,6 +21,7 @@ from .type_maps import (
     COMPONENT_SLOT_MAP,
     CONVERSION_MAP,
     expected_slot_type,
+    link_source_data_type,
     link_source_slots,
     link_target_slots,
 )
@@ -146,12 +147,7 @@ def extract_links(root: ET.Element) -> list[BogLinkRecord]:
 
 
 def _source_data_type(comp_type: str, slot: str) -> str | None:
-    explicit = expected_slot_type(comp_type, slot)
-    if explicit is not None:
-        return explicit
-    if slot == "out":
-        return COMPONENT_OUTPUT_TYPE.get(comp_type)
-    return None
+    return link_source_data_type(comp_type, slot)
 
 
 def _check_link(

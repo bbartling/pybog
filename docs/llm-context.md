@@ -2,6 +2,8 @@
 
 The `context/` directory holds documentation formatted for LLM agents.
 
+**Agent rules.** See **[`AGENTS.md`](../AGENTS.md)** at the repo root (handles, link validation, BogCheck vs station-verify, owner-confirmed kitControl slots). Detailed validation approaches: [headless-validation.md](headless-validation.md).
+
 **CDL first.** The bundle teaches three paths, in order: (a) import an official CDL sequence when one fits, (b) write new CDL for anything non-trivial and import it with `bog_builder.cdl.import_cdl_json`, (c) plain Python only for simple glue. Every generated sheet carries a TextBlock developer note (`set_text_note` / `append_text_note`), and the logic has to fit stock kitControl blocks. The rules live in `context/kitControlIntrol.txt` and [ai-agent-workflow.md](ai-agent-workflow.md), which includes a worked example from a plain-English request to CDL to a `.bog`. See also [CDL_COVERAGE.md](CDL_COVERAGE.md) and [export-policy.md](export-policy.md).
 
 The bundle is an allowlist: the Python scripts directly in `examples/` and `examples/cdl_bogs/` (single kitControl primitives such as PID, schedules, lead/lag, linear reset and math, plus the ping-pong and top-five-of-fifteen examples and the CDL tools), the elementary CDL-JSON sources in full, and the official Guideline 36 sources under `examples/cdl_bogs/sources/official/` by name only (they are large; an agent imports the file). The small importer test fixtures in `sources/importer_fixtures/` are left out. Retired hand-written sequences live in [`archive/`](../archive/README.md) and are never bundled. Agents use the PyBog Python API and command-line scripts directly; the old MCP server experiments are archived in `archive/mcp_efforts/` and are not part of the bundle.

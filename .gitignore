@@ -44,7 +44,8 @@ venv/
 # Ignore all .bog files anywhere in the repo
 *.bog
 # Committed Workbench station-check outputs
-!examples/station_checks/bogs/*.bog
+!examples/station_checks/bogs/
+!examples/station_checks/bogs/**
 
 # Ignore all .dist files anywhere in the repo
 *.dist

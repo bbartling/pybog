@@ -4,23 +4,25 @@ from __future__ import annotations
 
 import subprocess
 import sys
-import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
 
-from bog_builder.bog_inspect import inspect_bog_archive
+from bog_builder.bog_inspect import inspect_bog_archive, read_bog_xml
+from examples.station_checks.build_station_checks import (
+    BOG_NAMES,
+    HANDLE_BASE_BY_NAME,
+    HANDLE_STRIDE,
+    ROOT_FOLDER_BY_NAME,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-BUILD_SCRIPT = REPO_ROOT / "examples" / "station_checks" / "build_station_checks.py"
 BOG_DIR = REPO_ROOT / "examples" / "station_checks" / "bogs"
 
 EXPECTED = {
     "pid_scaling.bog": {
-        "types": {
-            "kitControl:LoopPoint",
-            "control:NumericWritable",
-        },
+        "types": {"kitControl:LoopPoint", "control:NumericWritable"},
         "min_loop_points": 2,
         "links": [
             ("cv", "out", "LoopPoint_Pybog_IC", "controlledVariable"),
@@ -28,14 +30,9 @@ EXPECTED = {
         ],
     },
     "pid_reset.bog": {
-        "types": {
-            "kitControl:LoopPoint",
-            "control:BooleanWritable",
-        },
+        "types": {"kitControl:LoopPoint", "control:BooleanWritable"},
         "action_slots": [("LoopPoint", "resetIntegral")],
-        "links": [
-            ("reset_int", "out", "LoopPoint", "resetIntegral"),
-        ],
+        "links": [("reset_int", "out", "LoopPoint", "resetIntegral")],
     },
     "startup_oneshot_delay.bog": {
         "types": {
@@ -62,6 +59,7 @@ EXPECTED = {
     "leadlag_reltime.bog": {
         "types": {"kitControl:LeadLagRuntime"},
         "properties": [("LeadLag_RelTime_Probe", "maxRuntime", "90000")],
+        "links": [("LeadLag_RelTime_Probe", "outA", "leadlag_out_a", "in16")],
     },
     "latch_pulse.bog": {
         "types": {
@@ -86,12 +84,14 @@ EXPECTED = {
             ("select_value", "out", "Bool_Select", "select"),
         ],
     },
+    "station_checks_all.bog": {
+        "types": {"kitControl:LoopPoint", "kitControl:BooleanSelect"},
+        "min_subfolders": len(BOG_NAMES),
+    },
 }
 
 
 def _component_index(xml: str) -> dict[str, str]:
-    import xml.etree.ElementTree as ET
-
     root = ET.fromstring(xml)
     out: dict[str, str] = {}
     for el in root.iter("p"):
@@ -110,8 +110,26 @@ def _find_component(root, name: str):
     return None
 
 
+def _component_handles(root) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for el in root.iter("p"):
+        h = el.attrib.get("h")
+        name = el.attrib.get("n")
+        if h and name:
+            out[name] = h
+    return out
+
+
+def _all_handles(root) -> list[str]:
+    return [
+        el.attrib["h"]
+        for el in root.iter("p")
+        if el.attrib.get("h")
+    ]
+
+
 def _link_exists(root, src: str, src_slot: str, tgt: str, tgt_slot: str) -> bool:
-    idx = _component_index_from_root(root)
+    idx = _component_handles(root)
     tgt_el = _find_component(root, tgt)
     if tgt_el is None:
         return False
@@ -131,21 +149,11 @@ def _link_exists(root, src: str, src_slot: str, tgt: str, tgt_slot: str) -> bool
     return False
 
 
-def _component_index_from_root(root) -> dict[str, str]:
-    out: dict[str, str] = {}
-    for el in root.iter("p"):
-        h = el.attrib.get("h")
-        name = el.attrib.get("n")
-        if h and name:
-            out[name] = h
-    return out
-
-
 @pytest.fixture(scope="module")
 def generated_bogs(tmp_path_factory) -> Path:
     out = tmp_path_factory.mktemp("station_bogs")
     subprocess.run(
-        [sys.executable, str(BUILD_SCRIPT), "-o", str(out)],
+        [sys.executable, str(REPO_ROOT / "examples" / "station_checks" / "build_station_checks.py"), "-o", str(out)],
         check=True,
         cwd=REPO_ROOT,
     )
@@ -154,8 +162,6 @@ def generated_bogs(tmp_path_factory) -> Path:
 
 @pytest.mark.parametrize("bog_file", sorted(EXPECTED.keys()))
 def test_station_check_bog(generated_bogs: Path, bog_file: str) -> None:
-    import xml.etree.ElementTree as ET
-
     path = generated_bogs / bog_file
     assert path.is_file(), f"missing {path}"
 
@@ -163,8 +169,7 @@ def test_station_check_bog(generated_bogs: Path, bog_file: str) -> None:
     assert report.ok, report.errors
 
     spec = EXPECTED[bog_file]
-    with zipfile.ZipFile(path) as zf:
-        root = ET.fromstring(zf.read("file.xml"))
+    root = ET.fromstring(read_bog_xml(path))
 
     comp_types = _component_index(ET.tostring(root, encoding="unicode"))
     types = set(comp_types.values())
@@ -174,6 +179,11 @@ def test_station_check_bog(generated_bogs: Path, bog_file: str) -> None:
     if "min_loop_points" in spec:
         count = sum(1 for t in comp_types.values() if t == "kitControl:LoopPoint")
         assert count >= spec["min_loop_points"]
+
+    if "min_subfolders" in spec:
+        folders = [el.attrib.get("n") for el in root.iter("p") if el.attrib.get("t") == "b:Folder"]
+        for root_name in ROOT_FOLDER_BY_NAME.values():
+            assert root_name in folders, f"{bog_file}: missing folder {root_name}"
 
     for action in spec.get("action_slots", []):
         comp_name, action_name = action
@@ -193,12 +203,32 @@ def test_station_check_bog(generated_bogs: Path, bog_file: str) -> None:
         assert _link_exists(root, *link), f"{bog_file}: missing link {link}"
 
 
+def test_pack_handles_disjoint_across_individual_bogs(generated_bogs: Path) -> None:
+    seen: set[int] = set()
+    for name in BOG_NAMES:
+        path = generated_bogs / f"{name}.bog"
+        root = ET.fromstring(read_bog_xml(path))
+        base = HANDLE_BASE_BY_NAME[name]
+        for h in _all_handles(root):
+            hid = int(h, 16)
+            assert hid > base, f"{name}: handle {h} not above base {base:#x}"
+            assert hid < base + HANDLE_STRIDE, f"{name}: handle {h} outside stride"
+            assert hid not in seen, f"handle {h} reused across pack files"
+            seen.add(hid)
+
+
+def test_combined_bog_handles_unique(generated_bogs: Path) -> None:
+    path = generated_bogs / "station_checks_all.bog"
+    root = ET.fromstring(read_bog_xml(path))
+    handles = _all_handles(root)
+    assert len(handles) == len(set(handles))
+
+
 def test_committed_bogs_match_generator() -> None:
-    """Committed bogs/ tree stays in sync with the generator."""
     if not BOG_DIR.is_dir():
         pytest.skip("committed bogs/ not present")
     subprocess.run(
-        [sys.executable, str(BUILD_SCRIPT), "-o", str(BOG_DIR)],
+        [sys.executable, str(REPO_ROOT / "examples" / "station_checks" / "build_station_checks.py"), "-o", str(BOG_DIR)],
         check=True,
         cwd=REPO_ROOT,
     )

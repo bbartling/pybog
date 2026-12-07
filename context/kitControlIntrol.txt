@@ -29,6 +29,12 @@ No Arguments: The script must not accept any command-line arguments.
 
 Sub-Folders: Use sub-folders (builder.start_sub_folder()) to organize complex logic, mirroring the patterns in the llms-full.txt examples.
 
+Handles (multi-bog / station folders): Niagara resolves link sourceOrd (h:…) station-wide. If more than one .bog will be imported under the same parent folder, assign disjoint handle_base values on BogFolderBuilder (e.g. index * 0x1000 per file) or ship one combined .bog. Never reuse h:1..h:N in every file when those files load together—links will attach to the wrong components (see docs/headless-validation.md, "Lessons from the first station import").
+
+Links: Every add_link is validated against bog_builder.type_maps (slot names and Status* types). For station-bound packs, use strict_link_validation=True and explicit converter_type when bridging boolean and numeric on purpose. BogCheck PASS means decodes, not runs; station-verified means zero SEVERE link errors in a disposable station-start log.
+
+Station-confirmed kitControl notes: LoopPoint.resetIntegral is an action slot; NumericSelect select N maps to in{A,B,C,…} with N=1 → inA; Counter clear action resets count to 0.
+
 3. BogFolderBuilder API Reference
 This is your primary reference for available functions. Only use methods from this list.
 

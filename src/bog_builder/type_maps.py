@@ -34,6 +34,8 @@ COMPONENT_OUTPUT_TYPE = {
     "kitControl:Reset": "StatusNumeric",
     "kitControl:LoopPoint": "StatusNumeric",
     "kitControl:BooleanSelect": "StatusBoolean",
+    "kitControl:LeadLagRuntime": "StatusBoolean",
+    "kitControl:LeadLagCycles": "StatusBoolean",
     "kitControl:GreaterThan": "StatusBoolean",
     "kitControl:LessThan": "StatusBoolean",
     "kitControl:Equal": "StatusBoolean",
@@ -106,7 +108,7 @@ SLOT_TYPE_MAPPING = {
     ("kitControl:LeadLagRuntime", "runtimeD"): "RelTime",
     ("kitControl:LeadLagRuntime", "maxRuntime"): "RelTime",
     ("kitControl:NumericSelect", "select"): "StatusEnum",
-    ("kitControl:BooleanSelect", "select"): "StatusNumeric",
+    ("kitControl:BooleanSelect", "select"): "StatusEnum",
     ("kitControl:Tstat", "action"): "FrozenEnum",
     ("kitControl:Tstat", "cv"): "StatusNumeric",
     ("kitControl:Tstat", "sp"): "StatusNumeric",
@@ -134,6 +136,10 @@ SLOT_TYPE_MAPPING = {
     ("kitControl:Not", "in"): "StatusBoolean",
     ("kitControl:LeadLagRuntime", "in"): "StatusBoolean",
     ("kitControl:LeadLagRuntime", "feedback"): "StatusBoolean",
+    **{
+        ("kitControl:BooleanSelect", f"in{chr(65 + i)}"): "StatusBoolean"
+        for i in range(10)
+    },
     ("kitControl:OneShot", "in"): "StatusBoolean",
     ("kitControl:NumericLatch", "clock"): "StatusBoolean",
     ("kitControl:NumericSwitch", "inSwitch"): "StatusBoolean",
@@ -447,6 +453,19 @@ _WRITABLE_INPUT_SLOT_TYPES = {
 }
 
 
+def link_source_data_type(component_type: str, slot_name: str) -> str | None:
+    """Return the data type produced on *slot_name* when used as a link source."""
+    if slot_name == "out":
+        return COMPONENT_OUTPUT_TYPE.get(component_type)
+    slot_info = COMPONENT_SLOT_MAP.get(component_type)
+    if slot_info and slot_name in slot_info.get("outputs", []):
+        per_output = SLOT_TYPE_MAPPING.get((component_type, slot_name))
+        if per_output is not None:
+            return per_output
+        return COMPONENT_OUTPUT_TYPE.get(component_type)
+    return SLOT_TYPE_MAPPING.get((component_type, slot_name))
+
+
 def link_target_slots(component_type: str) -> frozenset[str]:
     """Slot names that may be the target of a data link for *component_type*."""
     info = COMPONENT_SLOT_MAP.get(component_type)
@@ -555,6 +574,13 @@ def expected_slot_type(component_type: str, slot_name: str) -> str | None:
         return "StatusNumeric"
 
     return None
+
+
+# Status boolean/numeric must not be silently bridged; pass converter_type explicitly.
+IMPLICIT_CONVERSION_FORBIDDEN = frozenset({
+    ("StatusBoolean", "StatusNumeric"),
+    ("StatusNumeric", "StatusBoolean"),
+})
 
 
 def resolve_link_conversion(

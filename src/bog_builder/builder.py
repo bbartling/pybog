@@ -20,12 +20,12 @@ from xml.dom import minidom
 from pydantic import ValidationError
 
 from .models import (
-    COMPONENT_OUTPUT_TYPE,
     COMPONENT_SLOT_MAP,
     ComponentDefinition,
     ReductionBlockDefinition,
     _parse_time_to_ms,
     expected_slot_type,
+    link_source_data_type,
     resolve_link_conversion,
     validate_link_slot,
 )
@@ -36,6 +36,7 @@ from .notes import (
     unused_private_use_char,
     wrap_note_text,
 )
+from .type_maps import IMPLICIT_CONVERSION_FORBIDDEN
 
 
 def _debug_print(message: str) -> None:
@@ -67,11 +68,20 @@ class BogFolderBuilder:
         If ``True``, additional layout debug messages will be printed to stdout.
     """
 
-    def __init__(self, folder_name: str, debug: bool = True):
+    def __init__(
+        self,
+        folder_name: str,
+        debug: bool = True,
+        *,
+        handle_base: int = 0,
+        strict_link_validation: bool = False,
+    ):
         self.debug = debug
+        self.strict_link_validation = strict_link_validation
         self.folder_name = folder_name
         self._components: dict[str, dict] = {}
         self._links: list[dict] = []
+        self._handle_base = max(0, int(handle_base))
         self._next_handle = 1
         self._handle_map: dict[str, str] = {}
         self._enum_ranges: dict[str, dict[str, int]] = {}
@@ -99,9 +109,14 @@ class BogFolderBuilder:
             _debug_print(f"[BOG LAYOUT DEBUG] {message}")
 
     def _get_next_handle(self) -> str:
-        handle = hex(self._next_handle)[2:]
+        handle_id = self._handle_base + self._next_handle
+        if handle_id <= 0:
+            raise ValueError(
+                f"Invalid Niagara handle id {handle_id} (handle_base={self._handle_base}). "
+                "Handles must be positive integers."
+            )
         self._next_handle += 1
-        return handle
+        return hex(handle_id)[2:]
 
     # ------------------------------------------------------------------
     # Folder management
@@ -1160,16 +1175,51 @@ class BogFolderBuilder:
         )
 
         # --- 2. Determine Source and Target Data Types ---
-        source_data_type = COMPONENT_OUTPUT_TYPE.get(s_type)
+        source_data_type = link_source_data_type(s_type, source_slot)
+        if source_data_type is None and s_type.split(":")[0] in (
+            "kitControl",
+            "control",
+            "sch",
+            "cdlSim",
+        ):
+            raise ValueError(
+                f"Cannot determine data type for link source "
+                f"'{source_comp_name}.{source_slot}' ({s_type}). "
+                "Add the slot to bog_builder.type_maps."
+            )
         target_data_type = expected_slot_type(t_type, target_slot)
-        if target_data_type is None:
+        if target_data_type is None and t_type.split(":")[0] in (
+            "kitControl",
+            "control",
+            "sch",
+            "cdlSim",
+        ):
             raise ValueError(
                 f"Cannot determine data type for link target "
                 f"'{target_comp_name}.{target_slot}' ({t_type}). "
                 "Add the slot to bog_builder.type_maps."
             )
+        if source_data_type is None or target_data_type is None:
+            raise ValueError(
+                f"Link '{source_comp_name}.{source_slot}' -> "
+                f"'{target_comp_name}.{target_slot}' has unknown data types "
+                f"(source={source_data_type!r}, target={target_data_type!r})."
+            )
 
         # --- 3. Check for Mismatch and Find Converter ---
+        if (
+            self.strict_link_validation
+            and converter_type is None
+            and link_type != "b:ConversionLink"
+            and (source_data_type, target_data_type) in IMPLICIT_CONVERSION_FORBIDDEN
+        ):
+            raise TypeError(
+                f"Type mismatch: source output type '{source_data_type}' cannot connect to "
+                f"slot expecting '{target_data_type}' on "
+                f"'{target_comp_name}.{target_slot}' without an explicit converter_type. "
+                f"Link: '{source_comp_name}.{source_slot}' -> "
+                f"'{target_comp_name}.{target_slot}'."
+            )
         try:
             final_link_type, final_converter_type = resolve_link_conversion(
                 source_data_type,
