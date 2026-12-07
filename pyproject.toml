@@ -63,7 +63,7 @@ ignore = ["B008", "E501"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["E741"]
-"src/bog_builder/analyzer.py" = ["E741", "F841"]
+"src/bog_builder/analyzer.py" = ["E741"]
 "src/bog_builder/builder.py" = ["E741"]
 "src/bog_builder/cdl/mapping.py" = ["UP042"]
 "validation/harness/report.py" = ["UP017"]
