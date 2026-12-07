@@ -8,9 +8,9 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | --- | ---: |
 | G36 block classes | 187 |
 | Flattened to CDL-JSON | 180 |
-| Exploratory import passes | 34 |
-| Exploratory archive saved (stock types only) | 32 |
-| Commissioning import passes | 32 |
+| Exploratory import passes | 48 |
+| Exploratory archive saved (stock types only) | 46 |
+| Commissioning import passes | 38 |
 
 `exploratory` writes an archive with stock stand-ins named in the wire-sheet note; `commissioning` refuses any sequence with a known difference from the CDL reference (see [export-policy.md](export-policy.md)). A passing import is an archive-level result only: it does not show station behavior.
 
@@ -18,21 +18,24 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 
 | CDL class | Sequences blocked | Only blocker |
 | --- | ---: | ---: |
+| `CDL.Reals.PID` | 3 | 3 |
 | `CDL.Reals.Greater` | 2 | 2 |
+| `CDL.Reals.GreaterThreshold` | 2 | 2 |
+| `CDL.Reals.Less` | 2 | 1 |
+| `CDL.Reals.LimitSlewRate` | 1 | 0 |
+| `CDL.Reals.Line` | 1 | 1 |
 
 ## Not importable yet (exploratory)
 
 | Reason | Sequences |
 | --- | ---: |
 | No mapping for CDL class 'Buildings.Controls.OBC.CDL.Logical.TrueDelay' | 59 |
-| Invalid link target slot 'inB' on kitControl:LoopPoint | 16 |
+| Invalid link target slot 'inB' on kitControl:LoopPoint | 19 |
 | No mapping for CDL class 'Buildings.Controls.OBC.CDL.Logical.TrueFalseHold' | 15 |
-| Invalid link target slot 'f1' on kitControl:Reset | 14 |
 | No mapping for CDL class 'Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator' | 8 |
 | Invalid link target slot 'clr' on kitControl:BooleanLatch | 6 |
 | No mapping for CDL class 'Buildings.Controls.OBC.CDL.Integers.Change' | 4 |
 | No mapping for CDL class 'Buildings.Controls.OBC.CDL.Reals.MatrixGain' | 4 |
-| Invalid link target slot 'u_m' on kitControl:LoopPoint | 3 |
 | No mapping for CDL class 'Buildings.Controls.OBC.CDL.Reals.MovingAverage' | 3 |
 | No mapping for CDL class 'Buildings.Controls.OBC.CDL.Routing.IntegerExtractor' | 3 |
 | No mapping for CDL class 'Buildings.Controls.OBC.CDL.Routing.IntegerScalarReplicator' | 3 |
@@ -69,18 +72,18 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `AHUs_MultiZone_VAV_Economizers_Subsequences_Limits_Common` | 16 | unsupported | - | unsupported |
 | `AHUs_MultiZone_VAV_Economizers_Subsequences_Limits_SeparateWithAFMS` | 31 | unsupported | - | unsupported |
 | `AHUs_MultiZone_VAV_Economizers_Subsequences_Limits_SeparateWithDP` | 27 | unsupported | - | unsupported |
-| `AHUs_MultiZone_VAV_Economizers_Subsequences_Modulations_Reliefs` | 8 | unsupported | - | unsupported |
-| `AHUs_MultiZone_VAV_Economizers_Subsequences_Modulations_ReturnFan` | 4 | unsupported | - | unsupported |
+| `AHUs_MultiZone_VAV_Economizers_Subsequences_Modulations_Reliefs` | 8 | pass | yes | pass |
+| `AHUs_MultiZone_VAV_Economizers_Subsequences_Modulations_ReturnFan` | 4 | pass | yes | pass |
 | `AHUs_MultiZone_VAV_SetPoints_FreezeProtection` | 59 | unsupported | - | unsupported |
 | `AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_ASHRAE62_1_AHU` | 15 | pass | yes | pass |
 | `AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_ASHRAE62_1_SumZone` | 40 | unsupported | - | unsupported |
-| `AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_Title24_AHU` | 14 | unsupported | - | unsupported |
+| `AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_Title24_AHU` | 14 | pass | yes | reject: CDL.Reals.Line |
 | `AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_Title24_SumZone` | 15 | unsupported | - | unsupported |
 | `AHUs_MultiZone_VAV_SetPoints_PlantRequests` | 32 | unsupported | - | unsupported |
-| `AHUs_MultiZone_VAV_SetPoints_ReliefDamper` | 6 | unsupported | - | unsupported |
+| `AHUs_MultiZone_VAV_SetPoints_ReliefDamper` | 6 | pass | yes | reject: CDL.Reals.PID |
 | `AHUs_MultiZone_VAV_SetPoints_ReliefFan` | 19 | unsupported | - | unsupported |
 | `AHUs_MultiZone_VAV_SetPoints_ReliefFanGroup` | 226 | unsupported | - | unsupported |
-| `AHUs_MultiZone_VAV_SetPoints_ReturnFanAirflowTracking` | 5 | unsupported | - | unsupported |
+| `AHUs_MultiZone_VAV_SetPoints_ReturnFanAirflowTracking` | 5 | pass | yes | reject: CDL.Reals.PID |
 | `AHUs_MultiZone_VAV_SetPoints_ReturnFanDirectPressure` | 21 | unsupported | - | unsupported |
 | `AHUs_MultiZone_VAV_SetPoints_SupplyFan` | 63 | unsupported | - | unsupported |
 | `AHUs_MultiZone_VAV_SetPoints_SupplySignals` | 9 | unsupported | - | unsupported |
@@ -88,23 +91,23 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `AHUs_SingleZone_VAV_Controller` | 543 | unsupported | - | unsupported |
 | `AHUs_SingleZone_VAV_Economizers_Controller` | 133 | unsupported | - | unsupported |
 | `AHUs_SingleZone_VAV_Economizers_Subsequences_Enable` | 19 | unsupported | - | unsupported |
-| `AHUs_SingleZone_VAV_Economizers_Subsequences_Limits` | 25 | unsupported | - | unsupported |
+| `AHUs_SingleZone_VAV_Economizers_Subsequences_Limits` | 25 | pass | yes | reject: CDL.Reals.GreaterThreshold |
 | `AHUs_SingleZone_VAV_Economizers_Subsequences_Modulation` | 11 | unsupported | - | unsupported |
 | `AHUs_SingleZone_VAV_SetPoints_CoolingCoil` | 6 | unsupported | - | unsupported |
 | `AHUs_SingleZone_VAV_SetPoints_FreezeProtection` | 59 | unsupported | - | unsupported |
 | `AHUs_SingleZone_VAV_SetPoints_ModeAndSetPoints` | 222 | unsupported | - | unsupported |
 | `AHUs_SingleZone_VAV_SetPoints_PlantRequests` | 32 | unsupported | - | unsupported |
-| `AHUs_SingleZone_VAV_SetPoints_ReliefDamper` | 8 | unsupported | - | unsupported |
+| `AHUs_SingleZone_VAV_SetPoints_ReliefDamper` | 8 | pass | yes | reject: CDL.Reals.GreaterThreshold |
 | `AHUs_SingleZone_VAV_SetPoints_ReliefFan` | 20 | unsupported | - | unsupported |
 | `AHUs_SingleZone_VAV_SetPoints_ReliefFanGroup` | 226 | unsupported | - | unsupported |
 | `AHUs_SingleZone_VAV_SetPoints_ReturnFan` | 3 | pass | yes | pass |
-| `AHUs_SingleZone_VAV_SetPoints_Supply` | 43 | unsupported | - | unsupported |
-| `AHUs_SingleZone_VAV_SetPoints_SupplyFan` | 21 | unsupported | - | unsupported |
-| `AHUs_SingleZone_VAV_SetPoints_SupplyTemperature` | 16 | unsupported | - | unsupported |
+| `AHUs_SingleZone_VAV_SetPoints_Supply` | 43 | pass | yes | reject: CDL.Reals.Less, CDL.Reals.LimitSlewRate |
+| `AHUs_SingleZone_VAV_SetPoints_SupplyFan` | 21 | pass | yes | reject: CDL.Reals.Less |
+| `AHUs_SingleZone_VAV_SetPoints_SupplyTemperature` | 16 | pass | yes | pass |
 | `FanCoilUnits_Controller` | 305 | unsupported | - | unsupported |
-| `FanCoilUnits_Subsequences_FanSpeed` | 22 | unsupported | - | unsupported |
+| `FanCoilUnits_Subsequences_FanSpeed` | 22 | pass | yes | pass |
 | `FanCoilUnits_Subsequences_PlantRequests` | 32 | unsupported | - | unsupported |
-| `FanCoilUnits_Subsequences_SupplyAirTemperature` | 20 | unsupported | - | unsupported |
+| `FanCoilUnits_Subsequences_SupplyAirTemperature` | 20 | pass | yes | reject: CDL.Reals.PID |
 | `Generic_AirEconomizerHighLimits` | 78 | pass | yes | pass |
 | `Generic_TimeSuppression` | 24 | unsupported | - | unsupported |
 | `Generic_TrimAndRespond` | 42 | unsupported | - | unsupported |
@@ -120,8 +123,8 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `Plants_Chillers_Generic_TimerWithReset` | 3 | unsupported | - | unsupported |
 | `Plants_Chillers_HeadPressure_Controller` | 33 | unsupported | - | unsupported |
 | `Plants_Chillers_HeadPressure_Subsequences_ControlLoop` | 7 | unsupported | - | unsupported |
-| `Plants_Chillers_HeadPressure_Subsequences_MappingWithWSE` | 21 | unsupported | - | unsupported |
-| `Plants_Chillers_HeadPressure_Subsequences_MappingWithoutWSE` | 13 | unsupported | - | unsupported |
+| `Plants_Chillers_HeadPressure_Subsequences_MappingWithWSE` | 21 | pass | yes | pass |
+| `Plants_Chillers_HeadPressure_Subsequences_MappingWithoutWSE` | 13 | pass | yes | pass |
 | `Plants_Chillers_MinimumFlowBypass_Controller` | 12 | unsupported | - | unsupported |
 | `Plants_Chillers_MinimumFlowBypass_FlowSetpoint` | 108 | unsupported | - | unsupported |
 | `Plants_Chillers_Pumps_ChilledWater_Controller` | 135 | unsupported | - | unsupported |
