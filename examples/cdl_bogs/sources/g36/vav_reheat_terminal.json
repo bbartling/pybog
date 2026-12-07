@@ -1,0 +1,66 @@
+{
+  "name": "VAV_Reheat_Terminal",
+  "inputs": [
+    {
+      "name": "Zone_Temp",
+      "type": "real",
+      "default": 66.0
+    },
+    {
+      "name": "Heating_SP",
+      "type": "real",
+      "default": 68.0
+    },
+    {
+      "name": "Cooling_Active",
+      "type": "boolean",
+      "default": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Reheat_Enable",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "lt",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Less"
+    },
+    {
+      "id": "ncl",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Not"
+    },
+    {
+      "id": "and1",
+      "class": "Buildings.Controls.OBC.CDL.Logical.And"
+    }
+  ],
+  "connections": [
+    {
+      "from": "Zone_Temp",
+      "to": "lt.u1"
+    },
+    {
+      "from": "Heating_SP",
+      "to": "lt.u2"
+    },
+    {
+      "from": "Cooling_Active",
+      "to": "ncl.u"
+    },
+    {
+      "from": "lt",
+      "to": "and1.u1"
+    },
+    {
+      "from": "ncl",
+      "to": "and1.u2"
+    },
+    {
+      "from": "and1",
+      "to": "Reheat_Enable"
+    }
+  ]
+}

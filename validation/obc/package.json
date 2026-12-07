@@ -1,0 +1,14 @@
+{
+  "name": "pybog-obc-cxf-normalizer",
+  "private": true,
+  "type": "module",
+  "description": "CI-only runner: imports pinned normalframework/obc parser (read-only) without obc's full npm install",
+  "dependencies": {
+    "@dagrejs/graphlib": "^2.2.3",
+    "cli-color": "^2.0.4"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.5.3"
+  }
+}

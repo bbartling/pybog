@@ -9,6 +9,7 @@ from typing import Any
 from bog_builder import BogFolderBuilder
 
 from .compose import (
+    NUMERIC_SELECT_INPUTS,
     install_add_parameter,
     install_boolean_to_integer,
     install_boolean_to_real,
@@ -18,6 +19,7 @@ from .compose import (
     install_derivative,
     install_dewpoint_tdrybul_phi,
     install_edge,
+    install_extractor,
     install_falling_edge,
     install_gain,
     install_greater_equal_threshold,
@@ -53,6 +55,7 @@ from .compose import (
     install_time_table,
     install_timer_passed,
     install_triggered_sampler,
+    install_trim_and_respond,
     install_true_delay,
     install_true_false_hold,
     install_wetbulb_tdrybul_phi,
@@ -127,8 +130,11 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Reals.Line": install_line_reset,
     "Buildings.Controls.OBC.CDL.Reals.PID": install_pid_loop,
     "Buildings.Controls.OBC.CDL.Reals.PIDWithReset": install_pid_loop,
+    "Buildings.Controls.OBC.CDL.Routing.RealExtractor": install_extractor,
+    "Buildings.Controls.OBC.CDL.Routing.IntegerExtractor": install_extractor,
     "Buildings.Controls.OBC.CDL.Reals.LimPID": install_lim_pid,
     "Buildings.Controls.OBC.CDL.Reals.Hysteresis": install_hysteresis,
+    "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond": install_trim_and_respond,
     "Buildings.Controls.OBC.CDL.Reals.LimitSlewRate": install_limit_slew_rate,
     "Buildings.Controls.OBC.CDL.Reals.Ramp": install_ramp,
     "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp": install_ramp_source,
@@ -239,6 +245,7 @@ def import_cdl_json(
     (see :mod:`bog_builder.cdl.dev_note`).
     """
     policy = ExportPolicy(policy)
+    document = _fold_replicators(document)
     name = document.get("name", "CDL_Sequence")
     builder = BogFolderBuilder(name, debug=False)
     diagnostics: list[ExportDiagnostic] = []
@@ -306,7 +313,11 @@ def import_cdl_json(
         assert kit_type is not None
 
         if kit_type == "kitControl:NumericConst":
-            value = float(params.get("k", params.get("value", 0.0)))
+            raw = params.get("k", params.get("value", 0.0))
+            try:
+                value = float(raw)
+            except (TypeError, ValueError):
+                value = 0.0
             builder.add_numeric_const(block_id, value=value)
             const_ids.add(block_id)
         elif kit_type == "kitControl:BooleanConst":
@@ -355,10 +366,64 @@ def import_cdl_json(
     return builder
 
 
+_REPLICATORS = frozenset(
+    {
+        "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+        "Buildings.Controls.OBC.CDL.Routing.IntegerScalarReplicator",
+        "Buildings.Controls.OBC.CDL.Routing.RealScalarReplicator",
+    }
+)
+
+
+def _fold_replicators(document: dict[str, Any]) -> dict[str, Any]:
+    """Replace scalar replicators with direct links.
+
+    ``y[i] = u`` for every ``i``, so each connection from ``rep.y<i>`` is wired
+    from whatever drives ``rep.u`` and the replicator itself is not emitted.
+    """
+    blocks = document.get("blocks", [])
+    reps = {b["id"] for b in blocks if b["class"] in _REPLICATORS}
+    if not reps:
+        return document
+
+    def head(endpoint: str) -> str | None:
+        return endpoint.split(".", 1)[0] if "." in endpoint else None
+
+    conns = document.get("connections", [])
+    feed = {head(c["to"]): c["from"] for c in conns if head(c["to"]) in reps}
+
+    def resolve(src: str) -> str:
+        seen: set[str] = set()
+        while head(src) in reps:
+            rep = head(src)
+            if rep in seen or rep not in feed:
+                raise ValueError(f"replicator {rep!r}: input u is not connected")
+            seen.add(rep)
+            src = feed[rep]
+        return src
+
+    return {
+        **document,
+        "blocks": [b for b in blocks if b["id"] not in reps],
+        "connections": [
+            {**c, "from": resolve(c["from"])} for c in conns if head(c["to"]) not in reps
+        ],
+    }
+
+
 def _composite_port_map(
     cdl_class: str, block_id: str, out_id: str, parameters: dict[str, Any] | None = None
 ) -> _PortMap:
     parameters = parameters or {}
+    if cdl_class in (
+        "Buildings.Controls.OBC.CDL.Routing.RealExtractor",
+        "Buildings.Controls.OBC.CDL.Routing.IntegerExtractor",
+    ):
+        inputs: InputMap = {
+            f"u{i}": (block_id, slot) for i, slot in enumerate(NUMERIC_SELECT_INPUTS, 1)
+        }
+        inputs["index"] = (f"{block_id}__index__max", "inA")
+        return _PortMap(out_id, inputs=inputs)
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Line":
         return _default_port_map(cdl_class, "kitControl:Reset", block_id)
     if cdl_class == "Buildings.Controls.OBC.CDL.Logical.TrueDelay":
@@ -411,6 +476,8 @@ def _composite_port_map(
                 "u": (block_id, "controlledVariable"),
                 "yMea": (block_id, "controlledVariable"),
                 "ySet": (block_id, "setpoint"),
+                # Not wired: see the PIDWithReset finding in export_policy.
+                "trigger": [],
             },
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.LimPID":
@@ -433,6 +500,17 @@ def _composite_port_map(
                     (f"{block_id}__gt", "inA"),
                     (f"{block_id}__lt", "inA"),
                 ]
+            },
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond":
+        return _PortMap(
+            out_id,
+            inputs={
+                "uNumReq": [
+                    (f"{block_id}__is_resp", "inA"),
+                    (f"{block_id}__excess", "inA"),
+                ],
+                "uTim": (f"{block_id}__state", "clock"),
             },
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal":
@@ -689,6 +767,11 @@ def _add_interface_point(builder: BogFolderBuilder, entry: dict, *, writable: bo
             builder.add_boolean_writable(io_name, default_value=bool(entry.get("default", False)))
         else:
             builder.add_boolean_writable(io_name)
+    elif io_type == "integer":
+        if writable:
+            builder.add_numeric_writable(io_name, default_value=float(entry.get("default", 0.0)))
+        else:
+            builder.add_numeric_writable(io_name)
     else:
         raise ValueError(f"Unsupported interface type {io_type!r}")
 

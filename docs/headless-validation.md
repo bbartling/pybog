@@ -2,6 +2,8 @@
 
 **Status:** approach 1 is built. BogCheck (`tools/bogcheck`) decodes archives under a local Niagara 4.15 `nre`. It is not run in CI, because CI has no licensed Niagara install. Approaches 2 and 3 (a running station) are still designed, not built, so station behavior is **UNTESTED**.
 
+**Full validation ladder and optional live station parse check (human conversation):** [station-parse-check.md](station-parse-check.md).
+
 ## Goal
 
 Check that a generated `.bog` loads in Niagara without opening Workbench.
@@ -62,6 +64,28 @@ Start a temporary station from the console (`station <name>`) and parse its log.
 - [tridium/niagara-station](https://github.com/tridium/niagara-station)
 - [Automated Testing (Niagara Forum 2023)](https://www.tridium.com/content/dam/tridium/en/documents/niagara-forum-2023/NF23-Developer-Automated-Testing.pdf)
 - Niagara Developer Guide, Framework → Test (shipped with the Niagara developer documentation), including `ValueDocDecoder` and `BTestNgStation`
+
+## Lessons from the first station import
+
+During the first **`examples/station_checks/`** import, several `.bog` files were copied into one parent folder on a disposable station. Each file looked fine in isolation, but link activation at station start failed with errors such as:
+
+- `Unlike declaring types StatusNumeric != StatusBoolean` on a slot that was correct inside a single archive
+- `ClassCastException: BStatusBoolean cannot be cast to BStatusNumeric`
+- `Source slot does not exist` (for example `outA` on a `LeadLagRuntime` that did exist in the wire sheet)
+
+**Root cause: cross-bog handle collision.** PyBog assigned handles `h:1`, `h:2`, … independently per `.bog`. Niagara resolves `sourceOrd` values **station-wide**, not per file. After multiple imports into one folder, `h:2` might denote `cv` in one check and a completely different component in another. Links then pointed at the wrong component types and slot names, which surfaced only when the station tried to activate links—not when opening a single file in Workbench.
+
+**Why BogCheck did not catch this.** Approach 1 decodes **one archive at a time** with its own handle map. It checks that types and slots are plausible for *that* XML. It does not simulate multi-file import into one station, does not share handles across archives, and does not run link activation. A BogCheck **PASS** means the archive **decodes**, not that it **runs** on a station beside other archives.
+
+**Three layers of defense (now and planned):**
+
+| Layer | What it checks | Status |
+|-------|----------------|--------|
+| **(a) Builder-time link validation** | `BogFolderBuilder.add_link` resolves source/target slot types from `type_maps`, rejects unknown slots on known types, and (with `strict_link_validation=True`) forbids silent StatusBoolean ↔ StatusNumeric bridges without an explicit `converter_type`. Catches wiring mistakes before save. | **In place** |
+| **(b) Pack-level archive checks** | `examples/station_checks/build_station_checks.py` assigns disjoint handle bases per file (`handle_base = index × 0x1000`) and emits `station_checks_all.bog` with one combined handle space. Pytest walks every committed pack `.bog`: disjoint handle ranges across individual files, unique handles in the combined file, `bog_inspect` on each archive, and expected link endpoints. | **In place** |
+| **(c) Station-start log scrape** | Optional **live station parse check** — always via conversation with the human; see [station-parse-check.md](station-parse-check.md). May use Workbench paste or, with permission, `<NiagaraHome>\bin\station.exe <stationName>`. | **Documented; automation UNTESTED** |
+
+Station checks regen: `python examples/station_checks/build_station_checks.py`. Prefer **`bogs/station_checks_all.bog`** or the per-check files with disjoint handles (see `examples/station_checks/README.md`).
 
 ## What still needs a station
 

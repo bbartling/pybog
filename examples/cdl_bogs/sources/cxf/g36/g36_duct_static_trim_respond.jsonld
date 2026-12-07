@@ -1,0 +1,160 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:pybog:validation#g36_duct_static_trim_respond.root",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr"
+        }
+      ],
+      "S231:label": "G36_Duct_Static_Trim_Respond",
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#g36_duct_static_trim_respond.TotalRequests"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_duct_static_trim_respond.UpdatePulse"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:pybog:validation#g36_duct_static_trim_respond.Duct_Static_SP"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.SPtrim",
+      "S231:value": {
+        "@value": "-0.02",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.SPres",
+      "S231:value": {
+        "@value": "0.04",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.SPResMax",
+      "S231:value": {
+        "@value": "0.08",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.ignore",
+      "S231:value": {
+        "@value": "1.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.SPmin",
+      "S231:value": {
+        "@value": "0.4",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.SPmax",
+      "S231:value": {
+        "@value": "1.25",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#g36_duct_static_trim_respond.Duct_Static_SP"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.uNumReq",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#g36_duct_static_trim_respond.TotalRequests"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.uTim",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#g36_duct_static_trim_respond.UpdatePulse"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.SPtrim"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.SPres"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.SPResMax"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.ignore"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.SPmin"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.SPmax"
+        }
+      ],
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.uNumReq"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_duct_static_trim_respond.tr.uTim"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#g36_duct_static_trim_respond.TotalRequests",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:defaultValue": 0.0
+    },
+    {
+      "@id": "urn:pybog:validation#g36_duct_static_trim_respond.UpdatePulse",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:defaultValue": false
+    },
+    {
+      "@id": "urn:pybog:validation#g36_duct_static_trim_respond.Duct_Static_SP",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    }
+  ]
+}

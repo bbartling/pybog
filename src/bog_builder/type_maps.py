@@ -33,6 +33,9 @@ COMPONENT_OUTPUT_TYPE = {
     "kitControl:NumericSelect": "StatusNumeric",
     "kitControl:Reset": "StatusNumeric",
     "kitControl:LoopPoint": "StatusNumeric",
+    "kitControl:BooleanSelect": "StatusBoolean",
+    "kitControl:LeadLagRuntime": "StatusBoolean",
+    "kitControl:LeadLagCycles": "StatusBoolean",
     "kitControl:GreaterThan": "StatusBoolean",
     "kitControl:LessThan": "StatusBoolean",
     "kitControl:Equal": "StatusBoolean",
@@ -105,6 +108,7 @@ SLOT_TYPE_MAPPING = {
     ("kitControl:LeadLagRuntime", "runtimeD"): "RelTime",
     ("kitControl:LeadLagRuntime", "maxRuntime"): "RelTime",
     ("kitControl:NumericSelect", "select"): "StatusEnum",
+    ("kitControl:BooleanSelect", "select"): "StatusEnum",
     ("kitControl:Tstat", "action"): "FrozenEnum",
     ("kitControl:Tstat", "cv"): "StatusNumeric",
     ("kitControl:Tstat", "sp"): "StatusNumeric",
@@ -132,6 +136,10 @@ SLOT_TYPE_MAPPING = {
     ("kitControl:Not", "in"): "StatusBoolean",
     ("kitControl:LeadLagRuntime", "in"): "StatusBoolean",
     ("kitControl:LeadLagRuntime", "feedback"): "StatusBoolean",
+    **{
+        ("kitControl:BooleanSelect", f"in{chr(65 + i)}"): "StatusBoolean"
+        for i in range(10)
+    },
     ("kitControl:OneShot", "in"): "StatusBoolean",
     ("kitControl:NumericLatch", "clock"): "StatusBoolean",
     ("kitControl:NumericSwitch", "inSwitch"): "StatusBoolean",
@@ -213,6 +221,11 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
         "outputs": ["out"],
     },
     "kitControl:NumericSelect": {
+        "inputs": ["select"] + [f"in{chr(65 + i)}" for i in range(10)],
+        "outputs": ["out"],
+    },
+    # BooleanSelect slot letter order (inA..inJ) is UNVERIFIED on station; mirrors NumericSelect layout in PyBog.
+    "kitControl:BooleanSelect": {
         "inputs": ["select"] + [f"in{chr(65 + i)}" for i in range(10)],
         "outputs": ["out"],
     },
@@ -369,6 +382,7 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
             "proportionalConstant",
             "integralConstant",
         ],
+        "actions": ["resetIntegral"],
         "outputs": ["out"],
     },
     "kitControl:Tstat": {
@@ -419,6 +433,10 @@ _BOOLEAN_COUNTER_TRIGGER_SLOTS = frozenset({
     "presetValue",
 })
 
+_BOOLEAN_ACTION_SLOTS = frozenset({
+    "resetIntegral",
+})
+
 _WRITABLE_INPUT_SLOTS = frozenset(_PRIORITY_SLOTS)
 
 _WRITABLE_VALUE_TYPES = {
@@ -433,6 +451,19 @@ _WRITABLE_INPUT_SLOT_TYPES = {
     for comp, value_type in _WRITABLE_VALUE_TYPES.items()
     for slot in _PRIORITY_SLOTS
 }
+
+
+def link_source_data_type(component_type: str, slot_name: str) -> str | None:
+    """Return the data type produced on *slot_name* when used as a link source."""
+    if slot_name == "out":
+        return COMPONENT_OUTPUT_TYPE.get(component_type)
+    slot_info = COMPONENT_SLOT_MAP.get(component_type)
+    if slot_info and slot_name in slot_info.get("outputs", []):
+        per_output = SLOT_TYPE_MAPPING.get((component_type, slot_name))
+        if per_output is not None:
+            return per_output
+        return COMPONENT_OUTPUT_TYPE.get(component_type)
+    return SLOT_TYPE_MAPPING.get((component_type, slot_name))
 
 
 def link_target_slots(component_type: str) -> frozenset[str]:
@@ -487,6 +518,8 @@ def _slot_name_hint(component_type: str, slot_name: str, allowed: frozenset[str]
     wrong: list[str] = []
     if component_type == "kitControl:Counter" and slot_name == "reset":
         wrong.append("use action slot 'clear' (Niagara 4.15 Counter has clear and preset, not reset)")
+    if component_type == "kitControl:LoopPoint" and slot_name == "reset":
+        wrong.append("use action slot 'resetIntegral' (not a data input)")
     if component_type == "kitControl:MultiVibrator" and slot_name == "Period":
         wrong.append("use property slot 'period' (slot names are case-sensitive)")
     if wrong:
@@ -504,7 +537,7 @@ def expected_slot_type(component_type: str, slot_name: str) -> str | None:
     if writable is not None:
         return writable
 
-    if slot_name in _BOOLEAN_COUNTER_TRIGGER_SLOTS:
+    if slot_name in _BOOLEAN_COUNTER_TRIGGER_SLOTS or slot_name in _BOOLEAN_ACTION_SLOTS:
         return "StatusBoolean"
 
     slot_info = COMPONENT_SLOT_MAP.get(component_type)
@@ -541,6 +574,13 @@ def expected_slot_type(component_type: str, slot_name: str) -> str | None:
         return "StatusNumeric"
 
     return None
+
+
+# Status boolean/numeric must not be silently bridged; pass converter_type explicitly.
+IMPLICIT_CONVERSION_FORBIDDEN = frozenset({
+    ("StatusBoolean", "StatusNumeric"),
+    ("StatusNumeric", "StatusBoolean"),
+})
 
 
 def resolve_link_conversion(

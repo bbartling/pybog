@@ -1,0 +1,41 @@
+{
+  "name": "G36_TimeSuppression",
+  "inputs": [
+    {
+      "name": "TSet",
+      "type": "real",
+      "default": 295.15
+    },
+    {
+      "name": "TZon",
+      "type": "real",
+      "default": 298.15
+    }
+  ],
+  "outputs": [
+    {
+      "name": "yAftSup",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "timSup",
+      "class": "Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression"
+    }
+  ],
+  "connections": [
+    {
+      "from": "TSet",
+      "to": "timSup.TSet"
+    },
+    {
+      "from": "TZon",
+      "to": "timSup.TZon"
+    },
+    {
+      "from": "timSup.yAftSup",
+      "to": "yAftSup"
+    }
+  ]
+}

@@ -2,14 +2,16 @@
 
 You can prototype wire sheets by uploading this repository to a coding agent (e.g. ChatGPT Agent mode), describing the control sequence in natural language, and iterating until a valid `.bog` is produced.
 
+After a `.bog` is generated, follow the validation ladder in **[station-parse-check.md](station-parse-check.md)**. The optional **live station parse check** is always a conversation with the human (Workbench paste or permitted `station.exe` on a throwaway station)—never automatic on production.
+
 ![Agent mode in ChatGPT](https://raw.githubusercontent.com/bbartling/pybog/develop/snips/agent_mode_snip.png)
 
 ## Three paths
 
 An agent picks one of three paths for each request, in this order:
 
-1. **Official CDL sequence.** If an official sequence from the Modelica Buildings Library (OBC CDL, ASHRAE Guideline 36) fits, import its CDL-JSON from `examples/cdl_bogs/sources/official/` with `bog_builder.cdl.import_cdl_json`. [g36-official-sweep.md](g36-official-sweep.md) lists which sequences import today. Do not re-implement it by hand.
-2. **New CDL.** For anything non-trivial (memory, deadbands, timers, resets, staging, modes, PID), write a small CDL sequence and import it. Write CDL-JSON directly in the format of `examples/cdl_bogs/sources/`, or write a CDL Modelica `.mo` model, translate it with modelica-json, flatten it and import it. CDL can be simulated and compared with reference results; hand-wired Python cannot.
+1. **Official CDL sequence.** If an official sequence from the Modelica Buildings Library (OBC CDL, ASHRAE Guideline 36) fits, import its flattened CDL-JSON from `examples/cdl_bogs/sources/official/` with `bog_builder.cdl.import_cdl_json`. [g36-official-sweep.md](g36-official-sweep.md) lists which sequences import today. Alternatively translate with [modelica-json](https://github.com/lbl-srg/modelica-json) to CXF (`-o cxf --elementary`) and import with `import_cxf`. Do not re-implement it by hand.
+2. **New CDL.** For anything non-trivial (memory, deadbands, timers, resets, staging, modes, PID), write a small CDL sequence and import it. Prefer Modelica/CDL → modelica-json CXF → `import_cxf`. CDL-JSON in the format of `examples/cdl_bogs/sources/` is a secondary path via `import_cdl_json`. CDL can be simulated and compared with reference results; hand-wired Python cannot. See [CXF.md](CXF.md).
 3. **Plain Python.** Use the `BogFolderBuilder` helpers only for simple glue: a writable point, a unit conversion, one comparison, a constant.
 
 Every wire sheet gets a developer note, a `b:WsTextBlock` named `DevNote`. `import_cdl_json` writes it automatically (what the sequence does, its inputs and outputs, how each block maps to kitControl, and any approximation). The agent adds the original request and anything a technician must know with `builder.append_text_note(text)`. A plain-Python script calls `builder.set_text_note(text)` once.

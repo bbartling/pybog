@@ -1,0 +1,152 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:pybog:validation#chiller_staging.root",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "urn:pybog:validation#chiller_staging.div"
+        },
+        {
+          "@id": "urn:pybog:validation#chiller_staging.lim"
+        }
+      ],
+      "S231:label": "Chiller_Staging",
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#chiller_staging.Load_Tons"
+        },
+        {
+          "@id": "urn:pybog:validation#chiller_staging.Chiller_Capacity"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:pybog:validation#chiller_staging.Chiller_Capacity_Demand"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#chiller_staging.div.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#chiller_staging.div.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#chiller_staging.Load_Tons"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#chiller_staging.div.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#chiller_staging.Chiller_Capacity"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#chiller_staging.div",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Division",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#chiller_staging.div.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#chiller_staging.div.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#chiller_staging.div.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#chiller_staging.lim.uMin",
+      "S231:value": {
+        "@value": "1.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#chiller_staging.lim.uMax",
+      "S231:value": {
+        "@value": "4.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#chiller_staging.lim.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#chiller_staging.Chiller_Capacity_Demand"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#chiller_staging.lim.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#chiller_staging.div.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#chiller_staging.lim",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Limiter",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:pybog:validation#chiller_staging.lim.uMin"
+        },
+        {
+          "@id": "urn:pybog:validation#chiller_staging.lim.uMax"
+        }
+      ],
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#chiller_staging.lim.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#chiller_staging.lim.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#chiller_staging.Load_Tons",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:defaultValue": 250.0
+    },
+    {
+      "@id": "urn:pybog:validation#chiller_staging.Chiller_Capacity",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:defaultValue": 200.0
+    },
+    {
+      "@id": "urn:pybog:validation#chiller_staging.Chiller_Capacity_Demand",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    }
+  ]
+}
