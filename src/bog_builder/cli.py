@@ -1,0 +1,127 @@
+"""``pybog`` command: a CXF or CDL-JSON file in, a Niagara ``.bog`` out.
+
+::
+
+    pybog convert Enable.jsonld -o enable.bog
+    pybog convert Alarms.jsonld --param damPosHys=0.05 --policy commissioning
+
+The archive is written with stock blocks only. Findings that would stop a
+``commissioning`` export are printed to stderr; under ``--policy commissioning``
+they stop the export and no file is written.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from . import __version__
+from .cdl import CommissioningExportError, ExportPolicy, import_cdl_json, import_cxf
+from .cdl.export_policy import blocking
+
+
+def _parameter(text: str) -> tuple[str, Any]:
+    name, sep, raw = text.partition("=")
+    if not sep or not name:
+        raise argparse.ArgumentTypeError(f"expected NAME=VALUE, got {text!r}")
+    try:
+        return name, json.loads(raw)
+    except json.JSONDecodeError:
+        return name, raw
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="pybog",
+        description="Translate CDL (ASHRAE 231) control sequences to Niagara .bog wire sheets.",
+    )
+    parser.add_argument("--version", action="version", version=f"pybog {__version__}")
+    sub = parser.add_subparsers(dest="command", required=True)
+    convert = sub.add_parser(
+        "convert",
+        help="write a .bog from a CXF (JSON-LD) or CDL-JSON file",
+        description="Write a .bog from modelica-json CXF output (-o cxf) or a CDL-JSON document.",
+    )
+    convert.add_argument("input", type=Path, help="CXF .jsonld or CDL-JSON .json file")
+    convert.add_argument(
+        "-o", "--output", type=Path, help="archive to write (default: the input name with .bog)"
+    )
+    convert.add_argument(
+        "--format",
+        choices=("auto", "cxf", "cdl"),
+        default="auto",
+        help="input format (default: cxf when the file has an @graph array)",
+    )
+    convert.add_argument(
+        "--policy",
+        choices=[p.value for p in ExportPolicy],
+        default=ExportPolicy.EXPLORATORY.value,
+        help="commissioning refuses a sequence whose archive is known to differ from the CDL",
+    )
+    convert.add_argument(
+        "--param",
+        action="append",
+        type=_parameter,
+        default=[],
+        metavar="NAME=VALUE",
+        help="value for a parameter of the CXF block (repeatable)",
+    )
+    convert.add_argument(
+        "--no-note", action="store_true", help="leave the developer note off the wire sheet"
+    )
+    return parser
+
+
+def _convert(args: argparse.Namespace) -> int:
+    try:
+        payload = json.loads(args.input.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"pybog: cannot read {args.input}: {exc}", file=sys.stderr)
+        return 2
+    fmt = args.format
+    if fmt == "auto":
+        fmt = (
+            "cxf"
+            if isinstance(payload, dict) and isinstance(payload.get("@graph"), list)
+            else "cdl"
+        )
+    if args.param and fmt != "cxf":
+        print("pybog: --param applies to CXF input only", file=sys.stderr)
+        return 2
+    output = args.output or args.input.with_suffix(".bog")
+    options = {"policy": args.policy, "dev_note": not args.no_note}
+    try:
+        if fmt == "cxf":
+            builder = import_cxf(payload, parameters=dict(args.param), **options)
+        else:
+            builder = import_cdl_json(payload, **options)
+        builder.save(output)
+    except CommissioningExportError as exc:
+        print(f"pybog: {exc}", file=sys.stderr)
+        return 1
+    except KeyError as exc:
+        print(f"pybog: cannot convert {args.input}: missing key {exc}", file=sys.stderr)
+        return 1
+    except (TypeError, ValueError) as exc:
+        print(f"pybog: cannot convert {args.input}: {exc}", file=sys.stderr)
+        return 1
+    findings = blocking(builder.export_diagnostics)
+    for finding in findings:
+        print(finding, file=sys.stderr)
+    blocks = len({d.block_id for d in builder.export_diagnostics})
+    print(f"Wrote {output} ({blocks} CDL block(s))")
+    if findings:
+        print(f"{len(findings)} finding(s) above would stop a commissioning export.")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _build_parser().parse_args(argv)
+    return _convert(args)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())

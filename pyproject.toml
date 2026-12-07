@@ -40,6 +40,9 @@ dev = [
     "ruff",
 ]
 
+[project.scripts]
+pybog = "bog_builder.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
