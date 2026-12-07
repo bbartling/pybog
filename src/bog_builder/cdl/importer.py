@@ -51,8 +51,8 @@ from .compose import (
     install_specific_enthalpy_tdrybul_phi,
     install_time_suppression,
     install_time_table,
-    install_trim_and_respond,
     install_triggered_sampler,
+    install_trim_and_respond,
     install_wetbulb_tdrybul_phi,
     round_scale,
 )
