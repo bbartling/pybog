@@ -65,7 +65,7 @@ Limits to know before using a generated file:
 
 - **BogCheck is headless and decodes archives. It is not a station test.** A pass means Niagara can read the file and resolve its types, slots and links. It says nothing about what the logic does when it runs.
 - **The offline simulation is not Niagara.** It executes pybog's own model of each `kitControl` block, so it can agree with the CDL where a station would not.
-- **Behavior in a running station has not been verified.** Timing, execution order and PID response in particular are untested. The CDL PID blocks lower to `kitControl:LoopPoint`, and that lowering is marked undemonstrated and blocks a `commissioning` export.
+- **Behavior in a running station has not been verified.** Timing and execution order are untested. The CDL PID blocks lower to `kitControl:LoopPoint`; the gain units of that lowering follow one station check, the rest of it is marked undemonstrated, and it blocks a `commissioning` export.
 - **`commissioning` refuses known differences only.** A sequence that passes it can still differ from the CDL in ways nobody has found.
 
 [export-policy.md](https://github.com/bbartling/pybog/blob/develop/docs/export-policy.md) explains the findings, and [station-parse-check.md](https://github.com/bbartling/pybog/blob/develop/docs/station-parse-check.md) the full ladder. Read the [disclaimer](https://github.com/bbartling/pybog/blob/develop/docs/disclaimer.md) before loading a generated file on equipment.

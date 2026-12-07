@@ -21,6 +21,14 @@ Primary API and workflow rules for coding agents live in **`context/kitControlIn
 - **`kitControl:LoopPoint.resetIntegral`** is an **action** slot (`<a n="resetIntegral" f="L"/>`), not a data input. Link boolean sources to `resetIntegral`, not `reset`.
 - **`kitControl:NumericSelect`**: `select` value **N** picks the **Nth letter input** (`1` → `inA`, `2` → `inB`, …). Owner confirmed on station.
 - **`kitControl:Counter`**: the **`clear`** action resets the count to **0** (not a slot named `reset`). Owner confirmed on station.
+- **`kitControl:LoopPoint` gains, action and limits.** Owner station check of `examples/station_checks` `pid_scaling` on a Niagara 4.15 bench station. Times were counted by hand and are approximate.
+  - Setup: two LoopPoints with SP 15, Proportional Constant 1.000, Derivative Constant 0, Bias 0, Minimum Output 0, Maximum Output 100, Execute Time 0.5 s, Loop Action Direct. Loop A had Integral Constant 0.017 (pybog's former `k / Ti` for CDL `k = 1`, `Ti = 60 s`); loop B, the reference, had 1.000.
+  - Readings: with CV 10, A 0.0 and B 0.0. With CV 20, A 5.0 and B 7.0 at about 30 s, and A 5.1 and B 9.6 at about 60 s.
+  - **Proportional Constant** is output units per unit of error, with no percent-of-span scaling (1 x 5 = 5 at once). For a CDL PID write `proportionalConstant = k / r`.
+  - **Integral Constant** is in repeats per minute: B gained about 5 per minute (Kp x error x Ki = 5 x 1), A about 0.085 (5 x 0.017). For CDL `Ti` in seconds write `integralConstant = 60 / Ti`, never `1 / Ti` or `k / Ti`; Kp already multiplies the integral term.
+  - **Loop Action**: a LoopPoint with no `loopAction` value is **Direct**. Its output rises when CV is above SP (cooling) and sits at Minimum Output when CV is below. CDL `reverseActing = true` (the default, heating) is `loopAction = reverse`; `reverseActing = false` is Direct.
+  - **Output limits**: a LoopPoint with none written runs 0 to 100. Write CDL `yMin` / `yMax` to `minimumOutput` / `maximumOutput` unscaled (0 to 1 by default), so `out` stays in the units the CDL blocks downstream use.
+  - Not run on a station yet: `loopAction = reverse` and the two limit properties as pybog writes them (the regenerated `pid_scaling` checks them), a gain other than 1, and derivative action. The PID lowering therefore still blocks a `commissioning` export.
 
 ## Do not
 

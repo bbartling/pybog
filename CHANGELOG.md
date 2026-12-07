@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - `import_cdl_json` reads a flat CDL-JSON document.
   - 113 CDL block classes are mapped: 38 lower exactly to stock blocks, 69 lower with a documented difference, and 6 run in the offline simulator only and cannot be saved. The table is in [docs/kitcontrol-coverage.md](docs/kitcontrol-coverage.md).
   - Export policies. `exploratory` (the default) writes every mappable block and records the findings on `builder.export_diagnostics`. `commissioning` raises `CommissioningExportError` for any sequence whose archive is known to differ from the CDL. See [docs/export-policy.md](docs/export-policy.md).
+  - The CDL PID blocks are written to `kitControl:LoopPoint` with `proportionalConstant = k / r`, `integralConstant = 60 / Ti` (repeats per minute), Loop Action from `reverseActing` and the output limits from `yMin` and `yMax`. The gain units follow a station check; the lowering still stops a `commissioning` export. See [docs/export-policy.md](docs/export-policy.md#pid).
   - `bog_builder.cdl.flatten` turns `modelica-json -o json` output for a composite sequence into the flat document the importer reads.
   - Every imported sequence carries a wire-sheet text note that lists its blocks, inputs, outputs and export findings.
   - Offline simulators (`graph_from_builder`, `timed_graph_from_builder`) replay a built graph for comparison with reference traces.
@@ -26,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - `handle_base` keeps handles unique across several archives imported into one station folder.
   - Text notes on the wire sheet (`set_text_note`, `append_text_note`, `get_text_note`).
   - New blocks: `add_abs_value`, `add_modulus`, `add_power`, `add_square_root`, `add_exponential`, `add_log_natural`, `add_log_base10`, the trigonometric blocks (`add_sine`, `add_cosine`, `add_tangent`, `add_arc_sine`, `add_arc_cosine`, `add_arc_tangent`, `add_arc_tangent2`), `add_derivative`, `add_boolean_select`, `add_string_writable`, and the `add_cdl_*` helpers the importer uses.
+  - `add_loop_point` writes `loopAction` (`"direct"` or `"reverse"`), `minimumOutput` and `maximumOutput`.
   - `save()` accepts a `pathlib.Path`.
 - `bog_builder.__version__`.
 - Python 3.13 and 3.14 are tested.

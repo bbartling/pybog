@@ -42,7 +42,7 @@ Each diagnostic records the Niagara target actually written, a fidelity level, a
 | `offline_substitute` | The archive holds a stand-in; the offline result comes from a different algorithm (`TimeSuppression`, `Derivative`, psychrometrics, `LimitSlewRate`, `Greater`/`Less` with `h > 0`). | yes |
 | `simulation_only` | No stock block exists in PyBog for the class (`cdlSim:*`). `save()` refuses it. | yes |
 | `dropped_parameter` | A parameter on this instance changes behavior but is not exported (for example PID `Td` or `controllerType=PID`, `Logical.Pre` with `pre_u_start=true`). | yes |
-| `undemonstrated` | Stock blocks that have not been shown equal to the CDL block. Known to differ: `LoopPoint` for CDL PID, and `NumericDelay` for `Discrete.Sampler`, `ZeroOrderHold`, `UnitDelay` and `FirstOrderHold` (it is a rate limiter, and `samplePeriod` is not exported). Unverified: `Modulus` for `Reals.Modulo`, because the kitControl guide does not give the sign of the result for a negative operand. | yes |
+| `undemonstrated` | Stock blocks that have not been shown equal to the CDL block. Known to differ: `NumericDelay` for `Discrete.Sampler`, `ZeroOrderHold`, `UnitDelay` and `FirstOrderHold` (it is a rate limiter, and `samplePeriod` is not exported). Partly checked on a station: `LoopPoint` for CDL PID (see [PID](#pid)). Unverified: `Modulus` for `Reals.Modulo`, because the kitControl guide does not give the sign of the result for a negative operand. | yes |
 
 Run the command above for the current list of rejected example sequences; it prints the written, rejected and skipped counts on its last line.
 
@@ -67,7 +67,21 @@ The official block samples the zone-to-setpoint difference when the setpoint cha
 
 ## PID
 
-`Reals.PID`, `PIDWithReset` and `LimPID` export to `kitControl:LoopPoint` with `proportionalConstant = k` and `integralConstant = k / Ti`; a document that leaves `k` or `Ti` out gets the CDL defaults `k = 1` and `Ti = 0.5`. Derivative action (`Td`, `controllerType=PD|PID`) is not exported, and LoopPoint's gain units, anti-windup and action semantics have not been compared with the CDL PID on a station. Changing `Td` from 0 to 180 does not change `file.xml`; the diagnostic names the dropped parameter, and `commissioning` refuses the sequence.
+`Reals.PID`, `PIDWithReset` and `LimPID` export to `kitControl:LoopPoint`. A document that leaves a parameter out gets the CDL default.
+
+| CDL parameter | LoopPoint property | Why |
+|---|---|---|
+| `k`, `r` (defaults 1, 1) | `proportionalConstant = k / r` | Proportional Constant is output units per unit of error, with no percent-of-span scaling. |
+| `Ti` in seconds (default 0.5) | `integralConstant = 60 / Ti` | Integral Constant is in repeats per minute, and the proportional gain already multiplies the integral term, so `k` is not part of it. |
+| `reverseActing` (default `true`) | `loopAction`: `true` is Reverse, `false` is Direct | LoopPoint Direct raises the output when the controlled variable is above the setpoint (cooling). CDL `reverseActing = true` raises it when the measurement is below the set point (heating). A LoopPoint with no `loopAction` is Direct, so Direct is left unwritten. |
+| `yMin`, `yMax` (defaults 0, 1) | `minimumOutput`, `maximumOutput`, unscaled | See below. |
+| `Td`, `controllerType=PD\|PID` | not exported | The guide gives the derivative constant in seconds in one place and in repeats per minute in another, and no station check covers it. |
+
+**Output range.** A LoopPoint with no limits written runs 0 to 100; a CDL PID runs `yMin` to `yMax`, 0 to 1 by default. PyBog writes the CDL limits as they are and does not rescale the gain. `out` then has the units the CDL blocks downstream were written for (a `Line` over 0 to 1, a comparison with 0.05), and because the proportional constant is plain output per error, `KP x (ES + KI x ErrorSum)` with these values is the CDL `k/r x (e + 1/Ti x integral(e))`. The alternative, a 0 to 100 loop, would need the gain multiplied by 100 and every consumer of `out` divided by 100. A point that displays the output as a percentage has to scale it.
+
+**Evidence.** The formulas are from the kitControl guide. The units were checked by the owner on a Niagara 4.15 bench station with the `pid_scaling` station check: two Direct loops with SP 15, proportional constant 1 and limits 0 to 100, one with integral constant 1/60 (what PyBog then wrote for `k = 1`, `Ti = 60 s`) and one with 1. With CV 20 the outputs read 5.0 and 7.0 at about 30 s and 5.1 and 9.6 at about 60 s (times counted by hand); with CV 10 both read 0.0. A CDL PID with `Ti = 60 s` integrates 5 per minute at that error, which is the loop with integral constant 1. The readings and what each shows are in [examples/station_checks/README.md](../examples/station_checks/README.md#recorded-result-earlier-archive).
+
+**Still open.** `loopAction = reverse` and the two limit properties as PyBog writes them have not been loaded in a station; the regenerated `pid_scaling` check covers them. The check ran with `k = 1`. Anti-windup, the 0.5 s execute time against the continuous CDL controller, and the response under saturation have not been compared with a CDL trace. The lowering therefore stays `undemonstrated`, and `commissioning` refuses a sequence that contains a PID. Changing `Td` from 0 to 180 does not change `file.xml`; the diagnostic names the dropped parameter.
 
 ## Hysteresis
 
