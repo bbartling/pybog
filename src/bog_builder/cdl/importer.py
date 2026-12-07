@@ -369,8 +369,16 @@ def _composite_port_map(
         return _PortMap(
             out_id,
             inputs={
-                "u": [(f"{block_id}__edge", "in"), (f"{block_id}__supAnd", "inB")],
-                "clr": [(f"{block_id}__notClr", "in"), (f"{block_id}__clrRise", "in")],
+                "u": [
+                    (f"{block_id}__edge", "in"),
+                    (f"{block_id}__armU", "inB"),
+                    (f"{block_id}__stickyHold", "inB"),
+                ],
+                "clr": [
+                    (f"{block_id}__notClr", "in"),
+                    (f"{block_id}__clrRise", "in"),
+                    (f"{block_id}__arm", "inB"),
+                ],
             },
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Logical.Timer":

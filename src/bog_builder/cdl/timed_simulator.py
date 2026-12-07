@@ -639,7 +639,7 @@ class TimedSimulationGraph:
                 continue
             seen.add(g)
             order.extend(groups[g])
-            for gv in sorted(set(g_adj.get(g, ()))):
+            for gv in g_adj.get(g, ()):
                 g_in[gv] -= 1
                 if g_in[gv] == 0:
                     ready.append(gv)

@@ -178,6 +178,21 @@ def test_evaluation_order_places_upstream_feedback_before_downstream() -> None:
     assert order.index("bridge") < order.index("down")
 
 
+def test_evaluation_order_counts_parallel_links_to_same_target() -> None:
+    """Two wires from one source into the same block must not strand that target."""
+    b = BogFolderBuilder("par", debug=False)
+    b.add_numeric_const("src", 1.0)
+    b.add_add("sum")
+    b.add_link("src", "out", "sum", "inA")
+    b.add_link("src", "out", "sum", "inB")
+    graph = timed_graph_from_builder(b)
+    order = graph._evaluation_order(graph.block_types)
+    assert len(order) == len(graph.block_types)
+    assert "sum" in order
+    graph.reset(0.0)
+    assert graph.evaluate()["sum"]["out"] == 2.0
+
+
 def test_compare_hysteresis_does_not_latch_stale_writable_on_first_pass() -> None:
     """Writable priority must be applied before a downstream set/hold loop settles."""
     b = import_cdl_json(

@@ -148,8 +148,32 @@ def test_latch_is_stock_set_clear_loop() -> None:
     assert ("clr", "lat__notClr", "in") in links
     assert ("clr", "lat__clrRise", "in") in links
     assert ("u", "lat__edge", "in") in links
-    assert ("u", "lat__supAnd", "inB") in links
+    assert ("u", "lat__armU", "inB") in links
+    assert ("u", "lat__stickyHold", "inB") in links
+    assert ("clr", "lat__arm", "inB") in links
     assert ("lat", "lat__hold", "inB") in links
+
+
+def test_latch_sets_after_clr_pulse_when_u_rises_from_false() -> None:
+    """A station-length clr OneShot must not block a fresh u rising edge when u was low."""
+    b = import_cdl_json(_latch_doc(), dev_note=False)
+    b._sim_properties["lat__clrRise"]["timed"] = True
+    b._components["lat__clrRise"]["properties"] = {"time": 5000}
+    graph = timed_graph_from_builder(b)
+    graph.reset(0.0)
+    trace = [
+        (False, True),
+        (False, False),
+        (True, False),
+        (True, False),
+    ]
+    expected = [False, False, True, True]
+    got = []
+    for i, (u, c) in enumerate(trace):
+        if i:
+            graph.advance(1.0)
+        got.append(bool(graph.evaluate({"u": u, "clr": c})["lat"]["out"]))
+    assert got == expected
 
 
 def test_latch_does_not_reassert_during_station_length_u_edge() -> None:

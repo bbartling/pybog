@@ -20,6 +20,19 @@ def test_derivative_step_matches_official_init() -> None:
     assert abs(y) <= 1e-12
 
 
+def test_integral_reset_parallel_links_feed_derivative_u() -> None:
+    """cos drives intWitRes.u and y_reset_in; der1 must see non-zero u at t=0.1."""
+    document = (DOCS / "reals_validation_derivative.json").read_text(encoding="utf-8")
+    import json
+
+    graph = timed_graph_from_builder(import_cdl_json(json.loads(document)))
+    graph.reset(0.0)
+    for _ in range(10):
+        graph.advance(0.01)
+    out = graph.evaluate()
+    assert abs(float(out["der1"]["out"])) > 0.01
+
+
 def test_lbnl_derivative_import_emits_stock_and_simulates() -> None:
     document = (DOCS / "reals_validation_derivative.json").read_text(encoding="utf-8")
     import json
