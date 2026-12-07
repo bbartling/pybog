@@ -262,8 +262,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 5,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -455,8 +454,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 1,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -552,8 +550,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 75.0,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -571,8 +568,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 1,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -585,8 +581,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 120,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -601,8 +596,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 1200,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   }
  ],
@@ -1105,14 +1099,7 @@
   "buildings": "v14.0.0 (ad48324b)",
   "modelica_json": "9f6ec3d",
   "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Economizers.Validation.Controller.wseSta",
-  "placeholders": [
-   "wseTun.delWseDis.t_past",
-   "wseVal.truDel.t_past",
-   "truDel.t_past",
-   "truDel1.t_past",
-   "truDel2.t_past",
-   "sufEna.t_past"
-  ],
+  "placeholders": [],
   "dropped_asserts": [],
   "net_problems": []
  }

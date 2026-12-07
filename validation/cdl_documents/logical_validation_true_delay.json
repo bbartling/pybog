@@ -1,0 +1,238 @@
+{
+  "name": "CDL.Logical.Validation.TrueDelay",
+  "inputs": [],
+  "outputs": [],
+  "blocks": [
+    {
+      "id": "onDelay0",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "parameters": {
+        "delayTime": 0,
+        "delayOnInit": false
+      }
+    },
+    {
+      "id": "onDelay1",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "parameters": {
+        "delayTime": 0.5,
+        "delayOnInit": false
+      }
+    },
+    {
+      "id": "onDelay2",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "parameters": {
+        "delayTime": 0.8,
+        "delayOnInit": false
+      }
+    },
+    {
+      "id": "onDelay4",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "parameters": {
+        "delayTime": 0,
+        "delayOnInit": false
+      }
+    },
+    {
+      "id": "onDelay5",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "parameters": {
+        "delayTime": 0.5,
+        "delayOnInit": false
+      }
+    },
+    {
+      "id": "onDelay6",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "parameters": {
+        "delayTime": 0.8,
+        "delayOnInit": false
+      }
+    },
+    {
+      "id": "not1",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+      "parameters": {}
+    },
+    {
+      "id": "onDelay3",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "parameters": {
+        "delayTime": 1.8,
+        "delayOnInit": false
+      }
+    },
+    {
+      "id": "onDelay7",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "parameters": {
+        "delayTime": 1.8,
+        "delayOnInit": false
+      }
+    },
+    {
+      "id": "onDelay00",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "parameters": {
+        "delayTime": 0,
+        "delayOnInit": true
+      }
+    },
+    {
+      "id": "onDelay11",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "parameters": {
+        "delayTime": 0.5,
+        "delayOnInit": true
+      }
+    },
+    {
+      "id": "onDelay22",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "parameters": {
+        "delayTime": 0.8,
+        "delayOnInit": true
+      }
+    },
+    {
+      "id": "onDelay44",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "parameters": {
+        "delayTime": 0,
+        "delayOnInit": true
+      }
+    },
+    {
+      "id": "onDelay55",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "parameters": {
+        "delayTime": 0.5,
+        "delayOnInit": true
+      }
+    },
+    {
+      "id": "onDelay66",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "parameters": {
+        "delayTime": 0.8,
+        "delayOnInit": true
+      }
+    },
+    {
+      "id": "not2",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+      "parameters": {}
+    },
+    {
+      "id": "onDelay33",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "parameters": {
+        "delayTime": 1.8,
+        "delayOnInit": true
+      }
+    },
+    {
+      "id": "onDelay77",
+      "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "parameters": {
+        "delayTime": 1.8,
+        "delayOnInit": true
+      }
+    },
+    {
+      "id": "booPul",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": {
+        "width": 0.5,
+        "period": 1.5,
+        "shift": 0
+      }
+    },
+    {
+      "id": "booPul1",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse",
+      "parameters": {
+        "width": 0.5,
+        "period": 1.5,
+        "shift": 0
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "booPul.y",
+      "to": "not1.u"
+    },
+    {
+      "from": "booPul1.y",
+      "to": "not2.u"
+    },
+    {
+      "from": "booPul.y",
+      "to": "onDelay0.u"
+    },
+    {
+      "from": "booPul1.y",
+      "to": "onDelay00.u"
+    },
+    {
+      "from": "booPul.y",
+      "to": "onDelay1.u"
+    },
+    {
+      "from": "booPul1.y",
+      "to": "onDelay11.u"
+    },
+    {
+      "from": "booPul.y",
+      "to": "onDelay2.u"
+    },
+    {
+      "from": "booPul1.y",
+      "to": "onDelay22.u"
+    },
+    {
+      "from": "booPul.y",
+      "to": "onDelay3.u"
+    },
+    {
+      "from": "booPul1.y",
+      "to": "onDelay33.u"
+    },
+    {
+      "from": "not1.y",
+      "to": "onDelay4.u"
+    },
+    {
+      "from": "not2.y",
+      "to": "onDelay44.u"
+    },
+    {
+      "from": "not1.y",
+      "to": "onDelay5.u"
+    },
+    {
+      "from": "not2.y",
+      "to": "onDelay55.u"
+    },
+    {
+      "from": "not1.y",
+      "to": "onDelay6.u"
+    },
+    {
+      "from": "not2.y",
+      "to": "onDelay66.u"
+    },
+    {
+      "from": "not1.y",
+      "to": "onDelay7.u"
+    },
+    {
+      "from": "not2.y",
+      "to": "onDelay77.u"
+    }
+  ],
+  "cdl_class": "Buildings.Controls.OBC.CDL.Logical.Validation.TrueDelay"
+}

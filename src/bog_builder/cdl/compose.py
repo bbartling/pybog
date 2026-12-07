@@ -140,6 +140,165 @@ def install_hysteresis(
     return f"{block_id}__set"
 
 
+def _ms(seconds: Any) -> int:
+    """Seconds as the integer milliseconds a ``b:RelTime`` slot stores."""
+    value = float(seconds)
+    if value < 0:
+        raise ValueError(f"time must not be negative, got {value}")
+    return int(round(value * 1000.0))
+
+
+def install_true_delay(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Logical.TrueDelay`` as a stock BooleanDelay.
+
+    ``On Delay = delayTime`` and ``Off Delay = 0``: a rising input reaches
+    ``out`` after ``delayTime`` and a falling input passes at once, which is the
+    CDL equation set. CDL ``delayOnInit=false`` (the default) passes a true input
+    straight through at start; the kitControl guide says BooleanDelay starts its
+    On Delay on any false/null-to-true change of ``in``, so at station start the
+    archive delays instead. Offline replay follows CDL (``pass_initial``) and the
+    export policy flags the difference.
+    """
+    delay = _ms(parameters.get("delayTime", 0.0))
+    builder.add_boolean_delay(block_id, on_delay=delay, off_delay=0)
+    builder._sim_properties[block_id] = {
+        "pass_initial": not _truthy_param(parameters.get("delayOnInit", False))
+    }
+    return block_id
+
+
+def install_timer_passed(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Logical.Timer`` ``passed`` output as a stock BooleanDelay.
+
+    ``passed`` turns true once ``u`` has been true for ``t`` seconds (counted
+    from the start when ``u`` starts true) and false as soon as ``u`` falls:
+    BooleanDelay with ``On Delay = t`` and ``Off Delay = 0``. The elapsed-time
+    output ``y`` has no stock kitControl block; the importer refuses links from it.
+    """
+    builder.add_boolean_delay(block_id, on_delay=_ms(parameters.get("t", 0.0)), off_delay=0)
+    return block_id
+
+
+def install_true_false_hold(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Logical.TrueFalseHold`` from stock OneShot, Not, And and Or blocks.
+
+    CDL holds ``y`` for ``trueHoldDuration`` after it turns true and for
+    ``falseHoldDuration`` after it turns false, otherwise ``y = u``::
+
+        __truHol = OneShot(y, time=trueHoldDuration)        true-hold window
+        __falHol = OneShot(Not(y), time=falseHoldDuration)  false-hold window
+        __pass   = And(u, Not(__falHol))
+        y = block_id = Or(__truHol, __pass)
+
+    Only one window can be open at a time (each starts on an edge of ``y``), so
+    ``y`` keeps its value while a window is open and follows ``u`` otherwise.
+    CDL starts the matching window at time zero (``pre(y) = u``); a OneShot
+    fires on a false-to-true change of ``in``, and whether a station start
+    counts as one has not been demonstrated, so the export policy flags it.
+    """
+    t_true = float(parameters.get("trueHoldDuration", 0.0))
+    t_false = float(parameters.get("falseHoldDuration", t_true))
+    tru, fal = f"{block_id}__truHol", f"{block_id}__falHol"
+    builder.add_one_shot(tru, properties={"time": _ms(t_true)})
+    builder.add_not(f"{block_id}__notY")
+    builder.add_one_shot(fal, properties={"time": _ms(t_false)})
+    builder.add_not(f"{block_id}__notFalHol")
+    builder.add_and(f"{block_id}__pass")
+    builder.add_or(block_id)
+    builder.add_link(block_id, "out", tru, "in")
+    builder.add_link(block_id, "out", f"{block_id}__notY", "in")
+    builder.add_link(f"{block_id}__notY", "out", fal, "in")
+    builder.add_link(fal, "out", f"{block_id}__notFalHol", "in")
+    builder.add_link(f"{block_id}__notFalHol", "out", f"{block_id}__pass", "inB")
+    builder.add_link(tru, "out", block_id, "inA")
+    builder.add_link(f"{block_id}__pass", "out", block_id, "inB")
+    for name in (tru, fal):
+        builder._sim_properties[name] = {"timed": True}
+    return block_id
+
+
+def install_latch(builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]) -> str:
+    """CDL ``Logical.Latch`` as a stock set/clear feedback loop.
+
+    CDL (v14) sets ``y = not clr and u`` at start and again whenever ``u`` or
+    ``clr`` rises, and holds ``y`` otherwise. That is
+    ``y = not clr and (rising(u) or pre(y))``::
+
+        __edge    = OneShot(u)                           rising edge of u
+        __clrRise = OneShot(clr)
+        __arm     = And(And(__clrRise, u), clr)          only while clr is true and u is high
+        __sticky  = Or(__arm, And(__sticky, u))          hold until u falls after such a clr pulse
+        __blkSet  = And(__edge, clr)                     edge overlapped clr high
+        __blk     = Or(__blkSet, And(__blk, __edge))     for the rest of this u OneShot pulse
+        __setReq  = And(__edge, Not(__sticky), Not(__blk))
+        __notClr  = Not(clr)
+        __hold    = Or(__setReq, y)
+        y = block_id = And(__notClr, __hold)
+
+    ``__arm`` is true only when ``clr``, ``u``, and a ``clr`` edge coincide, and
+    ``__sticky`` stays true until ``u`` falls. ``__blk`` marks a ``u`` OneShot
+    pulse that saw ``clr`` high and blocks ``__setReq`` until that pulse ends, so
+    ``y`` cannot rise when ``clr`` falls on the tail of an old ``u`` edge. Offline
+    the edge detectors are one-step pulses (CDL ``edge()``).
+    """
+    edge = f"{block_id}__edge"
+    clr_rise = f"{block_id}__clrRise"
+    arm_u = f"{block_id}__armU"
+    arm = f"{block_id}__arm"
+    sticky_hold = f"{block_id}__stickyHold"
+    sticky = f"{block_id}__sticky"
+    blk_set = f"{block_id}__blkSet"
+    blk_hold = f"{block_id}__blkHold"
+    blk = f"{block_id}__blk"
+    set_req = f"{block_id}__setReq"
+    not_sticky = f"{block_id}__notSticky"
+    not_blk = f"{block_id}__notBlk"
+    gate_sticky = f"{block_id}__gateSticky"
+    builder.add_cdl_edge(edge, pre_u_start=False)
+    builder.add_cdl_edge(clr_rise, pre_u_start=False)
+    builder.add_and(arm_u)
+    builder.add_and(arm)
+    builder.add_and(sticky_hold)
+    builder.add_or(sticky)
+    builder.add_and(blk_set)
+    builder.add_and(blk_hold)
+    builder.add_or(blk)
+    builder.add_not(not_sticky)
+    builder.add_not(not_blk)
+    builder.add_and(gate_sticky)
+    builder.add_and(set_req)
+    builder.add_not(f"{block_id}__notClr")
+    builder.add_or(f"{block_id}__hold")
+    builder.add_and(block_id)
+    builder.add_link(clr_rise, "out", arm_u, "inA")
+    builder.add_link(arm_u, "out", arm, "inA")
+    builder.add_link(arm, "out", sticky, "inA")
+    builder.add_link(sticky, "out", sticky_hold, "inA")
+    builder.add_link(sticky_hold, "out", sticky, "inB")
+    builder.add_link(edge, "out", blk_set, "inA")
+    builder.add_link(blk_set, "out", blk, "inA")
+    builder.add_link(blk, "out", blk_hold, "inA")
+    builder.add_link(edge, "out", blk_hold, "inB")
+    builder.add_link(blk_hold, "out", blk, "inB")
+    builder.add_link(edge, "out", set_req, "inA")
+    builder.add_link(sticky, "out", not_sticky, "in")
+    builder.add_link(not_sticky, "out", gate_sticky, "inA")
+    builder.add_link(blk, "out", not_blk, "in")
+    builder.add_link(not_blk, "out", gate_sticky, "inB")
+    builder.add_link(gate_sticky, "out", set_req, "inB")
+    builder.add_link(set_req, "out", f"{block_id}__hold", "inA")
+    builder.add_link(block_id, "out", f"{block_id}__hold", "inB")
+    builder.add_link(f"{block_id}__notClr", "out", block_id, "inA")
+    builder.add_link(f"{block_id}__hold", "out", block_id, "inB")
+    return block_id
+
+
 def _truthy_param(raw: Any) -> bool:
     if isinstance(raw, str):
         return raw.strip().lower() in ("true", "1", "yes")
@@ -348,17 +507,6 @@ def install_pulse_source(
     return block_id
 
 
-def install_greater_hysteresis(
-    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
-) -> str:
-    builder.add_cdl_greater_hysteresis(
-        block_id,
-        h=float(parameters.get("h", 1.0)),
-        pre_y_start=bool(parameters.get("pre_y_start", False)),
-    )
-    return block_id
-
-
 def install_wetbulb_tdrybul_phi(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
@@ -455,18 +603,78 @@ _THRESHOLD_ADDERS = {
 }
 
 
+def install_compare_hysteresis(
+    builder: BogFolderBuilder,
+    block_id: str,
+    parameters: dict[str, Any],
+    op: str,
+    *,
+    threshold: float | None = None,
+) -> str:
+    """CDL ``Greater``/``Less`` (or ``*Threshold``) with ``h > 0`` as a stock loop.
+
+    The CDL equations are::
+
+        Greater: y = not pre(y) and u1 > u2 or pre(y) and u1 > u2 - h
+        Less:    y = not pre(y) and u1 < u2 or pre(y) and u1 < u2 + h
+
+    The band test ``u1 > u2 - h`` is implied by ``u1 > u2``, so both equal
+    ``y = (u1 op u2) or (pre(y) and u1 op u2 -/+ h)``, built from stock blocks::
+
+        block_id = GreaterThan/LessThan(u1, u2)          set path
+        __band   = GreaterThan/LessThan(u1, __shift)     __shift = u2 -/+ h
+        __hold   = And(y, __band)
+        y = __set = Or(block_id, __hold)
+
+    With a ``threshold`` (``GreaterThreshold``/``LessThreshold``) ``u2`` and the
+    shifted band edge are NumericConst blocks (``__t`` and ``__shift``).
+    Like ``install_hysteresis`` the loop memory starts false on a station, so
+    ``pre_y_start=true`` is recorded only as the offline seed and the export
+    policy flags it.
+    """
+    if op not in ("greater", "less"):
+        raise ValueError(f"compare hysteresis op must be greater or less, not {op!r}")
+    h = float(parameters.get("h", 0.0))
+    if not h > 0:
+        raise ValueError(f"{block_id!r}: hysteresis h must be > 0, got {h}")
+    compare = builder.add_greater_than if op == "greater" else builder.add_less_than
+    compare(block_id)
+    compare(f"{block_id}__band")
+    if threshold is not None:
+        edge = threshold - h if op == "greater" else threshold + h
+        builder.add_numeric_const(f"{block_id}__t", value=threshold)
+        builder.add_numeric_const(f"{block_id}__shift", value=edge)
+        builder.add_link(f"{block_id}__t", "out", block_id, "inB")
+    else:
+        builder.add_numeric_const(f"{block_id}__h", value=h)
+        if op == "greater":
+            builder.add_subtract(f"{block_id}__shift")
+        else:
+            builder.add_add(f"{block_id}__shift")
+        builder.add_link(f"{block_id}__h", "out", f"{block_id}__shift", "inB")
+    builder.add_link(f"{block_id}__shift", "out", f"{block_id}__band", "inB")
+    builder.add_and(f"{block_id}__hold")
+    builder.add_or(f"{block_id}__set")
+    builder.add_link(block_id, "out", f"{block_id}__set", "inA")
+    builder.add_link(f"{block_id}__hold", "out", f"{block_id}__set", "inB")
+    builder.add_link(f"{block_id}__set", "out", f"{block_id}__hold", "inA")
+    builder.add_link(f"{block_id}__band", "out", f"{block_id}__hold", "inB")
+    builder._sim_properties[f"{block_id}__set"] = {
+        "pre_out": _truthy_param(parameters.get("pre_y_start", False))
+    }
+    return f"{block_id}__set"
+
+
 def _install_threshold(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any], op: str
 ) -> str:
-    """Compare ``u`` with parameter ``t``; optional CDL hysteresis ``h`` offline."""
-    builder.add_numeric_const(f"{block_id}__t", value=float(parameters.get("t", 0.0)))
+    """Compare ``u`` with parameter ``t``; CDL hysteresis ``h`` as a stock loop."""
+    t = float(parameters.get("t", 0.0))
     h = float(parameters.get("h", 0.0))
     if h >= 1e-10 and op in ("greater", "less"):
-        builder.add_cdl_compare_hysteresis(
-            block_id, op=op, h=h, pre_y_start=bool(parameters.get("pre_y_start", False))
-        )
-    else:
-        getattr(builder, _THRESHOLD_ADDERS[op])(block_id)
+        return install_compare_hysteresis(builder, block_id, parameters, op, threshold=t)
+    builder.add_numeric_const(f"{block_id}__t", value=t)
+    getattr(builder, _THRESHOLD_ADDERS[op])(block_id)
     builder.add_link(f"{block_id}__t", "out", block_id, "inB")
     return block_id
 
@@ -493,19 +701,6 @@ def install_less_equal_threshold(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
     return _install_threshold(builder, block_id, parameters, "less_equal")
-
-
-def install_less_hysteresis(
-    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
-) -> str:
-    """CDL ``Reals.Less`` with ``h > 0``: stock LessThan plus offline hysteresis."""
-    builder.add_cdl_compare_hysteresis(
-        block_id,
-        op="less",
-        h=float(parameters.get("h", 0.0)),
-        pre_y_start=bool(parameters.get("pre_y_start", False)),
-    )
-    return block_id
 
 
 def _install_multi_extreme(

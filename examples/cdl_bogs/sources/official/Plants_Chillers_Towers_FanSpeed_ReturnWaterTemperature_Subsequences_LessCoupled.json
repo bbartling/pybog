@@ -248,8 +248,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 300,
-    "delayOnInit": true,
-    "t_past": 1.0
+    "delayOnInit": true
    }
   },
   {
@@ -266,16 +265,14 @@
    "id": "movMea",
    "class": "Buildings.Controls.OBC.CDL.Reals.MovingAverage",
    "parameters": {
-    "delta": 300,
-    "tStart": 1.0
+    "delta": 300
    }
   },
   {
    "id": "sam",
    "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
    "parameters": {
-    "samplePeriod": 30,
-    "t0": 1.0
+    "samplePeriod": 30
    }
   },
   {
@@ -529,11 +526,7 @@
   "buildings": "v14.0.0 (ad48324b)",
   "modelica_json": "9f6ec3d",
   "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.ReturnWaterTemperature.Subsequences.Validation.LessCoupled.lesCouTowSpe",
-  "placeholders": [
-   "truDel.t_past",
-   "movMea.tStart",
-   "sam.t0"
-  ],
+  "placeholders": [],
   "dropped_asserts": [],
   "net_problems": []
  }
