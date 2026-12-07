@@ -19,15 +19,6 @@ from .reference import parse_reference, summarize_signal_match
 VALIDATION_ROOT = Path(__file__).resolve().parent.parent
 
 
-def ROOT_REL(rel: str) -> Path:
-    path = Path(rel)
-    if path.is_absolute():
-        return path
-    return (VALIDATION_ROOT.parent / path).resolve() if rel.startswith("examples/") else (
-        VALIDATION_ROOT / rel
-    )
-
-
 @dataclass
 class ImplResult:
     status: str  # pass | fail | unverified | unsupported | skip | error
@@ -164,11 +155,6 @@ def _run_oce_verify(*, oce_bin: Path, subject: Path, vectors: Path) -> ImplResul
         points=total,
         detail=f"verify failures_total={failed}",
     )
-
-
-def _short(stdout: str, stderr: str) -> str:
-    text = (stdout or stderr).strip()
-    return text[:800] if text else "unknown OCE error"
 
 
 def run_case(case: dict[str, Any], *, obc_root: Path | None, oce_bin: Path | None) -> dict[str, ImplResult]:
