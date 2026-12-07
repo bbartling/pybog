@@ -29,3 +29,10 @@ def test_official_sources_carry_provenance() -> None:
         assert doc["cdl_class"].startswith(sweep_tool.G36), path.name
         assert doc["provenance"]["buildings"].startswith(pins["buildings"]["tag"]), path.name
         assert doc["provenance"]["modelica_json"] == pins["modelica_json"]["commit"], path.name
+
+def test_cxf_pins_name_the_same_revisions() -> None:
+    official = json.loads((REPO / "tools" / "g36_official" / "pins.json").read_text(encoding="utf-8"))
+    cxf = json.loads((REPO / "tools" / "cxf" / "pins.json").read_text(encoding="utf-8"))
+    assert cxf["modelica_buildings"]["tag"] == official["buildings"]["tag"]
+    assert cxf["modelica_buildings"]["commit"].startswith(official["buildings"]["commit"])
+    assert cxf["modelica_json"]["commit"] == official["modelica_json"]["commit"]

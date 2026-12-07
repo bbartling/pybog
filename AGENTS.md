@@ -24,5 +24,5 @@ Primary API and workflow rules for coding agents live in **`context/kitControlIn
 
 ## Do not
 
-- Mention or use decompiled Tridium sources.
-- Put site names, hostnames, or funding text in generated archives or docs.
+- Use anything but public kitControl documentation, Workbench-saved sample bogs and black-box BogCheck results as a source for Niagara behavior.
+- Put anything that identifies a deployment or a sponsor (site names, hostnames, addresses) in generated archives or docs.
