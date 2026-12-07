@@ -230,24 +230,41 @@ def install_latch(builder: BogFolderBuilder, block_id: str, parameters: dict[str
     ``clr`` rises, and holds ``y`` otherwise. That is
     ``y = not clr and (rising(u) or pre(y))``::
 
-        __edge   = OneShot(u)              rising edge of the latch input
-        __notClr = Not(clr)
-        __hold   = Or(__edge, y)           set or keep
+        __edge    = OneShot(u)                           rising edge of u
+        __clrRise = OneShot(clr)
+        __sup     = Or(__clrRise, And(__sup, u))         block re-latch until u falls after clr
+        __setReq  = And(__edge, Not(__sup))
+        __notClr  = Not(clr)
+        __hold    = Or(__setReq, y)
         y = block_id = And(__notClr, __hold)
 
-    ``clr`` clears ``y`` and keeps it false while true; a ``u`` that stays true
-    when ``clr`` falls does not set ``y`` again (no new rising edge), as in CDL.
-    The start value ``not clr and u`` comes from the OneShot seeing ``u`` rise
-    at start (offline ``pre_in=false``). On a station the OneShot pulse lasts
-    its ``time`` slot instead of one step, so a ``clr`` pulse shorter than that
-    inside the window would let ``y`` set again when ``clr`` falls.
+    ``__sup`` arms on ``clr`` rising and disarms only when ``u`` falls, so a ``u``
+    that stays true across a ``clr`` pulse does not set ``y`` again when ``clr``
+    falls even if the station ``OneShot`` on ``u`` is still pulsing. Offline the
+    edge detectors are one-step pulses (CDL ``edge()``).
     """
     edge = f"{block_id}__edge"
+    clr_rise = f"{block_id}__clrRise"
+    sup = f"{block_id}__sup"
+    sup_and = f"{block_id}__supAnd"
+    set_req = f"{block_id}__setReq"
+    not_sup = f"{block_id}__notSup"
     builder.add_cdl_edge(edge, pre_u_start=False)
+    builder.add_cdl_edge(clr_rise, pre_u_start=False)
+    builder.add_or(sup)
+    builder.add_and(sup_and)
+    builder.add_not(not_sup)
+    builder.add_and(set_req)
     builder.add_not(f"{block_id}__notClr")
     builder.add_or(f"{block_id}__hold")
     builder.add_and(block_id)
-    builder.add_link(edge, "out", f"{block_id}__hold", "inA")
+    builder.add_link(clr_rise, "out", sup, "inA")
+    builder.add_link(sup, "out", sup_and, "inA")
+    builder.add_link(sup_and, "out", sup, "inB")
+    builder.add_link(edge, "out", set_req, "inA")
+    builder.add_link(sup, "out", not_sup, "in")
+    builder.add_link(not_sup, "out", set_req, "inB")
+    builder.add_link(set_req, "out", f"{block_id}__hold", "inA")
     builder.add_link(block_id, "out", f"{block_id}__hold", "inB")
     builder.add_link(f"{block_id}__notClr", "out", block_id, "inA")
     builder.add_link(f"{block_id}__hold", "out", block_id, "inB")

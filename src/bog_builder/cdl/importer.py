@@ -368,7 +368,10 @@ def _composite_port_map(
     if cdl_class == "Buildings.Controls.OBC.CDL.Logical.Latch":
         return _PortMap(
             out_id,
-            inputs={"u": (f"{block_id}__edge", "in"), "clr": (f"{block_id}__notClr", "in")},
+            inputs={
+                "u": [(f"{block_id}__edge", "in"), (f"{block_id}__supAnd", "inB")],
+                "clr": [(f"{block_id}__notClr", "in"), (f"{block_id}__clrRise", "in")],
+            },
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Logical.Timer":
         return _PortMap(
