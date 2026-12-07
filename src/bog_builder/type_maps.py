@@ -33,6 +33,7 @@ COMPONENT_OUTPUT_TYPE = {
     "kitControl:NumericSelect": "StatusNumeric",
     "kitControl:Reset": "StatusNumeric",
     "kitControl:LoopPoint": "StatusNumeric",
+    "kitControl:BooleanSelect": "StatusBoolean",
     "kitControl:GreaterThan": "StatusBoolean",
     "kitControl:LessThan": "StatusBoolean",
     "kitControl:Equal": "StatusBoolean",
@@ -105,6 +106,7 @@ SLOT_TYPE_MAPPING = {
     ("kitControl:LeadLagRuntime", "runtimeD"): "RelTime",
     ("kitControl:LeadLagRuntime", "maxRuntime"): "RelTime",
     ("kitControl:NumericSelect", "select"): "StatusEnum",
+    ("kitControl:BooleanSelect", "select"): "StatusNumeric",
     ("kitControl:Tstat", "action"): "FrozenEnum",
     ("kitControl:Tstat", "cv"): "StatusNumeric",
     ("kitControl:Tstat", "sp"): "StatusNumeric",
@@ -213,6 +215,11 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
         "outputs": ["out"],
     },
     "kitControl:NumericSelect": {
+        "inputs": ["select"] + [f"in{chr(65 + i)}" for i in range(10)],
+        "outputs": ["out"],
+    },
+    # BooleanSelect slot letter order (inA..inJ) is UNVERIFIED on station; mirrors NumericSelect layout in PyBog.
+    "kitControl:BooleanSelect": {
         "inputs": ["select"] + [f"in{chr(65 + i)}" for i in range(10)],
         "outputs": ["out"],
     },
@@ -369,6 +376,7 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
             "proportionalConstant",
             "integralConstant",
         ],
+        "actions": ["resetIntegral"],
         "outputs": ["out"],
     },
     "kitControl:Tstat": {
@@ -417,6 +425,10 @@ _BOOLEAN_COUNTER_TRIGGER_SLOTS = frozenset({
     "clear",
     "preset",
     "presetValue",
+})
+
+_BOOLEAN_ACTION_SLOTS = frozenset({
+    "resetIntegral",
 })
 
 _WRITABLE_INPUT_SLOTS = frozenset(_PRIORITY_SLOTS)
@@ -487,6 +499,8 @@ def _slot_name_hint(component_type: str, slot_name: str, allowed: frozenset[str]
     wrong: list[str] = []
     if component_type == "kitControl:Counter" and slot_name == "reset":
         wrong.append("use action slot 'clear' (Niagara 4.15 Counter has clear and preset, not reset)")
+    if component_type == "kitControl:LoopPoint" and slot_name == "reset":
+        wrong.append("use action slot 'resetIntegral' (not a data input)")
     if component_type == "kitControl:MultiVibrator" and slot_name == "Period":
         wrong.append("use property slot 'period' (slot names are case-sensitive)")
     if wrong:
@@ -504,7 +518,7 @@ def expected_slot_type(component_type: str, slot_name: str) -> str | None:
     if writable is not None:
         return writable
 
-    if slot_name in _BOOLEAN_COUNTER_TRIGGER_SLOTS:
+    if slot_name in _BOOLEAN_COUNTER_TRIGGER_SLOTS or slot_name in _BOOLEAN_ACTION_SLOTS:
         return "StatusBoolean"
 
     slot_info = COMPONENT_SLOT_MAP.get(component_type)

@@ -452,6 +452,14 @@ class BogFolderBuilder:
             "kitControl:NumericSelect", name, properties={"numberValues": "10"}
         )
 
+    def add_boolean_select(self, name: str, *, number_values: int = 10) -> None:
+        """Adds a BooleanSelect component (kitControl); input slot naming is UNVERIFIED on station."""
+        self._add_component(
+            "kitControl:BooleanSelect",
+            name,
+            properties={"numberValues": str(number_values)},
+        )
+
     def add_multi_vibrator(self, name: str, period_ms: str | int = "10000") -> None:
         """Add a MultiVibrator component.
 
@@ -2189,6 +2197,8 @@ class BogFolderBuilder:
                             "v": str(dc_val),
                         },
                     )
+                for action_name in data.get("actions", {}):
+                    ET.SubElement(element, "a", {"n": action_name, "f": "L"})
 
             elif data["type"] == "kitControl:LeadLagCycles":
                 props = data.get("properties", {})
