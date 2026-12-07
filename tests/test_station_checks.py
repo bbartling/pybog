@@ -224,11 +224,13 @@ def test_combined_bog_handles_unique(generated_bogs: Path) -> None:
     assert len(handles) == len(set(handles))
 
 
-def test_committed_bogs_match_generator() -> None:
+def test_committed_bogs_match_generator(generated_bogs: Path) -> None:
+    """The committed pack is what the generator writes today (compared by ``file.xml``)."""
     if not BOG_DIR.is_dir():
         pytest.skip("committed bogs/ not present")
-    subprocess.run(
-        [sys.executable, str(REPO_ROOT / "examples" / "station_checks" / "build_station_checks.py"), "-o", str(BOG_DIR)],
-        check=True,
-        cwd=REPO_ROOT,
-    )
+    committed = sorted(p.name for p in BOG_DIR.glob("*.bog"))
+    assert committed == sorted(p.name for p in generated_bogs.glob("*.bog"))
+    for name in committed:
+        assert read_bog_xml(BOG_DIR / name) == read_bog_xml(generated_bogs / name), (
+            f"{name} is stale; run examples/station_checks/build_station_checks.py"
+        )
