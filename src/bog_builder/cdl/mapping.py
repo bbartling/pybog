@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import Enum
 
@@ -688,10 +687,6 @@ _MAPPING_BY_CDL = {m.cdl_class: m for m in CDL_KITCONTROL_MAPPINGS}
 
 def lookup_cdl_mapping(cdl_class: str) -> CdlKitMapping | None:
     return _MAPPING_BY_CDL.get(cdl_class)
-
-
-def iter_exact_mappings() -> Iterable[CdlKitMapping]:
-    return (m for m in CDL_KITCONTROL_MAPPINGS if m.kind == MappingKind.EXACT)
 
 
 def coverage_summary() -> dict[str, int]:

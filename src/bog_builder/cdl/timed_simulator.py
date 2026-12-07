@@ -121,7 +121,6 @@ class TimedSimulationGraph:
                 values[_slot(name, "out")] = value
 
         kit_blocks = dict(self.block_types)
-        hysteresis_next: dict[str, bool] = {}
         numeric_next: dict[str, float] = {}
         deferred: dict[str, Any] = {}
         if not self.carried:
@@ -144,12 +143,11 @@ class TimedSimulationGraph:
                 self._settle(
                     values,
                     kit_blocks,
-                    hysteresis_next,
                     numeric_next,
                     deferred,
                     pinned={**quiet, **seeds},
                 )
-        self._settle(values, kit_blocks, hysteresis_next, numeric_next, deferred)
+        self._settle(values, kit_blocks, numeric_next, deferred)
 
         self._capture_numeric_latches(values, numeric_next, deferred)
         self._capture_time_suppressions(values, deferred)
@@ -163,12 +161,8 @@ class TimedSimulationGraph:
             if kit_type in _CAPTURED_TYPES and _slot(comp, "out") in values
         }
         if pinned:
-            self._settle(
-                values, kit_blocks, hysteresis_next, numeric_next, deferred, pinned=pinned
-            )
+            self._settle(values, kit_blocks, numeric_next, deferred, pinned=pinned)
 
-        for comp, y in hysteresis_next.items():
-            self.state[comp] = y
         for comp, y in numeric_next.items():
             self.state[comp] = y
         self.state.update(deferred)
@@ -193,7 +187,6 @@ class TimedSimulationGraph:
         comp: str,
         kit_type: str,
         values: dict[SlotKey, float | bool],
-        hysteresis_next: dict[str, bool],
         numeric_next: dict[str, float],
         deferred: dict[str, Any],
     ) -> float | bool:
@@ -229,22 +222,6 @@ class TimedSimulationGraph:
                 return False
             phase = ((self.time - shift) % period + period) % period
             return phase < width * period
-        if kit_type == "cdlSim:GreaterHysteresis":
-            u1 = float(values.get(_slot(comp, "inA"), 0.0))
-            u2 = float(values.get(_slot(comp, "inB"), 0.0))
-            h = float(props.get("h", 0.0))
-            prev = bool(self.state.get(comp, props.get("pre_y_start", False)))
-            y = (not prev and u1 > u2) or (prev and u1 > u2 - h)
-            hysteresis_next[comp] = y
-            return y
-        if kit_type == "cdlSim:LessHysteresis":
-            u1 = float(values.get(_slot(comp, "inA"), 0.0))
-            u2 = float(values.get(_slot(comp, "inB"), 0.0))
-            h = float(props.get("h", 0.0))
-            prev = bool(self.state.get(comp, props.get("pre_y_start", False)))
-            y = (not prev and u1 < u2) or (prev and u1 < u2 + h)
-            hysteresis_next[comp] = y
-            return y
         if kit_type == "cdlSim:TimeTable":
             return time_table_value(props, self.time)
         if kit_type == "cdlSim:SampleTrigger":
@@ -663,7 +640,6 @@ class TimedSimulationGraph:
         self,
         values: dict[SlotKey, float | bool],
         kit_blocks: dict[str, str],
-        hysteresis_next: dict[str, bool],
         numeric_next: dict[str, float],
         deferred: dict[str, Any],
         *,
@@ -680,9 +656,7 @@ class TimedSimulationGraph:
                 if comp in pinned:
                     out = pinned[comp]
                 else:
-                    out = self._eval_block(
-                        comp, kit_blocks[comp], values, hysteresis_next, numeric_next, deferred
-                    )
+                    out = self._eval_block(comp, kit_blocks[comp], values, numeric_next, deferred)
                 values[_slot(comp, "out")] = out
                 for src_slot, tgt, tgt_slot in self._out_links.get(comp, ()):
                     src_key = _slot(comp, src_slot)

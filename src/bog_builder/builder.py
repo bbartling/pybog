@@ -9,6 +9,7 @@ Pydantic models defined in :mod:`bog_builder.models`.
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -363,13 +364,6 @@ class BogFolderBuilder:
             The initial fallback value for the point.
         precision : int, optional
             The number of decimal places for display.
-        units : str, optional
-            This parameter is disabled and must not be used.
-
-        Raises
-        ------
-        ValueError
-            If the 'units' argument is provided with a value other than the default.
         """
 
         # Construct a stable facets string. 'u:null' requires extra semicolons.
@@ -939,19 +933,6 @@ class BogFolderBuilder:
             properties={"width": width, "period": period, "shift": shift},
         )
 
-    def add_cdl_greater_hysteresis(
-        self,
-        name: str,
-        *,
-        h: float,
-        pre_y_start: bool = False,
-    ) -> None:
-        self._add_component(
-            "cdlSim:GreaterHysteresis",
-            name,
-            properties={"h": h, "pre_y_start": pre_y_start},
-        )
-
     def add_cdl_sample_trigger(
         self,
         name: str,
@@ -1065,31 +1046,6 @@ class BogFolderBuilder:
         self.add_derivative(name, properties={"k": float(k)})
         self._sim_types[name] = "cdlSim:Derivative"
         self._sim_properties[name] = {"y_start": float(y_start)}
-
-    def add_cdl_compare_hysteresis(
-        self,
-        name: str,
-        *,
-        op: str,
-        h: float,
-        pre_y_start: bool = False,
-    ) -> None:
-        """Emit stock GreaterThan/LessThan; keep the CDL hysteresis rule offline.
-
-        ``op`` is ``"greater"`` or ``"less"``. The wire sheet carries the stock
-        comparison (``inA`` vs ``inB``); the timed simulator applies the official
-        ``pre(y)`` hysteresis from ``_sim_types`` / ``_sim_properties``, which are
-        never written to the ``.bog`` file.
-        """
-        if op == "greater":
-            self.add_greater_than(name)
-            self._sim_types[name] = "cdlSim:GreaterHysteresis"
-        elif op == "less":
-            self.add_less_than(name)
-            self._sim_types[name] = "cdlSim:LessHysteresis"
-        else:
-            raise ValueError(f"Unknown hysteresis comparison {op!r}")
-        self._sim_properties[name] = {"h": float(h), "pre_y_start": bool(pre_y_start)}
 
     def add_cdl_triggered_sampler(self, name: str, *, y_start: float = 0.0) -> None:
         """CDL Discrete.TriggeredSampler as a stock ``kitControl:NumericLatch``.
@@ -1347,7 +1303,7 @@ class BogFolderBuilder:
     # ------------------------------------------------------------------
     # Saving
     # ------------------------------------------------------------------
-    def save(self, file_path: str) -> None:
+    def save(self, file_path: str | os.PathLike[str]) -> None:
         """Constructs the XML and saves it to a `.bog` file.
 
         A valid Niagara `.bog` file is essentially a zip archive containing a
@@ -1363,7 +1319,8 @@ class BogFolderBuilder:
         OSError
             If there is an error writing the file.
         """
-        if not isinstance(file_path, str) or not file_path.lower().endswith(".bog"):
+        file_path = os.fspath(file_path)
+        if not file_path.lower().endswith(".bog"):
             raise ValueError(
                 f"Output file '{file_path}' must have a '.bog' extension to be recognised by Niagara. Try again with a .bog in the extension name."
             )
@@ -1746,7 +1703,6 @@ class BogFolderBuilder:
                 )
             return f"{int(value_index)}@{range_str}"  # <-- no extra brace!
 
-        """Adds the <p> tags for components to the XML tree."""
         for name, data in components.items():
             attrs = {"n": name, "t": data["type"], "h": data["handle"]}
             if ":" in data["type"]:
@@ -1757,18 +1713,6 @@ class BogFolderBuilder:
                     attrs["m"] = f"{prefix}={prefix}"
             element = ET.SubElement(folder_element, "p", attrs)
 
-            """
-            x, y = coords.get(name, (self.START_X, self.START_Y))
-            ET.SubElement(
-                element,
-                "p",
-                {
-                    "n": "wsAnnotation",
-                    "t": "b:WsAnnotation",
-                    "v": f"{int(x)},{int(y)},8",
-                },
-            )
-            """
             if data["type"].startswith("cdlSim:"):
                 raise ValueError(
                     f"Refusing to serialize simulation-only type {data['type']!r} "
