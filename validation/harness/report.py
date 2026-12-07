@@ -8,8 +8,6 @@ from pathlib import Path
 
 from .runners import ImplResult
 
-IMPL_HEADERS = ("pybog", "open_control_engine", "obc_nf_compiler")
-
 
 def _cell(result: ImplResult | None) -> str:
     if result is None:

@@ -145,6 +145,79 @@ def test_writable_priority_links_validate(tmp_path: Path, slot: str, kind: str) 
     assert report.errors == [], report.errors
 
 
+def test_evaluation_order_places_upstream_feedback_before_downstream() -> None:
+    """Downstream hysteresis compare loops must settle after the blocks that feed them."""
+    b = BogFolderBuilder("order", debug=False)
+    # Declare downstream loop first (worst declaration order).
+    b.add_or("down__set")
+    b.add_and("down__hold")
+    b.add_greater_than("down__band")
+    b.add_subtract("down__shift")
+    b.add_greater_than("down")
+    b.add_numeric_const("down__h", 2.0)
+    b.add_not("bridge")
+    b.add_not("up__not")
+    b.add_one_shot("up__os")
+    b.add_or("up__hold")
+    b.add_and("up")
+    b.add_link("bridge", "out", "down", "inB")
+    b.add_link("bridge", "out", "down__shift", "inA")
+    b.add_link("down__h", "out", "down__shift", "inB")
+    b.add_link("down__shift", "out", "down__band", "inB")
+    b.add_link("down", "out", "down__set", "inA")
+    b.add_link("down__hold", "out", "down__set", "inB")
+    b.add_link("down__set", "out", "down__hold", "inA")
+    b.add_link("down__band", "out", "down__hold", "inB")
+    b.add_link("up__os", "out", "up__hold", "inA")
+    b.add_link("up", "out", "up__hold", "inB")
+    b.add_link("up__not", "out", "up", "inA")
+    b.add_link("up", "out", "up__not", "in")
+    b.add_link("up", "out", "bridge", "in")
+    order = timed_graph_from_builder(b)._evaluation_order(b._components)
+    assert order.index("up") < order.index("down__set")
+    assert order.index("bridge") < order.index("down")
+
+
+def test_evaluation_order_counts_parallel_links_to_same_target() -> None:
+    """Two wires from one source into the same block must not strand that target."""
+    b = BogFolderBuilder("par", debug=False)
+    b.add_numeric_const("src", 1.0)
+    b.add_add("sum")
+    b.add_link("src", "out", "sum", "inA")
+    b.add_link("src", "out", "sum", "inB")
+    graph = timed_graph_from_builder(b)
+    order = graph._evaluation_order(graph.block_types)
+    assert len(order) == len(graph.block_types)
+    assert "sum" in order
+    graph.reset(0.0)
+    assert graph.evaluate()["sum"]["out"] == 2.0
+
+
+def test_compare_hysteresis_does_not_latch_stale_writable_on_first_pass() -> None:
+    """Writable priority must be applied before a downstream set/hold loop settles."""
+    b = import_cdl_json(
+        {
+            "name": "cmp",
+            "inputs": [
+                {"name": "a", "type": "real", "default": 1.0},
+                {"name": "b", "type": "real", "default": 3.0},
+            ],
+            "outputs": [{"name": "y", "type": "boolean"}],
+            "blocks": [{"id": "c", "class": f"{R}.Greater", "parameters": {"h": 2.0}}],
+            "connections": [
+                {"from": "a", "to": "c.u1"},
+                {"from": "b", "to": "c.u2"},
+                {"from": "c", "to": "y"},
+            ],
+        }
+    )
+    graph = timed_graph_from_builder(b)
+    graph.reset(0.0)
+    graph.carried[("b", "out")] = 0.0
+    graph.advance(1.0)
+    assert graph.evaluate({"a": 1.0, "b": 3.0})["c"]["out"] is False
+
+
 def test_writable_highest_priority_link_wins_offline() -> None:
     b = BogFolderBuilder("w", debug=False)
     b.add_numeric_writable("lo_src", default_value=1.0)
