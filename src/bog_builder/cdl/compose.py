@@ -326,18 +326,31 @@ def install_latch(builder: BogFolderBuilder, block_id: str, parameters: dict[str
     return block_id
 
 
+_TRUE_TEXT = frozenset({"true", "1", "yes"})
+_FALSE_TEXT = frozenset({"false", "0", "no"})
+
+
 def truthy_param(raw: Any) -> bool:
-    """A Boolean parameter, which a document may carry as ``true``/``false`` text."""
+    """A Boolean parameter, which a document may carry as ``true``/``false`` text.
+
+    Text that is not a Boolean literal is an unresolved reference or an
+    expression, and is refused instead of being read as ``False``.
+    """
+    if isinstance(raw, bool):
+        return raw
+    if isinstance(raw, int | float) and raw in (0, 1):
+        return bool(raw)
     if isinstance(raw, str):
-        return raw.strip().lower() in ("true", "1", "yes")
-    return bool(raw)
+        text = raw.strip().lower()
+        if text in _TRUE_TEXT:
+            return True
+        if text in _FALSE_TEXT:
+            return False
+    raise ValueError(f"not a Boolean value: {raw!r} (expected true or false)")
 
 
 def _pre_u_start(parameters: dict[str, Any]) -> bool:
-    raw = parameters.get("pre_u_start", False)
-    if isinstance(raw, str):
-        return raw.strip().lower() == "true"
-    return bool(raw)
+    return truthy_param(parameters.get("pre_u_start", False))
 
 
 def install_edge(builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]) -> str:
@@ -379,7 +392,7 @@ def install_limit_slew_rate(
         raising_slew_rate=raise_rate,
         falling_slew_rate=float(fall_rate) if fall_rate is not None else None,
         td=float(td) if td is not None else None,
-        enable=bool(parameters.get("enable", True)),
+        enable=truthy_param(parameters.get("enable", True)),
     )
     return block_id
 

@@ -117,6 +117,62 @@ def test_logical_constant_given_as_text() -> None:
     assert _props(builder, "con")["value"] is False
 
 
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("true", True), ("True", True), ("1", True), ("yes", True), (True, True), (1, True),
+        ("false", False), (" FALSE ", False), ("0", False), ("no", False), (False, False), (0, False),
+    ],
+)  # fmt: skip
+def test_logical_constant_accepts_boolean_literals(raw: object, expected: bool) -> None:
+    doc = _doc({"id": "con", "class": CDL + "Logical.Sources.Constant", "parameters": {"k": raw}})
+    assert _props(import_cdl_json(doc, dev_note=False), "con")["value"] is expected
+
+
+@pytest.mark.parametrize("raw", ["enabled", "not have_winSen", "", 2, None])
+def test_unresolved_logical_constant_is_refused(raw: object) -> None:
+    doc = _doc({"id": "con", "class": CDL + "Logical.Sources.Constant", "parameters": {"k": raw}})
+    with pytest.raises(ValueError, match=r"Block 'con' \(.*Logical\.Sources\.Constant\): ") as info:
+        import_cdl_json(doc)
+    assert f"not a Boolean value: {raw!r}" in str(info.value)
+    assert "must be true or false here" in str(info.value)
+
+
+def test_unresolved_boolean_parameter_of_a_composite_block_is_refused() -> None:
+    doc = _doc(
+        {
+            "id": "hys",
+            "class": CDL + "Reals.Hysteresis",
+            "parameters": {"uLow": 0.0, "uHigh": 1.0, "pre_y_start": "startOn"},
+        }
+    )
+    with pytest.raises(ValueError, match=r"Block 'hys' \(.*Reals\.Hysteresis\): not a Boolean value: 'startOn'"):
+        import_cdl_json(doc)
+
+
+def test_limit_slew_rate_enable_given_as_text() -> None:
+    def enable(raw: object) -> bool:
+        doc = _doc({"id": "ram", "class": CDL + "Reals.LimitSlewRate", "parameters": {"enable": raw}})
+        return import_cdl_json(doc, dev_note=False)._sim_properties["ram"]["enable"]
+
+    assert enable("false") is False
+    assert enable("true") is True
+    with pytest.raises(ValueError, match=r"Block 'ram' \(.*LimitSlewRate\): not a Boolean value: 'use_ram'"):
+        enable("use_ram")
+
+
+def test_boolean_input_default_given_as_text() -> None:
+    def default(raw: object) -> bool:
+        doc = _doc()
+        doc["inputs"] = [{"name": "uOcc", "type": "boolean", "default": raw}]
+        return _props(import_cdl_json(doc, dev_note=False), "uOcc")["fallback"]["value"] == "true"
+
+    assert default("false") is False
+    assert default(True) is True
+    with pytest.raises(ValueError, match=r"Input 'uOcc' default: not a Boolean value: 'occDefault'"):
+        default("occDefault")
+
+
 def test_lowering_error_names_the_block() -> None:
     doc = _doc(
         {

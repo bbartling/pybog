@@ -235,9 +235,14 @@ def _lowering_error(block_id: str, cdl_class: str, exc: Exception) -> ValueError
     """``exc`` from lowering one block, with the block it came from."""
     text = str(exc)
     hint = ""
+    kind = None
     if "could not convert string to float" in text or "invalid literal for int" in text:
+        kind = "a number"
+    elif "not a Boolean value" in text:
+        kind = "true or false"
+    if kind:
         hint = (
-            " A parameter value must be a number here, not a reference or an expression. "
+            f" A parameter value must be {kind} here, not a reference or an expression. "
             "For CXF input, give the referenced parameter a value with "
             "import_cxf(..., parameters={...})."
         )
@@ -793,7 +798,14 @@ def _add_interface_point(builder: BogFolderBuilder, entry: dict, *, writable: bo
             builder.add_numeric_writable(io_name)
     elif io_type == "boolean":
         if writable:
-            builder.add_boolean_writable(io_name, default_value=bool(entry.get("default", False)))
+            default = entry.get("default", False)
+            if isinstance(default, str):
+                try:
+                    default = truthy_param(default)
+                except ValueError as exc:
+                    raise ValueError(f"Input {io_name!r} default: {exc}") from None
+            default = bool(default)
+            builder.add_boolean_writable(io_name, default_value=default)
         else:
             builder.add_boolean_writable(io_name)
     elif io_type == "integer":
