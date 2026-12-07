@@ -168,6 +168,9 @@ def _cdl_class_from_type(type_name: str | None) -> str | None:
     return None
 
 
+_BOOLEAN_LITERALS = {"true": True, "1": True, "false": False, "0": False}
+
+
 def _coerce_scalar(raw: Any, *, dtype: str | None) -> Any:
     if isinstance(raw, bool):
         return raw
@@ -179,7 +182,9 @@ def _coerce_scalar(raw: Any, *, dtype: str | None) -> Any:
         return None
     text = str(raw).strip()
     if dtype and "Boolean" in dtype:
-        return text.lower() in ("true", "1")
+        # Anything but a literal is a reference or an expression; keep the
+        # text so _resolve_value can look it up.
+        return _BOOLEAN_LITERALS.get(text.lower(), text)
     if dtype and "Integer" in dtype:
         try:
             return int(float(text))
@@ -526,6 +531,41 @@ def _orient_and_connect(
         add_connection(tgt_ep, src_ep)
 
 
+def _is_assert(node: dict[str, Any]) -> bool:
+    cdl_class = _cdl_class_from_type(str(node.get("@type", ""))) or ""
+    return cdl_class.endswith(_ASSERT_SUFFIX) or cdl_class.endswith(".Assert")
+
+
+def _reject_conditional_instances(root: dict[str, Any], by_id: dict[str, dict[str, Any]]) -> None:
+    """Refuse a block whose instances or connectors are declared with ``if``.
+
+    CXF lists a conditional component whether or not its condition holds, and
+    this importer does not evaluate the condition, so importing it would add
+    blocks and connections that the sequence may not have.
+    """
+    conditional: list[str] = []
+    for key in ("containsBlock", "hasInput", "hasOutput"):
+        for link_id in _ref_ids(_prop(root, key)):
+            node = by_id.get(link_id)
+            if node is None or _is_assert(node):
+                continue
+            flag = _prop(node, "isConditionalComponent")
+            if isinstance(flag, dict):
+                flag = flag.get("@value")
+            if flag is True or str(flag).strip().lower() == "true":
+                label = _port_name(str(_prop(node, "label") or ""), link_id)
+                condition = _prop(node, "conditionalExpression")
+                conditional.append(f"{label} (if {condition})" if condition else label)
+    if conditional:
+        shown = ", ".join(conditional[:5]) + (", ..." if len(conditional) > 5 else "")
+        raise CxfImportError(
+            f"{len(conditional)} conditional component(s) are not evaluated from CXF: {shown}. "
+            "Flatten the sequence first (python -m bog_builder.cdl.flatten on "
+            "modelica-json -o json output, see docs/making-cdl.md) and import the "
+            "flattened CDL-JSON."
+        )
+
+
 def cxf_to_cdl_document(
     cxf: dict[str, Any], *, parameters: dict[str, Any] | None = None
 ) -> dict[str, Any]:
@@ -567,6 +607,7 @@ def cxf_to_cdl_document(
 
     root_id = str(root["@id"])
     name = str(_prop(root, "label") or _parse_identifier(root_id))
+    _reject_conditional_instances(root, by_id)
     scope = _parameter_scope(root, by_id, parameters)
 
     connection_role: dict[str, str] = {}
@@ -581,7 +622,7 @@ def cxf_to_cdl_document(
                 dropped_connectors.add(cid)
 
     def register_block(link_id: str, node: dict[str, Any], cdl_class: str) -> None:
-        if cdl_class.endswith(_ASSERT_SUFFIX) or cdl_class.endswith(".Assert"):
+        if _is_assert(node):
             _collect_dropped_connectors(node, link_id)
             return
         block_nodes.append((link_id, node, cdl_class))
