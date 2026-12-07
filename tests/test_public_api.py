@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from importlib.metadata import version
@@ -53,3 +54,10 @@ def test_analyzer_module_runs_without_a_double_import_warning() -> None:
     )
     assert proc.returncode == 0, proc.stderr
     assert "analyze" in proc.stdout
+
+
+def test_changelog_leads_with_the_package_version() -> None:
+    repo = Path(__file__).resolve().parents[1]
+    declared = re.search(r'^version = "([^"]+)"$', (repo / "pyproject.toml").read_text(), re.M)[1]
+    newest = re.search(r"^## \[([^\]]+)\]", (repo / "CHANGELOG.md").read_text(), re.M)[1]
+    assert newest == declared
