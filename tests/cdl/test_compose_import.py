@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from bog_builder.bog_inspect import assert_valid_bog
 from bog_builder.cdl import import_cdl_json
 from bog_builder.cdl.mapping import coverage_summary
 
@@ -39,4 +40,4 @@ def test_import_gain_and_limiter(tmp_path) -> None:
     builder = import_cdl_json(doc)
     out = tmp_path / "c.bog"
     builder.save(str(out))
-    assert out.exists()
+    assert_valid_bog(out)

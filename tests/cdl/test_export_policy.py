@@ -159,3 +159,52 @@ def test_commissioning_build_removes_stale_rejected_archive(tmp_path) -> None:
     assert not stale.exists()
     data = json.loads(report.read_text(encoding="utf-8"))["sequences"]["importer_fixtures/time_suppression"]
     assert data["written"] is False and data["diagnostics"]
+
+
+def _single_block_doc(cdl_class: str, parameters: dict | None = None) -> dict:
+    return {
+        "name": "one",
+        "inputs": [],
+        "outputs": [],
+        "blocks": [{"id": "blk", "class": cdl_class, "parameters": parameters or {}}],
+        "connections": [],
+    }
+
+
+@pytest.mark.parametrize("name", ["Sampler", "ZeroOrderHold", "UnitDelay", "FirstOrderHold"])
+def test_discrete_blocks_are_rejected_for_commissioning(name: str) -> None:
+    doc = _single_block_doc(f"Buildings.Controls.OBC.CDL.Discrete.{name}", {"samplePeriod": 120.0})
+    (diag,) = import_cdl_json(doc, dev_note=False).export_diagnostics
+    assert diag.fidelity is Fidelity.UNDEMONSTRATED
+    assert diag.blocking
+    assert "samplePeriod is not exported" in diag.message
+    with pytest.raises(CommissioningExportError, match="NumericDelay"):
+        import_cdl_json(doc, policy="commissioning")
+
+
+def test_modulo_is_rejected_for_commissioning() -> None:
+    doc = _single_block_doc(f"{R}.Modulo")
+    with pytest.raises(CommissioningExportError, match="negative operand"):
+        import_cdl_json(doc, policy="commissioning")
+    with pytest.raises(ValueError, match="approximate"):
+        import_cdl_json(doc, allow_approximate=False)
+
+
+@pytest.mark.parametrize(("pre_u_start", "blocked"), [(False, False), (True, True)])
+def test_pre_start_value_is_reported(pre_u_start: bool, blocked: bool) -> None:
+    doc = _single_block_doc(
+        "Buildings.Controls.OBC.CDL.Logical.Pre", {"pre_u_start": pre_u_start}
+    )
+    diagnostics = import_cdl_json(doc, dev_note=False).export_diagnostics
+    assert any(d.blocking for d in diagnostics) is blocked
+    if blocked:
+        assert "pre_u_start=true is not exported" in diagnostics[0].message
+
+
+def test_integrator_with_reset_is_registered_as_offline_only() -> None:
+    from bog_builder.cdl import lookup_cdl_mapping
+
+    mapping = lookup_cdl_mapping(f"{R}.IntegratorWithReset")
+    assert mapping.kitcontrol_type == "cdlSim:IntegratorWithReset"
+    (diag,) = import_cdl_json(_single_block_doc(f"{R}.IntegratorWithReset"), dev_note=False).export_diagnostics
+    assert diag.fidelity is Fidelity.SIMULATION_ONLY

@@ -35,6 +35,13 @@ Links: Every add_link is validated against bog_builder.type_maps (slot names and
 
 Station-confirmed kitControl notes: LoopPoint.resetIntegral is an action slot; NumericSelect select N maps to in{A,B,C,…} with N=1 → inA; Counter clear action resets count to 0.
 
+Station-confirmed LoopPoint tuning units (owner station check of examples/station_checks pid_scaling, Niagara 4.15 bench station; times counted by hand, approximate). Two LoopPoints, SP 15, Proportional Constant 1.000, Derivative Constant 0, Bias 0, Minimum Output 0, Maximum Output 100, Execute Time 0.5 s, Loop Action Direct; loop A Integral Constant 0.017, loop B 1.000. Readings: CV 10 gave A 0.0 and B 0.0; CV 20 gave A 5.0 and B 7.0 at about 30 s, A 5.1 and B 9.6 at about 60 s. What this fixes:
+- proportionalConstant is output units per unit of error (1 x 5 = 5 at once). There is no percent-of-span scaling.
+- integralConstant is in repeats per minute, not per second (B gained about 5 per minute = Kp x error x Ki; A about 0.085). An integral time Ti in seconds is integralConstant = 60 / Ti. Do not write 1 / Ti or k / Ti.
+- A LoopPoint with no loopAction is Direct: out rises when controlledVariable is above setpoint (cooling) and sits at the minimum when it is below. For heating (out rises when the measurement is below setpoint; CDL reverseActing = true, the CDL default) pass properties={"loopAction": "reverse"}.
+- A LoopPoint with no limits runs 0 to 100. Pass "minimumOutput" and "maximumOutput" for another range; the CDL importer writes a CDL PID's yMin and yMax there unscaled (0 to 1 by default).
+- Not run on a station yet: loopAction = reverse and the two limit properties as PyBog writes them, a gain other than 1, and derivativeConstant.
+
 3. BogFolderBuilder API Reference
 This is your primary reference for available functions. Only use methods from this list.
 

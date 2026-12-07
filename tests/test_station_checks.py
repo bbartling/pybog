@@ -23,10 +23,35 @@ BOG_DIR = REPO_ROOT / "examples" / "station_checks" / "bogs"
 EXPECTED = {
     "pid_scaling.bog": {
         "types": {"kitControl:LoopPoint", "control:NumericWritable"},
-        "min_loop_points": 2,
+        "min_loop_points": 5,
         "links": [
             ("cv", "out", "LoopPoint_Pybog_IC", "controlledVariable"),
             ("LoopPoint_Pybog_IC", "out", "out_pybog_integral", "in16"),
+            ("cv", "out", "LoopPoint_Unit_IC", "controlledVariable"),
+            ("sp", "out", "LoopPoint_Unit_IC", "setpoint"),
+            ("cv", "out", "LoopPoint_Pybog_Reverse", "controlledVariable"),
+            ("sp", "out", "LoopPoint_Pybog_Reverse", "setpoint"),
+            ("LoopPoint_Pybog_Reverse", "out", "out_pybog_reverse", "in16"),
+            # The reverse reference is a Direct loop with its inputs exchanged.
+            ("cv", "out", "LoopPoint_Swapped_Ref", "setpoint"),
+            ("sp", "out", "LoopPoint_Swapped_Ref", "controlledVariable"),
+            ("LoopPoint_Swapped_Ref", "out", "out_swapped_ref", "in16"),
+            ("LoopPoint_Pybog_Limit", "out", "out_pybog_limit", "in16"),
+        ],
+        "properties": [
+            ("LoopPoint_Pybog_IC", "proportionalConstant", "1.0"),
+            ("LoopPoint_Pybog_IC", "integralConstant", "1.0"),
+            ("LoopPoint_Pybog_IC", "loopAction", None),
+            ("LoopPoint_Pybog_IC", "maximumOutput", "100.0"),
+            ("LoopPoint_Unit_IC", "proportionalConstant", "1.0"),
+            ("LoopPoint_Unit_IC", "integralConstant", "1.0"),
+            ("LoopPoint_Unit_IC", "loopAction", None),
+            ("LoopPoint_Pybog_Reverse", "integralConstant", "1.0"),
+            ("LoopPoint_Pybog_Reverse", "loopAction", "reverse"),
+            ("LoopPoint_Swapped_Ref", "integralConstant", "1.0"),
+            ("LoopPoint_Swapped_Ref", "loopAction", None),
+            ("LoopPoint_Pybog_Limit", "minimumOutput", "0.0"),
+            ("LoopPoint_Pybog_Limit", "maximumOutput", "1.0"),
         ],
     },
     "pid_reset.bog": {
@@ -224,11 +249,13 @@ def test_combined_bog_handles_unique(generated_bogs: Path) -> None:
     assert len(handles) == len(set(handles))
 
 
-def test_committed_bogs_match_generator() -> None:
+def test_committed_bogs_match_generator(generated_bogs: Path) -> None:
+    """The committed pack is what the generator writes today (compared by ``file.xml``)."""
     if not BOG_DIR.is_dir():
         pytest.skip("committed bogs/ not present")
-    subprocess.run(
-        [sys.executable, str(REPO_ROOT / "examples" / "station_checks" / "build_station_checks.py"), "-o", str(BOG_DIR)],
-        check=True,
-        cwd=REPO_ROOT,
-    )
+    committed = sorted(p.name for p in BOG_DIR.glob("*.bog"))
+    assert committed == sorted(p.name for p in generated_bogs.glob("*.bog"))
+    for name in committed:
+        assert read_bog_xml(BOG_DIR / name) == read_bog_xml(generated_bogs / name), (
+            f"{name} is stale; run examples/station_checks/build_station_checks.py"
+        )

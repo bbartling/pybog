@@ -1,8 +1,16 @@
 # Installation and running examples
 
+## Install
+
+```bash
+pip install pybog
+```
+
+This installs the `bog_builder` package and the `pybog` command. Python 3.10 or newer is required; CI runs 3.10 through 3.14.
+
 ## Install from source
 
-PyBog is installed from this repository, not from a package index.
+The examples, tests and tools on this page live in the repository, not in the package. To run them, or to work on pybog:
 
 ```bash
 git clone https://github.com/bbartling/pybog.git
@@ -11,8 +19,6 @@ python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 ```
-
-CI runs on **Python 3.10–3.14** (3.14 is primary). The package declares `requires-python >= 3.10` in `pyproject.toml`.
 
 With [uv](https://docs.astral.sh/uv/):
 
@@ -24,10 +30,10 @@ Run tests and lint (same as CI):
 
 ```bash
 pytest -q
-ruff check src tests run_all_examples.py run_all_playgrounds.py
+ruff check src tests validation run_all_examples.py run_all_playgrounds.py
 ```
 
-To remove an editable install: `pip uninstall pybog` (the importable package is `bog_builder`).
+To remove either install: `pip uninstall pybog` (the importable package is `bog_builder`).
 
 ## Output directory for generated `.bog` files
 

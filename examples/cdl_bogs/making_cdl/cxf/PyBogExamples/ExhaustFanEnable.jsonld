@@ -1,0 +1,151 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#",
+    "ex": "http://example.org#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:PyBogExamples.ExhaustFanEnable",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "ex:PyBogExamples.ExhaustFanEnable.and2"
+        },
+        {
+          "@id": "ex:PyBogExamples.ExhaustFanEnable.hys"
+        }
+      ],
+      "S231:description": "Run the exhaust fan when the space is occupied and warm, with a deadband",
+      "S231:hasInput": [
+        {
+          "@id": "ex:PyBogExamples.ExhaustFanEnable.TZon"
+        },
+        {
+          "@id": "ex:PyBogExamples.ExhaustFanEnable.uOcc"
+        }
+      ],
+      "S231:hasOutput": {
+        "@id": "ex:PyBogExamples.ExhaustFanEnable.yFan"
+      },
+      "S231:hasParameter": [
+        {
+          "@id": "ex:PyBogExamples.ExhaustFanEnable.TStart"
+        },
+        {
+          "@id": "ex:PyBogExamples.ExhaustFanEnable.TStop"
+        }
+      ],
+      "S231:label": "ExhaustFanEnable"
+    },
+    {
+      "@id": "ex:PyBogExamples.ExhaustFanEnable.and2",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Occupied and warm",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:PyBogExamples.ExhaustFanEnable.and2.u1"
+        },
+        {
+          "@id": "ex:PyBogExamples.ExhaustFanEnable.and2.u2"
+        },
+        {
+          "@id": "ex:PyBogExamples.ExhaustFanEnable.and2.y"
+        }
+      ],
+      "S231:label": "and2"
+    },
+    {
+      "@id": "ex:PyBogExamples.ExhaustFanEnable.and2.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:PyBogExamples.ExhaustFanEnable.yFan"
+      }
+    },
+    {
+      "@id": "ex:PyBogExamples.ExhaustFanEnable.hys",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+      "S231:accessSpecifier": "public",
+      "S231:description": "On above TStart, off below TStop",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:PyBogExamples.ExhaustFanEnable.hys.u"
+        },
+        {
+          "@id": "ex:PyBogExamples.ExhaustFanEnable.hys.uHigh"
+        },
+        {
+          "@id": "ex:PyBogExamples.ExhaustFanEnable.hys.uLow"
+        },
+        {
+          "@id": "ex:PyBogExamples.ExhaustFanEnable.hys.y"
+        }
+      ],
+      "S231:label": "hys"
+    },
+    {
+      "@id": "ex:PyBogExamples.ExhaustFanEnable.hys.uHigh",
+      "S231:isFinal": true,
+      "S231:value": "TStart"
+    },
+    {
+      "@id": "ex:PyBogExamples.ExhaustFanEnable.hys.uLow",
+      "S231:isFinal": true,
+      "S231:value": "TStop"
+    },
+    {
+      "@id": "ex:PyBogExamples.ExhaustFanEnable.hys.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:PyBogExamples.ExhaustFanEnable.and2.u1"
+      }
+    },
+    {
+      "@id": "ex:PyBogExamples.ExhaustFanEnable.TStart",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Start the fan above this space temperature (degF)",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:label": "TStart",
+      "S231:value": 78
+    },
+    {
+      "@id": "ex:PyBogExamples.ExhaustFanEnable.TStop",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Stop the fan below this space temperature (degF)",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:label": "TStop",
+      "S231:value": 76
+    },
+    {
+      "@id": "ex:PyBogExamples.ExhaustFanEnable.TZon",
+      "@type": "S231:RealInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Space temperature (degF)",
+      "S231:isConnectedTo": {
+        "@id": "ex:PyBogExamples.ExhaustFanEnable.hys.u"
+      },
+      "S231:label": "TZon"
+    },
+    {
+      "@id": "ex:PyBogExamples.ExhaustFanEnable.uOcc",
+      "@type": "S231:BooleanInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "True when the space is occupied",
+      "S231:isConnectedTo": {
+        "@id": "ex:PyBogExamples.ExhaustFanEnable.and2.u2"
+      },
+      "S231:label": "uOcc"
+    },
+    {
+      "@id": "ex:PyBogExamples.ExhaustFanEnable.yFan",
+      "@type": "S231:BooleanOutput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Exhaust fan command",
+      "S231:label": "yFan"
+    }
+  ]
+}

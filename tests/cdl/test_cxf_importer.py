@@ -11,6 +11,7 @@ import pytest
 
 from bog_builder.bog_inspect import assert_valid_bog
 from bog_builder.cdl import (
+    CxfImportError,
     cxf_to_cdl_document,
     dump_normalized_cdl_graph,
     graphs_equal,
@@ -50,9 +51,19 @@ def test_cxf_logical_and_matches_cdl_json() -> None:
     assert graphs_equal(cdl, cxf_to_cdl_document(cxf))
 
 
+def _without_conditions(cxf: dict) -> dict:
+    """The fixture with its ``if`` declarations removed, to test how the rest is read."""
+    dropped = ("isConditionalComponent", "conditionalExpression")
+    graph = [
+        {key: value for key, value in node.items() if not key.endswith(dropped)}
+        for node in cxf["@graph"]
+    ]
+    return {**cxf, "@graph": graph}
+
+
 def test_enable_reference_connection_count() -> None:
     """modelica-json CXF reference must not drop internal connections."""
-    cxf = _load_json(FIXTURE_CXF / "enable.jsonld")
+    cxf = _without_conditions(_load_json(FIXTURE_CXF / "enable.jsonld"))
     doc = cxf_to_cdl_document(cxf)
     assert len(doc["blocks"]) == 21
     assert len(doc["connections"]) >= 35
@@ -60,12 +71,24 @@ def test_enable_reference_connection_count() -> None:
 
 
 def test_enable_has_instance_parameters_and_integer_input() -> None:
-    cxf = _load_json(FIXTURE_CXF / "enable.jsonld")
+    cxf = _without_conditions(_load_json(FIXTURE_CXF / "enable.jsonld"))
     doc = cxf_to_cdl_document(cxf)
     ent = next(b for b in doc["blocks"] if b["id"] == "entSubst1")
     assert ent["parameters"]["k"] is False
     ufps = next(i for i in doc["inputs"] if i["name"] == "uFreProSta")
     assert ufps["type"] == "integer"
+
+
+def test_conditional_components_are_refused_by_name() -> None:
+    """Both branches of an ``if`` are in the file; importing them all would be wrong."""
+    cxf = _load_json(FIXTURE_CXF / "enable.jsonld")
+    with pytest.raises(CxfImportError) as info:
+        cxf_to_cdl_document(cxf)
+    message = str(info.value)
+    assert message.startswith("5 conditional component(s) are not evaluated from CXF")
+    for named in ("entSubst1 (if not use_enthalpy)", "hysOutEnt (if use_enthalpy)", "hOut (if"):
+        assert named in message
+    assert "bog_builder.cdl.flatten" in message
 
 
 def test_multisum_k_vector_regroups() -> None:
@@ -210,3 +233,342 @@ def test_graph_cli_on_cxf(tmp_path: Path) -> None:
     cli_json = json.loads(proc.stdout)
     direct = json.loads(dump_normalized_cdl_graph(cxf_to_cdl_document(_load_json(cxf))))
     assert cli_json == direct
+
+# The documents below follow the layout of modelica-json 9f6ec3d output for
+# Buildings v14.0.0: the 231 vocabulary under the ``S231P`` https namespace,
+# instance values as written in the Modelica source, array subscripts
+# percent-encoded in IRIs.
+_EX = "http://example.org#"
+_S231P = "https://data.ashrae.org/S231P#"
+_SEQ = "Buildings.Controls.OBC.ASHRAE.G36.Demo.Alarm"
+
+
+def _modelica_json_cxf(type_namespace: str = _EX) -> dict:
+    root = f"{_EX}{_SEQ}"
+    cdl = f"{type_namespace}Buildings.Controls.OBC.CDL."
+    return {
+        "@context": {"S231P": _S231P},
+        "@graph": [
+            {
+                "@id": root,
+                "@type": "S231P:Block",
+                "S231P:containsBlock": [{"@id": f"{root}.hys"}, {"@id": f"{root}.setPoi"}],
+                "S231P:hasInput": {"@id": f"{root}.u"},
+                "S231P:hasOutput": {"@id": f"{root}.y"},
+                "S231P:hasParameter": [
+                    {"@id": f"{root}.damPosHys"},
+                    {"@id": f"{root}.floHys"},
+                    {"@id": f"{root}.band"},
+                ],
+                "S231P:label": "Alarm",
+            },
+            {
+                "@id": f"{root}.damPosHys",
+                "@type": "S231P:Parameter",
+                "S231P:isOfDataType": {"@id": "S231P:Real"},
+                "S231P:label": "damPosHys",
+                "S231P:value": {
+                    "@value": "0.25",
+                    "@type": "http://www.w3.org/2001/XMLSchema#decimal",
+                },
+            },
+            {
+                "@id": f"{root}.floHys",
+                "@type": "S231P:Parameter",
+                "S231P:isOfDataType": {"@id": "S231P:Real"},
+                "S231P:label": "floHys",
+            },
+            {
+                "@id": f"{root}.band",
+                "@type": "S231P:Parameter",
+                "S231P:isOfDataType": {"@id": "S231P:Real"},
+                "S231P:label": "band",
+                "S231P:value": "2*damPosHys",
+            },
+            {
+                "@id": f"{root}.hys",
+                "@type": f"{cdl}Reals.Hysteresis",
+                "S231P:hasInstance": [
+                    {"@id": f"{root}.hys.u"},
+                    {"@id": f"{root}.hys.uHigh"},
+                    {"@id": f"{root}.hys.uLow"},
+                    {"@id": f"{root}.hys.y"},
+                ],
+                "S231P:label": "hys",
+            },
+            {"@id": f"{root}.hys.uLow", "S231P:isFinal": True, "S231P:value": "0.5*damPosHys"},
+            {"@id": f"{root}.hys.uHigh", "S231P:isFinal": True, "S231P:value": "band"},
+            {"@id": f"{root}.hys.y", "S231P:isConnectedTo": {"@id": f"{root}.y"}},
+            {
+                "@id": f"{root}.setPoi",
+                "@type": f"{cdl}Reals.Sources.Constant",
+                "S231P:hasInstance": [{"@id": f"{root}.setPoi.k"}, {"@id": f"{root}.setPoi.y"}],
+                "S231P:label": "setPoi",
+            },
+            {"@id": f"{root}.setPoi.k", "S231P:isFinal": True, "S231P:value": "273.15 +20"},
+            {"@id": f"{root}.u", "@type": "S231P:RealInput", "S231P:label": "u",
+             "S231P:isConnectedTo": {"@id": f"{root}.hys.u"}},
+            {"@id": f"{root}.y", "@type": "S231P:BooleanOutput", "S231P:label": "y"},
+        ],
+    }
+
+
+def _parameters_of(doc: dict, block_id: str) -> dict:
+    return next(b for b in doc["blocks"] if b["id"] == block_id)["parameters"]
+
+
+@pytest.mark.parametrize("type_namespace", [_EX, _S231P])
+def test_modelica_json_class_iris_are_read(type_namespace: str) -> None:
+    doc = cxf_to_cdl_document(_modelica_json_cxf(type_namespace))
+    assert {b["id"]: b["class"] for b in doc["blocks"]} == {
+        "hys": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+        "setPoi": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+    }
+    assert {"from": "u", "to": "hys.u"} in doc["connections"]
+    assert {"from": "hys.y", "to": "y"} in doc["connections"]
+
+
+def test_parameter_references_and_arithmetic_are_evaluated() -> None:
+    doc = cxf_to_cdl_document(_modelica_json_cxf())
+    assert _parameters_of(doc, "hys") == {"uLow": 0.125, "uHigh": 0.5}
+    assert _parameters_of(doc, "setPoi") == {"k": pytest.approx(293.15)}
+
+
+def test_parameters_argument_overrides_a_default() -> None:
+    doc = cxf_to_cdl_document(_modelica_json_cxf(), parameters={"damPosHys": 0.1})
+    assert _parameters_of(doc, "hys") == {"uLow": 0.05, "uHigh": 0.2}
+
+
+def test_parameters_argument_rejects_an_unknown_name() -> None:
+    with pytest.raises(CxfImportError, match="'damPosHis' is not a parameter.*damPosHys"):
+        cxf_to_cdl_document(_modelica_json_cxf(), parameters={"damPosHis": 0.1})
+
+
+def test_parameter_without_a_value_stays_text_until_supplied() -> None:
+    cxf = _modelica_json_cxf()
+    node = next(n for n in cxf["@graph"] if n["@id"].endswith(".hys.uLow"))
+    node["S231P:value"] = "floHys"
+    assert _parameters_of(cxf_to_cdl_document(cxf), "hys")["uLow"] == "floHys"
+    doc = cxf_to_cdl_document(cxf, parameters={"floHys": 0.05})
+    assert _parameters_of(doc, "hys")["uLow"] == 0.05
+
+
+def test_enumeration_literal_needs_a_value_from_the_caller() -> None:
+    stage0 = "Buildings.Controls.OBC.ASHRAE.G36.Types.FreezeProtectionStages.stage0"
+    cxf = _modelica_json_cxf()
+    node = next(n for n in cxf["@graph"] if n["@id"].endswith(".setPoi.k"))
+    node["S231P:value"] = stage0
+    assert _parameters_of(cxf_to_cdl_document(cxf), "setPoi")["k"] == stage0
+    doc = cxf_to_cdl_document(cxf, parameters={stage0: 0})
+    assert _parameters_of(doc, "setPoi")["k"] == 0
+
+
+def test_text_that_is_not_arithmetic_is_left_alone() -> None:
+    cxf = _modelica_json_cxf()
+    node = next(n for n in cxf["@graph"] if n["@id"].endswith(".setPoi.k"))
+    for text in ("max(damPosHys, 1)", "damPosHys/0", "Warning: 50% of the setpoint."):
+        node["S231P:value"] = text
+        assert _parameters_of(cxf_to_cdl_document(cxf), "setPoi")["k"] == text
+
+
+def test_percent_encoded_vector_port_is_an_indexed_port() -> None:
+    root = f"{_EX}Buildings.Controls.OBC.CDL.Integers.Validation.Equal"
+    cdl = f"{_EX}Buildings.Controls.OBC.CDL."
+    cxf = {
+        "@context": {"S231P": _S231P},
+        "@graph": [
+            {
+                "@id": root,
+                "@type": "S231P:Block",
+                "S231P:containsBlock": [{"@id": f"{root}.tab"}, {"@id": f"{root}.reaToInt"}],
+                "S231P:label": "Equal",
+            },
+            {
+                "@id": f"{root}.tab",
+                "@type": f"{cdl}Reals.Sources.TimeTable",
+                "S231P:hasInstance": [{"@id": f"{root}.tab.table"}, {"@id": f"{root}.tab.y%5B1%5D"}],
+            },
+            {"@id": f"{root}.tab.table", "S231P:value": "[0,0;0.3,1;1,0]"},
+            {"@id": f"{root}.tab.y%5B1%5D", "S231P:isConnectedTo": {"@id": f"{root}.reaToInt.u"}},
+            {
+                "@id": f"{root}.reaToInt",
+                "@type": f"{cdl}Conversions.RealToInteger",
+                "S231P:hasInstance": [{"@id": f"{root}.reaToInt.u"}],
+            },
+        ],
+    }
+    doc = cxf_to_cdl_document(cxf)
+    assert doc["connections"] == [{"from": "tab.y1", "to": "reaToInt.u"}]
+    links = import_cxf(cxf, dev_note=False)._links
+    assert sorted(
+        (lk["target_name"], lk["target_slot"]) for lk in links if lk["source_name"] == "tab"
+    ) == [("reaToInt__abs", "inA"), ("reaToInt__pos", "inA")]
+
+
+def test_class_relative_to_the_enclosing_package_is_qualified() -> None:
+    root = f"{_EX}Buildings.Controls.OBC.CDL.Reals.Validation.Abs"
+    cxf = {
+        "@context": {"S231P": _S231P},
+        "@graph": [
+            {
+                "@id": root,
+                "@type": "S231P:Block",
+                "S231P:containsBlock": [{"@id": f"{root}.con"}],
+                "S231P:label": "Abs",
+            },
+            {
+                "@id": f"{root}.con",
+                "@type": f"{_EX}Reals.Sources.Constant",
+                "S231P:hasInstance": [{"@id": f"{root}.con.k"}],
+            },
+            {"@id": f"{root}.con.k", "S231P:value": 2},
+        ],
+    }
+    doc = cxf_to_cdl_document(cxf)
+    assert doc["blocks"][0]["class"] == "Buildings.Controls.OBC.CDL.Reals.Sources.Constant"
+
+
+def test_block_of_a_class_outside_cdl_is_kept_for_the_importer_to_refuse() -> None:
+    cxf = _modelica_json_cxf()
+    node = next(n for n in cxf["@graph"] if n["@id"].endswith(".setPoi"))
+    node["@type"] = f"{_EX}Modelica.Blocks.Sources.Constant"
+    doc = cxf_to_cdl_document(cxf)
+    assert _parameters_of(doc, "setPoi") is not None
+    with pytest.raises(ValueError, match="Modelica.Blocks.Sources.Constant"):
+        import_cxf(cxf, dev_note=False)
+
+
+def test_package_file_without_graph_is_refused() -> None:
+    with pytest.raises(CxfImportError, match="no @graph"):
+        cxf_to_cdl_document({"@context": {"S231P": _S231P}})
+
+
+def test_import_cxf_builds_a_savable_archive(tmp_path: Path) -> None:
+    out = tmp_path / "alarm.bog"
+    import_cxf(_modelica_json_cxf(_S231P), dev_note=False).save(str(out))
+    assert_valid_bog(out)
+
+
+@pytest.mark.parametrize("flag", [True, "true", {"@value": "true"}])
+def test_conditional_connector_is_refused(flag: object) -> None:
+    cxf = _modelica_json_cxf()
+    root = f"{_EX}{_SEQ}"
+    node = next(n for n in cxf["@graph"] if n["@id"] == f"{root}.u")
+    node["S231P:isConditionalComponent"] = flag
+    node["S231P:conditionalExpression"] = "have_sen"
+    with pytest.raises(CxfImportError, match=r"1 conditional component.*: u \(if have_sen\)\."):
+        cxf_to_cdl_document(cxf)
+
+
+def test_false_conditional_flag_and_conditional_assert_are_not_refused() -> None:
+    cxf = _modelica_json_cxf()
+    root = f"{_EX}{_SEQ}"
+    graph = cxf["@graph"]
+    next(n for n in graph if n["@id"] == f"{root}.hys")["S231P:isConditionalComponent"] = False
+    graph[0]["S231P:containsBlock"].append({"@id": f"{root}.assMes"})
+    graph.append(
+        {
+            "@id": f"{root}.assMes",
+            "@type": f"{_EX}Buildings.Controls.OBC.CDL.Utilities.Assert",
+            "S231P:isConditionalComponent": True,
+            "S231P:conditionalExpression": "have_sen",
+            "S231P:label": "assMes",
+        }
+    )
+    doc = cxf_to_cdl_document(cxf, parameters={"floHys": 0.01})
+    assert [b["id"] for b in doc["blocks"]] == ["hys", "setPoi"]
+
+
+def _boolean_cxf(base_flag: str | None = "true") -> dict:
+    """Boolean references on each path a value is read from.
+
+    ``enabled = baseFlag`` is a root parameter, ``byInstance.k = enabled`` is a
+    hasInstance assignment and ``byParameter.k = enabled`` a hasParameter one.
+    """
+    root = f"{_EX}Demo.Flags"
+    constant = f"{_S231P}Buildings.Controls.OBC.CDL.Logical.Sources.Constant"
+    boolean = {"@id": "S231P:Boolean"}
+    base = {
+        "@id": f"{root}.baseFlag",
+        "@type": "S231P:Parameter",
+        "S231P:isOfDataType": boolean,
+        "S231P:label": "baseFlag",
+    }
+    if base_flag is not None:
+        base["S231P:value"] = base_flag
+    return {
+        "@context": {"S231P": _S231P},
+        "@graph": [
+            {
+                "@id": root,
+                "@type": "S231P:Block",
+                "S231P:containsBlock": [{"@id": f"{root}.byInstance"}, {"@id": f"{root}.byParameter"}],
+                "S231P:hasOutput": [{"@id": f"{root}.y1"}, {"@id": f"{root}.y2"}],
+                "S231P:hasParameter": [{"@id": f"{root}.enabled"}, {"@id": f"{root}.baseFlag"}],
+                "S231P:label": "Flags",
+            },
+            {
+                "@id": f"{root}.enabled",
+                "@type": "S231P:Parameter",
+                "S231P:isOfDataType": boolean,
+                "S231P:label": "enabled",
+                "S231P:value": "baseFlag",
+            },
+            base,
+            {
+                "@id": f"{root}.byInstance",
+                "@type": constant,
+                "S231P:hasInstance": [{"@id": f"{root}.byInstance.k"}, {"@id": f"{root}.byInstance.y"}],
+                "S231P:label": "byInstance",
+            },
+            {"@id": f"{root}.byInstance.k", "S231P:isOfDataType": boolean, "S231P:value": "enabled"},
+            {"@id": f"{root}.byInstance.y", "S231P:isConnectedTo": {"@id": f"{root}.y1"}},
+            {
+                "@id": f"{root}.byParameter",
+                "@type": constant,
+                "S231P:hasInstance": {"@id": f"{root}.byParameter.y"},
+                "S231P:hasParameter": {"@id": f"{root}.byParameter.k"},
+                "S231P:label": "byParameter",
+            },
+            {
+                "@id": f"{root}.byParameter.k",
+                "@type": "S231P:Parameter",
+                "S231P:isOfDataType": boolean,
+                "S231P:label": "k",
+                "S231P:value": "enabled",
+            },
+            {"@id": f"{root}.byParameter.y", "S231P:isConnectedTo": {"@id": f"{root}.y2"}},
+            {"@id": f"{root}.y1", "@type": "S231P:BooleanOutput", "S231P:label": "y1"},
+            {"@id": f"{root}.y2", "@type": "S231P:BooleanOutput", "S231P:label": "y2"},
+        ],
+    }
+
+
+def _flags(doc: dict) -> dict:
+    return {block["id"]: block["parameters"]["k"] for block in doc["blocks"]}
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"), [("true", True), ("false", False), ("1", True), ("0", False)]
+)
+def test_boolean_reference_resolves_to_the_referenced_literal(text: str, expected: bool) -> None:
+    doc = cxf_to_cdl_document(_boolean_cxf(text))
+    assert _flags(doc) == {"byInstance": expected, "byParameter": expected}
+
+
+@pytest.mark.parametrize("value", [True, False])
+def test_boolean_reference_follows_an_override(value: bool) -> None:
+    doc = cxf_to_cdl_document(_boolean_cxf("false" if value else "true"), parameters={"baseFlag": value})
+    assert _flags(doc) == {"byInstance": value, "byParameter": value}
+
+
+def test_boolean_reference_without_a_value_is_refused_not_read_as_false() -> None:
+    cxf = _boolean_cxf(None)
+    assert _flags(cxf_to_cdl_document(cxf)) == {"byInstance": "baseFlag", "byParameter": "baseFlag"}
+    with pytest.raises(ValueError, match=r"Block 'byInstance' \(.*Logical\.Sources\.Constant\)") as info:
+        import_cxf(cxf)
+    assert "not a Boolean value: 'baseFlag'" in str(info.value)
+    assert "parameters={...}" in str(info.value)
+    builder = import_cxf(cxf, parameters={"baseFlag": True}, dev_note=False)
+    assert builder._components["byInstance"]["properties"]["value"] is True
+    assert builder._components["byParameter"]["properties"]["value"] is True

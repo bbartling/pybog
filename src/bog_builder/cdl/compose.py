@@ -6,6 +6,8 @@ from typing import Any
 
 from bog_builder import BogFolderBuilder
 
+SECONDS_PER_MINUTE = 60.0
+
 
 def install_gain(builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]) -> str:
     k = float(parameters.get("k", 1.0))
@@ -73,18 +75,55 @@ def install_line_reset(
     return block_id
 
 
+def loop_point_properties(parameters: dict[str, Any]) -> dict[str, Any]:
+    """LoopPoint properties for the parameters of a CDL PID.
+
+    The CDL controller is ``y = k/r * (e + 1/Ti * integral(e))`` limited to
+    ``[yMin, yMax]``, with ``Ti`` in seconds and ``e = u_s - u_m`` when
+    ``reverseActing`` (the default), ``u_m - u_s`` otherwise. The kitControl
+    guide gives LoopPoint as ``KP * (ES + KI * ErrorSum)`` with ``ES = PV - setpt``
+    for direct action, negated for reverse, and ``KI`` in repeats per minute.
+
+    - ``proportionalConstant = k / r``: output units per unit of error, with no
+      percent-of-span scaling.
+    - ``integralConstant = 60 / Ti``: ``KP`` already multiplies the integral
+      term, so ``k`` is not in it, and a minute is 60 s.
+    - ``loopAction``: ``reverseActing=true`` is LoopPoint Reverse (the output
+      rises as the measurement falls below the set point), ``false`` is Direct.
+    - ``minimumOutput = yMin`` and ``maximumOutput = yMax`` unscaled, so ``out``
+      stays in the units the CDL blocks downstream expect (0 to 1 by default)
+      instead of LoopPoint's stock 0 to 100.
+
+    A document only carries the parameters that differ from the class
+    defaults, so a missing parameter means the CDL default (``k = 1``,
+    ``Ti = 0.5``, ``r = 1``, ``yMin = 0``, ``yMax = 1``, ``reverseActing = true``).
+    """
+    k = float(parameters.get("k", 1.0))
+    ti = float(parameters.get("Ti", 0.5))
+    r = float(parameters.get("r", 1.0))
+    y_min = float(parameters.get("yMin", 0.0))
+    y_max = float(parameters.get("yMax", 1.0))
+    if not r > 0:
+        raise ValueError(f"PID r ({r}) must be > 0")
+    if not y_max > y_min:
+        raise ValueError(f"PID yMax ({y_max}) must be > yMin ({y_min})")
+    reverse = truthy_param(parameters.get("reverseActing", True))
+    props: dict[str, Any] = {
+        "proportionalConstant": k / r,
+        "loopAction": "reverse" if reverse else "direct",
+        "minimumOutput": y_min,
+        "maximumOutput": y_max,
+    }
+    if ti > 0:
+        props["integralConstant"] = SECONDS_PER_MINUTE / ti
+    return props
+
+
 def install_pid_loop(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
-    props: dict[str, Any] = {}
-    k = parameters.get("k")
-    if k is not None:
-        props["proportionalConstant"] = float(k)
-    if "Ti" in parameters:
-        ti = float(parameters["Ti"])
-        if ti > 0 and k is not None:
-            props["integralConstant"] = float(k) / ti
-    builder.add_loop_point(block_id, properties=props or None)
+    """CDL PID as a stock LoopPoint; see :func:`loop_point_properties`."""
+    builder.add_loop_point(block_id, properties=loop_point_properties(parameters))
     return block_id
 
 
@@ -102,8 +141,8 @@ def install_lim_pid(
 def install_boolean_to_real(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
-    y_false = float(parameters.get("yFalse", 0.0))
-    y_true = float(parameters.get("yTrue", 1.0))
+    y_false = float(parameters.get("realFalse", 0.0))
+    y_true = float(parameters.get("realTrue", 1.0))
     builder.add_numeric_const(f"{block_id}__false", value=y_false)
     builder.add_numeric_const(f"{block_id}__true", value=y_true)
     builder.add_numeric_switch(block_id)
@@ -160,7 +199,7 @@ def install_hysteresis(
     builder.add_link(f"{block_id}__set", "out", f"{block_id}__hold", "inA")
     builder.add_link(f"{block_id}__ge_lo", "out", f"{block_id}__hold", "inB")
     builder._sim_properties[f"{block_id}__set"] = {
-        "pre_out": _truthy_param(parameters.get("pre_y_start", False))
+        "pre_out": truthy_param(parameters.get("pre_y_start", False))
     }
     return f"{block_id}__set"
 
@@ -189,7 +228,7 @@ def install_true_delay(
     delay = _ms(parameters.get("delayTime", 0.0))
     builder.add_boolean_delay(block_id, on_delay=delay, off_delay=0)
     builder._sim_properties[block_id] = {
-        "pass_initial": not _truthy_param(parameters.get("delayOnInit", False))
+        "pass_initial": not truthy_param(parameters.get("delayOnInit", False))
     }
     return block_id
 
@@ -324,17 +363,31 @@ def install_latch(builder: BogFolderBuilder, block_id: str, parameters: dict[str
     return block_id
 
 
-def _truthy_param(raw: Any) -> bool:
+_TRUE_TEXT = frozenset({"true", "1", "yes"})
+_FALSE_TEXT = frozenset({"false", "0", "no"})
+
+
+def truthy_param(raw: Any) -> bool:
+    """A Boolean parameter, which a document may carry as ``true``/``false`` text.
+
+    Text that is not a Boolean literal is an unresolved reference or an
+    expression, and is refused instead of being read as ``False``.
+    """
+    if isinstance(raw, bool):
+        return raw
+    if isinstance(raw, int | float) and raw in (0, 1):
+        return bool(raw)
     if isinstance(raw, str):
-        return raw.strip().lower() in ("true", "1", "yes")
-    return bool(raw)
+        text = raw.strip().lower()
+        if text in _TRUE_TEXT:
+            return True
+        if text in _FALSE_TEXT:
+            return False
+    raise ValueError(f"not a Boolean value: {raw!r} (expected true or false)")
 
 
 def _pre_u_start(parameters: dict[str, Any]) -> bool:
-    raw = parameters.get("pre_u_start", False)
-    if isinstance(raw, str):
-        return raw.strip().lower() == "true"
-    return bool(raw)
+    return truthy_param(parameters.get("pre_u_start", False))
 
 
 def install_edge(builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]) -> str:
@@ -376,7 +429,7 @@ def install_limit_slew_rate(
         raising_slew_rate=raise_rate,
         falling_slew_rate=float(fall_rate) if fall_rate is not None else None,
         td=float(td) if td is not None else None,
-        enable=bool(parameters.get("enable", True)),
+        enable=truthy_param(parameters.get("enable", True)),
     )
     return block_id
 
@@ -733,7 +786,7 @@ def install_compare_hysteresis(
     builder.add_link(f"{block_id}__set", "out", f"{block_id}__hold", "inA")
     builder.add_link(f"{block_id}__band", "out", f"{block_id}__hold", "inB")
     builder._sim_properties[f"{block_id}__set"] = {
-        "pre_out": _truthy_param(parameters.get("pre_y_start", False))
+        "pre_out": truthy_param(parameters.get("pre_y_start", False))
     }
     return f"{block_id}__set"
 
@@ -883,8 +936,8 @@ def install_boolean_to_integer(
         builder,
         block_id,
         {
-            "yTrue": parameters.get("integerTrue", 1),
-            "yFalse": parameters.get("integerFalse", 0),
+            "realTrue": parameters.get("integerTrue", 1),
+            "realFalse": parameters.get("integerFalse", 0),
         },
     )
 

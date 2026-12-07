@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import Enum
 
@@ -110,7 +109,8 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Reals.PID",
         "kitControl:LoopPoint",
         MappingKind.APPROXIMATE,
-        "Anti-windup, sampling interval, and reverse/direct action semantics differ.",
+        "k/r, 60/Ti (repeats per minute), reverseActing and yMin/yMax are written; "
+        "Td is not. Anti-windup and the sampling interval differ.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
@@ -142,7 +142,9 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.Modulo",
         "kitControl:Modulus",
-        MappingKind.EXACT,
+        MappingKind.APPROXIMATE,
+        "Equal for positive operands; the sign of the stock result for a negative "
+        "operand is not documented.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.Switch",
@@ -196,9 +198,10 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset",
-        "kitControl:NumericDelay",
+        "cdlSim:IntegratorWithReset",
         MappingKind.APPROXIMATE,
-        "Leaky integrator approximation only; reset semantics differ.",
+        "No stock integrator block; offline replay only "
+        "(cdl.compose.install_integrator_with_reset).",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.Sin",
@@ -319,12 +322,13 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
         "kitControl:NumericDelay",
         MappingKind.APPROXIMATE,
-        "Sample interval must be wired to updateTime separately.",
+        "Placeholder only: samplePeriod and y_start are not exported.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Discrete.ZeroOrderHold",
         "kitControl:NumericDelay",
         MappingKind.APPROXIMATE,
+        "Placeholder only: samplePeriod is not exported.",
     ),
     # Added: current CDL names, thresholds, rounding, integer math
     CdlKitMapping(
@@ -598,6 +602,7 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Discrete.Sampler",
         "kitControl:NumericDelay",
         MappingKind.APPROXIMATE,
+        "Placeholder only: samplePeriod is not exported.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
@@ -610,13 +615,14 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Discrete.FirstOrderHold",
         "kitControl:NumericDelay",
         MappingKind.APPROXIMATE,
+        "Placeholder only: samplePeriod is not exported.",
     ),
     # Timers (common in sequences)
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.Pre",
         "kitControl:BooleanDelay",
         MappingKind.APPROXIMATE,
-        "Rise delay only; fall timing differs from CDL Pre.",
+        "BooleanDelay with no On or Off Delay; pre_u_start is not exported.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.Timer",
@@ -682,10 +688,6 @@ _MAPPING_BY_CDL = {m.cdl_class: m for m in CDL_KITCONTROL_MAPPINGS}
 
 def lookup_cdl_mapping(cdl_class: str) -> CdlKitMapping | None:
     return _MAPPING_BY_CDL.get(cdl_class)
-
-
-def iter_exact_mappings() -> Iterable[CdlKitMapping]:
-    return (m for m in CDL_KITCONTROL_MAPPINGS if m.kind == MappingKind.EXACT)
 
 
 def coverage_summary() -> dict[str, int]:

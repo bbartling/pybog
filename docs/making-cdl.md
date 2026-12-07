@@ -43,6 +43,15 @@ export MODELICAPATH=$PWD/mbl:$PWD/examples/cdl_bogs/making_cdl     # PowerShell:
 node modelica-json/app.js -i examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo -o json -d mj-out
 ```
 
+This block contains elementary blocks only, so there is also a shorter route: write CXF and convert it directly, skipping steps 3 and 4.
+
+```bash
+node modelica-json/app.js -i examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo -o cxf --elementary -d mj-out
+pybog convert mj-out/cxf/PyBogExamples/ExhaustFanEnable.jsonld -o exhaust_fan_enable.bog --policy commissioning
+```
+
+The CXF file this writes is committed under `examples/cdl_bogs/making_cdl/cxf/`. A sequence that contains other sequences needs the flattener; see [CXF.md](CXF.md).
+
 **3. Flatten** it to a PyBog CDL-JSON document:
 
 ```bash

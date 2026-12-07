@@ -1,116 +1,91 @@
+![pybog](https://raw.githubusercontent.com/bbartling/pybog/develop/pybog_image.png)
+
 # pybog
 
-pybog generates Niagara N4 wire sheets (`.bog` files) from Python, including from ASHRAE Standard 231P CDL sequences, instead of assembling blocks by hand in Workbench.
-
-- Typed Python builder for `kitControl` components, with link and slot validation
-- CXF (ASHRAE S231 JSON-LD) importer — primary CDL path; CDL-JSON secondary — 112 CDL elementary blocks: 107 lower to stock `kitControl` blocks (39 exact, 68 approximate) and 5 run in the offline simulator only ([CXF.md](docs/CXF.md), [kitcontrol-coverage.md](docs/kitcontrol-coverage.md))
-- Official ASHRAE Guideline 36 sequences from the Modelica Buildings Library v14.0.0: 180 of 187 flatten from CDL, 141 save as stock-`kitControl` `.bog` files and 56 pass the `commissioning` export policy ([g36-official-sweep.md](docs/g36-official-sweep.md))
-- 75 elementary CDL examples, and a guide to writing your own CDL block ([making-cdl.md](docs/making-cdl.md))
-- Headless `.bog` decode checks with BogCheck under a local Niagara 4.15 `nre` (archive decode only, not a station test)
-- Cross-engine validation against LBNL Dymola reference traces and other CDL engines
-
-![pybog wire-sheet example](https://raw.githubusercontent.com/bbartling/pybog/develop/pybog_image.png)
-
-## Validating bogs
-
-Validation is staged; later steps are stronger but may need a local Niagara install.
-
-1. **Builder** — `add_link` slot and type checks (`bog_builder.type_maps`; `strict_link_validation` for station packs).
-2. **Pack / pytest** — handle uniqueness and `bog_inspect` where applicable (`examples/station_checks/`).
-3. **BogCheck** — archive **decode** under `nre` ([headless-validation.md](docs/headless-validation.md)); PASS means decodes, not runs.
-4. **Optional live station parse check** — human-in-the-loop station start and Application Director / console log review ([station-parse-check.md](docs/station-parse-check.md)). Agents must **ask** the human; never auto-start production stations.
+pybog translates control sequences written in CDL (the Control Description Language of ASHRAE Standard 231) into Niagara `.bog` wire sheets. It reads a sequence as CXF or CDL-JSON and writes it with the stock `kitControl` blocks that ship with Niagara 4, so no custom module is needed. Where a stock block cannot reproduce a CDL block exactly, pybog reports the difference for that sequence and can refuse to write the file.
 
 ## Install
 
-Clone the repository and install in editable mode. Python **3.10–3.14** is tested in CI (3.14 is the primary dev version).
+```bash
+pip install pybog
+```
+
+Python 3.10 or newer. The distribution installs the `bog_builder` package and the `pybog` command.
+
+## Quick start
+
+CXF is the JSON-LD exchange format of Standard 231. [modelica-json](https://github.com/lbl-srg/modelica-json) writes it from a CDL sequence in a Modelica `.mo` file. With `MODELICAPATH` set to the Modelica Buildings Library and the folder that holds your package:
+
+```bash
+node modelica-json/app.js -i MyPackage/MySequence.mo -o cxf --elementary -d out
+pybog convert out/cxf/MyPackage/MySequence.jsonld -o my_sequence.bog
+```
+
+Open `my_sequence.bog` in Niagara Workbench. The sequence is one folder of linked blocks, with a text note on the wire sheet that lists its inputs, outputs and every block that differs from the CDL.
+
+The same step from Python:
+
+```python
+import json
+from bog_builder.cdl import import_cxf
+
+builder = import_cxf(json.load(open("out/cxf/MyPackage/MySequence.jsonld")))
+builder.save("my_sequence.bog")
+for finding in builder.export_diagnostics:
+    print(finding)
+```
+
+Two options matter early:
+
+- `--param NAME=VALUE` gives a value to a parameter of the sequence that has no default (`parameters={...}` in Python).
+- `--policy commissioning` refuses to write a sequence whose archive is known to differ from the CDL. The default, `exploratory`, writes it and lists the differences.
+
+[CXF.md](https://github.com/bbartling/pybog/blob/develop/docs/CXF.md) describes the input in detail, and [making-cdl.md](https://github.com/bbartling/pybog/blob/develop/docs/making-cdl.md) walks a new sequence from Modelica to a `.bog`, including the modelica-json setup.
+
+## What is supported
+
+- **CDL blocks.** 113 classes are mapped: 38 exact, 69 with a documented difference, and 6 that only run in the offline simulator and cannot be saved. [kitcontrol-coverage.md](https://github.com/bbartling/pybog/blob/develop/docs/kitcontrol-coverage.md) lists each class, the `kitControl` blocks it becomes, and what backs the mapping. Not every CDL elementary block is mapped; one that is not stops the import with an error that names it.
+- **Guideline 36 sequences** from the Modelica Buildings Library v14.0.0. Of 187 sequence classes, 180 flatten to elementary blocks, 141 save as a `.bog`, and 56 pass the `commissioning` policy. [g36-official-sweep.md](https://github.com/bbartling/pybog/blob/develop/docs/g36-official-sweep.md) lists what blocks the rest.
+- **Input.** CXF directly for a sequence made of elementary blocks. A sequence that contains other sequences, or conditional components, has to be flattened first with `python -m bog_builder.cdl.flatten`; this covers most Guideline 36 sequences.
+- **A Python builder**, `BogFolderBuilder`, for writing `kitControl` logic by hand ([builder tutorial](https://github.com/bbartling/pybog/blob/develop/docs/builder-tutorial.md)), and `python -m bog_builder.analyzer` to inspect or diff archives.
+
+## Validation and limits
+
+Checks run in this order. Each one proves less than its name may suggest.
+
+| Check | What it shows | Where it runs |
+| --- | --- | --- |
+| Link checks in the builder | Slots exist, slot types match, and an input has one driver | Every `add_link` call |
+| `bog_builder.bog_inspect` | The written archive has unique handles and every link resolves | CI, or `assert_valid_bog(path)` |
+| Offline simulation | pybog's Python model of the block graph matches reference traces for the cases in `validation/RESULTS.md` | CI |
+| BogCheck | The archive decodes under the runtime of a local, licensed Niagara install | By hand; not in CI |
+| Station check | The station starts and activates the links | By a person, on a disposable station |
+
+Limits to know before using a generated file:
+
+- **BogCheck is headless and decodes archives. It is not a station test.** A pass means Niagara can read the file and resolve its types, slots and links. It says nothing about what the logic does when it runs.
+- **The offline simulation is not Niagara.** It executes pybog's own model of each `kitControl` block, so it can agree with the CDL where a station would not.
+- **Behavior in a running station has not been verified.** Timing and execution order are untested. The CDL PID blocks lower to `kitControl:LoopPoint`; the gain units of that lowering follow one station check, the rest of it is marked undemonstrated, and it blocks a `commissioning` export.
+- **`commissioning` refuses known differences only.** A sequence that passes it can still differ from the CDL in ways nobody has found.
+
+[export-policy.md](https://github.com/bbartling/pybog/blob/develop/docs/export-policy.md) explains the findings, and [station-parse-check.md](https://github.com/bbartling/pybog/blob/develop/docs/station-parse-check.md) the full ladder. Read the [disclaimer](https://github.com/bbartling/pybog/blob/develop/docs/disclaimer.md) before loading a generated file on equipment.
+
+## Development
+
+Only needed to work on pybog itself, or to run the examples and tools in the repository:
 
 ```bash
 git clone https://github.com/bbartling/pybog.git
 cd pybog
-python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-pytest
+pytest -q
+ruff check src tests validation run_all_examples.py run_all_playgrounds.py
 ```
 
-With [uv](https://docs.astral.sh/uv/):
+## Contributing
 
-```bash
-uv pip install -e ".[dev]"
-# or, if you add a uv.lock: uv sync
-```
-
-## Example
-
-```python
-from bog_builder.builder import BogFolderBuilder
-
-builder = BogFolderBuilder("SubtractionLogic")
-builder.add_numeric_writable("Input_A", default_value=100.0)
-builder.add_numeric_writable("Input_B", default_value=40.0)
-builder.add_numeric_writable("Difference")
-builder.add_subtract("Subtract")
-builder.add_link("Input_A", "out", "Subtract", "inA")
-builder.add_link("Input_B", "out", "Subtract", "inB")
-builder.add_link("Subtract", "out", "Difference", "in16")
-builder.save("SubtractionLogic.bog")
-```
-
-Import the `.bog` in Niagara Workbench. Example scripts accept `-o /path/to/output` or `PYBOG_OUTPUT_DIR`; see [docs/installation-and-examples.md](docs/installation-and-examples.md).
-
-## Rebuild every CDL example
-
-One command rebuilds every committed CDL example (elementary blocks, importer fixtures, the official G36 sequences and the worked example in [making-cdl.md](docs/making-cdl.md)) from its CDL-JSON source:
-
-```bash
-python examples/cdl_bogs/build_cdl_bogs.py -o out
-```
-
-On Windows with a licensed Niagara 4 install, `--bogcheck` also decodes every archive it wrote with BogCheck under that install's `nre` (archive decode only, not a station test):
-
-```powershell
-python examples/cdl_bogs/build_cdl_bogs.py -o out --bogcheck C:\Niagara\Niagara-4.15
-```
-
-## Status and roadmap
-
-| Item | Status |
-| --- | --- |
-| Typed `kitControl` graph, slot validation, converters | Done |
-| CXF / CDL-JSON import (39 exact / 68 approximate / 0 unsupported; 5 offline only) | In progress — [CXF.md](docs/CXF.md), [CDL_COVERAGE.md](docs/CDL_COVERAGE.md), [examples/cdl_bogs/](examples/cdl_bogs/README.md) |
-| Offline CDL parity simulator (Add, Greater, And traces) | In progress |
-| Official G36 sequences (180 flattened, 141 save, 56 pass `commissioning`) | In progress — [g36-official-sweep.md](docs/g36-official-sweep.md) |
-| Headless Niagara `.bog` **decode** with 4.15 BogCheck (`tools/bogcheck`) — [headless-validation.md](docs/headless-validation.md). Station runtime is UNTESTED. | Done (decode) |
-| Niagara 4.x / 5.x field testing | Planned |
-
-Details: [docs/ROADMAP.md](docs/ROADMAP.md).
-
-## How the three engines split the work
-
-PyBog emits Niagara `kitControl` wire sheets (`.bog` files) from CXF or CDL-JSON. Two independent engines check the same sequences:
-
-- **obc** (the Normal Framework CDL compiler, pinned in `validation/pins.json`) is the reference compiler and structure check. Official CDL JS factories are also stepped on example sequences that have no Dymola trace.
-- **Open Control Engine (OCE)** is an independent simulation check against the same reference traces, or pairwise against PyBog and obc when no reference exists.
-
-`validation/RESULTS.md` records `pass` / `fail` / `skip` / `unsupported` for each case. Each generated CDL example `.bog` (under `examples/cdl_bogs/elementary` and `examples/cdl_bogs/importer_fixtures`) carries a wire-sheet text note (`b:WsTextBlock`, the same object Workbench creates for a note) that explains in plain English what the sequence does, its inputs and outputs, how faithful the export is, the three verdicts with the pinned OCE and obc revisions, and the source fingerprint.
-
-## Documentation
-
-| Topic | Guide |
-| --- | --- |
-| Install and examples | [installation-and-examples.md](docs/installation-and-examples.md) |
-| Builder tutorial | [builder-tutorial.md](docs/builder-tutorial.md) |
-| Architecture and types | [architecture.md](docs/architecture.md) |
-| API reference | [api-reference.md](docs/api-reference.md) |
-| Analyzer / comparator | [analyzer.md](docs/analyzer.md) |
-| `kitControl` checklist | [kitcontrol-components.md](docs/kitcontrol-components.md) |
-| CDL mapping | [CDL_COVERAGE.md](docs/CDL_COVERAGE.md) |
-| CXF input and parity graph | [CXF.md](docs/CXF.md) |
-| kitControl blocks per CDL block | [kitcontrol-coverage.md](docs/kitcontrol-coverage.md) |
-| Writing CDL, Modelica to `.bog` | [making-cdl.md](docs/making-cdl.md) |
-| Validating bogs (ladder + optional live check) | [station-parse-check.md](docs/station-parse-check.md) |
-| Headless decode (BogCheck) | [headless-validation.md](docs/headless-validation.md) |
+See [CONTRIBUTING.md](https://github.com/bbartling/pybog/blob/develop/CONTRIBUTING.md). Changes are listed in [CHANGELOG.md](https://github.com/bbartling/pybog/blob/develop/CHANGELOG.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE). [Disclaimer](docs/disclaimer.md) for generated `.bog` files.
+MIT. See [LICENSE](https://github.com/bbartling/pybog/blob/develop/LICENSE).

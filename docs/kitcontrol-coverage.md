@@ -11,9 +11,9 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 
 | Kind | CDL classes |
 | --- | ---: |
-| exact | 39 |
+| exact | 38 |
 | approximate | 69 |
-| offline only | 5 |
+| offline only | 6 |
 | total | 113 |
 
 ## By CDL class
@@ -26,11 +26,11 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 | `Conversions.IntegerToReal` | approximate | `Multiply`, `NumericConst` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 21 | Pass-through multiply by 1. |
 | `Conversions.RealToBoolean` | approximate | `GreaterThan`, `NumericConst` | `elementary/conversion_real_to_boolean.bog` | - | 0 | Compare to threshold constant. |
 | `Conversions.RealToInteger` | approximate | `AbsValue`, `Add`, `GreaterThan`, `Modulus`, `Multiply`, `NumericConst`, `NumericSwitch`, `Subtract` | `elementary/conversion_real_to_integer.bog` | `lbnl.conversions.real_to_integer` | 10 | Round half away from zero composed from stock math (same as Reals.Round with n=0). |
-| `Discrete.FirstOrderHold` | approximate | `NumericDelay` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 2 |  |
-| `Discrete.Sampler` | approximate | `NumericDelay` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 27 |  |
+| `Discrete.FirstOrderHold` | approximate | `NumericDelay` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 2 | Placeholder only: samplePeriod is not exported. |
+| `Discrete.Sampler` | approximate | `NumericDelay` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 27 | Placeholder only: samplePeriod is not exported. |
 | `Discrete.TriggeredSampler` | approximate | `NumericLatch` | `elementary/discrete_triggered_sampler.bog` | `lbnl.discrete.triggered_sampler` | 30 | Stock latch samples u on the trigger rising edge; y_start and the no-sample-at-initialization rule are offline only. |
-| `Discrete.UnitDelay` | approximate | `NumericDelay` | `elementary/discrete_unit_delay.bog` | - | 17 | Sample interval must be wired to updateTime separately. |
-| `Discrete.ZeroOrderHold` | approximate | `NumericDelay` | `elementary/discrete_zero_order_hold.bog` | - | 0 |  |
+| `Discrete.UnitDelay` | approximate | `NumericDelay` | `elementary/discrete_unit_delay.bog` | - | 17 | Placeholder only: samplePeriod and y_start are not exported. |
+| `Discrete.ZeroOrderHold` | approximate | `NumericDelay` | `elementary/discrete_zero_order_hold.bog` | - | 0 | Placeholder only: samplePeriod is not exported. |
 | `Integers.Abs` | approximate | `AbsValue` | `elementary/integers_abs.bog` | `lbnl.integers.abs` | 0 | Numeric wire-sheet block; integer overflow rules differ. |
 | `Integers.Add` | approximate | `Add` | `elementary/integers_add.bog` | - | 10 | Uses numeric wiresheet blocks; integer overflow rules differ. |
 | `Integers.AddParameter` | approximate | `Add`, `NumericConst` | `elementary/integers_add_parameter.bog` | `lbnl.integers.add_parameter` | 0 | Add with a NumericConst parameter. |
@@ -62,7 +62,7 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 | `Logical.Nor` | approximate | `Not`, `Or` | `official/AHUs_SingleZone_VAV_Controller.bog` | - | 5 | Or + Not composition. |
 | `Logical.Not` | exact | `Not` | `elementary/logical_not.bog` | - | 97 |  |
 | `Logical.Or` | exact | `Or` | `elementary/logical_or.bog` | - | 97 |  |
-| `Logical.Pre` | approximate | `BooleanDelay` | `official/AHUs_SingleZone_VAV_Controller.bog` | - | 34 | Rise delay only; fall timing differs from CDL Pre. |
+| `Logical.Pre` | approximate | `BooleanDelay` | `official/AHUs_SingleZone_VAV_Controller.bog` | - | 34 | BooleanDelay with no On or Off Delay; pre_u_start is not exported. |
 | `Logical.Sources.Constant` | exact | `BooleanConst` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 55 |  |
 | `Logical.Sources.Pulse` | offline only | `cdlSim:PulseSource` | unit tests | - | 0 | Boolean pulse source for offline replay (cdl.compose.install_pulse_source). |
 | `Logical.Sources.SampleTrigger` | approximate | `MultiVibrator`, `OneShot` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 6 | MultiVibrator(period) clocks a OneShot: one pulse per period. The pulse lasts the OneShot time and ignores shift; offline replay keeps the CDL sample event. |
@@ -94,7 +94,7 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 | `Reals.GreaterEqual` | exact | `GreaterThanEqual` | unit tests | - | 0 |  |
 | `Reals.GreaterThreshold` | approximate | `And`, `GreaterThan`, `NumericConst`, `Or` | `elementary/reals_greater_threshold.bog` | `lbnl.reals.greater_threshold` | 83 | GreaterThan vs NumericConst t; hysteresis h simulated offline. |
 | `Reals.Hysteresis` | approximate | `And`, `GreaterThan`, `LessThan`, `Not`, `NumericConst`, `Or` | `elementary/reals_hysteresis.bog` | `lbnl.reals.hysteresis` | 38 | Composed set/hold loop: Or(u > uHigh, And(y, not u < uLow)); pre_y_start=true is not carried by the archive. |
-| `Reals.IntegratorWithReset` | approximate | `NumericDelay` | unit tests | `lbnl.reals.integrator_reset` | 2 | Leaky integrator approximation only; reset semantics differ. |
+| `Reals.IntegratorWithReset` | offline only | `cdlSim:IntegratorWithReset` | unit tests | `lbnl.reals.integrator_reset` | 2 | No stock integrator block; offline replay only (cdl.compose.install_integrator_with_reset). |
 | `Reals.Less` | exact | `Add`, `And`, `LessThan`, `NumericConst`, `Or` | `elementary/reals_less.bog` | `lbnl.reals.less` | 36 |  |
 | `Reals.LessEqual` | exact | `LessThanEqual` | unit tests | - | 0 |  |
 | `Reals.LessThreshold` | approximate | `And`, `LessThan`, `NumericConst`, `Or` | `elementary/reals_less_threshold.bog` | `lbnl.reals.less_threshold` | 48 | LessThan vs NumericConst t; hysteresis h simulated offline. |
@@ -106,14 +106,14 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 | `Reals.Log10` | exact | `LogBase10` | `elementary/reals_log10.bog` | `lbnl.reals.log10` | 0 |  |
 | `Reals.Max` | exact | `Maximum` | `elementary/reals_max.bog` | - | 47 |  |
 | `Reals.Min` | exact | `Minimum` | `elementary/reals_min.bog` | - | 34 |  |
-| `Reals.Modulo` | exact | `Modulus` | `elementary/reals_modulo.bog` | `lbnl.reals.modulo` | 0 |  |
+| `Reals.Modulo` | approximate | `Modulus` | `elementary/reals_modulo.bog` | `lbnl.reals.modulo` | 0 | Equal for positive operands; the sign of the stock result for a negative operand is not documented. |
 | `Reals.MultiMax` | approximate | `Maximum` | `elementary/reals_multi_max.bog` | `lbnl.reals.multi_max` | 16 | Chained Maximum for u1..uN (cdl.compose.install_multi_max). |
 | `Reals.MultiMin` | approximate | `Minimum` | `elementary/reals_multi_min.bog` | `lbnl.reals.multi_min` | 10 | Chained Minimum for u1..uN (cdl.compose.install_multi_min). |
 | `Reals.MultiSum` | exact | `Add`, `Multiply`, `NumericConst` | `official/Plants_Chillers_Economizers_Subsequences_PredictedOutletTemperature.bog` | `lbnl.reals.multisum` | 18 | Weighted sum via multiply-add chain (cdl.compose.install_multisum). |
 | `Reals.Multiply` | exact | `Multiply` | `elementary/reals_multiply.bog` | `lbnl.reals.multiply` | 69 |  |
 | `Reals.MultiplyByParameter` | approximate | `Multiply`, `NumericConst` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 57 | CDL MultiplyByParameter is single input x parameter; mapped to Multiply with a NumericConst. |
 | `Reals.NotEqual` | exact | `NotEqual` | unit tests | - | 0 |  |
-| `Reals.PID` | approximate | `LoopPoint` | `elementary/reals_pid.bog` | - | 13 | Anti-windup, sampling interval, and reverse/direct action semantics differ. |
+| `Reals.PID` | approximate | `LoopPoint` | `elementary/reals_pid.bog` | - | 13 | k/r, 60/Ti (repeats per minute), reverseActing and yMin/yMax are written; Td is not. Anti-windup and the sampling interval differ. |
 | `Reals.PIDWithReset` | approximate | `LoopPoint` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 51 | External reset and tracking behavior is not modeled identically in LoopPoint. |
 | `Reals.Product` | exact | `Multiply` | unit tests | - | 0 |  |
 | `Reals.Ramp` | approximate | `NumericDelay` | unit tests | - | 0 | Ramp via delay-limited integration (cdl.compose.install_ramp). |
@@ -204,7 +204,7 @@ Every component in the public kitControl guide, with the CDL classes whose lower
 | `NumericBitOr` | - |
 | `NumericBitXor` | - |
 | `NumericConst` | `Conversions.BooleanToInteger`, `Conversions.BooleanToReal`, `Conversions.IntegerToReal`, `Conversions.RealToBoolean`, `Conversions.RealToInteger`, `Integers.AddParameter`, `Integers.GreaterEqualThreshold`, `Integers.GreaterThreshold`, `Integers.LessEqualThreshold`, `Integers.LessThreshold`, `Integers.MultiSum`, `Integers.Sources.Constant`, `Reals.AddParameter`, `Reals.Gain`, `Reals.GreaterThreshold`, `Reals.Hysteresis`, `Reals.Less`, `Reals.LessThreshold`, `Reals.LimPID`, `Reals.Limiter`, `Reals.MultiSum`, `Reals.MultiplyByParameter`, `Reals.Round`, `Reals.Sources.Constant`, `Routing.IntegerExtractor`, `Routing.RealExtractor` |
-| `NumericDelay` | `Discrete.FirstOrderHold`, `Discrete.Sampler`, `Discrete.UnitDelay`, `Discrete.ZeroOrderHold`, `Reals.IntegratorWithReset`, `Reals.LimitSlewRate`, `Reals.Ramp` |
+| `NumericDelay` | `Discrete.FirstOrderHold`, `Discrete.Sampler`, `Discrete.UnitDelay`, `Discrete.ZeroOrderHold`, `Reals.LimitSlewRate`, `Reals.Ramp` |
 | `NumericLatch` | `Discrete.TriggeredSampler`, `Reals.G36.TrimAndRespond` |
 | `NumericSelect` | `Routing.IntegerExtractor`, `Routing.RealExtractor` |
 | `NumericSwitch` | `Conversions.BooleanToInteger`, `Conversions.BooleanToReal`, `Conversions.RealToInteger`, `Integers.Switch`, `Reals.Round`, `Reals.Switch` |

@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from bog_builder import BogFolderBuilder
+from bog_builder.bog_inspect import assert_valid_bog
 
 # Define the Enum map for the test
 MODE_ENUM = {
@@ -51,4 +52,4 @@ def test_enum_comparison_with_new_api(tmp_path: Path) -> None:
     builder.save(str(out_path))
 
     # The test passes if no exceptions were raised and the file was created.
-    assert out_path.exists()
+    assert_valid_bog(out_path)

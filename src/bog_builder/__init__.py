@@ -14,24 +14,21 @@ builder.save("my_logic.bog")
 ```
 """
 
+from importlib.metadata import PackageNotFoundError, version
+
 from .builder import BogFolderBuilder
 from .models import (
     COMPONENT_SLOT_MAP,
     ComponentDefinition,
     LinkDefinition,
     ReductionBlockDefinition,
-    _parse_time_to_ms,
+    _parse_time_to_ms,  # noqa: F401  (kept importable from the package root)
 )
 
-# Optionally expose the Analyzer for users who want to inspect existing
-# Niagara archives.  The import is done lazily so that environments
-# without matplotlib can still import bog_builder without pulling in
-# heavy dependencies.  If the analyzer cannot be imported it will
-# simply be absent from __all__.
 try:
-    from .analyzer import Analyzer  # type: ignore
-except Exception:
-    Analyzer = None
+    __version__ = version("pybog")
+except PackageNotFoundError:  # source tree that was never installed
+    __version__ = "0+unknown"
 
 __all__ = [
     "BogFolderBuilder",
@@ -39,6 +36,5 @@ __all__ = [
     "LinkDefinition",
     "ReductionBlockDefinition",
     "COMPONENT_SLOT_MAP",
-    "_parse_time_to_ms",
-    "Analyzer",
+    "__version__",
 ]

@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from bog_builder import BogFolderBuilder
+from bog_builder.bog_inspect import assert_valid_bog
 from bog_builder.type_maps import (
     COMPONENT_OUTPUT_TYPE,
     COMPONENT_SLOT_MAP,
@@ -55,4 +56,4 @@ def test_abs_value_modulus_power_wrappers_and_links(tmp_path: Path) -> None:
 
     out_path = tmp_path / "abs_modulus_power.bog"
     builder.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)

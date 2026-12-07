@@ -57,7 +57,6 @@ COMPONENT_OUTPUT_TYPE = {
     "cdlSim:RampSource": "StatusNumeric",
     "cdlSim:SinSource": "StatusNumeric",
     "cdlSim:PulseSource": "StatusBoolean",
-    "cdlSim:GreaterHysteresis": "StatusBoolean",
     "cdlSim:SampleTrigger": "StatusBoolean",
     "cdlSim:IntegratorWithReset": "StatusNumeric",
     "cdlSim:LimitSlewRate": "StatusNumeric",
@@ -261,7 +260,6 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
     "cdlSim:RampSource": {"inputs": [], "outputs": ["out"]},
     "cdlSim:SinSource": {"inputs": [], "outputs": ["out"]},
     "cdlSim:PulseSource": {"inputs": [], "outputs": ["out"]},
-    "cdlSim:GreaterHysteresis": {"inputs": ["inA", "inB"], "outputs": ["out"]},
     "cdlSim:SampleTrigger": {"inputs": [], "outputs": ["out"]},
     "cdlSim:IntegratorWithReset": {
         "inputs": ["inA", "inB", "inC"],
@@ -565,11 +563,7 @@ def expected_slot_type(component_type: str, slot_name: str) -> str | None:
     if component_type.startswith("cdlSim:"):
         if slot_name == "inB" and component_type == "cdlSim:IntegratorWithReset":
             return "StatusBoolean"
-        if component_type in (
-            "cdlSim:PulseSource",
-            "cdlSim:SampleTrigger",
-            "cdlSim:GreaterHysteresis",
-        ):
+        if component_type in ("cdlSim:PulseSource", "cdlSim:SampleTrigger"):
             return "StatusNumeric" if slot_name in ("inA", "inB", "inC") else "StatusBoolean"
         return "StatusNumeric"
 

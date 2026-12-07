@@ -1,6 +1,6 @@
 """CDL front-end foundation: mapping, import, and offline simulation."""
 
-from .cxf_importer import cxf_to_cdl_document, import_cxf
+from .cxf_importer import CxfImportError, cxf_to_cdl_document, import_cxf
 from .export_policy import (
     CommissioningExportError,
     ExportDiagnostic,
@@ -20,6 +20,7 @@ from .simulator import SimulationGraph, graph_from_builder
 
 __all__ = [
     "CommissioningExportError",
+    "CxfImportError",
     "ExportDiagnostic",
     "ExportPolicy",
     "Fidelity",

@@ -113,8 +113,10 @@ _PID_CLASSES = frozenset(
         "Buildings.Controls.OBC.CDL.Reals.LimPID",
     }
 )
-# Parameters the PID installers write to LoopPoint (or the LimPID limiter).
-_PID_EXPORTED = frozenset({"k", "Ti", "controllerType", "yMax", "yMin"})
+# Parameters the PID installers write to LoopPoint, or check and flag below.
+_PID_EXPORTED = frozenset(
+    {"k", "Ti", "r", "yMax", "yMin", "reverseActing", "controllerType", "Td"}
+)
 
 
 def _truthy(value: Any) -> bool:
@@ -139,14 +141,9 @@ def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
             findings.append(
                 "controllerType=P is not exported: LoopPoint keeps its integral term"
             )
-        if _truthy(params.get("reverseActing", True)) is False:
-            findings.append("reverseActing=false is not exported to LoopPoint loopAction")
-        exported = set(_PID_EXPORTED) | {"Td", "reverseActing"}
-        if cdl_class != "Buildings.Controls.OBC.CDL.Reals.LimPID":
-            exported -= {"yMax", "yMin"}
-        ignored = sorted(set(params) - exported)
+        ignored = sorted(set(params) - _PID_EXPORTED)
         if ignored:
-            findings.append(f"parameters not exported: {', '.join(sorted(set(ignored)))}")
+            findings.append(f"parameters not exported: {', '.join(ignored)}")
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.PIDWithReset":
         findings.append(
             "trigger is not exported: CDL resets the controller output to y_reset on "
@@ -176,6 +173,12 @@ def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
                     f"{name}=false is not exported: kitControl Reset always clamps the "
                     f"input, so y would hold f instead of extrapolating {side}"
                 )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.Pre" and _truthy(
+        params.get("pre_u_start", False)
+    ):
+        findings.append(
+            "pre_u_start=true is not exported: BooleanDelay out starts false on a station"
+        )
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Hysteresis" and _truthy(
         params.get("pre_y_start", False)
     ):
@@ -188,8 +191,30 @@ def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
 
 _UNDEMONSTRATED = {
     "kitControl:LoopPoint": (
-        "LoopPoint gain units, anti-windup, sampling and action semantics have not "
-        "been demonstrated equal to the CDL PID"
+        "LoopPoint has not been shown equal to the CDL PID: an owner station check "
+        "confirmed the proportional and integral scaling on a Direct loop with k = 1, "
+        "but loopAction=reverse and the output limits as written have not been run on "
+        "a station, and anti-windup and the sampled execution have not been compared "
+        "with the CDL controller"
+    ),
+}
+
+_NUMERIC_DELAY_IS_NOT_A_SAMPLER = (
+    "samplePeriod is not exported, and the kitControl guide describes NumericDelay as a "
+    "soft ramp that moves out toward in by Max Step Size every Update Time; it does not "
+    "sample and hold"
+)
+# CDL classes whose stock stand-in is known not to be the same operation, or
+# (Modulo) has not been verified to be.
+_UNDEMONSTRATED_CLASSES = {
+    "Buildings.Controls.OBC.CDL.Discrete.Sampler": _NUMERIC_DELAY_IS_NOT_A_SAMPLER,
+    "Buildings.Controls.OBC.CDL.Discrete.ZeroOrderHold": _NUMERIC_DELAY_IS_NOT_A_SAMPLER,
+    "Buildings.Controls.OBC.CDL.Discrete.UnitDelay": _NUMERIC_DELAY_IS_NOT_A_SAMPLER,
+    "Buildings.Controls.OBC.CDL.Discrete.FirstOrderHold": _NUMERIC_DELAY_IS_NOT_A_SAMPLER,
+    "Buildings.Controls.OBC.CDL.Reals.Modulo": (
+        "CDL mod(u1, u2) takes the sign of u2; the kitControl guide documents Modulus "
+        "as the remainder of inA / inB for integer inputs and does not give the sign "
+        "of the result for a negative operand"
     ),
 }
 
@@ -247,6 +272,8 @@ def diagnose_block(
         if types[n] in _UNDEMONSTRATED:
             add(Fidelity.UNDEMONSTRATED, _UNDEMONSTRATED[types[n]], True)
             break
+    if cdl_class in _UNDEMONSTRATED_CLASSES:
+        add(Fidelity.UNDEMONSTRATED, _UNDEMONSTRATED_CLASSES[cdl_class], True)
     seeded = {n: sim_props[n] for n in comps if n in sim_props and n not in sim_types}
     for n, props in sorted(seeded.items()):
         nondefault = {

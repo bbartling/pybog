@@ -1,0 +1,55 @@
+# Changelog
+
+All notable changes to pybog are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.2.0] - 2026-12-07
+
+0.1.6 was a Python builder for kitControl wire sheets. 0.2.0 adds a CDL (ASHRAE Standard 231) front end on top of it: pybog reads a control sequence as CXF or CDL-JSON and writes the `.bog` from stock kitControl blocks.
+
+### Added
+
+- `bog_builder.cdl`, the CDL translator:
+  - `import_cxf` and `cxf_to_cdl_document` read CXF (JSON-LD) as written by `modelica-json -o cxf --elementary`. Parameter values that refer to the block's own parameters, or do arithmetic on them, are evaluated; `parameters={...}` supplies a parameter that has no default.
+  - `import_cdl_json` reads a flat CDL-JSON document.
+  - 113 CDL block classes are mapped: 38 lower exactly to stock blocks, 69 lower with a documented difference, and 6 run in the offline simulator only and cannot be saved. The table is in [docs/kitcontrol-coverage.md](docs/kitcontrol-coverage.md).
+  - Export policies. `exploratory` (the default) writes every mappable block and records the findings on `builder.export_diagnostics`. `commissioning` raises `CommissioningExportError` for any sequence whose archive is known to differ from the CDL. See [docs/export-policy.md](docs/export-policy.md).
+  - The CDL PID blocks are written to `kitControl:LoopPoint` with `proportionalConstant = k / r`, `integralConstant = 60 / Ti` (repeats per minute), Loop Action from `reverseActing` and the output limits from `yMin` and `yMax`. The gain units follow a station check; the lowering still stops a `commissioning` export. See [docs/export-policy.md](docs/export-policy.md#pid).
+  - `bog_builder.cdl.flatten` turns `modelica-json -o json` output for a composite sequence into the flat document the importer reads.
+  - Every imported sequence carries a wire-sheet text note that lists its blocks, inputs, outputs and export findings.
+  - Offline simulators (`graph_from_builder`, `timed_graph_from_builder`) replay a built graph for comparison with reference traces.
+  - `normalize_cdl_graph` and `python -m bog_builder.cdl` write a sorted block, parameter and connection listing for diffing against other CDL tools.
+- The `pybog` command (also `python -m bog_builder`): `pybog convert FILE` writes a `.bog` from a CXF or CDL-JSON file, with `--policy`, `--param NAME=VALUE`, `--format`, `-o` and `--no-note`.
+- `bog_builder.bog_inspect`: `inspect_bog_archive`, `validate_bog_archive` and `assert_valid_bog` check a written archive for duplicate handles, unresolved link sources, unknown slots and link type mismatches.
+- `BogFolderBuilder`:
+  - `add_link` checks slot names and slot types when the link is added, and refuses a second driver for the same input slot. `strict_link_validation=True` also refuses a boolean-to-numeric or numeric-to-boolean link unless a converter is named.
+  - `handle_base` keeps handles unique across several archives imported into one station folder.
+  - Text notes on the wire sheet (`set_text_note`, `append_text_note`, `get_text_note`).
+  - New blocks: `add_abs_value`, `add_modulus`, `add_power`, `add_square_root`, `add_exponential`, `add_log_natural`, `add_log_base10`, the trigonometric blocks (`add_sine`, `add_cosine`, `add_tangent`, `add_arc_sine`, `add_arc_cosine`, `add_arc_tangent`, `add_arc_tangent2`), `add_derivative`, `add_boolean_select`, `add_string_writable`, and the `add_cdl_*` helpers the importer uses.
+  - `add_loop_point` writes `loopAction` (`"direct"` or `"reverse"`), `minimumOutput` and `maximumOutput`.
+  - `save()` accepts a `pathlib.Path`.
+- `bog_builder.__version__`.
+- Python 3.13 and 3.14 are tested.
+
+### Changed
+
+- **Python 3.10 or newer is required** (0.1.6 declared 3.8). pydantic 2 or newer is required.
+- `add_link` raises `ValueError` for an unknown slot or a second driver. 0.1.6 accepted both and wrote an archive whose links failed in the station.
+- Wire-sheet layout places feedback loops as a group, so the blocks after a loop follow it.
+- The repository's hand-written example sequences moved to `archive/`; new sequences are written as CDL.
+- Package metadata: SPDX license expression, classifiers for the supported Python versions, and project URLs. `black` and `matplotlib` are no longer in the `dev` extra.
+
+### Fixed
+
+- `python -m bog_builder.analyzer` reads links from `b:Link` and `b:ConversionLink` properties. 0.1.6 looked for an element that `.bog` files do not contain, so every archive reported zero links and `compare` could not report a rewired input.
+- `analyze` reports `missing_handles` for components only, and reports link sources that resolve to no component.
+- The source distribution no longer ships part of the test suite without its fixtures.
+
+### Removed
+
+- `bog_builder.Analyzer`. It was always `None`; the analyzer is the module `bog_builder.analyzer`.
+- `_parse_time_to_ms` is no longer listed in `bog_builder.__all__`. It can still be imported.
+
+[0.2.0]: https://github.com/bbartling/pybog/blob/develop/CHANGELOG.md#020---2026-12-07
+[0.1.6]: https://pypi.org/project/pybog/0.1.6/

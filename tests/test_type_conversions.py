@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from bog_builder import BogFolderBuilder
+from bog_builder.bog_inspect import assert_valid_bog
 
 
 def test_add_link_applies_automatic_converter(tmp_path: Path) -> None:
@@ -37,7 +38,7 @@ def test_add_link_applies_automatic_converter(tmp_path: Path) -> None:
     # The test passes if the .bog file is created without raising an exception.
     out_path = tmp_path / "auto_conversion_success.bog"
     builder.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)
 
     # Verify that the correct link data was stored internally
     link_info = next(

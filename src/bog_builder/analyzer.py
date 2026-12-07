@@ -123,10 +123,16 @@ def _walk_graph(
             yield from _walk_graph(c, path)
 
 
-def _collect_links(root: ET.Element) -> list[ET.Element]:
-    # Links can appear as <l ...> under the root or elsewhere
-    # We'll gather all <l> elements in doc
-    return list(root.iterfind(".//l"))
+_LINK_TYPES = ("b:Link", "b:ConversionLink")
+_FOLDER_TYPES = ("b:Folder", "b:UnrestrictedFolder")
+_NOT_COMPONENTS = ("b:WsAnnotation", "b:WsTextBlock", *_LINK_TYPES)
+
+
+def _slot_value(link: ET.Element, name: str) -> str:
+    for child in link:
+        if child.attrib.get("n") == name:
+            return child.attrib.get("v", "")
+    return ""
 
 
 def _handle_map_by_handle(nodes: dict[NodeKey, Node]) -> dict[str, NodeKey]:
@@ -155,11 +161,14 @@ def build_index(path: Path, ignore_ws_annotations: bool) -> dict[NodeKey, Node]:
     root = _read_xml_from_bog_or_xml(path)
     # find all top-level <p> under bajaObjectGraph
     nodes: dict[NodeKey, Node] = {}
+    link_elems: list[tuple[str, ET.Element]] = []
     for p in _iter_root_p_elems(root):
         for apath, elem in _walk_graph(p, "/"):
             if ignore_ws_annotations and _is_ws_annotation(elem):
                 continue
             t = elem.attrib.get("t", "")
+            if t in _LINK_TYPES:
+                link_elems.append((apath, elem))
             nk = NodeKey(apath, t)
             n = Node(
                 key=nk,
@@ -170,23 +179,23 @@ def build_index(path: Path, ignore_ws_annotations: bool) -> dict[NodeKey, Node]:
             )
             nodes[nk] = n
 
-    # collect links and map to canonical "path.pin" where possible
+    # A link is a b:Link / b:ConversionLink property of its target component:
+    # sourceOrd "h:<handle>", sourceSlotName and targetSlotName.
     handle_map = _handle_map_by_handle(nodes)
-    for l in _collect_links(root):
-        s = l.attrib.get("s")  # source "handle.pin"
-        d = l.attrib.get("d")  # dest "handle.pin"
-        if not s or not d:
-            continue
-        s_canon = _pin_to_canonical(s, handle_map) or s
-        d_canon = _pin_to_canonical(d, handle_map) or d
-        # annotate on both ends if resolvable to nodes
-        s_handle = s.split(".", 1)[0]
-        d_handle = d.split(".", 1)[0]
-        s_key = handle_map.get(s_handle)
-        d_key = handle_map.get(d_handle)
-        if s_key and s_key in nodes:
+    path_map: dict[str, NodeKey] = {}
+    for nk in nodes:
+        path_map.setdefault(nk.path, nk)
+    for link_path, link in link_elems:
+        target_path = link_path.rsplit("/", 1)[0] or "/"
+        source_handle = _slot_value(link, "sourceOrd").rsplit(":", 1)[-1]
+        s = f"{source_handle}.{_slot_value(link, 'sourceSlotName')}"
+        s_canon = _pin_to_canonical(s, handle_map) or f"h:{s}"
+        d_canon = f"{target_path}.{_slot_value(link, 'targetSlotName')}"
+        s_key = handle_map.get(source_handle)
+        d_key = path_map.get(target_path)
+        if s_key:
             nodes[s_key].outgoing_links.append((s_canon, d_canon))
-        if d_key and d_key in nodes:
+        if d_key:
             nodes[d_key].incoming_links.append((s_canon, d_canon))
 
     return nodes
@@ -196,36 +205,42 @@ def build_index(path: Path, ignore_ws_annotations: bool) -> dict[NodeKey, Node]:
 
 
 def diagnose(nodes: dict[NodeKey, Node]) -> dict[str, object]:
-    # handle presence / uniqueness
-    missing_handles = [asdict(n.key) for n in nodes.values() if not n.handle]
+    folders = {n.key.path for n in nodes.values() if n.key.type in _FOLDER_TYPES}
+
+    # Components (the direct children of a folder) are what a link refers to by handle.
+    missing_handles = [
+        asdict(n.key)
+        for n in nodes.values()
+        if not n.handle
+        and n.key.type
+        and n.key.type not in _FOLDER_TYPES
+        and n.key.type not in _NOT_COMPONENTS
+        and (n.key.path.rsplit("/", 1)[0] or "/") in folders
+    ]
     dup_counter = Counter([n.handle for n in nodes.values() if n.handle])
     duplicate_handles = [h for h, c in dup_counter.items() if c > 1]
 
-    # orphan link refs are detected during compare when the other side differs,
-    # but we can still report counts here:
-    link_count = sum(len(n.outgoing_links) for n in nodes.values())
+    incoming = [link for n in nodes.values() for link in n.incoming_links]
+    unresolved_link_sources = sorted({src for src, _ in incoming if src.startswith("h:")})
 
-    # specific helpful heuristics for folder playgrounds
-    wsann_missing_under_folders = []
-    for n in nodes.values():
-        if n.key.type.endswith(":Folder"):
-            # if *no* wsAnnotation child exists under this folder, note it
-            # We can't see children directly here, but a cheap heuristic:
-            # any node whose path startswith this folder + "/wsAnnotation" will exist in nodes
-            expected = NodeKey(n.key.path + "/wsAnnotation", "b:WsAnnotation")
-            # If user asked us to ignore ws annotations when building index, this won't exist;
-            # so we only record a suggestion (not an error).
-            # We'll still include a "suggestion" entry:
-            wsann_missing_under_folders.append(asdict(n.key))
+    has_annotation = {
+        n.key.path.rsplit("/", 1)[0] or "/"
+        for n in nodes.values()
+        if n.key.type == "b:WsAnnotation"
+    }
+    folders_without_annotation = [
+        asdict(n.key)
+        for n in nodes.values()
+        if n.key.type == "b:Folder" and n.key.path not in has_annotation
+    ]
 
     return {
         "node_count": len(nodes),
-        "link_count": link_count,
+        "link_count": len(incoming),
         "missing_handles": missing_handles,
         "duplicate_handles": duplicate_handles,
-        "suggestions": {
-            "ws_annotation_placeholders_for_folders": wsann_missing_under_folders
-        },
+        "unresolved_link_sources": unresolved_link_sources,
+        "suggestions": {"ws_annotation_placeholders_for_folders": folders_without_annotation},
     }
 
 
@@ -250,20 +265,29 @@ def compare(left_path: Path, right_path: Path, opts: CompareOptions) -> CompareR
     added = sorted(list(right_keys - left_keys), key=lambda k: (k.path, k.type))
     removed = sorted(list(left_keys - right_keys), key=lambda k: (k.path, k.type))
 
+    link_paths = {
+        k.path for k in left_keys & right_keys if k.type in _LINK_TYPES
+    }
+
     modified: list[dict[str, object]] = []
     for k in sorted(list(left_keys & right_keys), key=lambda k: (k.path, k.type)):
         ln = left_idx[k]
         rn = right_idx[k]
         lattrs = _norm_attrs(ln.attrs, opts)
         rattrs = _norm_attrs(rn.attrs, opts)
-        if lattrs != rattrs or ln.outgoing_links != rn.outgoing_links:
+        parent, _, name = k.path.rpartition("/")
+        if opts.ignore_handles and name == "sourceOrd" and parent in link_paths:
+            # "h:<handle>": the link itself is compared by component path below.
+            lattrs.pop("v", None)
+            rattrs.pop("v", None)
+        if lattrs != rattrs or ln.incoming_links != rn.incoming_links:
             modified.append(
                 {
                     "key": asdict(k),
                     "left_attrs": lattrs,
                     "right_attrs": rattrs,
-                    "left_links": ln.outgoing_links,
-                    "right_links": rn.outgoing_links,
+                    "left_links": ln.incoming_links,
+                    "right_links": rn.incoming_links,
                 }
             )
 
@@ -359,6 +383,11 @@ def _render_md(rep: CompareReport) -> str:
         for m in rep.modified:
             k = m["key"]
             diff = f"<sub>left</sub> `{m['left_attrs']}` → <sub>right</sub> `{m['right_attrs']}`"
+            if m["left_links"] or m["right_links"]:
+                diff += (
+                    f"<br><sub>left links</sub> `{m['left_links']}` → "
+                    f"<sub>right links</sub> `{m['right_links']}`"
+                )
             out.append(f"| `{k['path']}` | `{k['type']}` | {diff} |")
         out.append("")
     out.append("### Diagnostics")
@@ -378,13 +407,20 @@ def _render_html(rep: CompareReport) -> str:
     def esc(s: str) -> str:
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
+    def cell(attrs: object, links: object, show_links: bool) -> str:
+        text = f"<pre>{esc(json.dumps(attrs, indent=2))}</pre>"
+        if show_links:
+            text += f"<div>Links</div><pre>{esc(json.dumps(links, indent=2))}</pre>"
+        return f"<td>{text}</td>"
+
     rows = []
     for m in rep.modified:
         k = m["key"]
+        show_links = bool(m["left_links"] or m["right_links"])
         rows.append(
             f"<tr><td>{esc(k['path'])}</td><td>{esc(k['type'])}</td>"
-            f"<td><pre>{esc(json.dumps(m['left_attrs'], indent=2))}</pre></td>"
-            f"<td><pre>{esc(json.dumps(m['right_attrs'], indent=2))}</pre></td></tr>"
+            f"{cell(m['left_attrs'], m['left_links'], show_links)}"
+            f"{cell(m['right_attrs'], m['right_links'], show_links)}</tr>"
         )
     html = f"""<!doctype html>
 <html><head><meta charset="utf-8">
@@ -414,7 +450,7 @@ th{{background:#f5f5f5}} pre{{margin:0;white-space:pre-wrap}}
 </ul>
 <h3>Modified</h3>
 <table>
-<tr><th>Path</th><th>Type</th><th>Left attrs</th><th>Right attrs</th></tr>
+<tr><th>Path</th><th>Type</th><th>Left attrs and links</th><th>Right attrs and links</th></tr>
 {"".join(rows) or "<tr><td colspan='4'><em>None</em></td></tr>"}
 </table>
 <h3>Diagnostics (Left)</h3>

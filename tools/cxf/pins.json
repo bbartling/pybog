@@ -2,13 +2,13 @@
   "modelica_json": {
     "repository": "https://github.com/lbl-srg/modelica-json",
     "commit": "9f6ec3d",
-    "tag_note": "Same revision as tools/g36_official on feat/g36-official-flatten; npm package 3.0.0 at this commit. LBNL cdl-plc lists 1.2.0 for an older CLI; use 9f6ec3d with Modelica Buildings v14.0.0 for CXF parity with PyBog and obc.",
+    "tag_note": "Same revision as tools/g36_official/pins.json; npm package 3.0.0 at this commit. LBNL cdl-plc lists 1.2.0 for an older CLI; use 9f6ec3d with Modelica Buildings v14.0.0 for CXF parity with PyBog and obc.",
     "license": "BSD-3-Clause (Modified 3-clause)"
   },
   "modelica_buildings": {
     "repository": "https://github.com/lbl-srg/modelica-buildings",
     "tag": "v14.0.0",
-    "commit": "ad48324b7ed2b6e0f37ae29388fb9b8d3f0f8e0f",
+    "commit": "ad48324b74e9751e2e49dac5fe3c4dcb546755a2",
     "license": "BSD-3-Clause"
   }
 }
