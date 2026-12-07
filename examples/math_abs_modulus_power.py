@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import os
+from pathlib import Path
 
 from bog_builder import BogFolderBuilder
 
@@ -34,10 +35,11 @@ def build_math_example(output_directory: str) -> str:
     builder.add_link("Input_B", "out", "Pow", "inB")
     builder.add_link("Pow", "out", "Pow_Out", "in16")
 
-    os.makedirs(output_directory, exist_ok=True)
-    out_path = os.path.join(output_directory, "AbsModulusPower.bog")
-    builder.save(out_path)
-    return out_path
+    out_dir = Path(output_directory)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / "AbsModulusPower.bog"
+    builder.save(str(out_path))
+    return str(out_path)
 
 
 def main() -> None:
