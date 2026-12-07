@@ -23,10 +23,35 @@ BOG_DIR = REPO_ROOT / "examples" / "station_checks" / "bogs"
 EXPECTED = {
     "pid_scaling.bog": {
         "types": {"kitControl:LoopPoint", "control:NumericWritable"},
-        "min_loop_points": 2,
+        "min_loop_points": 5,
         "links": [
             ("cv", "out", "LoopPoint_Pybog_IC", "controlledVariable"),
             ("LoopPoint_Pybog_IC", "out", "out_pybog_integral", "in16"),
+            ("cv", "out", "LoopPoint_Unit_IC", "controlledVariable"),
+            ("sp", "out", "LoopPoint_Unit_IC", "setpoint"),
+            ("cv", "out", "LoopPoint_Pybog_Reverse", "controlledVariable"),
+            ("sp", "out", "LoopPoint_Pybog_Reverse", "setpoint"),
+            ("LoopPoint_Pybog_Reverse", "out", "out_pybog_reverse", "in16"),
+            # The reverse reference is a Direct loop with its inputs exchanged.
+            ("cv", "out", "LoopPoint_Swapped_Ref", "setpoint"),
+            ("sp", "out", "LoopPoint_Swapped_Ref", "controlledVariable"),
+            ("LoopPoint_Swapped_Ref", "out", "out_swapped_ref", "in16"),
+            ("LoopPoint_Pybog_Limit", "out", "out_pybog_limit", "in16"),
+        ],
+        "properties": [
+            ("LoopPoint_Pybog_IC", "proportionalConstant", "1.0"),
+            ("LoopPoint_Pybog_IC", "integralConstant", "1.0"),
+            ("LoopPoint_Pybog_IC", "loopAction", None),
+            ("LoopPoint_Pybog_IC", "maximumOutput", "100.0"),
+            ("LoopPoint_Unit_IC", "proportionalConstant", "1.0"),
+            ("LoopPoint_Unit_IC", "integralConstant", "1.0"),
+            ("LoopPoint_Unit_IC", "loopAction", None),
+            ("LoopPoint_Pybog_Reverse", "integralConstant", "1.0"),
+            ("LoopPoint_Pybog_Reverse", "loopAction", "reverse"),
+            ("LoopPoint_Swapped_Ref", "integralConstant", "1.0"),
+            ("LoopPoint_Swapped_Ref", "loopAction", None),
+            ("LoopPoint_Pybog_Limit", "minimumOutput", "0.0"),
+            ("LoopPoint_Pybog_Limit", "maximumOutput", "1.0"),
         ],
     },
     "pid_reset.bog": {

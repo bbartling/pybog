@@ -8,6 +8,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from bog_builder import BogFolderBuilder
+from bog_builder.cdl.compose import install_pid_loop
 
 BOG_NAMES = (
     "pid_scaling",
@@ -33,9 +34,16 @@ ROOT_FOLDER_BY_NAME = {
     "boolean_select": "boolean_select_check",
 }
 
-_PYBOG_PID_K = 1.0
-_PYBOG_PID_TI_S = 60.0
-_PYBOG_INTEGRAL = _PYBOG_PID_K / _PYBOG_PID_TI_S
+# CDL parameters of the loops that PyBog lowers in pid_scaling. yMin/yMax are
+# LoopPoint's stock 0 to 100 so each loop can be compared with a stock reference.
+PID_SCALING_CDL = {"k": 1.0, "Ti": 60.0, "yMin": 0.0, "yMax": 100.0}
+# The same controller with the CDL default limits (yMin = 0, yMax = 1).
+PID_LIMIT_CDL = {"k": 1.0, "Ti": 60.0, "reverseActing": False}
+# Reference loops are set by hand, not converted: 1 repeat per minute.
+PID_REFERENCE_KP = 1.0
+PID_REFERENCE_KI = 1.0
+PID_SETPOINT = 15.0
+PID_CONTROLLED_VARIABLE = 20.0
 
 
 def _p(prefix: str, name: str) -> str:
@@ -43,34 +51,53 @@ def _p(prefix: str, name: str) -> str:
 
 
 def populate_pid_scaling(builder: BogFolderBuilder, *, prefix: str = "") -> None:
-    builder.add_numeric_writable(_p(prefix, "sp"), default_value=15.0, precision=2)
-    builder.add_numeric_writable(_p(prefix, "cv"), default_value=10.0, precision=2)
-    builder.add_numeric_writable(_p(prefix, "out_pybog_integral"), precision=4)
-    builder.add_numeric_writable(_p(prefix, "out_unit_integral_ref"), precision=4)
+    cv, sp = _p(prefix, "cv"), _p(prefix, "sp")
+    builder.add_numeric_writable(sp, default_value=PID_SETPOINT, precision=2)
+    builder.add_numeric_writable(cv, default_value=PID_CONTROLLED_VARIABLE, precision=2)
 
-    lp_common = {
-        "controlledVariable": {"value": 10.0},
-        "setpoint": {"value": 15.0},
-        "proportionalConstant": {"value": _PYBOG_PID_K},
-        "loopEnable": {"value": True},
-    }
+    def reference(name: str, *, swapped: bool = False) -> None:
+        builder.add_loop_point(
+            name,
+            properties={
+                "controlledVariable": {"value": PID_SETPOINT if swapped else PID_CONTROLLED_VARIABLE},
+                "setpoint": {"value": PID_CONTROLLED_VARIABLE if swapped else PID_SETPOINT},
+                "proportionalConstant": {"value": PID_REFERENCE_KP},
+                "integralConstant": {"value": PID_REFERENCE_KI},
+                "loopEnable": {"value": True},
+            },
+        )
+        builder.add_link(cv, "out", name, "setpoint" if swapped else "controlledVariable")
+        builder.add_link(sp, "out", name, "controlledVariable" if swapped else "setpoint")
+
+    def lowered(name: str, cdl_parameters: dict) -> None:
+        install_pid_loop(builder, name, cdl_parameters)
+        builder.add_link(cv, "out", name, "controlledVariable")
+        builder.add_link(sp, "out", name, "setpoint")
+
+    def monitor(loop: str, point: str) -> None:
+        builder.add_numeric_writable(_p(prefix, point), precision=4)
+        builder.add_link(loop, "out", _p(prefix, point), "in16")
+
+    # Direct pair: output rises while cv is above sp.
     lp_pybog = _p(prefix, "LoopPoint_Pybog_IC")
     lp_unit = _p(prefix, "LoopPoint_Unit_IC")
-    builder.add_loop_point(
-        lp_pybog,
-        properties={**lp_common, "integralConstant": {"value": _PYBOG_INTEGRAL}},
-    )
-    builder.add_loop_point(
-        lp_unit,
-        properties={**lp_common, "integralConstant": {"value": 1.0}},
-    )
+    lowered(lp_pybog, {**PID_SCALING_CDL, "reverseActing": False})
+    reference(lp_unit)
+    monitor(lp_pybog, "out_pybog_integral")
+    monitor(lp_unit, "out_unit_integral_ref")
 
-    cv, sp = _p(prefix, "cv"), _p(prefix, "sp")
-    for lp in (lp_pybog, lp_unit):
-        builder.add_link(cv, "out", lp, "controlledVariable")
-        builder.add_link(sp, "out", lp, "setpoint")
-    builder.add_link(lp_pybog, "out", _p(prefix, "out_pybog_integral"), "in16")
-    builder.add_link(lp_unit, "out", _p(prefix, "out_unit_integral_ref"), "in16")
+    # Reverse pair: output rises while cv is below sp. The reference is a stock
+    # Direct loop with cv and sp swapped, so it does not use loopAction.
+    lp_reverse = _p(prefix, "LoopPoint_Pybog_Reverse")
+    lp_swapped = _p(prefix, "LoopPoint_Swapped_Ref")
+    lowered(lp_reverse, {**PID_SCALING_CDL, "reverseActing": True})
+    reference(lp_swapped, swapped=True)
+    monitor(lp_reverse, "out_pybog_reverse")
+    monitor(lp_swapped, "out_swapped_ref")
+
+    lp_limit = _p(prefix, "LoopPoint_Pybog_Limit")
+    lowered(lp_limit, PID_LIMIT_CDL)
+    monitor(lp_limit, "out_pybog_limit")
 
 
 def populate_pid_reset(builder: BogFolderBuilder, *, prefix: str = "") -> None:
