@@ -8,8 +8,8 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | --- | ---: |
 | G36 block classes | 187 |
 | Flattened to CDL-JSON | 180 |
-| Exploratory import passes | 141 |
-| Exploratory archive saved (stock types only) | 141 |
+| Exploratory import passes | 142 |
+| Exploratory archive saved (stock types only) | 142 |
 | Commissioning import passes | 56 |
 
 `exploratory` writes an archive with stock stand-ins named in the wire-sheet note; `commissioning` refuses any sequence with a known difference from the CDL reference (see [export-policy.md](export-policy.md)). A passing import is an archive-level result only: it does not show station behavior.
@@ -32,6 +32,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `CDL.Reals.LimitSlewRate` | 2 | 1 |
 | `CDL.Discrete.TriggeredSampler` | 1 | 1 |
 | `CDL.Logical.Change` | 1 | 0 |
+| `CDL.Routing.BooleanExtractor` | 1 | 1 |
 
 ## Not importable yet (exploratory)
 
@@ -44,9 +45,9 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 4 |
 | timSupCoo__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 4 |
 | No mapping for CDL class 'Buildings.Controls.OBC.CDL.Logical.TimerAccumulating' | 2 |
-| No mapping for CDL class 'Buildings.Controls.OBC.CDL.Routing.BooleanExtractor' | 2 |
 | chaTim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
 | conWatRetSet__chaTim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
+| disChiIsoVal__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
 | enaChiIsoVal__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
 | fanSpeRetTem__conWatRetSet__chaTim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
 | tim1.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
@@ -161,7 +162,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `Plants_Chillers_Staging_SetPoints_Subsequences_FailsafeCondition` | 7 | pass | yes | reject: CDL.Logical.TrueDelay |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_Initial` | 20 | pass | yes | pass |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_PartLoadRatios` | 53 | pass | yes | pass |
-| `Plants_Chillers_Staging_SetPoints_Subsequences_Status` | 66 | unsupported | - | unsupported |
+| `Plants_Chillers_Staging_SetPoints_Subsequences_Status` | 66 | pass | yes | reject: CDL.Routing.BooleanExtractor |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_Up` | 24 | pass | yes | reject: CDL.Logical.TrueDelay |
 | `Plants_Chillers_Towers_Controller` | 320 | unsupported | - | unsupported |
 | `Plants_Chillers_Towers_FanSpeed_Controller` | 170 | unsupported | - | unsupported |

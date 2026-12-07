@@ -124,11 +124,17 @@ def _how_it_works(document: dict[str, Any], targets: dict[str, str]) -> list[str
 
 def _fidelity_lines(diagnostics, policy: str) -> list[str]:
     non_stock = [d for d in diagnostics if d.fidelity.value != "stock"]
+    # Blocks the importer leaves out of the archive (Utilities.Assert).
+    dropped = [
+        f"- Note: {d.block_id} ({short_class(d.cdl_class)}) -> no block. {_sentence(d.message)}"
+        for d in diagnostics
+        if d.niagara_target == "no block"
+    ]
     if not non_stock:
         return ["Export: every block is a stock kitControl block that the offline "
-                "replay evaluates directly (no known stand-ins)."]
+                "replay evaluates directly (no known stand-ins)."] + dropped
     blocking = [d for d in non_stock if d.blocking]
-    lines: list[str] = []
+    lines: list[str] = dropped
     if blocking:
         lines.append(
             "APPROXIMATION: this wire sheet is NOT equivalent to the CDL sequence. "
