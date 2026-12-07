@@ -151,6 +151,7 @@ def test_latch_is_stock_set_clear_loop() -> None:
     assert ("u", "lat__armU", "inB") in links
     assert ("u", "lat__stickyHold", "inB") in links
     assert ("clr", "lat__arm", "inB") in links
+    assert ("clr", "lat__blkSet", "inB") in links
     assert ("lat", "lat__hold", "inB") in links
 
 
@@ -168,6 +169,23 @@ def test_latch_sets_after_clr_pulse_when_u_rises_from_false() -> None:
         (True, False),
     ]
     expected = [False, False, True, True]
+    got = []
+    for i, (u, c) in enumerate(trace):
+        if i:
+            graph.advance(1.0)
+        got.append(bool(graph.evaluate({"u": u, "clr": c})["lat"]["out"]))
+    assert got == expected
+
+
+def test_latch_does_not_set_when_clr_falls_on_tainted_u_edge() -> None:
+    """If clr was high during a station-length u OneShot, clr falling must not set y."""
+    b = import_cdl_json(_latch_doc(), dev_note=False)
+    b._sim_properties["lat__edge"]["timed"] = True
+    b._components["lat__edge"]["properties"] = {"time": 5000}
+    graph = timed_graph_from_builder(b)
+    graph.reset(0.0)
+    trace = [(True, False), (True, True), (False, True), (True, True), (True, False)]
+    expected = [True, False, False, False, False]
     got = []
     for i, (u, c) in enumerate(trace):
         if i:

@@ -378,6 +378,7 @@ def _composite_port_map(
                     (f"{block_id}__notClr", "in"),
                     (f"{block_id}__clrRise", "in"),
                     (f"{block_id}__arm", "inB"),
+                    (f"{block_id}__blkSet", "inB"),
                 ],
             },
         )

@@ -234,16 +234,18 @@ def install_latch(builder: BogFolderBuilder, block_id: str, parameters: dict[str
         __clrRise = OneShot(clr)
         __arm     = And(And(__clrRise, u), clr)          only while clr is true and u is high
         __sticky  = Or(__arm, And(__sticky, u))          hold until u falls after such a clr pulse
-        __setReq  = And(__edge, Not(__sticky))
+        __blkSet  = And(__edge, clr)                     edge overlapped clr high
+        __blk     = Or(__blkSet, And(__blk, __edge))     for the rest of this u OneShot pulse
+        __setReq  = And(__edge, Not(__sticky), Not(__blk))
         __notClr  = Not(clr)
         __hold    = Or(__setReq, y)
         y = block_id = And(__notClr, __hold)
 
     ``__arm`` is true only when ``clr``, ``u``, and a ``clr`` edge coincide, and
-    ``__sticky`` stays true until ``u`` falls. A station-length ``OneShot`` on
-    ``clr`` therefore does not suppress a later ``u`` low-to-high edge after
-    ``clr`` has fallen. Offline the edge detectors are one-step pulses (CDL
-    ``edge()``).
+    ``__sticky`` stays true until ``u`` falls. ``__blk`` marks a ``u`` OneShot
+    pulse that saw ``clr`` high and blocks ``__setReq`` until that pulse ends, so
+    ``y`` cannot rise when ``clr`` falls on the tail of an old ``u`` edge. Offline
+    the edge detectors are one-step pulses (CDL ``edge()``).
     """
     edge = f"{block_id}__edge"
     clr_rise = f"{block_id}__clrRise"
@@ -251,15 +253,25 @@ def install_latch(builder: BogFolderBuilder, block_id: str, parameters: dict[str
     arm = f"{block_id}__arm"
     sticky_hold = f"{block_id}__stickyHold"
     sticky = f"{block_id}__sticky"
+    blk_set = f"{block_id}__blkSet"
+    blk_hold = f"{block_id}__blkHold"
+    blk = f"{block_id}__blk"
     set_req = f"{block_id}__setReq"
     not_sticky = f"{block_id}__notSticky"
+    not_blk = f"{block_id}__notBlk"
+    gate_sticky = f"{block_id}__gateSticky"
     builder.add_cdl_edge(edge, pre_u_start=False)
     builder.add_cdl_edge(clr_rise, pre_u_start=False)
     builder.add_and(arm_u)
     builder.add_and(arm)
     builder.add_and(sticky_hold)
     builder.add_or(sticky)
+    builder.add_and(blk_set)
+    builder.add_and(blk_hold)
+    builder.add_or(blk)
     builder.add_not(not_sticky)
+    builder.add_not(not_blk)
+    builder.add_and(gate_sticky)
     builder.add_and(set_req)
     builder.add_not(f"{block_id}__notClr")
     builder.add_or(f"{block_id}__hold")
@@ -269,9 +281,17 @@ def install_latch(builder: BogFolderBuilder, block_id: str, parameters: dict[str
     builder.add_link(arm, "out", sticky, "inA")
     builder.add_link(sticky, "out", sticky_hold, "inA")
     builder.add_link(sticky_hold, "out", sticky, "inB")
+    builder.add_link(edge, "out", blk_set, "inA")
+    builder.add_link(blk_set, "out", blk, "inA")
+    builder.add_link(blk, "out", blk_hold, "inA")
+    builder.add_link(edge, "out", blk_hold, "inB")
+    builder.add_link(blk_hold, "out", blk, "inB")
     builder.add_link(edge, "out", set_req, "inA")
     builder.add_link(sticky, "out", not_sticky, "in")
-    builder.add_link(not_sticky, "out", set_req, "inB")
+    builder.add_link(not_sticky, "out", gate_sticky, "inA")
+    builder.add_link(blk, "out", not_blk, "in")
+    builder.add_link(not_blk, "out", gate_sticky, "inB")
+    builder.add_link(gate_sticky, "out", set_req, "inB")
     builder.add_link(set_req, "out", f"{block_id}__hold", "inA")
     builder.add_link(block_id, "out", f"{block_id}__hold", "inB")
     builder.add_link(f"{block_id}__notClr", "out", block_id, "inA")
