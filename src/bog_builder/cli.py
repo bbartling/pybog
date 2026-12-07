@@ -53,7 +53,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--format",
         choices=("auto", "cxf", "cdl"),
         default="auto",
-        help="input format (default: cxf when the file has an @graph array)",
+        help="input format (default: cxf for a JSON-LD file, cdl otherwise)",
     )
     convert.add_argument(
         "--policy",
@@ -81,13 +81,15 @@ def _convert(args: argparse.Namespace) -> int:
     except (OSError, ValueError) as exc:
         print(f"pybog: cannot read {args.input}: {exc}", file=sys.stderr)
         return 2
+    if not isinstance(payload, dict):
+        print(f"pybog: {args.input} is not a JSON object", file=sys.stderr)
+        return 2
     fmt = args.format
     if fmt == "auto":
-        fmt = (
-            "cxf"
-            if isinstance(payload, dict) and isinstance(payload.get("@graph"), list)
-            else "cdl"
-        )
+        fmt = "cxf" if "@graph" in payload or "@context" in payload else "cdl"
+    if fmt == "cdl" and not payload.get("blocks"):
+        print(f"pybog: {args.input} has no CDL blocks to convert", file=sys.stderr)
+        return 1
     if args.param and fmt != "cxf":
         print("pybog: --param applies to CXF input only", file=sys.stderr)
         return 2

@@ -118,6 +118,32 @@ def test_param_is_refused_for_cdl_json(tmp_path: Path, capsys) -> None:
     assert not (tmp_path / "x.bog").exists()
 
 
+def test_package_file_is_refused_not_written_as_an_empty_archive(tmp_path: Path, capsys) -> None:
+    source = tmp_path / "package.jsonld"
+    source.write_text(
+        json.dumps(
+            {
+                "@context": {"S231P": "https://data.ashrae.org/S231P#"},
+                "@id": f"{EX}Demo.package",
+                "@type": "S231P:Block",
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert main(["convert", str(source)]) == 1
+    assert "no @graph array" in capsys.readouterr().err
+    assert not source.with_suffix(".bog").exists()
+
+
+@pytest.mark.parametrize("text", ["{}", '{"name": "Empty", "blocks": []}'])
+def test_document_without_blocks_is_refused(tmp_path: Path, capsys, text: str) -> None:
+    source = tmp_path / "empty.json"
+    source.write_text(text, encoding="utf-8")
+    assert main(["convert", str(source)]) == 1
+    assert "no CDL blocks" in capsys.readouterr().err
+    assert not source.with_suffix(".bog").exists()
+
+
 def test_version_flag(capsys) -> None:
     with pytest.raises(SystemExit) as info:
         main(["--version"])
