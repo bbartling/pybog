@@ -11,7 +11,12 @@ def test_coverage_summary_counts() -> None:
     summary = coverage_summary()
     assert summary["exact"] >= 16
     assert summary["unsupported"] >= 0
-    assert summary["total"] == summary["exact"] + summary["approximate"] + summary["unsupported"]
+    assert summary["total"] == (
+        summary["exact"]
+        + summary["approximate"]
+        + summary["offline_only"]
+        + summary["unsupported"]
+    )
 
 
 def test_import_gain_and_limiter(tmp_path) -> None:

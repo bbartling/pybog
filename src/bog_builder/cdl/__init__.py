@@ -9,11 +9,14 @@ from .export_policy import (
 )
 from .importer import import_cdl_json
 from .mapping import (
+    CDL_ALIAS_MAPPINGS,
     CDL_KITCONTROL_MAPPINGS,
+    CDL_V14_ELEMENTARY_CLASSES,
     CdlKitMapping,
     MappingKind,
     coverage_summary,
     lookup_cdl_mapping,
+    unmapped_cdl_classes,
 )
 from .normalized_graph import dump_normalized_cdl_graph, graphs_equal, normalize_cdl_graph
 from .simulator import SimulationGraph, graph_from_builder
@@ -24,7 +27,9 @@ __all__ = [
     "ExportDiagnostic",
     "ExportPolicy",
     "Fidelity",
+    "CDL_ALIAS_MAPPINGS",
     "CDL_KITCONTROL_MAPPINGS",
+    "CDL_V14_ELEMENTARY_CLASSES",
     "CdlKitMapping",
     "MappingKind",
     "SimulationGraph",
@@ -37,4 +42,5 @@ __all__ = [
     "graphs_equal",
     "normalize_cdl_graph",
     "lookup_cdl_mapping",
+    "unmapped_cdl_classes",
 ]
