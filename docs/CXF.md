@@ -65,7 +65,7 @@ Harness: `validation.harness.compare_cxf_graph.compare_cxf_graphs` and `python -
 
 ## G36 example corpus
 
-Flat CDL-JSON: `examples/cdl_bogs/sources/g36/*.json`  
+Flat CDL-JSON: `examples/cdl_bogs/sources/g36/*.json` (worked examples; official G36 flat sequences live under `examples/cdl_bogs/sources/official/`)  
 Matching CXF fixtures: `examples/cdl_bogs/sources/cxf/g36/*.jsonld` (regenerate with `python tools/cxf/generate_g36_cxf_fixtures.py`).
 
 CI compares normalized graphs (including input defaults when declared) and runs PyBog’s offline archive validator (`assert_valid_bog` in `bog_builder.bog_inspect`) plus link-count checks for each G36 pair. That is **not** a licensed Niagara runtime test. For headless decode with Niagara BogCheck on a local install, see [headless-validation.md](headless-validation.md).

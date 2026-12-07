@@ -1,0 +1,75 @@
+{
+  "name": "VAV_Cooling_Only",
+  "inputs": [
+    {
+      "name": "Zone_Temp",
+      "type": "real",
+      "default": 74.0
+    },
+    {
+      "name": "Cooling_Setpoint",
+      "type": "real",
+      "default": 72.0
+    },
+    {
+      "name": "Damper_Min",
+      "type": "real",
+      "default": 0.3
+    },
+    {
+      "name": "Damper_Pos",
+      "type": "real",
+      "default": 0.5
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Cooling_Call",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "gt",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Greater"
+    },
+    {
+      "id": "ge",
+      "class": "Buildings.Controls.OBC.CDL.Reals.GreaterEqual"
+    },
+    {
+      "id": "and1",
+      "class": "Buildings.Controls.OBC.CDL.Logical.And"
+    }
+  ],
+  "connections": [
+    {
+      "from": "Zone_Temp",
+      "to": "gt.u1"
+    },
+    {
+      "from": "Cooling_Setpoint",
+      "to": "gt.u2"
+    },
+    {
+      "from": "Damper_Pos",
+      "to": "ge.u1"
+    },
+    {
+      "from": "Damper_Min",
+      "to": "ge.u2"
+    },
+    {
+      "from": "gt",
+      "to": "and1.u1"
+    },
+    {
+      "from": "ge",
+      "to": "and1.u2"
+    },
+    {
+      "from": "and1",
+      "to": "Cooling_Call"
+    }
+  ]
+}

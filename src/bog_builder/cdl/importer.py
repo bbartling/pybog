@@ -51,6 +51,7 @@ from .compose import (
     install_specific_enthalpy_tdrybul_phi,
     install_time_suppression,
     install_time_table,
+    install_trim_and_respond,
     install_triggered_sampler,
     install_wetbulb_tdrybul_phi,
     round_scale,
@@ -122,6 +123,7 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Reals.PIDWithReset": install_pid_loop,
     "Buildings.Controls.OBC.CDL.Reals.LimPID": install_lim_pid,
     "Buildings.Controls.OBC.CDL.Reals.Hysteresis": install_hysteresis,
+    "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond": install_trim_and_respond,
     "Buildings.Controls.OBC.CDL.Reals.LimitSlewRate": install_limit_slew_rate,
     "Buildings.Controls.OBC.CDL.Reals.Ramp": install_ramp,
     "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp": install_ramp_source,
@@ -411,6 +413,17 @@ def _composite_port_map(
                     (f"{block_id}__gt", "inA"),
                     (f"{block_id}__lt", "inA"),
                 ]
+            },
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond":
+        return _PortMap(
+            out_id,
+            inputs={
+                "uNumReq": [
+                    (f"{block_id}__is_resp", "inA"),
+                    (f"{block_id}__excess", "inA"),
+                ],
+                "uTim": (f"{block_id}__state", "clock"),
             },
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal":

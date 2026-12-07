@@ -1,0 +1,64 @@
+{
+  "name": "Plant_Enable",
+  "inputs": [
+    {
+      "name": "Enable_Schedule",
+      "type": "boolean"
+    },
+    {
+      "name": "Proof_of_Flow",
+      "type": "boolean"
+    },
+    {
+      "name": "Alarm",
+      "type": "boolean",
+      "default": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Plant_Enable",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "nalm",
+      "class": "Buildings.Controls.OBC.CDL.Logical.Not"
+    },
+    {
+      "id": "and1",
+      "class": "Buildings.Controls.OBC.CDL.Logical.And"
+    },
+    {
+      "id": "and2",
+      "class": "Buildings.Controls.OBC.CDL.Logical.And"
+    }
+  ],
+  "connections": [
+    {
+      "from": "Alarm",
+      "to": "nalm.u"
+    },
+    {
+      "from": "Enable_Schedule",
+      "to": "and1.u1"
+    },
+    {
+      "from": "Proof_of_Flow",
+      "to": "and1.u2"
+    },
+    {
+      "from": "and1",
+      "to": "and2.u1"
+    },
+    {
+      "from": "nalm",
+      "to": "and2.u2"
+    },
+    {
+      "from": "and2",
+      "to": "Plant_Enable"
+    }
+  ]
+}
