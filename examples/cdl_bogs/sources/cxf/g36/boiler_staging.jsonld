@@ -130,14 +130,16 @@
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
-      }
+      },
+      "S231:defaultValue": 1500.0
     },
     {
       "@id": "urn:pybog:validation#boiler_staging.Boiler_Size",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
-      }
+      },
+      "S231:defaultValue": 1000.0
     },
     {
       "@id": "urn:pybog:validation#boiler_staging.Boilers_On",

@@ -274,7 +274,8 @@
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
-      }
+      },
+      "S231:defaultValue": 40.0
     },
     {
       "@id": "urn:pybog:validation#g36_sat_trim_respond.SAT_Setpoint_F",

@@ -156,7 +156,8 @@
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "S231:defaultValue": false
     },
     {
       "@id": "urn:pybog:validation#plant_enable.Enable_Schedule",

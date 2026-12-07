@@ -1,10 +1,12 @@
 # CXF input and normalized CDL graph parity
 
-PyBog’s primary CDL interchange is **CXF** (ASHRAE Standard 231 JSON-LD) as emitted by [LBNL modelica-json](https://github.com/lbl-srg/modelica-json) with elementary expansion:
+PyBog’s primary CDL interchange is **CXF** (ASHRAE Standard 231 JSON-LD) as emitted by [LBNL modelica-json](https://github.com/lbl-srg/modelica-json):
 
 ```bash
 node modelica-json/app.js -i path/to/Sequence.mo -o cxf --elementary -d out
 ```
+
+The `--elementary` flag pulls **elementary CDL block definitions** into the export alongside your sequence. It does **not** flatten composite instances inside the sequence graph. PyBog’s importer expects a **flat elementary graph** (resolved parameters, no nested composite wiring). Use `bog_builder.cdl.flatten` on modelica-json `-o json` output for official Guideline 36 sequences (see the `#54` flattener stack and `docs/making-cdl.md` on `develop` once merged), then translate that flat document to CXF or import the flattened CDL-JSON directly.
 
 The **CDL-JSON** shape under `examples/cdl_bogs/sources/` remains a supported secondary input (flat blocks and point-to-point connections).
 
@@ -37,6 +39,7 @@ Tools on both sides should reduce a flat elementary CDL document to this JSON sh
 | `connections` | array | Sorted by `from` then `to` |
 | `connections[].from` | string | Source: `instance.port` for block outputs (`*.y` when the CDL source omits `.y`), or root input name for boundary inputs |
 | `connections[].to` | string | Target: `instance.port` for block inputs, or root output name for boundary outputs |
+| `inputs` | array | Optional. Present when the document declares inputs; sorted by `name`, includes `default` when set |
 
 CLI dump:
 
@@ -50,7 +53,7 @@ python -m bog_builder.cdl.graph_cli examples/cdl_bogs/sources/g36/economizer_hig
 Flat CDL-JSON: `examples/cdl_bogs/sources/g36/*.json`  
 Matching CXF fixtures: `examples/cdl_bogs/sources/cxf/g36/*.jsonld` (regenerate with `python tools/cxf/generate_g36_cxf_fixtures.py`).
 
-CI compares normalized graphs and `.bog` decode checks for each pair.
+CI compares normalized graphs (including input defaults when declared) and runs PyBog’s offline archive validator (`assert_valid_bog` in `bog_builder.bog_inspect`) plus link-count checks for each G36 pair. That is **not** a licensed Niagara runtime test. For headless decode with Niagara BogCheck on a local install, see [headless-validation.md](headless-validation.md).
 
 ## Importer notes
 

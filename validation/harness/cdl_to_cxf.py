@@ -344,6 +344,16 @@ def _attach_document_interface(
                         "@type": ptype,
                         "S231:isOfDataType": {"@id": dtype},
                     }
+                    entry_default = next(
+                        (
+                            e.get("default")
+                            for e in document.get("inputs") or []
+                            if str(e.get("name")) == src_bare
+                        ),
+                        None,
+                    )
+                    if entry_default is not None:
+                        node["S231:defaultValue"] = entry_default
                     graph.append(node)
                     by_id[pid] = node
                     existing.add(pid)

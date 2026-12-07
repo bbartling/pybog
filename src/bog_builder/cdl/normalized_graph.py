@@ -56,11 +56,25 @@ def normalize_cdl_graph(document: dict[str, Any]) -> dict[str, Any]:
         connections.append({"from": src, "to": tgt})
     connections.sort(key=lambda c: (c["from"], c["to"]))
 
-    return {
+    result: dict[str, Any] = {
         "name": str(document.get("name", "")),
         "blocks": blocks,
         "connections": connections,
     }
+    doc_inputs = document.get("inputs") or []
+    if doc_inputs:
+        inputs_norm = []
+        for entry in doc_inputs:
+            item: dict[str, Any] = {
+                "name": str(entry["name"]),
+                "type": str(entry.get("type", "real")),
+            }
+            if "default" in entry:
+                item["default"] = entry["default"]
+            inputs_norm.append(item)
+        inputs_norm.sort(key=lambda x: x["name"])
+        result["inputs"] = inputs_norm
+    return result
 
 
 def dump_normalized_cdl_graph(document: dict[str, Any], *, indent: int = 2) -> str:

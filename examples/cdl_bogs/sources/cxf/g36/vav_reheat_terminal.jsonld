@@ -156,21 +156,24 @@
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
-      }
+      },
+      "S231:defaultValue": 66.0
     },
     {
       "@id": "urn:pybog:validation#vav_reheat_terminal.Heating_SP",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
-      }
+      },
+      "S231:defaultValue": 68.0
     },
     {
       "@id": "urn:pybog:validation#vav_reheat_terminal.Cooling_Active",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "S231:defaultValue": false
     },
     {
       "@id": "urn:pybog:validation#vav_reheat_terminal.Reheat_Enable",

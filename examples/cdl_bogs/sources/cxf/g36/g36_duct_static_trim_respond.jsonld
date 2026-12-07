@@ -138,14 +138,16 @@
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
-      }
+      },
+      "S231:defaultValue": 0.0
     },
     {
       "@id": "urn:pybog:validation#g36_duct_static_trim_respond.UpdatePulse",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "S231:defaultValue": false
     },
     {
       "@id": "urn:pybog:validation#g36_duct_static_trim_respond.Duct_Static_SP",

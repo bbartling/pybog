@@ -76,14 +76,16 @@
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
-      }
+      },
+      "S231:defaultValue": 295.15
     },
     {
       "@id": "urn:pybog:validation#time_suppression.TZon",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
-      }
+      },
+      "S231:defaultValue": 298.15
     },
     {
       "@id": "urn:pybog:validation#time_suppression.yAftSup",

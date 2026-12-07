@@ -172,28 +172,32 @@
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
-      }
+      },
+      "S231:defaultValue": 74.0
     },
     {
       "@id": "urn:pybog:validation#vav_cooling_only.Cooling_Setpoint",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
-      }
+      },
+      "S231:defaultValue": 72.0
     },
     {
       "@id": "urn:pybog:validation#vav_cooling_only.Damper_Pos",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
-      }
+      },
+      "S231:defaultValue": 0.5
     },
     {
       "@id": "urn:pybog:validation#vav_cooling_only.Damper_Min",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
-      }
+      },
+      "S231:defaultValue": 0.3
     },
     {
       "@id": "urn:pybog:validation#vav_cooling_only.Cooling_Call",

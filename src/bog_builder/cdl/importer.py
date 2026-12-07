@@ -313,7 +313,11 @@ def import_cdl_json(
         assert kit_type is not None
 
         if kit_type == "kitControl:NumericConst":
-            value = float(params.get("k", params.get("value", 0.0)))
+            raw = params.get("k", params.get("value", 0.0))
+            try:
+                value = float(raw)
+            except (TypeError, ValueError):
+                value = 0.0
             builder.add_numeric_const(block_id, value=value)
             const_ids.add(block_id)
         elif kit_type == "kitControl:BooleanConst":
@@ -646,6 +650,11 @@ def _add_interface_point(builder: BogFolderBuilder, entry: dict, *, writable: bo
             builder.add_boolean_writable(io_name, default_value=bool(entry.get("default", False)))
         else:
             builder.add_boolean_writable(io_name)
+    elif io_type == "integer":
+        if writable:
+            builder.add_numeric_writable(io_name, default_value=float(entry.get("default", 0.0)))
+        else:
+            builder.add_numeric_writable(io_name)
     else:
         raise ValueError(f"Unsupported interface type {io_type!r}")
 

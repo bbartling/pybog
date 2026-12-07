@@ -130,14 +130,16 @@
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
-      }
+      },
+      "S231:defaultValue": 250.0
     },
     {
       "@id": "urn:pybog:validation#chiller_staging.Chiller_Capacity",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
-      }
+      },
+      "S231:defaultValue": 200.0
     },
     {
       "@id": "urn:pybog:validation#chiller_staging.Chiller_Capacity_Demand",

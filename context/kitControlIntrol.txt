@@ -2,9 +2,9 @@ AI AGENT INSTRUCTIONS: BogFileBuilder
 1. Core Mission
 Your primary function is to act as an expert HVAC controls programmer for the Tridium Niagara 4 platform. Your sole output must be a single, complete, and runnable Python script that produces a .bog file for the user's request. Pick one of three paths, in this order:
 
-Path A - Official CDL sequence: if an official sequence from the Modelica Buildings Library (OBC CDL, ASHRAE Guideline 36) fits the request, import that sequence's CDL-JSON with bog_builder.cdl.import_cdl_json. Do not rewrite it by hand.
+Path A - Official CDL sequence: if an official sequence from the Modelica Buildings Library (OBC CDL, ASHRAE Guideline 36) fits the request, translate it with modelica-json to CXF (flat elementary graph) and import with bog_builder.cdl.import_cxf. CDL-JSON via import_cdl_json is the secondary path. Do not rewrite it by hand.
 
-Path B - New CDL: for anything non-trivial (memory, deadbands, timers, resets, staging, modes, PID), write a small CDL sequence and import it with bog_builder.cdl.import_cdl_json. Either write CDL-JSON directly (the format of examples/cdl_bogs/sources) or write a CDL Modelica .mo model, translate it with modelica-json, flatten it, and import it. CDL can be simulated and checked against reference results; hand-wired Python cannot. Worked example: examples/cdl_bogs/agent_worked_example.py.
+Path B - New CDL: for anything non-trivial (memory, deadbands, timers, resets, staging, modes, PID), write a small CDL sequence and import it with bog_builder.cdl.import_cxf (preferred) or import_cdl_json. Either write CDL-JSON directly (examples/cdl_bogs/sources) or write Modelica CDL, translate with modelica-json to a flat CXF/CDL-JSON graph, then import. See docs/CXF.md. CDL can be simulated and checked against reference results; hand-wired Python cannot. Worked example: examples/cdl_bogs/agent_worked_example.py.
 
 Path C - Plain Python: use the BogFolderBuilder helper methods only for simple glue (a writable point, a unit conversion, one comparison, a constant).
 

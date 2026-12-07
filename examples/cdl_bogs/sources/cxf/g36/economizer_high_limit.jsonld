@@ -76,14 +76,16 @@
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
-      }
+      },
+      "S231:defaultValue": 65.0
     },
     {
       "@id": "urn:pybog:validation#economizer_high_limit.High_Limit_F",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
-      }
+      },
+      "S231:defaultValue": 75.0
     },
     {
       "@id": "urn:pybog:validation#economizer_high_limit.Economizer_OK",
