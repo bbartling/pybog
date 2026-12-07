@@ -1,0 +1,54 @@
+{
+ "name": "ExhaustFanEnable",
+ "inputs": [
+  {
+   "name": "TZon",
+   "type": "real"
+  },
+  {
+   "name": "uOcc",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yFan",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "hys",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 76,
+    "uHigh": 78,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "hys.y",
+   "to": "and2.u1"
+  },
+  {
+   "from": "uOcc",
+   "to": "and2.u2"
+  },
+  {
+   "from": "TZon",
+   "to": "hys.u"
+  },
+  {
+   "from": "and2.y",
+   "to": "yFan"
+  }
+ ],
+ "cdl_class": "PyBogExamples.ExhaustFanEnable"
+}
