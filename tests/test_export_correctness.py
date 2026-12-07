@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import io
 import json
 import os
 import re
@@ -145,17 +144,6 @@ def test_fan_out_and_priority_slots_still_allowed(tmp_path: Path) -> None:
     assert validate_bog_archive(path) == []
     with pytest.raises(ValueError, match="Multiple drivers for y.in16"):
         b.add_link("u", "out", "y", "in16")
-
-
-def test_debug_print_survives_cp1252_stdout(monkeypatch) -> None:
-    from bog_builder import builder as builder_mod
-
-    raw = io.BytesIO()
-    stream = io.TextIOWrapper(raw, encoding="cp1252")
-    monkeypatch.setattr(sys, "stdout", stream)
-    builder_mod._debug_print("sub\u2011folder")
-    stream.flush()
-    assert b"sub\\u2011folder" in raw.getvalue()
 
 
 def test_debug_example_runs_with_cp1252_redirected_output(tmp_path: Path) -> None:

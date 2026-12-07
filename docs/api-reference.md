@@ -186,5 +186,6 @@ Selects one numeric input by index (`kitControl:NumericSelect`).
 - `add_link(source_name, source_slot, target_name, target_slot)` — validates types and inserts converters when needed.
 - `start_sub_folder(name)` / `end_sub_folder()` — optional folder hierarchy.
 - `save(file_path)` — write a `.bog` zip archive.
+- Messages — the builder prints nothing. Warnings go to the `bog_builder.builder` logger; `BogFolderBuilder(name, debug=True)` also logs its layout decisions and the converters it applies there at `DEBUG` level (`logging.basicConfig(level=logging.DEBUG)` shows them).
 
 See [builder-tutorial.md](builder-tutorial.md) and [architecture.md](architecture.md).

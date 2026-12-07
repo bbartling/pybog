@@ -54,7 +54,7 @@ set_text_note(text: str, name: str = "DevNote"): Writes the TextBlock note on th
 append_text_note(text: str, name: str = "DevNote"): Adds a paragraph to the note (creates it if missing).
 
 Core & I/O
-BogFolderBuilder(folder_name: str, debug: bool = True, *, handle_base: int = 0, strict_link_validation: bool = False): Initializes the builder. Use handle_base (e.g. check_index * 0x1000) when several .bog files will load into one station folder. Use strict_link_validation=True for station-bound packs to forbid implicit StatusBoolean↔StatusNumeric links without converter_type.
+BogFolderBuilder(folder_name: str, debug: bool = False, *, handle_base: int = 0, strict_link_validation: bool = False): Initializes the builder. The builder prints nothing; debug=True sends its layout trace to the bog_builder.builder logger at DEBUG level. Use handle_base (e.g. check_index * 0x1000) when several .bog files will load into one station folder. Use strict_link_validation=True for station-bound packs to forbid implicit StatusBoolean↔StatusNumeric links without converter_type.
 
 add_numeric_writable(name: str, default_value: float = 0.0, precision: int = 2)
 

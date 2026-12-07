@@ -9,9 +9,9 @@ Pydantic models defined in :mod:`bog_builder.models`.
 
 from __future__ import annotations
 
+import logging
 import os
 import re
-import sys
 import xml.etree.ElementTree as ET
 import zipfile
 from collections import defaultdict, deque
@@ -39,18 +39,9 @@ from .notes import (
 )
 from .type_maps import IMPLICIT_CONVERSION_FORBIDDEN
 
-
-def _debug_print(message: str) -> None:
-    """Print a debug line without letting the console encoding abort a build.
-
-    On Windows a redirected stdout is often CP1252, which cannot encode some
-    characters (for example U+2011) that appear in component names or
-    docstrings. Unencodable characters are escaped instead of raising.
-    """
-    stream = sys.stdout
-    encoding = getattr(stream, "encoding", None) or "utf-8"
-    safe = message.encode(encoding, errors="backslashreplace").decode(encoding, errors="replace")
-    print(safe, file=stream)
+#: The builder never writes to stdout. Warnings go to this logger at WARNING;
+#: the layout trace of a ``debug=True`` builder goes to it at DEBUG.
+logger = logging.getLogger(__name__)
 
 
 def _loop_action(raw: Any) -> str | None:
@@ -74,13 +65,17 @@ class BogFolderBuilder:
         The name of the root folder for the graph.  This becomes the top‑level
         folder name in the resulting `.bog` file.
     debug : bool, optional
-        If ``True``, additional layout debug messages will be printed to stdout.
+        If ``True``, the builder logs its layout decisions and the converters
+        it applies to links, at ``DEBUG`` level on the ``bog_builder.builder``
+        logger. Nothing is printed: configure :mod:`logging` to see the
+        messages, for example ``logging.basicConfig(level=logging.DEBUG)``.
+        Defaults to ``False``. Warnings are logged whatever this flag is.
     """
 
     def __init__(
         self,
         folder_name: str,
-        debug: bool = True,
+        debug: bool = False,
         *,
         handle_base: int = 0,
         strict_link_validation: bool = False,
@@ -112,10 +107,9 @@ class BogFolderBuilder:
     # Logging
     # ------------------------------------------------------------------
     def log(self, message: str, is_layout_log: bool = False) -> None:
-        """Print a debug message if debugging is enabled and the message
-        relates to layout calculation."""
+        """Log a layout message at ``DEBUG`` level if ``debug`` is enabled."""
         if self.debug and is_layout_log:
-            _debug_print(f"[BOG LAYOUT DEBUG] {message}")
+            logger.debug("%s", message)
 
     def _get_next_handle(self) -> str:
         handle_id = self._handle_base + self._next_handle
@@ -327,10 +321,13 @@ class BogFolderBuilder:
                 normalized_props[prop_name] = _parse_time_to_ms(prop_value)
             else:
                 normalized_props[prop_name] = prop_value
-        if comp_def.comp_type not in COMPONENT_SLOT_MAP and self.debug:
-            _debug_print(
-                f"[BOG VALIDATION WARNING] Component type '{comp_def.comp_type}' is not in the src on models.py in the COMPONENT_SLOT_MAP. "
-                f"This should be reported on a gitissue and tested.",
+        if comp_def.comp_type not in COMPONENT_SLOT_MAP:
+            logger.warning(
+                "Component type %r (component %r) is not in COMPONENT_SLOT_MAP "
+                "(bog_builder.type_maps), so its slots are not known. Please report "
+                "it at https://github.com/bbartling/pybog/issues so it can be added and tested.",
+                comp_def.comp_type,
+                comp_def.name,
             )
         handle = self._get_next_handle()
         self._handle_map[comp_def.name] = handle
@@ -1222,10 +1219,15 @@ class BogFolderBuilder:
             ) from exc
 
         if final_converter_type and self.debug:
-            _debug_print(
-                f"[BOG BUILDER DEBUG] Auto-applying '{final_converter_type}' for link "
-                f"{source_comp_name}.{source_slot} ({source_data_type}) -> "
-                f"{target_comp_name}.{target_slot} ({target_data_type})."
+            logger.debug(
+                "Auto-applying %r for link %s.%s (%s) -> %s.%s (%s).",
+                final_converter_type,
+                source_comp_name,
+                source_slot,
+                source_data_type,
+                target_comp_name,
+                target_slot,
+                target_data_type,
             )
 
         # --- 4. Store the Link ---
@@ -1491,7 +1493,7 @@ class BogFolderBuilder:
         Special layout for the root folder with column wrapping.
         Layout: Outputs (left, wraps) | Folders (center) | Inputs (right, wraps).
         """
-        self.log("Using TOP‑LEVEL interface layout.", is_layout_log=True)
+        self.log("Using TOP-LEVEL interface layout.", is_layout_log=True)
         coords: dict[str, tuple[int, int]] = {}
         inputs: list[str] = []
         outputs: list[str] = []
@@ -1513,7 +1515,7 @@ class BogFolderBuilder:
 
         self.log(f"Categorised as INPUTS: {sorted(inputs)}", is_layout_log=True)
         self.log(f"Categorisd as OUTPUTS: {sorted(outputs)}", is_layout_log=True)
-        self.log(f"Found SUB‑FOLDERS: {sorted(sub_folders)}", is_layout_log=True)
+        self.log(f"Found SUB-FOLDERS: {sorted(sub_folders)}", is_layout_log=True)
 
         # --- Position Outputs with wrapping ---
         x = self.START_X
