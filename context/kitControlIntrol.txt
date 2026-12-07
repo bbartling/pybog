@@ -41,6 +41,7 @@ Station-confirmed LoopPoint tuning units (owner station check of examples/statio
 - A LoopPoint with no loopAction is Direct: out rises when controlledVariable is above setpoint (cooling) and sits at the minimum when it is below. For heating (out rises when the measurement is below setpoint; CDL reverseActing = true, the CDL default) pass properties={"loopAction": "reverse"}.
 - A LoopPoint with no limits runs 0 to 100. Pass "minimumOutput" and "maximumOutput" for another range; the CDL importer writes a CDL PID's yMin and yMax there unscaled (0 to 1 by default).
 - Not run on a station yet: loopAction = reverse and the two limit properties as PyBog writes them, a gain other than 1, and derivativeConstant.
+- add_loop_point accepts only loopEnable, controlledVariable, setpoint, loopAction, proportionalConstant, integralConstant, derivativeConstant, minimumOutput and maximumOutput. Any other key raises ValueError; set other LoopPoint properties (Bias, Ramp Time, facets) in Workbench.
 
 3. BogFolderBuilder API Reference
 This is your primary reference for available functions. Only use methods from this list.

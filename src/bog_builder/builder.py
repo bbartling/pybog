@@ -23,6 +23,7 @@ from pydantic import ValidationError
 from .models import (
     COMPONENT_SLOT_MAP,
     ComponentDefinition,
+    LinkDefinition,
     ReductionBlockDefinition,
     _parse_time_to_ms,
     expected_slot_type,
@@ -42,6 +43,74 @@ from .type_maps import IMPLICIT_CONVERSION_FORBIDDEN
 #: The builder never writes to stdout. Warnings go to this logger at WARNING;
 #: the layout trace of a ``debug=True`` builder goes to it at DEBUG.
 logger = logging.getLogger(__name__)
+
+#: The property names each fixed-format branch of the XML writer emits. A key
+#: outside the set never reaches the archive, so it is refused or reported when
+#: the component is added. Types that are not listed write every property.
+_WRITTEN_PROPERTIES: dict[str, frozenset[str]] = {
+    "control:NumericWritable": frozenset({"defaultValue", "facets"}),
+    "control:BooleanWritable": frozenset({"fallback"}),
+    "control:StringWritable": frozenset({"defaultValue"}),
+    "control:EnumWritable": frozenset({"facets", "fallback"}),
+    "kitControl:NumericConst": frozenset({"value", "out"}),
+    "kitControl:BooleanConst": frozenset({"value", "out"}),
+    "kitControl:EnumConst": frozenset({"facets", "index", "value"}),
+    "kitControl:BooleanSwitch": frozenset(),
+    "kitControl:BooleanDelay": frozenset({"onDelay", "offDelay"}),
+    "kitControl:MultiVibrator": frozenset({"period"}),
+    "kitControl:NumericDelay": frozenset({"maxStepSize", "updateTime"}),
+    "kitControl:OneShot": frozenset({"time"}),
+    "kitControl:Counter": frozenset({"outValue", "countIncrement", "initialValue"}),
+    "kitControl:BooleanLatch": frozenset(),
+    "kitControl:Reset": frozenset(
+        {"inA", "inputLowLimit", "inputHighLimit", "outputLowLimit", "outputHighLimit"}
+    ),
+    # loopAction, minimumOutput and maximumOutput follow the kitControl guide's
+    # property names (Loop Action, Minimum Output, Maximum Output); see
+    # examples/station_checks/README.md for what has been run on a station.
+    "kitControl:LoopPoint": frozenset(
+        {
+            "loopEnable",
+            "controlledVariable",
+            "setpoint",
+            "loopAction",
+            "proportionalConstant",
+            "integralConstant",
+            "derivativeConstant",
+            "minimumOutput",
+            "maximumOutput",
+        }
+    ),
+    "kitControl:Psychrometric": frozenset(),
+    "sch:BooleanSchedule": frozenset({"defaultOutput", "effective", "schedule", "out"}),
+    "sch:NumericSchedule": frozenset({"defaultOutput", "effective", "schedule", "out"}),
+    "sch:EnumSchedule": frozenset({"defaultOutput", "effective", "schedule", "out", "facets"}),
+}
+
+#: Types for which a property the writer does not emit is an error. For the
+#: other types in :data:`_WRITTEN_PROPERTIES` it is logged as a warning.
+_REFUSE_UNWRITTEN_PROPERTIES = frozenset({"kitControl:LoopPoint"})
+
+
+def _unwritten_properties(comp_type: str, properties: dict) -> list[str]:
+    """Keys of ``properties`` that the writer would not put in the archive."""
+    written = _WRITTEN_PROPERTIES.get(comp_type)
+    if written is None:
+        return []
+    return sorted(str(key) for key in properties if key not in written)
+
+
+def _unwritten_properties_message(comp_type: str, name: str, unknown: list[str]) -> str:
+    written = _WRITTEN_PROPERTIES[comp_type]
+    by_lower = {w.lower(): w for w in written}
+    hints = [f"{by_lower[u.lower()]!r} for {u!r}" for u in unknown if u.lower() in by_lower]
+    known = f"pybog writes: {', '.join(sorted(written))}" if written else "pybog writes none"
+    return (
+        f"{comp_type} {name!r} has {'properties' if len(unknown) > 1 else 'a property'} "
+        f"that would not be written to the .bog file: {', '.join(repr(u) for u in unknown)}. "
+        f"For this type {known}."
+        + (f" Did you mean {', '.join(hints)}?" if hints else "")
+    )
 
 
 def _loop_action(raw: Any) -> str | None:
@@ -321,6 +390,12 @@ class BogFolderBuilder:
                 normalized_props[prop_name] = _parse_time_to_ms(prop_value)
             else:
                 normalized_props[prop_name] = prop_value
+        unknown = _unwritten_properties(comp_def.comp_type, normalized_props)
+        if unknown:
+            message = _unwritten_properties_message(comp_def.comp_type, comp_def.name, unknown)
+            if comp_def.comp_type in _REFUSE_UNWRITTEN_PROPERTIES:
+                raise ValueError(message)
+            logger.warning("%s", message)
         if comp_def.comp_type not in COMPONENT_SLOT_MAP:
             logger.warning(
                 "Component type %r (component %r) is not in COMPONENT_SLOT_MAP "
@@ -821,6 +896,10 @@ class BogFolderBuilder:
         per minute), ``derivativeConstant``, ``loopAction`` (``"direct"`` or
         ``"reverse"``), ``minimumOutput`` and ``maximumOutput``. A loop with no
         ``loopAction`` runs direct acting, and one with no limits runs 0 to 100.
+
+        Any other key raises ``ValueError``: these are the only LoopPoint
+        properties the writer emits, and a key it does not know would otherwise
+        be left out of the archive without a message.
         """
         action = (properties or {}).get("loopAction")
         if action is not None and _loop_action(action) is None:
@@ -1142,8 +1221,24 @@ class BogFolderBuilder:
         """
         Adds a validated link between two components, automatically handling
         required type conversions.
+
+        The four names are checked with :class:`bog_builder.models.LinkDefinition`
+        (non-empty strings, surrounding whitespace removed, and a slot cannot be
+        linked to itself). The components, slot names and slot types are then
+        checked against :mod:`bog_builder.type_maps`.
         """
         # --- 1. Basic Validation ---
+        try:
+            link_def = LinkDefinition(
+                source_name=source_comp_name,
+                source_slot=source_slot,
+                target_name=target_comp_name,
+                target_slot=target_slot,
+            )
+        except ValidationError as ve:
+            raise ValueError(str(ve)) from ve
+        source_comp_name, source_slot = link_def.source_name, link_def.source_slot
+        target_comp_name, target_slot = link_def.target_name, link_def.target_slot
         if source_comp_name not in self._components:
             raise ValueError(f"Source component '{source_comp_name}' not found.")
         if target_comp_name not in self._components:
@@ -1741,6 +1836,11 @@ class BogFolderBuilder:
                     f"Refusing to serialize simulation-only type {data['type']!r} "
                     f"for component {name!r}."
                 )
+            if data["type"] in _REFUSE_UNWRITTEN_PROPERTIES:
+                # A property set after the component was added gets the same answer.
+                unknown = _unwritten_properties(data["type"], data.get("properties", {}))
+                if unknown:
+                    raise ValueError(_unwritten_properties_message(data["type"], name, unknown))
             if data["type"] == "control:NumericWritable":
                 default_val = data["properties"].get("defaultValue", 0.0)
                 out_slot = ET.SubElement(
