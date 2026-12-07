@@ -13,7 +13,7 @@ Related: [headless-validation.md](headless-validation.md), [station_checks READM
 | Step | What | Proves | Automated in repo? |
 |------|------|--------|---------------------|
 | **1** | **Builder link-type validation** | `add_link` uses known slots and compatible `Status*` types (`bog_builder.type_maps`). Station packs may set `strict_link_validation=True`. | Yes (`pytest`, any script that builds a graph) |
-| **2** | **Pack handle + link checks** | For multi-bog packs: disjoint `handle_base`, unique handles in combined archives, `bog_inspect` clean. See `examples/station_checks/` tests. | Yes (`pytest tests/test_station_checks.py`) |
+| **2** | **Pack handle + link checks** | For multi-bog packs: disjoint `handle_base`, unique handles in combined archives, `bog_inspect` clean. See `examples/station_checks/` tests. | Yes (`pytest tests/test_station_checks.py`, `tests/test_station_checks_regression.py`) |
 | **3** | **BogCheck decode** | Archive decodes under Niagara `nre` with installed modules. | Manual / local (`tools/bogcheck`; not in CI) |
 | **4** | **Optional live station parse check** | Station **starts** and **activates links** with no SEVERE link errors. | **No** — human conversation only; see below |
 
@@ -21,6 +21,12 @@ Steps 1–3 can pass while step 4 still fails (for example cross-bog handle coll
 
 **BogCheck PASS = decodes, not runs.**  
 **Station-verified** = step 4 pass on a **throwaway** station the human named.
+
+### Recorded live parse check (station_checks pack)
+
+On **2026-12-07**, `examples/station_checks/bogs/station_checks_all.bog` was imported into a live **Niagara 4.15** Workbench station. **Application Director was silent** (no link activation or type errors). That confirms step 4 **parse/link activation** for the combined pack on that build.
+
+**Not verified:** commissioning-time behavior in the README results tables (PID integral units, reset action effect, oneshot timing, lead/lag units, select index mapping, etc.) remains empty until a human records observations.
 
 ---
 

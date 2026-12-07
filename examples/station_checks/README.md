@@ -15,6 +15,14 @@ python examples/station_checks/build_station_checks.py
 
 Committed outputs live in `bogs/`.
 
+### Live import result (parse check, not behavior)
+
+| Date | Archive | Niagara | Application Director |
+|------|---------|---------|----------------------|
+| 2026-12-07 | `bogs/station_checks_all.bog` | 4.15 Workbench | **Silent** (no link or type errors on import / start) |
+
+**Still unverified on station:** PID scaling units, `resetIntegral` behavior, oneshot delay timing, `LeadLag` relative-time units, latch/select behavior, and the empty results tables below.
+
 **Validation ladder (builder → pack pytest → BogCheck → optional live station check):** [docs/station-parse-check.md](../../docs/station-parse-check.md). After you fill the tables below, record whether a live parse check was run and pass/fail/unavailable.
 
 **Why handles matter when importing multiple files:** [Lessons from the first station import](../../docs/headless-validation.md#lessons-from-the-first-station-import) (`docs/headless-validation.md`).
