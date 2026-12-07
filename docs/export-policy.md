@@ -42,7 +42,7 @@ Each diagnostic records the Niagara target actually written, a fidelity level, a
 | `offline_substitute` | The archive holds a stand-in; the offline result comes from a different algorithm (`TimeSuppression`, `Derivative`, psychrometrics, `LimitSlewRate`, `Greater`/`Less` with `h > 0`). | yes |
 | `simulation_only` | No stock block exists in PyBog for the class (`cdlSim:*`). `save()` refuses it. | yes |
 | `dropped_parameter` | A parameter on this instance changes behavior but is not exported (for example PID `Td` or `controllerType=PID`, `Logical.Pre` with `pre_u_start=true`). | yes |
-| `undemonstrated` | Stock blocks whose runtime semantics are known to differ and have not been shown equal: `LoopPoint` for CDL PID, `NumericDelay` for `Discrete.Sampler`, `ZeroOrderHold`, `UnitDelay` and `FirstOrderHold` (it is a rate limiter, and `samplePeriod` is not exported), and `Modulus` for `Reals.Modulo` (sign of the result for a negative operand). | yes |
+| `undemonstrated` | Stock blocks that have not been shown equal to the CDL block. Known to differ: `LoopPoint` for CDL PID, and `NumericDelay` for `Discrete.Sampler`, `ZeroOrderHold`, `UnitDelay` and `FirstOrderHold` (it is a rate limiter, and `samplePeriod` is not exported). Unverified: `Modulus` for `Reals.Modulo`, because the kitControl guide does not give the sign of the result for a negative operand. | yes |
 
 Run the command above for the current list of rejected example sequences; it prints the written, rejected and skipped counts on its last line.
 
