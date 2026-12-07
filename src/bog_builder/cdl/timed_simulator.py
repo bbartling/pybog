@@ -70,6 +70,93 @@ def time_table_value(props: dict[str, Any], time: float) -> float:
     return ys[idx] + frac * (ys[j] - ys[idx]) + offset
 
 
+_AD = ("inA", "inB", "inC", "inD")
+_AB = frozenset(("inA", "inB"))
+_ABCD = frozenset(_AD)
+_SELECT = frozenset(("select", *(f"in{c}" for c in "ABCDEFGHIJ")))
+_SWITCH = frozenset(("inSwitch", "inTrue", "inFalse"))
+_PRIORITIES = frozenset(f"in{i}" for i in range(1, 17))
+_PSYCHRO = frozenset(("inTemp", "inHumidity", "TDryBul", "phi"))
+_UNARY = frozenset(("inA",))
+_NONE: frozenset[str] = frozenset()
+
+#: Input slots each block model reads. A link into any other slot of a listed
+#: type, or a block of a type that is not listed, makes ``evaluate`` raise
+#: ``NotImplementedError`` instead of returning a value the link had no part in.
+MODELED_INPUTS: dict[str, frozenset[str]] = {
+    "cdlSim:RampSource": _NONE,
+    "cdlSim:SinSource": _NONE,
+    "cdlSim:PulseSource": _NONE,
+    "cdlSim:TimeTable": _NONE,
+    "cdlSim:CivilTime": _NONE,
+    # The stock stand-in is a MultiVibrator feeding a OneShot; both carry this type.
+    "cdlSim:SampleTrigger": frozenset(("in",)),
+    "cdlSim:IntegratorWithReset": frozenset(("inA", "inB", "inC")),
+    "cdlSim:WetBulb_TDryBulPhi": _PSYCHRO,
+    "cdlSim:DewPoint_TDryBulPhi": _PSYCHRO,
+    "cdlSim:SpecificEnthalpy_TDryBulPhi": _PSYCHRO,
+    "cdlSim:TimeSuppression": frozenset(("inA", "inB", "TSet", "TZon")),
+    "cdlSim:LimitSlewRate": frozenset(("inA", "in")),
+    "cdlSim:Derivative": frozenset(("inA", "inB", "inC")),
+    "kitControl:Psychrometric": _PSYCHRO,
+    # A link into a constant's out replaces its value.
+    "kitControl:NumericConst": frozenset(("out",)),
+    "kitControl:BooleanConst": frozenset(("out",)),
+    "kitControl:Add": _ABCD,
+    "kitControl:Subtract": _AB,
+    "kitControl:Multiply": _ABCD,
+    "kitControl:Divide": _AB,
+    "kitControl:GreaterThan": _AB,
+    "kitControl:GreaterThanEqual": _AB,
+    "kitControl:LessThan": _AB,
+    "kitControl:LessThanEqual": _AB,
+    "kitControl:Equal": _AB,
+    "kitControl:NotEqual": _AB,
+    "kitControl:And": _ABCD,
+    "kitControl:Or": _ABCD,
+    "kitControl:Xor": _ABCD,
+    "kitControl:Not": frozenset(("in",)),
+    "kitControl:AbsValue": _UNARY,
+    "kitControl:Sine": _UNARY,
+    "kitControl:Cosine": _UNARY,
+    "kitControl:Tangent": _UNARY,
+    "kitControl:ArcSine": _UNARY,
+    "kitControl:ArcCosine": _UNARY,
+    "kitControl:ArcTangent": _UNARY,
+    "kitControl:Exponential": _UNARY,
+    "kitControl:LogNatural": _UNARY,
+    "kitControl:LogBase10": _UNARY,
+    "kitControl:SquareRoot": _UNARY,
+    "kitControl:ArcTangent2": _AB,
+    "kitControl:Modulus": _AB,
+    "kitControl:Average": _ABCD,
+    "kitControl:Maximum": _ABCD,
+    "kitControl:Minimum": _ABCD,
+    "kitControl:Reset": frozenset(
+        ("inA", "inputLowLimit", "inputHighLimit", "outputLowLimit", "outputHighLimit")
+    ),
+    "kitControl:NumericSwitch": _SWITCH,
+    "kitControl:BooleanSwitch": _SWITCH,
+    "kitControl:NumericSelect": _SELECT,
+    "kitControl:BooleanSelect": _SELECT,
+    "kitControl:OneShot": frozenset(("in",)),
+    "kitControl:BooleanDelay": frozenset(("in",)),
+    "kitControl:NumericLatch": frozenset(("in", "clock")),
+    "kitControl:NumericDelay": frozenset(("in",)),
+    "kitControl:LoopPoint": frozenset(("controlledVariable", "setpoint", "loopEnable")),
+    "control:NumericWritable": _PRIORITIES,
+    "control:BooleanWritable": _PRIORITIES,
+    "control:StringWritable": _PRIORITIES,
+}
+
+
+def _number(raw: Any, default: float) -> float:
+    """A numeric property, written as a number or as ``{"value": number}``."""
+    if isinstance(raw, dict):
+        raw = raw.get("value")
+    return default if raw is None else float(raw)
+
+
 # Blocks advanced once per evaluate by a ``_capture_*`` pass.
 _CAPTURED_TYPES = frozenset(
     {"kitControl:NumericLatch", "cdlSim:TimeSuppression", "cdlSim:Derivative"}
@@ -97,6 +184,47 @@ class TimedSimulationGraph:
     # on first use. See ``_settle``.
     _order: list[str] | None = field(default=None, repr=False)
     _out_links: dict[str, list[tuple[str, str, str]]] = field(default_factory=dict, repr=False)
+    # Linked input slots per block, built on first use.
+    _linked: dict[str, frozenset[str]] | None = field(default=None, repr=False)
+    _checked: bool = field(default=False, repr=False)
+    # Blocks whose ``out`` the caller supplied for the current evaluate.
+    _supplied: frozenset[str] = field(default=frozenset(), repr=False)
+
+    def _linked_slots(self, comp: str) -> frozenset[str]:
+        if self._linked is None:
+            linked: dict[str, set[str]] = {}
+            for _src, _src_slot, tgt, tgt_slot in self.links:
+                linked.setdefault(tgt, set()).add(tgt_slot)
+            self._linked = {name: frozenset(slots) for name, slots in linked.items()}
+        return self._linked.get(comp, _NONE)
+
+    def _check_links_are_modeled(self) -> None:
+        """Refuse a link into a slot the block model does not read.
+
+        Such a link changes what a station computes and would change nothing
+        here, so the trace would compare a different graph. Block types with
+        no model at all are refused when they are evaluated.
+        """
+        for comp, kit_type in self.block_types.items():
+            modeled = MODELED_INPUTS.get(kit_type)
+            if modeled is None:
+                continue
+            ignored = sorted(self._linked_slots(comp) - modeled)
+            if ignored:
+                raise NotImplementedError(
+                    f"Timed simulation of {kit_type!r} ({comp}) does not model a link "
+                    f"into {', '.join(ignored)}"
+                )
+        self._checked = True
+
+    def _extra_inputs(
+        self, comp: str, values: dict[SlotKey, float | bool], default: float | bool
+    ) -> list[float | bool]:
+        """Values of ``inC`` and ``inD`` when they are linked (third and fourth inputs)."""
+        linked = self._linked_slots(comp)
+        return [
+            values.get(_slot(comp, slot), default) for slot in ("inC", "inD") if slot in linked
+        ]
 
     def reset(self, t0: float) -> None:
         self.time = t0
@@ -114,6 +242,9 @@ class TimedSimulationGraph:
         self.time += dt
 
     def evaluate(self, external: dict[str, float | bool] | None = None) -> dict[str, dict[str, float | bool]]:
+        if not self._checked:
+            self._check_links_are_modeled()
+        self._supplied = frozenset(external or ())
         values: dict[SlotKey, float | bool] = dict(self.carried)
         values.update(self.constants)
         if external:
@@ -316,9 +447,12 @@ class TimedSimulationGraph:
                 values.get(_slot(comp, "inB"), 0.0)
             )
         if kit_type == "kitControl:Multiply":
-            return float(values.get(_slot(comp, "inA"), 1.0)) * float(
+            product = float(values.get(_slot(comp, "inA"), 1.0)) * float(
                 values.get(_slot(comp, "inB"), 1.0)
             )
+            for extra in self._extra_inputs(comp, values, 1.0):
+                product *= float(extra)
+            return product
         if kit_type == "kitControl:Divide":
             denom = float(values.get(_slot(comp, "inB"), 1.0))
             if denom == 0.0:
@@ -348,18 +482,19 @@ class TimedSimulationGraph:
             return float(values.get(_slot(comp, "inA"), 0.0)) != float(
                 values.get(_slot(comp, "inB"), 0.0)
             )
-        if kit_type == "kitControl:And":
-            return bool(values.get(_slot(comp, "inA"), False)) and bool(
-                values.get(_slot(comp, "inB"), False)
-            )
-        if kit_type == "kitControl:Or":
-            return bool(values.get(_slot(comp, "inA"), False)) or bool(
-                values.get(_slot(comp, "inB"), False)
-            )
-        if kit_type == "kitControl:Xor":
-            return bool(values.get(_slot(comp, "inA"), False)) ^ bool(
-                values.get(_slot(comp, "inB"), False)
-            )
+        if kit_type in ("kitControl:And", "kitControl:Or", "kitControl:Xor"):
+            # The kitControl guide's tables: And is true when every input is,
+            # Or when any is, Xor when an odd number are.
+            flags = [
+                bool(values.get(_slot(comp, "inA"), False)),
+                bool(values.get(_slot(comp, "inB"), False)),
+                *(bool(v) for v in self._extra_inputs(comp, values, False)),
+            ]
+            if kit_type == "kitControl:And":
+                return all(flags)
+            if kit_type == "kitControl:Or":
+                return any(flags)
+            return sum(flags) % 2 == 1
         if kit_type == "kitControl:Not":
             return not bool(values.get(_slot(comp, "in"), False))
         if kit_type == "kitControl:AbsValue":
@@ -401,23 +536,19 @@ class TimedSimulationGraph:
         if kit_type == "kitControl:Modulus":
             denom = float(values.get(_slot(comp, "inB"), 1.0))
             if denom == 0.0:
-                return 0.0
+                # kitControl guide: "If the inB value is 0, the output is NaN."
+                return math.nan
             return float(values.get(_slot(comp, "inA"), 0.0)) % denom
-        if kit_type == "kitControl:Average":
-            return (
-                float(values.get(_slot(comp, "inA"), 0.0))
-                + float(values.get(_slot(comp, "inB"), 0.0))
-            ) / 2.0
-        if kit_type == "kitControl:Maximum":
-            return max(
+        if kit_type in ("kitControl:Average", "kitControl:Maximum", "kitControl:Minimum"):
+            # inC and inD count when they are linked (the guide's "valid inputs").
+            numbers = [
                 float(values.get(_slot(comp, "inA"), 0.0)),
                 float(values.get(_slot(comp, "inB"), 0.0)),
-            )
-        if kit_type == "kitControl:Minimum":
-            return min(
-                float(values.get(_slot(comp, "inA"), 0.0)),
-                float(values.get(_slot(comp, "inB"), 0.0)),
-            )
+                *(float(v) for v in self._extra_inputs(comp, values, 0.0)),
+            ]
+            if kit_type == "kitControl:Average":
+                return sum(numbers) / len(numbers)
+            return max(numbers) if kit_type == "kitControl:Maximum" else min(numbers)
         if kit_type == "control:NumericWritable":
             default = float(props.get("defaultValue", props.get("value", 0.0)))
             return float(values.get(_slot(comp, "out"), default))
@@ -464,12 +595,24 @@ class TimedSimulationGraph:
             if isinstance(raw, bool):
                 return raw
             return float(raw)
-        if kit_type == "kitControl:NumericSelect":
+        if kit_type == "kitControl:BooleanSwitch":
+            flag = bool(values.get(_slot(comp, "inSwitch"), False))
+            return bool(values.get(_slot(comp, "inTrue" if flag else "inFalse"), False))
+        if kit_type in ("kitControl:NumericSelect", "kitControl:BooleanSelect"):
             # select 1 = inA (the importer clamps the index to 1..nin first).
+            # Checked on a station for NumericSelect; assumed for BooleanSelect,
+            # which the kitControl guide says differs only in its input type.
             n = int(float(props.get("numberValues", 10)))
             idx = int(round(float(values.get(_slot(comp, "select"), 1.0))))
             idx = min(max(idx, 1), n, 10)
-            return float(values.get(_slot(comp, "in" + "ABCDEFGHIJ"[idx - 1]), 0.0))
+            slot = _slot(comp, "in" + "ABCDEFGHIJ"[idx - 1])
+            if kit_type == "kitControl:BooleanSelect":
+                return bool(values.get(slot, False))
+            return float(values.get(slot, 0.0))
+        if kit_type == "kitControl:NumericDelay":
+            return self._numeric_delay(comp, props, values, numeric_next, deferred)
+        if kit_type == "kitControl:LoopPoint":
+            return self._loop_point(comp, props, values, deferred)
         if kit_type == "kitControl:OneShot":
             # CDL edge(u): true for the one step where ``in`` rises. ``pre_in``
             # seeds pre(u) (CDL ``pre_u_start``).
@@ -492,9 +635,109 @@ class TimedSimulationGraph:
             if held is None:
                 return float(props.get("out", props.get("defaultValue", 0.0)))
             return float(held)
-        if _slot(comp, "out") in values:
-            return values[_slot(comp, "out")]
+        # A type with no model is a source only when its out is a constant or the
+        # caller supplied it for this evaluate; a carried value is not enough.
+        key = _slot(comp, "out")
+        if key in values and (comp in self._supplied or key in self.constants):
+            return values[key]
         raise NotImplementedError(f"Timed simulation does not implement {kit_type!r} ({comp})")
+
+    def _numeric_delay(
+        self,
+        comp: str,
+        props: dict[str, Any],
+        values: dict[SlotKey, float | bool],
+        numeric_next: dict[str, float],
+        deferred: dict[str, Any],
+    ) -> float:
+        """kitControl NumericDelay as the guide describes it: a soft ramp.
+
+        Every Update Time, ``out`` moves toward ``in`` by at most Max Step Size.
+        An Update Time of zero or less passes nothing to ``out``. The guide does
+        not give the default Update Time or the value of ``out`` before the
+        first update, so a block without ``updateTime`` is refused and ``out``
+        starts at 0 (or the ``out`` property).
+        """
+        if "updateTime" not in props:
+            raise NotImplementedError(
+                f"Timed simulation of 'kitControl:NumericDelay' ({comp}) needs updateTime: "
+                "the kitControl guide does not give the stock default"
+            )
+        out = float(self.state.get(comp, _number(props.get("out"), 0.0)))
+        update = _rel_seconds(props["updateTime"])
+        if update <= 0:
+            return out
+        step = abs(_number(props.get("maxStepSize"), 0.0))
+        last = float(self.state.get(f"{comp}#upd", self.t0))
+        due = int(math.floor((self.time - last) / update + _TIME_EPS))
+        if due > 0:
+            u = float(values.get(_slot(comp, "in"), 0.0))
+            for _ in range(due):
+                out += max(-step, min(step, u - out))
+            last += due * update
+        numeric_next[comp] = out
+        deferred[f"{comp}#upd"] = last
+        return out
+
+    def _loop_point(
+        self,
+        comp: str,
+        props: dict[str, Any],
+        values: dict[SlotKey, float | bool],
+        deferred: dict[str, Any],
+    ) -> float:
+        """kitControl LoopPoint, PI only, from the kitControl guide.
+
+        ``ES = PV - setpt``, ``out = KP * (ES + KI * ErrorSum)`` for Direct
+        action and the negative for Reverse, ``KI`` in repeats per minute,
+        ``out`` limited to Minimum and Maximum Output (stock 0 and 100). The
+        guide says windup is prevented by limiting ErrorSum from those limits;
+        here the integral part of ``out`` is held inside them, which matches
+        the one owner station reading there is (a Direct loop held at its
+        minimum responds at once when the error changes sign; see
+        ``examples/station_checks/README.md`` section A). Reverse action and
+        the upper limit have not been compared with a station.
+
+        ErrorSum advances by the simulation step, not by Execute Time. A loop
+        with a derivative constant, a bias, ``loopEnable`` false or a linked
+        ``resetIntegral`` is refused: the guide does not give enough to model
+        them.
+        """
+        kd = _number(props.get("derivativeConstant"), 0.0)
+        bias = _number(props.get("bias"), 0.0)
+        enable = values.get(_slot(comp, "loopEnable"), props.get("loopEnable", True))
+        if isinstance(enable, dict):
+            enable = enable.get("value", True)
+        unmodeled = (
+            "a derivative constant" if kd else "a bias" if bias else
+            "loopEnable false (Disable Action)" if not enable else ""
+        )
+        if unmodeled:
+            raise NotImplementedError(
+                f"Timed simulation of 'kitControl:LoopPoint' ({comp}) does not model {unmodeled}"
+            )
+        kp = _number(props.get("proportionalConstant"), 0.0)
+        ki = _number(props.get("integralConstant"), 0.0)
+        lo = _number(props.get("minimumOutput"), 0.0)
+        hi = _number(props.get("maximumOutput"), 100.0)
+        action = props.get("loopAction", "direct")
+        if isinstance(action, dict):
+            action = action.get("value", "direct")
+        sign = -1.0 if str(action).strip().lower() == "reverse" else 1.0
+        pv = float(
+            values.get(_slot(comp, "controlledVariable"), _number(props.get("controlledVariable"), 0.0))
+        )
+        sp = float(values.get(_slot(comp, "setpoint"), _number(props.get("setpoint"), 0.0)))
+        es = pv - sp
+        error_sum = float(self.state.get(f"{comp}#sum", 0.0))
+        if abs(self.time - self.t0) > 1e-12:
+            error_sum += es * max(self.last_dt, 0.0) / 60.0
+        gain = sign * kp * ki
+        if gain:
+            a, b = lo / gain, hi / gain
+            error_sum = max(min(a, b), min(max(a, b), error_sum))
+        deferred[f"{comp}#sum"] = error_sum
+        return max(lo, min(hi, sign * kp * (es + ki * error_sum)))
 
 
     def _boolean_delay(

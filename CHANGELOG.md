@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - `bog_builder.cdl.flatten` turns `modelica-json -o json` output for a composite sequence into the flat document the importer reads.
   - Every imported sequence carries a wire-sheet text note that lists its blocks, inputs, outputs and export findings.
   - Offline simulators (`graph_from_builder`, `timed_graph_from_builder`) replay a built graph for comparison with reference traces.
+    - Both raise `NotImplementedError` for a block type they do not model and for a link into a slot the block's model does not read, instead of leaving the output at its initial value.
+    - The blocks with up to four inputs (`And`, `Or`, `Xor`, `Add`, `Multiply`, `Average`, `Maximum`, `Minimum`) read `inC` and `inD` when they are linked.
+    - The timed simulator models `kitControl:BooleanSwitch`, `BooleanSelect`, `NumericDelay` and `LoopPoint` (PI only) from the kitControl guide.
+    - `kitControl:Modulus` with a zero divisor gives NaN, as the kitControl guide says.
   - `normalize_cdl_graph` and `python -m bog_builder.cdl` write a sorted block, parameter and connection listing for diffing against other CDL tools.
 - The `pybog` command (also `python -m bog_builder`): `pybog convert FILE` writes a `.bog` from a CXF or CDL-JSON file, with `--policy`, `--param NAME=VALUE`, `--format`, `-o` and `--no-note`.
 - `bog_builder.bog_inspect`: `inspect_bog_archive`, `validate_bog_archive` and `assert_valid_bog` check a written archive for duplicate handles, unresolved link sources, unknown slots and link type mismatches.

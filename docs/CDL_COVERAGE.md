@@ -30,7 +30,11 @@ For which exported blocks behave like the offline result, and the `commissioning
 
 ## Offline simulator
 
-`SimulationGraph` steps a subset of `kitControl` blocks for parity tests (`tests/cdl/test_parity.py`).
+`SimulationGraph` steps a subset of `kitControl` blocks for parity tests (`tests/cdl/test_parity.py`). `TimedSimulationGraph` (`timed_graph_from_builder`) adds time, state and the remaining blocks, and is what the reference-trace comparison runs.
+
+Both refuse what they do not model: a block type with no model, or a link into a slot the block's model does not read, raises `NotImplementedError` instead of returning outputs the block or link had no part in. `And`, `Or`, `Add` and `Multiply` in both simulators, and `Xor`, `Average`, `Maximum` and `Minimum` in the timed one, read `inC` and `inD` when they are linked.
+
+The models of `NumericDelay` and `LoopPoint` follow the public kitControl guide. `NumericDelay` moves `out` toward `in` by Max Step Size every Update Time; a block with no `updateTime` is refused, because the guide does not give the default. `LoopPoint` is PI only (`KP x (ES + KI x ErrorSum)`, `KI` in repeats per minute, output held within the limits); a derivative constant, a bias, `loopEnable` false and a linked `resetIntegral` are refused. The integral limit agrees with the one owner station reading there is (see [export-policy.md](export-policy.md#pid)); Reverse action and the upper limit have not been compared with a station, so a matching offline trace is not evidence of station behavior.
 
 ### Bundled trace results
 
