@@ -62,3 +62,34 @@ def test_compare_ignores_handle_renumbering(tmp_path: Path) -> None:
 
     strict = compare(left, right, CompareOptions(ignore_ws_annotations=True))
     assert {m["key"]["path"] for m in strict.modified} >= {"/Sum/a", "/Sum/sum"}
+
+
+def test_compare_reports_a_source_ord_that_is_not_on_a_link(tmp_path: Path) -> None:
+    """Only a link's sourceOrd is a handle; another property of that name is data."""
+
+    def graph(ord_value: str) -> Path:
+        path = tmp_path / f"{ord_value[-1]}.xml"
+        path.write_text(
+            '<bajaObjectGraph version="4.0">'
+            '<p n="Top" t="b:Folder">'
+            '<p n="ext" h="1" t="x:Proxy">'
+            f'<p n="sourceOrd" v="{ord_value}"/>'
+            "</p></p></bajaObjectGraph>",
+            encoding="utf-8",
+        )
+        return path
+
+    report = compare(graph("slot:/A"), graph("slot:/B"), CompareOptions(ignore_handles=True))
+    changed = {m["key"]["path"]: m for m in report.modified}
+    assert changed["/Top/ext/sourceOrd"]["left_attrs"]["v"] == "slot:/A"
+    assert changed["/Top/ext/sourceOrd"]["right_attrs"]["v"] == "slot:/B"
+
+
+def test_rewired_input_is_shown_by_every_renderer(tmp_path: Path, capsys) -> None:
+    left = str(_sum_bog(tmp_path / "left.bog"))
+    right = str(_sum_bog(tmp_path / "right.bog", second_slot="inC"))
+    for fmt in ("table", "md", "html"):
+        assert main(["compare", left, right, "--format", fmt]) == 0
+        out = capsys.readouterr().out
+        assert "/Sum/sum.inB" in out, fmt
+        assert "/Sum/sum.inC" in out, fmt

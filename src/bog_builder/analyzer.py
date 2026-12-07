@@ -265,13 +265,18 @@ def compare(left_path: Path, right_path: Path, opts: CompareOptions) -> CompareR
     added = sorted(list(right_keys - left_keys), key=lambda k: (k.path, k.type))
     removed = sorted(list(left_keys - right_keys), key=lambda k: (k.path, k.type))
 
+    link_paths = {
+        k.path for k in left_keys & right_keys if k.type in _LINK_TYPES
+    }
+
     modified: list[dict[str, object]] = []
     for k in sorted(list(left_keys & right_keys), key=lambda k: (k.path, k.type)):
         ln = left_idx[k]
         rn = right_idx[k]
         lattrs = _norm_attrs(ln.attrs, opts)
         rattrs = _norm_attrs(rn.attrs, opts)
-        if opts.ignore_handles and k.path.endswith("/sourceOrd"):
+        parent, _, name = k.path.rpartition("/")
+        if opts.ignore_handles and name == "sourceOrd" and parent in link_paths:
             # "h:<handle>": the link itself is compared by component path below.
             lattrs.pop("v", None)
             rattrs.pop("v", None)
@@ -378,6 +383,11 @@ def _render_md(rep: CompareReport) -> str:
         for m in rep.modified:
             k = m["key"]
             diff = f"<sub>left</sub> `{m['left_attrs']}` → <sub>right</sub> `{m['right_attrs']}`"
+            if m["left_links"] or m["right_links"]:
+                diff += (
+                    f"<br><sub>left links</sub> `{m['left_links']}` → "
+                    f"<sub>right links</sub> `{m['right_links']}`"
+                )
             out.append(f"| `{k['path']}` | `{k['type']}` | {diff} |")
         out.append("")
     out.append("### Diagnostics")
@@ -397,13 +407,20 @@ def _render_html(rep: CompareReport) -> str:
     def esc(s: str) -> str:
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
+    def cell(attrs: object, links: object, show_links: bool) -> str:
+        text = f"<pre>{esc(json.dumps(attrs, indent=2))}</pre>"
+        if show_links:
+            text += f"<div>Links</div><pre>{esc(json.dumps(links, indent=2))}</pre>"
+        return f"<td>{text}</td>"
+
     rows = []
     for m in rep.modified:
         k = m["key"]
+        show_links = bool(m["left_links"] or m["right_links"])
         rows.append(
             f"<tr><td>{esc(k['path'])}</td><td>{esc(k['type'])}</td>"
-            f"<td><pre>{esc(json.dumps(m['left_attrs'], indent=2))}</pre></td>"
-            f"<td><pre>{esc(json.dumps(m['right_attrs'], indent=2))}</pre></td></tr>"
+            f"{cell(m['left_attrs'], m['left_links'], show_links)}"
+            f"{cell(m['right_attrs'], m['right_links'], show_links)}</tr>"
         )
     html = f"""<!doctype html>
 <html><head><meta charset="utf-8">
@@ -433,7 +450,7 @@ th{{background:#f5f5f5}} pre{{margin:0;white-space:pre-wrap}}
 </ul>
 <h3>Modified</h3>
 <table>
-<tr><th>Path</th><th>Type</th><th>Left attrs</th><th>Right attrs</th></tr>
+<tr><th>Path</th><th>Type</th><th>Left attrs and links</th><th>Right attrs and links</th></tr>
 {"".join(rows) or "<tr><td colspan='4'><em>None</em></td></tr>"}
 </table>
 <h3>Diagnostics (Left)</h3>
