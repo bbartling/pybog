@@ -22,6 +22,16 @@ SlotKey = tuple[str, str]
 BlockFn = Callable[..., float | bool]
 
 
+_TIME_EPS = 1e-9
+
+
+def _rel_seconds(raw: Any) -> float:
+    """A ``b:RelTime`` value (milliseconds, number or string) in seconds."""
+    if isinstance(raw, dict):
+        raw = raw.get("value", 0)
+    return float(raw or 0) / 1000.0
+
+
 def _slot(component: str, slot: str) -> SlotKey:
     return component, slot
 
@@ -83,6 +93,10 @@ class TimedSimulationGraph:
     # value between executions, so feedback loops (Hysteresis set/hold) start
     # each step from the last settled state instead of from nothing.
     carried: dict[SlotKey, float | bool] = field(default_factory=dict)
+    # Evaluation order (sources first) and each block's outgoing links, built
+    # on first use. See ``_settle``.
+    _order: list[str] | None = field(default=None, repr=False)
+    _out_links: dict[str, list[tuple[str, str, str]]] = field(default_factory=dict, repr=False)
 
     def reset(self, t0: float) -> None:
         self.time = t0
@@ -118,9 +132,22 @@ class TimedSimulationGraph:
                 for comp, props in self.block_properties.items()
                 if "pre_out" in props and comp in kit_blocks
             }
-            if seeds:
+            # Edge detectors stay quiet in this pre-pass: a loop holding a OneShot
+            # (Latch, TrueFalseHold) first settles on its inputs, so a OneShot
+            # only fires on the start value of a signal, never on a guess.
+            quiet = {
+                comp: False
+                for comp, kit_type in kit_blocks.items()
+                if kit_type == "kitControl:OneShot"
+            }
+            if seeds or quiet:
                 self._settle(
-                    values, kit_blocks, hysteresis_next, numeric_next, deferred, pinned=seeds
+                    values,
+                    kit_blocks,
+                    hysteresis_next,
+                    numeric_next,
+                    deferred,
+                    pinned={**quiet, **seeds},
                 )
         self._settle(values, kit_blocks, hysteresis_next, numeric_next, deferred)
 
@@ -460,13 +487,27 @@ class TimedSimulationGraph:
             if isinstance(raw, bool):
                 return raw
             return float(raw)
+        if kit_type == "kitControl:NumericSelect":
+            # select 1 = inA (the importer clamps the index to 1..nin first).
+            n = int(float(props.get("numberValues", 10)))
+            idx = int(round(float(values.get(_slot(comp, "select"), 1.0))))
+            idx = min(max(idx, 1), n, 10)
+            return float(values.get(_slot(comp, "in" + "ABCDEFGHIJ"[idx - 1]), 0.0))
         if kit_type == "kitControl:OneShot":
             # CDL edge(u): true for the one step where ``in`` rises. ``pre_in``
             # seeds pre(u) (CDL ``pre_u_start``).
             u = bool(values.get(_slot(comp, "in"), False))
             prev = bool(self.state.get(f"{comp}#in", props.get("pre_in", False)))
             deferred[f"{comp}#in"] = u
-            return u and not prev
+            if not props.get("timed"):
+                return u and not prev
+            # Timed pulse: out stays true for ``time`` (ms) after a rising in.
+            fired = self.time if (u and not prev) else self.state.get(f"{comp}#fire")
+            deferred[f"{comp}#fire"] = fired
+            hold = _rel_seconds(props.get("time", 0))
+            return fired is not None and self.time < fired + hold - _TIME_EPS
+        if kit_type == "kitControl:BooleanDelay":
+            return self._boolean_delay(comp, props, values, deferred)
         if kit_type == "kitControl:NumericLatch":
             # Hold the previous sample during settling. Rising-edge capture
             # happens once after the relaxer finishes (see evaluate).
@@ -478,6 +519,145 @@ class TimedSimulationGraph:
             return values[_slot(comp, "out")]
         raise NotImplementedError(f"Timed simulation does not implement {kit_type!r} ({comp})")
 
+
+    def _boolean_delay(
+        self,
+        comp: str,
+        props: dict[str, Any],
+        values: dict[SlotKey, float | bool],
+        deferred: dict[str, Any],
+    ) -> bool:
+        """kitControl BooleanDelay: ``in`` reaches ``out`` after On/Off Delay.
+
+        Each delay counts from the last change of ``in``. ``pass_initial``
+        (CDL TrueDelay ``delayOnInit=false``) starts with ``out = in``.
+        """
+        u = bool(values.get(_slot(comp, "in"), False))
+        on = _rel_seconds(props.get("onDelay", 0))
+        off = _rel_seconds(props.get("offDelay", 0))
+        if f"{comp}#in" in self.state:
+            prev = bool(self.state[f"{comp}#in"])
+            changed_at = float(self.state[f"{comp}#chg"])
+            prev_out = bool(self.state[f"{comp}#out"])
+        elif props.get("pass_initial"):
+            prev, changed_at, prev_out = u, float("-inf"), u
+        else:
+            prev, changed_at, prev_out = False, self.t0, False
+        if u != prev:
+            changed_at = self.time
+        elapsed = self.time - changed_at
+        if u:
+            out = prev_out or elapsed >= on - _TIME_EPS
+        else:
+            out = prev_out and elapsed < off - _TIME_EPS
+        deferred[f"{comp}#in"] = u
+        deferred[f"{comp}#chg"] = changed_at
+        deferred[f"{comp}#out"] = out
+        return out
+
+    @staticmethod
+    def _strongly_connected_components(
+        order: list[str], adj: dict[str, list[str]]
+    ) -> dict[str, int]:
+        """Tarjan SCC (iterative, deterministic in *order*)."""
+        index_of: dict[str, int] = {}
+        low: dict[str, int] = {}
+        on_stack: set[str] = set()
+        stack: list[str] = []
+        comp_of: dict[str, int] = {}
+        counter = 0
+        n_comp = 0
+        for root in order:
+            if root in index_of:
+                continue
+            work: list[tuple[str, int]] = [(root, 0)]
+            while work:
+                node, i = work.pop()
+                if i == 0:
+                    index_of[node] = low[node] = counter
+                    counter += 1
+                    stack.append(node)
+                    on_stack.add(node)
+                succ = adj.get(node, [])
+                recurse = False
+                while i < len(succ):
+                    w = succ[i]
+                    i += 1
+                    if w not in index_of:
+                        work.append((node, i))
+                        work.append((w, 0))
+                        recurse = True
+                        break
+                    if w in on_stack:
+                        low[node] = min(low[node], index_of[w])
+                if recurse:
+                    continue
+                if low[node] == index_of[node]:
+                    while True:
+                        w = stack.pop()
+                        on_stack.discard(w)
+                        comp_of[w] = n_comp
+                        if w == node:
+                            break
+                    n_comp += 1
+                if work:
+                    parent = work[-1][0]
+                    low[parent] = min(low[parent], low[node])
+        return comp_of
+
+    def _evaluation_order(self, kit_blocks: dict[str, str]) -> list[str]:
+        """Blocks in condensation-graph order: upstream SCCs before downstream ones.
+
+        Within each SCC, members keep builder declaration order. Evaluating
+        upstream blocks first means a downstream feedback loop does not latch
+        a transient from inputs that have not been updated this step.
+        """
+        if self._order is not None and len(self._order) == len(kit_blocks):
+            return self._order
+        names = list(kit_blocks)
+        adj: dict[str, list[str]] = {n: [] for n in names}
+        self._out_links = {n: [] for n in names}
+        for src, src_slot, tgt, tgt_slot in self.links:
+            if src in self._out_links:
+                self._out_links[src].append((src_slot, tgt, tgt_slot))
+            if src in adj and tgt in adj:
+                adj[src].append(tgt)
+        comp_of = self._strongly_connected_components(names, adj)
+        groups: dict[int, list[str]] = {}
+        for name in names:
+            groups.setdefault(comp_of[name], []).append(name)
+        g_in = {g: 0 for g in groups}
+        g_adj: dict[int, list[int]] = {g: [] for g in groups}
+        for u in names:
+            for v in adj.get(u, []):
+                gu, gv = comp_of[u], comp_of[v]
+                if gu == gv:
+                    continue
+                g_adj[gu].append(gv)
+                g_in[gv] += 1
+        first = {g: min(names.index(m) for m in members) for g, members in groups.items()}
+        ready = sorted((g for g, d in g_in.items() if d == 0), key=first.get)
+        seen: set[int] = set()
+        order: list[str] = []
+        while ready:
+            g = ready.pop(0)
+            if g in seen:
+                continue
+            seen.add(g)
+            order.extend(groups[g])
+            for gv in g_adj.get(g, ()):
+                g_in[gv] -= 1
+                if g_in[gv] == 0:
+                    ready.append(gv)
+            ready.sort(key=first.get)
+        self._order = order
+        return order
+
+    def _propagate_all(self, values: dict[SlotKey, float | bool]) -> None:
+        for src, src_slot, tgt, tgt_slot in self.links:
+            src_key = _slot(src, src_slot)
+            if src_key in values:
+                values[_slot(tgt, tgt_slot)] = values[src_key]
 
     def _settle(
         self,
@@ -491,21 +671,27 @@ class TimedSimulationGraph:
     ) -> None:
         """Relax combinational blocks; ``pinned`` outputs are held fixed."""
         pinned = pinned or {}
+        order = self._evaluation_order(kit_blocks)
         for _ in range(max(1, len(kit_blocks) * 4)):
-            for comp, kit_type in kit_blocks.items():
-                if comp in pinned:
-                    values[_slot(comp, "out")] = pinned[comp]
-                    continue
-                out = self._eval_block(
-                    comp, kit_type, values, hysteresis_next, numeric_next, deferred
-                )
-                values[_slot(comp, "out")] = out
-            for src, src_slot, tgt, tgt_slot in self.links:
-                src_key = _slot(src, src_slot)
-                if src_key not in values:
-                    continue
-                values[_slot(tgt, tgt_slot)] = values[src_key]
+            before = dict(values)
+            self._propagate_all(values)
             apply_writable_priorities(values, self.links, self.block_types)
+            for comp in order:
+                if comp in pinned:
+                    out = pinned[comp]
+                else:
+                    out = self._eval_block(
+                        comp, kit_blocks[comp], values, hysteresis_next, numeric_next, deferred
+                    )
+                values[_slot(comp, "out")] = out
+                for src_slot, tgt, tgt_slot in self._out_links.get(comp, ()):
+                    src_key = _slot(comp, src_slot)
+                    if src_key in values:
+                        values[_slot(tgt, tgt_slot)] = values[src_key]
+            self._propagate_all(values)
+            apply_writable_priorities(values, self.links, self.block_types)
+            if values == before:
+                break  # a full pass changed nothing: settled
 
     def _capture_time_suppressions(
         self,

@@ -1,0 +1,78 @@
+{
+  "name": "G36_SAT_Trim_Respond",
+  "inputs": [
+    {
+      "name": "CoolingRequests",
+      "type": "real"
+    },
+    {
+      "name": "UpdatePulse",
+      "type": "boolean"
+    },
+    {
+      "name": "OAT_F",
+      "type": "real",
+      "default": 40.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "SAT_Setpoint_F",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "tr",
+      "class": "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond",
+      "parameters": {
+        "SPtrim": 0.25,
+        "SPres": -0.5,
+        "SPResMax": -1.5,
+        "ignore": 2.0,
+        "SPmin": 55.0,
+        "SPmax": 70.0
+      }
+    },
+    {
+      "id": "oat_line",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+      "parameters": {
+        "x1": 20.0,
+        "x2": 75.0,
+        "f1": 65.0,
+        "f2": 55.0
+      }
+    },
+    {
+      "id": "min_sat",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Min"
+    }
+  ],
+  "connections": [
+    {
+      "from": "CoolingRequests",
+      "to": "tr.uNumReq"
+    },
+    {
+      "from": "UpdatePulse",
+      "to": "tr.uTim"
+    },
+    {
+      "from": "OAT_F",
+      "to": "oat_line.u"
+    },
+    {
+      "from": "tr",
+      "to": "min_sat.u1"
+    },
+    {
+      "from": "oat_line",
+      "to": "min_sat.u2"
+    },
+    {
+      "from": "min_sat",
+      "to": "SAT_Setpoint_F"
+    }
+  ]
+}

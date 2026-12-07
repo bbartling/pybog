@@ -159,8 +159,7 @@
    "id": "movMea",
    "class": "Buildings.Controls.OBC.CDL.Reals.MovingAverage",
    "parameters": {
-    "delta": 300,
-    "tStart": 1.0
+    "delta": 300
    }
   },
   {
@@ -1482,8 +1481,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 2,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -1491,8 +1489,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 2,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -1500,8 +1497,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 2,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -1509,8 +1505,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 2,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -1572,8 +1567,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 2,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -1581,8 +1575,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 2,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -1590,8 +1583,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 2,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   },
   {
@@ -1599,8 +1591,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 2,
-    "delayOnInit": false,
-    "t_past": 1.0
+    "delayOnInit": false
    }
   }
  ],
@@ -3107,17 +3098,7 @@
   "buildings": "v14.0.0 (ad48324b)",
   "modelica_json": "9f6ec3d",
   "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.Validation.ReliefFanGroup.relFanCon",
-  "placeholders": [
-   "movMea.tStart",
-   "truDel[1].t_past",
-   "truDel[2].t_past",
-   "truDel[3].t_past",
-   "truDel[4].t_past",
-   "truDel1[1].t_past",
-   "truDel1[2].t_past",
-   "truDel1[3].t_past",
-   "truDel1[4].t_past"
-  ],
+  "placeholders": [],
   "dropped_asserts": [],
   "net_problems": []
  }

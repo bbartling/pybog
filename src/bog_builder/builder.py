@@ -959,11 +959,22 @@ class BogFolderBuilder:
         period: float,
         shift: float = 0.0,
     ) -> None:
-        self._add_component(
-            "cdlSim:SampleTrigger",
-            name,
-            properties={"period": period, "shift": shift},
-        )
+        """CDL ``SampleTrigger`` as a stock MultiVibrator clocking a OneShot.
+
+        The archive carries ``name__clk`` (MultiVibrator, ``period``) driving
+        ``name`` (OneShot): one pulse per period. The CDL sample event (one
+        instant at ``shift + k*period``) is kept for offline replay only, so the
+        export policy reports the pair as an offline substitute: the station
+        pulse lasts the OneShot time and its phase ignores ``shift``.
+        """
+        clk = f"{name}__clk"
+        ms = int(round(float(period) * 1000.0))
+        self.add_multi_vibrator(clk, period_ms=ms)
+        self.add_one_shot(name)
+        self.add_link(clk, "out", name, "in")
+        for comp in (clk, name):
+            self._sim_types[comp] = "cdlSim:SampleTrigger"
+            self._sim_properties[comp] = {"period": period, "shift": shift}
 
     def add_cdl_integrator_with_reset(
         self,

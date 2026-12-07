@@ -566,9 +566,15 @@ class Flattener:
                         expr, sc = given[name]
                         v = self.evaluate(expr, sc if sc is not None else scope, f"{path}.{name}")
                     else:
-                        b, _ = mod_bindings(d["mod"])
+                        b, subs = mod_bindings(d["mod"])
                         if b is not None:
                             v = self.evaluate(b, scope, f"{path}.{name}")
+                        elif self._computed_at_init(subs, scope, f"{path}.{name}"):
+                            # ``fixed=false`` without a binding: set by an initial
+                            # equation inside the block, not a user parameter.
+                            pending.remove(d)
+                            progress = True
+                            continue
                         elif d["type"] in PLACEHOLDER and not d["dims"]:
                             v = PLACEHOLDER[d["type"]]
                             placeholders.append(f"{path}.{name}")
@@ -586,6 +592,10 @@ class Flattener:
                 first = pending[0]["name"]
                 raise Unresolved("unresolved parameter: " + errors.get(first, first))
         return scope
+
+    def _computed_at_init(self, subs: dict, scope: dict[str, Any], path: str) -> bool:
+        fixed, _ = mod_bindings(subs.get("fixed"))
+        return fixed is not None and self.evaluate(fixed, scope, f"{path}.fixed") is False
 
     def _dims(self, d: dict[str, Any], scope: dict[str, Any], path: str) -> list[int]:
         return [

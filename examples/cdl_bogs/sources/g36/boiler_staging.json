@@ -1,0 +1,53 @@
+{
+  "name": "Boiler_Staging",
+  "inputs": [
+    {
+      "name": "Heating_Load",
+      "type": "real",
+      "default": 1500.0
+    },
+    {
+      "name": "Boiler_Size",
+      "type": "real",
+      "default": 1000.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Boilers_On",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "div",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Division"
+    },
+    {
+      "id": "lim",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Limiter",
+      "parameters": {
+        "uMin": 1.0,
+        "uMax": 3.0
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "Heating_Load",
+      "to": "div.u1"
+    },
+    {
+      "from": "Boiler_Size",
+      "to": "div.u2"
+    },
+    {
+      "from": "div",
+      "to": "lim.u"
+    },
+    {
+      "from": "lim",
+      "to": "Boilers_On"
+    }
+  ]
+}

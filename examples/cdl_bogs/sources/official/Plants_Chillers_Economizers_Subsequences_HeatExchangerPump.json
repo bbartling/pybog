@@ -110,8 +110,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
    "parameters": {
     "delayTime": 1020,
-    "delayOnInit": true,
-    "t_past": 1.0
+    "delayOnInit": true
    }
   },
   {
@@ -156,8 +155,7 @@
    "class": "Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
    "parameters": {
     "samplePeriod": 120,
-    "y_start": 0.9,
-    "t0": 1.0
+    "y_start": 0.9
    }
   },
   {
@@ -184,8 +182,7 @@
    "id": "resSpe__sampler",
    "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
    "parameters": {
-    "samplePeriod": 120,
-    "t0": 1.0
+    "samplePeriod": 120
    }
   },
   {
@@ -370,8 +367,7 @@
    "class": "Buildings.Controls.OBC.CDL.Logical.Sources.SampleTrigger",
    "parameters": {
     "period": 120,
-    "shift": 0,
-    "t0": 1.0
+    "shift": 0
    }
   },
   {
@@ -688,12 +684,7 @@
   "buildings": "v14.0.0 (ad48324b)",
   "modelica_json": "9f6ec3d",
   "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Economizers.Subsequences.Validation.HeatExchangerPump.wsePum",
-  "placeholders": [
-   "resSpe.tim.t_past",
-   "resSpe.uniDel.t0",
-   "resSpe.sampler.t0",
-   "resSpe.samTri.t0"
-  ],
+  "placeholders": [],
   "dropped_asserts": [
    "resSpe.assMes",
    "resSpe.assMes2"

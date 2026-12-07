@@ -1,0 +1,58 @@
+{
+  "name": "Economizer_Free_Cooling",
+  "inputs": [
+    {
+      "name": "OAT_F",
+      "type": "real"
+    },
+    {
+      "name": "RAT_F",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Use_Economizer",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "delta",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 3.0
+      }
+    },
+    {
+      "id": "sub",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Subtract"
+    },
+    {
+      "id": "lt",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Less"
+    }
+  ],
+  "connections": [
+    {
+      "from": "RAT_F",
+      "to": "sub.u1"
+    },
+    {
+      "from": "delta",
+      "to": "sub.u2"
+    },
+    {
+      "from": "OAT_F",
+      "to": "lt.u1"
+    },
+    {
+      "from": "sub",
+      "to": "lt.u2"
+    },
+    {
+      "from": "lt",
+      "to": "Use_Economizer"
+    }
+  ]
+}

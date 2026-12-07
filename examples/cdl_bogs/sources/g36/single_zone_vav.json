@@ -1,0 +1,92 @@
+{
+  "name": "Single_Zone_VAV",
+  "inputs": [
+    {
+      "name": "Zone_Temp",
+      "type": "real"
+    },
+    {
+      "name": "Occ",
+      "type": "boolean"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Damper_Cmd",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "sp_occ",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 72.0
+      }
+    },
+    {
+      "id": "sp_unocc",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "parameters": {
+        "k": 78.0
+      }
+    },
+    {
+      "id": "sel",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Switch"
+    },
+    {
+      "id": "err",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Subtract"
+    },
+    {
+      "id": "gain",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Gain",
+      "parameters": {
+        "k": 0.1
+      }
+    },
+    {
+      "id": "lim",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Limiter",
+      "parameters": {
+        "uMin": 0.2,
+        "uMax": 1.0
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "Occ",
+      "to": "sel.u2"
+    },
+    {
+      "from": "sp_occ",
+      "to": "sel.u1"
+    },
+    {
+      "from": "sp_unocc",
+      "to": "sel.u3"
+    },
+    {
+      "from": "Zone_Temp",
+      "to": "err.u1"
+    },
+    {
+      "from": "sel",
+      "to": "err.u2"
+    },
+    {
+      "from": "err",
+      "to": "gain.u"
+    },
+    {
+      "from": "gain",
+      "to": "lim.u"
+    },
+    {
+      "from": "lim",
+      "to": "Damper_Cmd"
+    }
+  ]
+}

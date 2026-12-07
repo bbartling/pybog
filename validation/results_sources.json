@@ -181,6 +181,12 @@
     "reference": "references/CDL_Logical_Validation_FallingEdge.txt",
     "reference_sha256": "0c164e66beb2f9368bb46929a6c4f1e4d4f53c579e924a926c770f465537e225"
   },
+  "lbnl.logical.latch": {
+    "cdl_document": "cdl_documents/logical_validation_latch.json",
+    "cdl_document_sha256": "7e32625ad523c4f2d8def6c897f96c5c74eebdceefec079e08ca779d645b8fad",
+    "reference": "references/CDL_Logical_Validation_Latch.txt",
+    "reference_sha256": "4bd1f169fddcc37a096a31f22647f8c5d4619c190ca59a46c28a675b40defaba"
+  },
   "lbnl.logical.multi_and": {
     "cdl_document": "cdl_documents/logical_validation_multi_and.json",
     "cdl_document_sha256": "cc30a336e9a371f426c0d1e3dc76b48933e5ae6170a96676e130eaf047c24f3f",
@@ -192,6 +198,18 @@
     "cdl_document_sha256": "a815ca83ce6d0014b74c767963e7950dfde38c2b166a10f6169f1d330130c32b",
     "reference": "references/CDL_Logical_Validation_MultiOr.txt",
     "reference_sha256": "5823a31e9c8b77b19ecc574265c748980361768ab124121338ec4849dd08037f"
+  },
+  "lbnl.logical.true_delay": {
+    "cdl_document": "cdl_documents/logical_validation_true_delay.json",
+    "cdl_document_sha256": "1fb1ea30bb48741ad8af197ce393c153929277b2f88c0767d368d7018e449149",
+    "reference": "references/CDL_Logical_Validation_TrueDelay.txt",
+    "reference_sha256": "d42f62f606f4591585ccf0b9073e4cec4d135b818aac8c15d69b8c633111f763"
+  },
+  "lbnl.logical.true_false_hold": {
+    "cdl_document": "cdl_documents/logical_validation_true_false_hold.json",
+    "cdl_document_sha256": "b8d5aff842d04009a3e959e030746d4af6707ee5fd46c330cacee710c56a371a",
+    "reference": "references/CDL_Logical_Validation_TrueFalseHold.txt",
+    "reference_sha256": "9ddb3a2e28176a53ed018458e81f4584cc1a8c29d480edff35a6e29e93cd8ff8"
   },
   "lbnl.logical.xor": {
     "cdl_document": "cdl_documents/logical_validation_xor.json",

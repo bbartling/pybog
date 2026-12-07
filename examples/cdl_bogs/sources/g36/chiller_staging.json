@@ -1,0 +1,53 @@
+{
+  "name": "Chiller_Staging",
+  "inputs": [
+    {
+      "name": "Load_Tons",
+      "type": "real",
+      "default": 250.0
+    },
+    {
+      "name": "Chiller_Capacity",
+      "type": "real",
+      "default": 200.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Chiller_Capacity_Demand",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "div",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Division"
+    },
+    {
+      "id": "lim",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Limiter",
+      "parameters": {
+        "uMin": 1.0,
+        "uMax": 4.0
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "Load_Tons",
+      "to": "div.u1"
+    },
+    {
+      "from": "Chiller_Capacity",
+      "to": "div.u2"
+    },
+    {
+      "from": "div",
+      "to": "lim.u"
+    },
+    {
+      "from": "lim",
+      "to": "Chiller_Capacity_Demand"
+    }
+  ]
+}

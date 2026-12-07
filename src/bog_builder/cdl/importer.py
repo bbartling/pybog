@@ -9,24 +9,26 @@ from typing import Any
 from bog_builder import BogFolderBuilder
 
 from .compose import (
+    NUMERIC_SELECT_INPUTS,
     install_add_parameter,
     install_boolean_to_integer,
     install_boolean_to_real,
     install_change,
     install_civil_time,
+    install_compare_hysteresis,
     install_derivative,
     install_dewpoint_tdrybul_phi,
     install_edge,
+    install_extractor,
     install_falling_edge,
     install_gain,
     install_greater_equal_threshold,
-    install_greater_hysteresis,
     install_greater_threshold,
     install_hysteresis,
     install_integer_to_real,
     install_integrator_with_reset,
+    install_latch,
     install_less_equal_threshold,
-    install_less_hysteresis,
     install_less_threshold,
     install_lim_pid,
     install_limit_slew_rate,
@@ -51,7 +53,11 @@ from .compose import (
     install_specific_enthalpy_tdrybul_phi,
     install_time_suppression,
     install_time_table,
+    install_timer_passed,
     install_triggered_sampler,
+    install_trim_and_respond,
+    install_true_delay,
+    install_true_false_hold,
     install_wetbulb_tdrybul_phi,
     round_scale,
 )
@@ -112,6 +118,10 @@ _BUILDER_HOOKS = {
 
 _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Reals.Gain": install_gain,
+    "Buildings.Controls.OBC.CDL.Logical.TrueDelay": install_true_delay,
+    "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold": install_true_false_hold,
+    "Buildings.Controls.OBC.CDL.Logical.Latch": install_latch,
+    "Buildings.Controls.OBC.CDL.Logical.Timer": install_timer_passed,
     "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter": install_gain,
     "Buildings.Controls.OBC.CDL.Reals.Derivative": install_derivative,
     "Buildings.Controls.OBC.CDL.Reals.Sources.CivilTime": install_civil_time,
@@ -120,8 +130,11 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Reals.Line": install_line_reset,
     "Buildings.Controls.OBC.CDL.Reals.PID": install_pid_loop,
     "Buildings.Controls.OBC.CDL.Reals.PIDWithReset": install_pid_loop,
+    "Buildings.Controls.OBC.CDL.Routing.RealExtractor": install_extractor,
+    "Buildings.Controls.OBC.CDL.Routing.IntegerExtractor": install_extractor,
     "Buildings.Controls.OBC.CDL.Reals.LimPID": install_lim_pid,
     "Buildings.Controls.OBC.CDL.Reals.Hysteresis": install_hysteresis,
+    "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond": install_trim_and_respond,
     "Buildings.Controls.OBC.CDL.Reals.LimitSlewRate": install_limit_slew_rate,
     "Buildings.Controls.OBC.CDL.Reals.Ramp": install_ramp,
     "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp": install_ramp_source,
@@ -171,6 +184,8 @@ class _PortMap:
     output_slot: str = "out"
     inputs: InputMap | None = None
     output_names: tuple[str, ...] = ("y", "out")
+    #: CDL outputs with no stock equivalent, mapped to the reason links fail.
+    unsupported_outputs: dict[str, str] | None = None
 
 
 
@@ -230,6 +245,7 @@ def import_cdl_json(
     (see :mod:`bog_builder.cdl.dev_note`).
     """
     policy = ExportPolicy(policy)
+    document = _fold_replicators(document)
     name = document.get("name", "CDL_Sequence")
     builder = BogFolderBuilder(name, debug=False)
     diagnostics: list[ExportDiagnostic] = []
@@ -270,27 +286,13 @@ def import_cdl_json(
         params = block.get("parameters", {})
         n_before = len(builder._components)
         if (
-            cdl_class == "Buildings.Controls.OBC.CDL.Reals.Greater"
+            cdl_class
+            in ("Buildings.Controls.OBC.CDL.Reals.Greater", "Buildings.Controls.OBC.CDL.Reals.Less")
             and float(params.get("h", 0.0)) >= 1e-10
         ):
-            out_id = install_greater_hysteresis(builder, block_id, params)
-            port_maps[block_id] = _composite_port_map(
-                "cdlSim:GreaterHysteresis", block_id, out_id, params
-            )
-            _extend_strict(
-                diagnostics,
-                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before)),
-                allow_approximate,
-            )
-            continue
-        if (
-            cdl_class == "Buildings.Controls.OBC.CDL.Reals.Less"
-            and float(params.get("h", 0.0)) >= 1e-10
-        ):
-            out_id = install_less_hysteresis(builder, block_id, params)
-            port_maps[block_id] = _composite_port_map(
-                "cdlSim:LessHysteresis", block_id, out_id, params
-            )
+            op = "greater" if cdl_class.endswith("Greater") else "less"
+            out_id = install_compare_hysteresis(builder, block_id, params, op)
+            port_maps[block_id] = _compare_hysteresis_port_map(block_id, out_id, ("u1", "u2"))
             _extend_strict(
                 diagnostics,
                 diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before)),
@@ -311,7 +313,11 @@ def import_cdl_json(
         assert kit_type is not None
 
         if kit_type == "kitControl:NumericConst":
-            value = float(params.get("k", params.get("value", 0.0)))
+            raw = params.get("k", params.get("value", 0.0))
+            try:
+                value = float(raw)
+            except (TypeError, ValueError):
+                value = 0.0
             builder.add_numeric_const(block_id, value=value)
             const_ids.add(block_id)
         elif kit_type == "kitControl:BooleanConst":
@@ -360,12 +366,97 @@ def import_cdl_json(
     return builder
 
 
+_REPLICATORS = frozenset(
+    {
+        "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+        "Buildings.Controls.OBC.CDL.Routing.IntegerScalarReplicator",
+        "Buildings.Controls.OBC.CDL.Routing.RealScalarReplicator",
+    }
+)
+
+
+def _fold_replicators(document: dict[str, Any]) -> dict[str, Any]:
+    """Replace scalar replicators with direct links.
+
+    ``y[i] = u`` for every ``i``, so each connection from ``rep.y<i>`` is wired
+    from whatever drives ``rep.u`` and the replicator itself is not emitted.
+    """
+    blocks = document.get("blocks", [])
+    reps = {b["id"] for b in blocks if b["class"] in _REPLICATORS}
+    if not reps:
+        return document
+
+    def head(endpoint: str) -> str | None:
+        return endpoint.split(".", 1)[0] if "." in endpoint else None
+
+    conns = document.get("connections", [])
+    feed = {head(c["to"]): c["from"] for c in conns if head(c["to"]) in reps}
+
+    def resolve(src: str) -> str:
+        seen: set[str] = set()
+        while head(src) in reps:
+            rep = head(src)
+            if rep in seen or rep not in feed:
+                raise ValueError(f"replicator {rep!r}: input u is not connected")
+            seen.add(rep)
+            src = feed[rep]
+        return src
+
+    return {
+        **document,
+        "blocks": [b for b in blocks if b["id"] not in reps],
+        "connections": [
+            {**c, "from": resolve(c["from"])} for c in conns if head(c["to"]) not in reps
+        ],
+    }
+
+
 def _composite_port_map(
     cdl_class: str, block_id: str, out_id: str, parameters: dict[str, Any] | None = None
 ) -> _PortMap:
     parameters = parameters or {}
+    if cdl_class in (
+        "Buildings.Controls.OBC.CDL.Routing.RealExtractor",
+        "Buildings.Controls.OBC.CDL.Routing.IntegerExtractor",
+    ):
+        inputs: InputMap = {
+            f"u{i}": (block_id, slot) for i, slot in enumerate(NUMERIC_SELECT_INPUTS, 1)
+        }
+        inputs["index"] = (f"{block_id}__index__max", "inA")
+        return _PortMap(out_id, inputs=inputs)
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Line":
         return _default_port_map(cdl_class, "kitControl:Reset", block_id)
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.TrueDelay":
+        return _PortMap(out_id, inputs={"u": (block_id, "in")})
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold":
+        return _PortMap(out_id, inputs={"u": (f"{block_id}__pass", "inA")})
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.Latch":
+        return _PortMap(
+            out_id,
+            inputs={
+                "u": [
+                    (f"{block_id}__edge", "in"),
+                    (f"{block_id}__armU", "inB"),
+                    (f"{block_id}__stickyHold", "inB"),
+                ],
+                "clr": [
+                    (f"{block_id}__notClr", "in"),
+                    (f"{block_id}__clrRise", "in"),
+                    (f"{block_id}__arm", "inB"),
+                    (f"{block_id}__blkSet", "inB"),
+                ],
+            },
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.Timer":
+        return _PortMap(
+            out_id,
+            inputs={"u": (block_id, "in")},
+            output_names=("passed",),
+            unsupported_outputs={
+                "y": "Timer elapsed-time output y has no stock kitControl block "
+                "(only passed is exported, as a BooleanDelay)",
+            },
+        )
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Limiter":
         return _PortMap(out_id, inputs={"u": (f"{block_id}__max", "inA")})
     if cdl_class in (
@@ -385,6 +476,8 @@ def _composite_port_map(
                 "u": (block_id, "controlledVariable"),
                 "yMea": (block_id, "controlledVariable"),
                 "ySet": (block_id, "setpoint"),
+                # Not wired: see the PIDWithReset finding in export_policy.
+                "trigger": [],
             },
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.LimPID":
@@ -407,6 +500,17 @@ def _composite_port_map(
                     (f"{block_id}__gt", "inA"),
                     (f"{block_id}__lt", "inA"),
                 ]
+            },
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond":
+        return _PortMap(
+            out_id,
+            inputs={
+                "uNumReq": [
+                    (f"{block_id}__is_resp", "inA"),
+                    (f"{block_id}__excess", "inA"),
+                ],
+                "uTim": (f"{block_id}__state", "clock"),
             },
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal":
@@ -501,11 +605,11 @@ def _composite_port_map(
         return _PortMap(out_id)
     if cdl_class in ("cdlSim:RampSource", "cdlSim:SinSource", "cdlSim:PulseSource"):
         return _PortMap(out_id)
-    if cdl_class in ("cdlSim:GreaterHysteresis", "cdlSim:LessHysteresis"):
-        return _PortMap(
-            out_id,
-            inputs={"u1": (block_id, "inA"), "u2": (block_id, "inB")},
-        )
+    if cdl_class in (
+        "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+        "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+    ) and out_id == f"{block_id}__set":
+        return _compare_hysteresis_port_map(block_id, out_id, ("u",))
     if cdl_class in (
         "Buildings.Controls.OBC.CDL.Reals.MultiMax",
         "Buildings.Controls.OBC.CDL.Reals.MultiMin",
@@ -573,6 +677,16 @@ def _composite_port_map(
             output_names=("y", "out", "yAftSup"),
         )
     return _PortMap(out_id, inputs={"u": (block_id, "inA")})
+
+
+def _compare_hysteresis_port_map(
+    block_id: str, out_id: str, ports: tuple[str, ...]
+) -> _PortMap:
+    """Ports of an ``install_compare_hysteresis`` loop (``u1``/``u2`` or ``u``)."""
+    inputs: InputMap = {ports[0]: [(block_id, "inA"), (f"{block_id}__band", "inA")]}
+    if len(ports) > 1:
+        inputs[ports[1]] = [(block_id, "inB"), (f"{block_id}__shift", "inA")]
+    return _PortMap(out_id, inputs=inputs)
 
 
 def _default_port_map(cdl_class: str, kit_type: str, block_id: str) -> _PortMap:
@@ -653,6 +767,11 @@ def _add_interface_point(builder: BogFolderBuilder, entry: dict, *, writable: bo
             builder.add_boolean_writable(io_name, default_value=bool(entry.get("default", False)))
         else:
             builder.add_boolean_writable(io_name)
+    elif io_type == "integer":
+        if writable:
+            builder.add_numeric_writable(io_name, default_value=float(entry.get("default", 0.0)))
+        else:
+            builder.add_numeric_writable(io_name)
     else:
         raise ValueError(f"Unsupported interface type {io_type!r}")
 
@@ -687,6 +806,8 @@ def _parse_endpoint(
         comp, slot = endpoint.split(".", 1)
         if is_source:
             pm = port_maps.get(comp)
+            if pm and pm.unsupported_outputs and slot in pm.unsupported_outputs:
+                raise ValueError(f"{endpoint}: {pm.unsupported_outputs[slot]}")
             if pm and slot in pm.output_names:
                 return pm.output_component, pm.output_slot
             if comp in const_ids:

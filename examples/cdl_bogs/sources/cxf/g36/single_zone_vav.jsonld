@@ -1,0 +1,310 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.root",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.sp_occ"
+        },
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.sp_unocc"
+        },
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.sel"
+        },
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.err"
+        },
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.gain"
+        },
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.lim"
+        }
+      ],
+      "S231:label": "Single_Zone_VAV",
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.Occ"
+        },
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.Zone_Temp"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.Damper_Cmd"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.sp_occ.k",
+      "S231:value": {
+        "@value": "72.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.sp_occ.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.sp_occ",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.sp_occ.k"
+        }
+      ],
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#single_zone_vav.sp_occ.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.sp_unocc.k",
+      "S231:value": {
+        "@value": "78.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.sp_unocc.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.sp_unocc",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.sp_unocc.k"
+        }
+      ],
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#single_zone_vav.sp_unocc.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.sel.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.sel.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#single_zone_vav.Occ"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.sel.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#single_zone_vav.sp_occ.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.sel.u3",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#single_zone_vav.sp_unocc.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.sel",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Switch",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#single_zone_vav.sel.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.sel.u2"
+        },
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.sel.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.sel.u3"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.err.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.err.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#single_zone_vav.Zone_Temp"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.err.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#single_zone_vav.sel.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.err",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#single_zone_vav.err.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.err.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.err.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.gain.k",
+      "S231:value": {
+        "@value": "0.1",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.gain.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.gain.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#single_zone_vav.err.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.gain",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Gain",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.gain.k"
+        }
+      ],
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#single_zone_vav.gain.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.gain.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.lim.uMin",
+      "S231:value": {
+        "@value": "0.2",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.lim.uMax",
+      "S231:value": {
+        "@value": "1.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.lim.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#single_zone_vav.Damper_Cmd"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.lim.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#single_zone_vav.gain.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.lim",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Limiter",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.lim.uMin"
+        },
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.lim.uMax"
+        }
+      ],
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#single_zone_vav.lim.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#single_zone_vav.lim.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.Occ",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.Zone_Temp",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#single_zone_vav.Damper_Cmd",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    }
+  ]
+}

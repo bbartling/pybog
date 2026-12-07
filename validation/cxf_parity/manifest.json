@@ -1,0 +1,40 @@
+{
+  "description": "Elementary CDL CXF fixtures for pybog vs obc graph parity. Paths are relative to OBC_ROOT/cxf/modelica-buildings/. Sequences with nested G36 composites require full flattening (feat/cxf-importer); excluded until then.",
+  "sequences": [
+    {
+      "id": "cdl.reals.validation.add",
+      "label": "CDL.Reals.Validation.Add",
+      "cxf": "Buildings/Controls/OBC/CDL/Reals/Validation/Add.jsonld"
+    },
+    {
+      "id": "cdl.logical.validation.and",
+      "label": "CDL.Logical.Validation.And",
+      "cxf": "Buildings/Controls/OBC/CDL/Logical/Validation/And.jsonld"
+    },
+    {
+      "id": "g36.generic.time_suppression",
+      "label": "ASHRAE.G36.Generic.TimeSuppression",
+      "cxf": "Buildings/Controls/OBC/ASHRAE/G36/Generic/TimeSuppression.jsonld"
+    },
+    {
+      "id": "g36.generic.trim_and_respond",
+      "label": "ASHRAE.G36.Generic.TrimAndRespond",
+      "cxf": "Buildings/Controls/OBC/ASHRAE/G36/Generic/TrimAndRespond.jsonld"
+    },
+    {
+      "id": "g36.generic.air_economizer_high_limits",
+      "label": "ASHRAE.G36.Generic.AirEconomizerHighLimits",
+      "cxf": "Buildings/Controls/OBC/ASHRAE/G36/Generic/AirEconomizerHighLimits.jsonld"
+    },
+    {
+      "id": "g36.thermal_zones.control_loops",
+      "label": "ASHRAE.G36.ThermalZones.ControlLoops",
+      "cxf": "Buildings/Controls/OBC/ASHRAE/G36/ThermalZones/ControlLoops.jsonld"
+    },
+    {
+      "id": "g36.zone_groups.operation_mode",
+      "label": "ASHRAE.G36.ZoneGroups.OperationMode",
+      "cxf": "Buildings/Controls/OBC/ASHRAE/G36/ZoneGroups/OperationMode.jsonld"
+    }
+  ]
+}
