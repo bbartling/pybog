@@ -347,11 +347,11 @@ def test_installed_wheel_imports_outside_the_repository(installed: dict[str, Pat
     info = _last_json(_run_installed(installed, "-c", _IMPORT_EVERYTHING))
     module_file = Path(info["file"]).resolve()
     assert installed["site"].resolve() in module_file.parents
-    assert REPO not in module_file.parents
-    for entry in info["path"]:
-        if entry:
-            resolved = Path(entry).resolve()
-            assert resolved != REPO and REPO not in resolved.parents, entry
+    assert REPO / "src" not in module_file.parents
+    # The checkout's import roots are off the path. A virtualenv kept inside the
+    # checkout is fine: it only supplies pybog's dependencies.
+    import_roots = {REPO, REPO / "src"}
+    assert [e for e in info["path"] if e and Path(e).resolve() in import_roots] == []
     assert "bog_builder.cli" in info["modules"] and "bog_builder.cdl.importer" in info["modules"]
     assert {"BogFolderBuilder", "LinkDefinition"} <= set(info["exports"])
 
