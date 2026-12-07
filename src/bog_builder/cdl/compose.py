@@ -76,15 +76,17 @@ def install_line_reset(
 def install_pid_loop(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
-    props: dict[str, Any] = {}
-    k = parameters.get("k")
-    if k is not None:
-        props["proportionalConstant"] = float(k)
-    if "Ti" in parameters:
-        ti = float(parameters["Ti"])
-        if ti > 0 and k is not None:
-            props["integralConstant"] = float(k) / ti
-    builder.add_loop_point(block_id, properties=props or None)
+    """CDL PID as a stock LoopPoint, with the CDL defaults ``k = 1`` and ``Ti = 0.5``.
+
+    A document only carries the parameters that differ from the class
+    defaults, so a missing ``k`` or ``Ti`` means the default, not zero.
+    """
+    k = float(parameters.get("k", 1.0))
+    ti = float(parameters.get("Ti", 0.5))
+    props: dict[str, Any] = {"proportionalConstant": k}
+    if ti > 0:
+        props["integralConstant"] = k / ti
+    builder.add_loop_point(block_id, properties=props)
     return block_id
 
 
@@ -102,8 +104,8 @@ def install_lim_pid(
 def install_boolean_to_real(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
-    y_false = float(parameters.get("yFalse", 0.0))
-    y_true = float(parameters.get("yTrue", 1.0))
+    y_false = float(parameters.get("realFalse", 0.0))
+    y_true = float(parameters.get("realTrue", 1.0))
     builder.add_numeric_const(f"{block_id}__false", value=y_false)
     builder.add_numeric_const(f"{block_id}__true", value=y_true)
     builder.add_numeric_switch(block_id)
@@ -160,7 +162,7 @@ def install_hysteresis(
     builder.add_link(f"{block_id}__set", "out", f"{block_id}__hold", "inA")
     builder.add_link(f"{block_id}__ge_lo", "out", f"{block_id}__hold", "inB")
     builder._sim_properties[f"{block_id}__set"] = {
-        "pre_out": _truthy_param(parameters.get("pre_y_start", False))
+        "pre_out": truthy_param(parameters.get("pre_y_start", False))
     }
     return f"{block_id}__set"
 
@@ -189,7 +191,7 @@ def install_true_delay(
     delay = _ms(parameters.get("delayTime", 0.0))
     builder.add_boolean_delay(block_id, on_delay=delay, off_delay=0)
     builder._sim_properties[block_id] = {
-        "pass_initial": not _truthy_param(parameters.get("delayOnInit", False))
+        "pass_initial": not truthy_param(parameters.get("delayOnInit", False))
     }
     return block_id
 
@@ -324,7 +326,8 @@ def install_latch(builder: BogFolderBuilder, block_id: str, parameters: dict[str
     return block_id
 
 
-def _truthy_param(raw: Any) -> bool:
+def truthy_param(raw: Any) -> bool:
+    """A Boolean parameter, which a document may carry as ``true``/``false`` text."""
     if isinstance(raw, str):
         return raw.strip().lower() in ("true", "1", "yes")
     return bool(raw)
@@ -733,7 +736,7 @@ def install_compare_hysteresis(
     builder.add_link(f"{block_id}__set", "out", f"{block_id}__hold", "inA")
     builder.add_link(f"{block_id}__band", "out", f"{block_id}__hold", "inB")
     builder._sim_properties[f"{block_id}__set"] = {
-        "pre_out": _truthy_param(parameters.get("pre_y_start", False))
+        "pre_out": truthy_param(parameters.get("pre_y_start", False))
     }
     return f"{block_id}__set"
 
@@ -883,8 +886,8 @@ def install_boolean_to_integer(
         builder,
         block_id,
         {
-            "yTrue": parameters.get("integerTrue", 1),
-            "yFalse": parameters.get("integerFalse", 0),
+            "realTrue": parameters.get("integerTrue", 1),
+            "realFalse": parameters.get("integerFalse", 0),
         },
     )
 

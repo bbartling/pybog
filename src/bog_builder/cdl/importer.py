@@ -60,6 +60,7 @@ from .compose import (
     install_true_false_hold,
     install_wetbulb_tdrybul_phi,
     round_scale,
+    truthy_param,
 )
 from .dev_note import build_dev_note
 from .export_policy import (
@@ -216,6 +217,81 @@ def _extend_strict(
             "Set allow_approximate=True to import it for offline replay only."
         )
 
+
+_CDL_PACKAGE = "Buildings.Controls.OBC.CDL."
+
+
+def _no_mapping_error(cdl_class: str) -> ValueError:
+    if cdl_class.startswith("Buildings.Controls.OBC.") and not cdl_class.startswith(_CDL_PACKAGE):
+        return ValueError(
+            f"No mapping for CDL class {cdl_class!r}: it is a composite sequence, not an "
+            "elementary CDL block. Flatten the enclosing class first "
+            "(python -m bog_builder.cdl.flatten, see docs/making-cdl.md)."
+        )
+    return ValueError(f"No mapping for CDL class {cdl_class!r}")
+
+
+def _lowering_error(block_id: str, cdl_class: str, exc: Exception) -> ValueError:
+    """``exc`` from lowering one block, with the block it came from."""
+    text = str(exc)
+    hint = ""
+    if "could not convert string to float" in text or "invalid literal for int" in text:
+        hint = (
+            " A parameter value must be a number here, not a reference or an expression. "
+            "For CXF input, give the referenced parameter a value with "
+            "import_cxf(..., parameters={...})."
+        )
+    return ValueError(f"Block {block_id!r} ({cdl_class}): {text}.{hint}")
+
+
+def _lower_block(
+    builder: BogFolderBuilder,
+    block_id: str,
+    cdl_class: str,
+    kit_type: str | None,
+    params: dict[str, Any],
+    const_ids: set[str],
+) -> _PortMap:
+    """Add the stock blocks for one CDL block and return how its ports map."""
+    if (
+        cdl_class
+        in ("Buildings.Controls.OBC.CDL.Reals.Greater", "Buildings.Controls.OBC.CDL.Reals.Less")
+        and float(params.get("h", 0.0)) >= 1e-10
+    ):
+        op = "greater" if cdl_class.endswith("Greater") else "less"
+        out_id = install_compare_hysteresis(builder, block_id, params, op)
+        return _compare_hysteresis_port_map(block_id, out_id, ("u1", "u2"))
+    if cdl_class in _COMPOSITE_BY_CLASS:
+        out_id = _COMPOSITE_BY_CLASS[cdl_class](builder, block_id, params)
+        return _composite_port_map(cdl_class, block_id, out_id, params)
+
+    assert kit_type is not None
+    if kit_type == "kitControl:NumericConst":
+        raw = params.get("k", params.get("value", 0.0))
+        if isinstance(raw, bool):
+            raise ValueError(f"parameter k must be a number, got {raw!r}")
+        builder.add_numeric_const(block_id, value=float(raw))
+        const_ids.add(block_id)
+    elif kit_type == "kitControl:BooleanConst":
+        builder.add_boolean_const(
+            block_id, value=truthy_param(params.get("k", params.get("value", False)))
+        )
+        const_ids.add(block_id)
+    elif kit_type == "kitControl:BooleanDelay":
+        # Logical.Pre: y = pre(u) has no duration, so neither delay is set.
+        builder.add_boolean_delay(block_id, on_delay=0, off_delay=0)
+    elif kit_type == "kitControl:Reset":
+        install_line_reset(builder, block_id, params)
+    elif kit_type == "kitControl:LoopPoint":
+        install_pid_loop(builder, block_id, params)
+    else:
+        hook = _BUILDER_HOOKS.get(kit_type)
+        if hook is None:
+            raise ValueError(f"No builder hook for {kit_type}")
+        getattr(builder, hook)(block_id)
+    return _default_port_map(cdl_class, kit_type, block_id)
+
+
 def _created(builder: BogFolderBuilder, n_before: int) -> list[str]:
     """Component names added since ``n_before`` (insertion order is preserved)."""
     return list(builder._components)[n_before:]
@@ -263,7 +339,7 @@ def import_cdl_json(
         cdl_class = block["class"]
         mapping = lookup_cdl_mapping(cdl_class)
         if mapping is None or not mapping.supported:
-            raise ValueError(f"No mapping for CDL class {cdl_class!r}")
+            raise _no_mapping_error(cdl_class)
         if mapping.kind == MappingKind.UNSUPPORTED:
             raise ValueError(f"CDL class {cdl_class!r} is unsupported in kitControl.")
         if mapping.kind != MappingKind.EXACT and not allow_approximate:
@@ -285,64 +361,17 @@ def import_cdl_json(
 
         params = block.get("parameters", {})
         n_before = len(builder._components)
-        if (
-            cdl_class
-            in ("Buildings.Controls.OBC.CDL.Reals.Greater", "Buildings.Controls.OBC.CDL.Reals.Less")
-            and float(params.get("h", 0.0)) >= 1e-10
-        ):
-            op = "greater" if cdl_class.endswith("Greater") else "less"
-            out_id = install_compare_hysteresis(builder, block_id, params, op)
-            port_maps[block_id] = _compare_hysteresis_port_map(block_id, out_id, ("u1", "u2"))
-            _extend_strict(
-                diagnostics,
-                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before)),
-                allow_approximate,
+        try:
+            port_maps[block_id] = _lower_block(
+                builder, block_id, cdl_class, mapping.kitcontrol_type, params, const_ids
             )
-            continue
-        if cdl_class in _COMPOSITE_BY_CLASS:
-            out_id = _COMPOSITE_BY_CLASS[cdl_class](builder, block_id, params)
-            port_maps[block_id] = _composite_port_map(cdl_class, block_id, out_id, params)
-            _extend_strict(
-                diagnostics,
-                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before)),
-                allow_approximate,
-            )
-            continue
-
-        kit_type = mapping.kitcontrol_type
-        assert kit_type is not None
-
-        if kit_type == "kitControl:NumericConst":
-            raw = params.get("k", params.get("value", 0.0))
-            try:
-                value = float(raw)
-            except (TypeError, ValueError):
-                value = 0.0
-            builder.add_numeric_const(block_id, value=value)
-            const_ids.add(block_id)
-        elif kit_type == "kitControl:BooleanConst":
-            value = bool(params.get("k", params.get("value", False)))
-            builder.add_boolean_const(block_id, value=value)
-            const_ids.add(block_id)
-        elif kit_type == "kitControl:BooleanDelay":
-            delay = params.get("duration", params.get("delay", "60000"))
-            builder.add_boolean_delay(block_id, on_delay=delay)
-        elif kit_type == "kitControl:Reset":
-            install_line_reset(builder, block_id, params)
-        elif kit_type == "kitControl:LoopPoint":
-            install_pid_loop(builder, block_id, params)
-        else:
-            hook = _BUILDER_HOOKS.get(kit_type)
-            if hook is None:
-                raise ValueError(f"No builder hook for {kit_type}")
-            getattr(builder, hook)(block_id)
-
-        port_maps[block_id] = _default_port_map(cdl_class, kit_type, block_id)
+        except (TypeError, ValueError) as exc:
+            raise _lowering_error(block_id, cdl_class, exc) from exc
         _extend_strict(
-                diagnostics,
-                diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before)),
-                allow_approximate,
-            )
+            diagnostics,
+            diagnose_block(builder, block_id, cdl_class, params, _created(builder, n_before)),
+            allow_approximate,
+        )
 
     for conn in document.get("connections", []):
         src, src_slot = _parse_endpoint(
