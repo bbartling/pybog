@@ -20,6 +20,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from bog_builder import BogFolderBuilder
+from bog_builder.bog_inspect import assert_valid_bog
 
 
 def test_workbench_bool_latch_play_ground(tmp_path: Path) -> None:
@@ -51,7 +52,7 @@ def test_workbench_bool_latch_play_ground(tmp_path: Path) -> None:
     # Save and verify
     out_path = tmp_path / "bool_latch_play_ground.bog"
     builder.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)
 
 
 def _compare_pair(
@@ -113,7 +114,7 @@ def test_workbench_find_second_highest_of_6(tmp_path: Path) -> None:
     builder.add_link(final_second, "out", "SecondHighestDamperPosition", "in16")
     out_path = tmp_path / "find_second_highest_of_6.bog"
     builder.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)
 
 
 def test_workbench_manual_average_min_max(tmp_path: Path) -> None:
@@ -197,7 +198,7 @@ def test_workbench_manual_average_min_max(tmp_path: Path) -> None:
     builder.add_link("Max4", "out", "Max_Final", "in16")
     out_path = tmp_path / "manual_average_min_max.bog"
     builder.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)
 
 
 def test_workbench_ping_pong_counter(tmp_path: Path) -> None:
@@ -256,7 +257,7 @@ def test_workbench_ping_pong_counter(tmp_path: Path) -> None:
     # Save
     out_path = tmp_path / "ping_pong_counter.bog"
     b.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)
 
 
 def test_workbench_test_periodic_trigger(tmp_path: Path) -> None:
@@ -313,7 +314,7 @@ def test_workbench_test_periodic_trigger(tmp_path: Path) -> None:
     # Save
     out_path = tmp_path / "test_periodic_trigger.bog"
     builder.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)
 
 
 def _tournament_find_max(
@@ -377,4 +378,4 @@ def test_workbench_top_five_of_fifteen(tmp_path: Path) -> None:
         builder.add_link("Ignore", "out", "Filtered_Max", "in16")
     out_path = tmp_path / "top_five_of_fifteen.bog"
     builder.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)

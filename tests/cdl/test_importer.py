@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-from bog_builder.bog_inspect import read_bog_xml
+from bog_builder.bog_inspect import assert_valid_bog, read_bog_xml
 from bog_builder.cdl import MappingKind, import_cdl_json, lookup_cdl_mapping
 
 CDL = "Buildings.Controls.OBC.CDL."
@@ -45,7 +45,7 @@ def test_import_builds_bog(tmp_path) -> None:
     builder = import_cdl_json(doc)
     out = tmp_path / "t.bog"
     builder.save(str(out))
-    assert out.exists()
+    assert_valid_bog(out)
 
 
 def test_boolean_to_real_uses_the_cdl_parameter_names() -> None:

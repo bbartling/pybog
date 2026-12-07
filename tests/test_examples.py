@@ -8,6 +8,7 @@ the resulting `.bog` file is created successfully in a temporary directory.
 from pathlib import Path
 
 from bog_builder import BogFolderBuilder
+from bog_builder.bog_inspect import assert_valid_bog
 
 
 def test_addition_complicated(tmp_path: Path) -> None:
@@ -37,7 +38,7 @@ def test_addition_complicated(tmp_path: Path) -> None:
     builder.add_link("Add3", "out", "Total", "in16")
     out_path = tmp_path / "addition_complicated.bog"
     builder.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)
 
 
 def test_average_min_max(tmp_path: Path) -> None:
@@ -127,7 +128,7 @@ def test_average_min_max(tmp_path: Path) -> None:
     builder.add_link("Max4", "out", "Max_Final", "in16")
     out_path = tmp_path / "average_min_max.bog"
     builder.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)
 
 
 def test_bool_logic_playground(tmp_path: Path) -> None:
@@ -200,7 +201,7 @@ def test_bool_logic_playground(tmp_path: Path) -> None:
     builder.add_link("LessThanEqual_Block", "out", "Bool_Output_LTE", "in16")
     out_path = tmp_path / "bool_logic_playground.bog"
     builder.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)
 
 
 def test_boolean_numeric_switch(tmp_path: Path) -> None:
@@ -228,7 +229,7 @@ def test_boolean_numeric_switch(tmp_path: Path) -> None:
     builder.add_link("NumericSwitch", "out", "Output", "in16")
     out_path = tmp_path / "boolean_numeric_switch.bog"
     builder.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)
 
 
 def test_find_max_value(tmp_path: Path) -> None:
@@ -267,7 +268,7 @@ def test_find_max_value(tmp_path: Path) -> None:
     builder.add_link(final_winner, "out", "MaxValue", "in16")
     out_path = tmp_path / "find_max_value.bog"
     builder.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)
 
 
 def test_minimal_latch_demo(tmp_path: Path) -> None:
@@ -281,7 +282,7 @@ def test_minimal_latch_demo(tmp_path: Path) -> None:
     builder.add_link("My_Latch", "out", "Latched_Output", "in16")
     out_path = tmp_path / "minimal_latch_demo.bog"
     builder.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)
 
 
 def test_numeric_select(tmp_path: Path) -> None:
@@ -309,7 +310,7 @@ def test_numeric_select(tmp_path: Path) -> None:
     builder.add_link("MySelect", "out", "Selected_Value", "in16")
     out_path = tmp_path / "numeric_select.bog"
     builder.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)
 
 
 def test_numeric_switch_test(tmp_path: Path) -> None:
@@ -325,7 +326,7 @@ def test_numeric_switch_test(tmp_path: Path) -> None:
     builder.add_link("Test_NumericSwitch", "out", "Final_Output", "in16")
     out_path = tmp_path / "numeric_switch_test.bog"
     builder.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)
 
 
 def test_one_shot_bool_delay_test(tmp_path: Path) -> None:
@@ -345,4 +346,4 @@ def test_one_shot_bool_delay_test(tmp_path: Path) -> None:
     builder.add_link("BooleanDelay", "out", "Output", "in16")
     out_path = tmp_path / "one_shot_bool_delay_test.bog"
     builder.save(str(out_path))
-    assert out_path.exists()
+    assert_valid_bog(out_path)

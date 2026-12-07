@@ -41,7 +41,7 @@ def test_document_imports_for_commissioning_and_saves(tmp_path: Path) -> None:
     assert "PyBogExamples.ExhaustFanEnable" in builder.get_text_note()
     out = tmp_path / "exhaust_fan_enable.bog"
     builder.save(str(out))
-    assert out.stat().st_size > 0
+    assert_valid_bog(out)
 
 
 def test_modelica_json_cxf_output_describes_the_same_sequence() -> None:
