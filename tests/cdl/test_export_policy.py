@@ -45,7 +45,7 @@ def _pid_doc(td: float) -> dict:
 
 
 def test_time_suppression_exploratory_flags_substitute(tmp_path: Path) -> None:
-    builder = import_cdl_json(_load("g36/time_suppression.json"))
+    builder = import_cdl_json(_load("importer_fixtures/time_suppression.json"))
     (diag,) = [d for d in builder.export_diagnostics if d.block_id == "timSup"]
     assert diag.fidelity is Fidelity.OFFLINE_SUBSTITUTE
     assert diag.blocking
@@ -56,7 +56,7 @@ def test_time_suppression_exploratory_flags_substitute(tmp_path: Path) -> None:
 
 def test_time_suppression_commissioning_rejected() -> None:
     with pytest.raises(CommissioningExportError) as info:
-        import_cdl_json(_load("g36/time_suppression.json"), policy="commissioning")
+        import_cdl_json(_load("importer_fixtures/time_suppression.json"), policy="commissioning")
     assert [d.block_id for d in info.value.diagnostics] == ["timSup"]
     assert "GreaterThan" in str(info.value)
 
@@ -104,7 +104,7 @@ def test_stock_only_sequence_passes_commissioning(tmp_path: Path) -> None:
     [(250.0, 1.25), (100.0, 1.0), (1000.0, 4.0), (400.0, 2.0)],
 )
 def test_chiller_example_is_fractional_capacity_demand(load: float, expected: float) -> None:
-    graph = timed_graph_from_builder(import_cdl_json(_load("g36/chiller_staging.json")))
+    graph = timed_graph_from_builder(import_cdl_json(_load("importer_fixtures/chiller_staging.json")))
     graph.reset(0.0)
     out = graph.evaluate({"Load_Tons": load, "Chiller_Capacity": 200.0})
     assert out["Chiller_Capacity_Demand"]["out"] == pytest.approx(expected)
@@ -150,12 +150,12 @@ def test_commissioning_build_removes_stale_rejected_archive(tmp_path) -> None:
     spec = importlib.util.spec_from_file_location("build_cdl_bogs_under_test", script)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    stale = REPO / "examples" / "cdl_bogs" / "g36" / "time_suppression.bog"
+    stale = REPO / "examples" / "cdl_bogs" / "importer_fixtures" / "time_suppression.bog"
     stale.parent.mkdir(parents=True, exist_ok=True)
     stale.write_bytes(b"stale")
     report = tmp_path / "diag.json"
     code = mod.main(["--policy", "commissioning", "--quiet", "--diagnostics-json", str(report)])
     assert code == 1
     assert not stale.exists()
-    data = json.loads(report.read_text(encoding="utf-8"))["sequences"]["g36/time_suppression"]
+    data = json.loads(report.read_text(encoding="utf-8"))["sequences"]["importer_fixtures/time_suppression"]
     assert data["written"] is False and data["diagnostics"]

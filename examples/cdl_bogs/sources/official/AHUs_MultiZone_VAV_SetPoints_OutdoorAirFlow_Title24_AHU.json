@@ -1,0 +1,251 @@
+{
+ "name": "AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_Title24_AHU",
+ "inputs": [
+  {
+   "name": "VSumZonAbsMin_flow",
+   "type": "real"
+  },
+  {
+   "name": "VSumZonDesMin_flow",
+   "type": "real"
+  },
+  {
+   "name": "uCO2Loo_max",
+   "type": "real"
+  },
+  {
+   "name": "VAirOut_flow",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "VEffAbsOutAir_flow",
+   "type": "real"
+  },
+  {
+   "name": "effAbsOutAir_normalized",
+   "type": "real"
+  },
+  {
+   "name": "VEffDesOutAir_flow",
+   "type": "real"
+  },
+  {
+   "name": "effDesOutAir_normalized",
+   "type": "real"
+  },
+  {
+   "name": "effOutAir_normalized",
+   "type": "real"
+  },
+  {
+   "name": "outAir_normalized",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "absOutAir",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "min1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "desOutAir",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "min2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "norVOutMin",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "norVOutMin1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "con1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "effOutAir",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": false,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "norVOutMin2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "norVOut",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "neaZer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.0001
+   }
+  },
+  {
+   "id": "max2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "max1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "min1.y",
+   "to": "VEffAbsOutAir_flow"
+  },
+  {
+   "from": "min2.y",
+   "to": "VEffDesOutAir_flow"
+  },
+  {
+   "from": "norVOutMin1.y",
+   "to": "effAbsOutAir_normalized"
+  },
+  {
+   "from": "norVOutMin.y",
+   "to": "effDesOutAir_normalized"
+  },
+  {
+   "from": "min1.y",
+   "to": "effOutAir.f1"
+  },
+  {
+   "from": "min2.y",
+   "to": "effOutAir.f2"
+  },
+  {
+   "from": "uCO2Loo_max",
+   "to": "effOutAir.u"
+  },
+  {
+   "from": "con.y",
+   "to": "effOutAir.x1"
+  },
+  {
+   "from": "con1.y",
+   "to": "effOutAir.x2"
+  },
+  {
+   "from": "norVOutMin2.y",
+   "to": "effOutAir_normalized"
+  },
+  {
+   "from": "desOutAir.y",
+   "to": "max1.u1"
+  },
+  {
+   "from": "neaZer.y",
+   "to": "max1.u2"
+  },
+  {
+   "from": "absOutAir.y",
+   "to": "max2.u1"
+  },
+  {
+   "from": "neaZer.y",
+   "to": "max2.u2"
+  },
+  {
+   "from": "absOutAir.y",
+   "to": "min1.u1"
+  },
+  {
+   "from": "VSumZonAbsMin_flow",
+   "to": "min1.u2"
+  },
+  {
+   "from": "desOutAir.y",
+   "to": "min2.u1"
+  },
+  {
+   "from": "VSumZonDesMin_flow",
+   "to": "min2.u2"
+  },
+  {
+   "from": "VAirOut_flow",
+   "to": "norVOut.u1"
+  },
+  {
+   "from": "max1.y",
+   "to": "norVOut.u2"
+  },
+  {
+   "from": "min2.y",
+   "to": "norVOutMin.u1"
+  },
+  {
+   "from": "max1.y",
+   "to": "norVOutMin.u2"
+  },
+  {
+   "from": "min1.y",
+   "to": "norVOutMin1.u1"
+  },
+  {
+   "from": "max2.y",
+   "to": "norVOutMin1.u2"
+  },
+  {
+   "from": "effOutAir.y",
+   "to": "norVOutMin2.u1"
+  },
+  {
+   "from": "max1.y",
+   "to": "norVOutMin2.u2"
+  },
+  {
+   "from": "norVOut.y",
+   "to": "outAir_normalized"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.OutdoorAirFlow.Title24.AHU",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.OutdoorAirFlow.Title24.Validation.OutdoorAirFlow.ahu",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

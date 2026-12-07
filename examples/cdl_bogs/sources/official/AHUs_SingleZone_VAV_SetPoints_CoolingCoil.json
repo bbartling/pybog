@@ -1,0 +1,135 @@
+{
+ "name": "AHUs_SingleZone_VAV_SetPoints_CoolingCoil",
+ "inputs": [
+  {
+   "name": "TSupCooSet",
+   "type": "real"
+  },
+  {
+   "name": "TAirSup",
+   "type": "real"
+  },
+  {
+   "name": "uZonSta",
+   "type": "real"
+  },
+  {
+   "name": "u1SupFan",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yCooCoi",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "conCoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.P",
+    "k": 1,
+    "Ti": 900,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": false,
+    "y_reset": 0,
+    "revAct": -1,
+    "with_I": false,
+    "with_D": false
+   }
+  },
+  {
+   "id": "intEqu",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "conInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 3
+   }
+  },
+  {
+   "id": "switch",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "const",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "intEqu.y",
+   "to": "and2.u1"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "and2.u2"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "conCoi.trigger"
+  },
+  {
+   "from": "TAirSup",
+   "to": "conCoi.u_m"
+  },
+  {
+   "from": "TSupCooSet",
+   "to": "conCoi.u_s"
+  },
+  {
+   "from": "conInt.y",
+   "to": "intEqu.u1"
+  },
+  {
+   "from": "uZonSta",
+   "to": "intEqu.u2"
+  },
+  {
+   "from": "conCoi.y",
+   "to": "switch.u1"
+  },
+  {
+   "from": "and2.y",
+   "to": "switch.u2"
+  },
+  {
+   "from": "const.y",
+   "to": "switch.u3"
+  },
+  {
+   "from": "switch.y",
+   "to": "yCooCoi"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.Validation.CoolingCoil.cooCoi",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

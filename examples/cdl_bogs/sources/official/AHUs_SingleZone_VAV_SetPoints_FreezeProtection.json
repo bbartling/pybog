@@ -1,0 +1,888 @@
+{
+ "name": "AHUs_SingleZone_VAV_SetPoints_FreezeProtection",
+ "inputs": [
+  {
+   "name": "uOutDamPosMin",
+   "type": "real"
+  },
+  {
+   "name": "uOutDam",
+   "type": "real"
+  },
+  {
+   "name": "uHeaCoi",
+   "type": "real"
+  },
+  {
+   "name": "uRetDam",
+   "type": "real"
+  },
+  {
+   "name": "TAirSup",
+   "type": "real"
+  },
+  {
+   "name": "u1SofSwiRes",
+   "type": "boolean"
+  },
+  {
+   "name": "u1SupFan",
+   "type": "boolean"
+  },
+  {
+   "name": "uSupFan",
+   "type": "real"
+  },
+  {
+   "name": "uCooCoi",
+   "type": "real"
+  },
+  {
+   "name": "TAirMix",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yFreProSta",
+   "type": "real"
+  },
+  {
+   "name": "y1EneCHWPum",
+   "type": "boolean"
+  },
+  {
+   "name": "yRetDam",
+   "type": "real"
+  },
+  {
+   "name": "yOutDam",
+   "type": "real"
+  },
+  {
+   "name": "y1SupFan",
+   "type": "boolean"
+  },
+  {
+   "name": "ySupFan",
+   "type": "real"
+  },
+  {
+   "name": "yCooCoi",
+   "type": "real"
+  },
+  {
+   "name": "yHeaCoi",
+   "type": "real"
+  },
+  {
+   "name": "yHotWatPlaReq",
+   "type": "real"
+  },
+  {
+   "name": "yAla",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "lesThr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+   "parameters": {
+    "t": 277.15,
+    "h": 0.25,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "tim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 300
+   }
+  },
+  {
+   "id": "hotWatPlaReq",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "minVen",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "heaCoiCon1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PID",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 1,
+    "Ti": 0.5,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": true,
+    "revAct": 1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "heaCoi1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "greThr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 280.15,
+    "h": 0.25,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "lat",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "tim1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 300
+   }
+  },
+  {
+   "id": "endStaOne",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "lesThr1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+   "parameters": {
+    "t": 276.15,
+    "h": 0.25,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "tim2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 300
+   }
+  },
+  {
+   "id": "holSta2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+   "parameters": {
+    "trueHoldDuration": 3600,
+    "falseHoldDuration": 0,
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "outDam2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "retDam2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "intSwi1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conInt1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 3
+   }
+  },
+  {
+   "id": "conInt2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "tim3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 900
+   }
+  },
+  {
+   "id": "lesThr2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+   "parameters": {
+    "t": 274.15,
+    "h": 0.25,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "tim4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 300
+   }
+  },
+  {
+   "id": "or7",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "lat1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "supFan",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "outDam",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "cooCoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "hotWatPlaReq3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conInt3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "max1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "heaCoiMod",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PID",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 1,
+    "Ti": 0.5,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": true,
+    "revAct": 1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "con4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 300.15
+   }
+  },
+  {
+   "id": "heaCoiPos",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "intSwi3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conInt4",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "not2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "tim5",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 3600
+   }
+  },
+  {
+   "id": "conInt5",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "lat2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "endStaTwo",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "falEdg",
+   "class": "Buildings.Controls.OBC.CDL.Logical.FallingEdge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "retDam",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "supTemSet",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 279.15
+   }
+  },
+  {
+   "id": "intSwi2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "intSwi4",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conInt6",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "intSwi5",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conInt7",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "conInt8",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "con2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "norSta3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "and3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "pre",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Pre",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "or6",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "u1SupFan",
+   "to": "and3.u1"
+  },
+  {
+   "from": "norSta3.y",
+   "to": "and3.u2"
+  },
+  {
+   "from": "con1.y",
+   "to": "cooCoi.u1"
+  },
+  {
+   "from": "lat1.y",
+   "to": "cooCoi.u2"
+  },
+  {
+   "from": "uCooCoi",
+   "to": "cooCoi.u3"
+  },
+  {
+   "from": "tim1.passed",
+   "to": "endStaOne.u"
+  },
+  {
+   "from": "tim5.passed",
+   "to": "endStaTwo.u"
+  },
+  {
+   "from": "lat2.y",
+   "to": "falEdg.u"
+  },
+  {
+   "from": "TAirSup",
+   "to": "greThr.u"
+  },
+  {
+   "from": "heaCoiCon1.y",
+   "to": "heaCoi1.u1"
+  },
+  {
+   "from": "lat.y",
+   "to": "heaCoi1.u2"
+  },
+  {
+   "from": "uHeaCoi",
+   "to": "heaCoi1.u3"
+  },
+  {
+   "from": "TAirSup",
+   "to": "heaCoiCon1.u_m"
+  },
+  {
+   "from": "supTemSet.y",
+   "to": "heaCoiCon1.u_s"
+  },
+  {
+   "from": "max1.y",
+   "to": "heaCoiMod.u_m"
+  },
+  {
+   "from": "con4.y",
+   "to": "heaCoiMod.u_s"
+  },
+  {
+   "from": "heaCoiMod.y",
+   "to": "heaCoiPos.u1"
+  },
+  {
+   "from": "lat1.y",
+   "to": "heaCoiPos.u2"
+  },
+  {
+   "from": "heaCoi1.y",
+   "to": "heaCoiPos.u3"
+  },
+  {
+   "from": "tim2.passed",
+   "to": "holSta2.u"
+  },
+  {
+   "from": "conInt.y",
+   "to": "hotWatPlaReq.u1"
+  },
+  {
+   "from": "lat.y",
+   "to": "hotWatPlaReq.u2"
+  },
+  {
+   "from": "conInt2.y",
+   "to": "hotWatPlaReq.u3"
+  },
+  {
+   "from": "conInt3.y",
+   "to": "hotWatPlaReq3.u1"
+  },
+  {
+   "from": "lat1.y",
+   "to": "hotWatPlaReq3.u2"
+  },
+  {
+   "from": "hotWatPlaReq.y",
+   "to": "hotWatPlaReq3.u3"
+  },
+  {
+   "from": "conInt1.y",
+   "to": "intSwi1.u1"
+  },
+  {
+   "from": "lat2.y",
+   "to": "intSwi1.u2"
+  },
+  {
+   "from": "conInt5.y",
+   "to": "intSwi1.u3"
+  },
+  {
+   "from": "conInt1.y",
+   "to": "intSwi2.u1"
+  },
+  {
+   "from": "lat1.y",
+   "to": "intSwi2.u2"
+  },
+  {
+   "from": "intSwi4.y",
+   "to": "intSwi2.u3"
+  },
+  {
+   "from": "conInt4.y",
+   "to": "intSwi3.u1"
+  },
+  {
+   "from": "lat1.y",
+   "to": "intSwi3.u2"
+  },
+  {
+   "from": "intSwi1.y",
+   "to": "intSwi3.u3"
+  },
+  {
+   "from": "conInt6.y",
+   "to": "intSwi4.u1"
+  },
+  {
+   "from": "lat2.y",
+   "to": "intSwi4.u2"
+  },
+  {
+   "from": "intSwi5.y",
+   "to": "intSwi4.u3"
+  },
+  {
+   "from": "conInt7.y",
+   "to": "intSwi5.u1"
+  },
+  {
+   "from": "lat.y",
+   "to": "intSwi5.u2"
+  },
+  {
+   "from": "conInt8.y",
+   "to": "intSwi5.u3"
+  },
+  {
+   "from": "endStaOne.y",
+   "to": "lat.clr"
+  },
+  {
+   "from": "or2.y",
+   "to": "lat.u"
+  },
+  {
+   "from": "u1SofSwiRes",
+   "to": "lat1.clr"
+  },
+  {
+   "from": "pre.y",
+   "to": "lat1.u"
+  },
+  {
+   "from": "endStaTwo.y",
+   "to": "lat2.clr"
+  },
+  {
+   "from": "holSta2.y",
+   "to": "lat2.u"
+  },
+  {
+   "from": "TAirSup",
+   "to": "lesThr.u"
+  },
+  {
+   "from": "TAirSup",
+   "to": "lesThr1.u"
+  },
+  {
+   "from": "TAirSup",
+   "to": "lesThr2.u"
+  },
+  {
+   "from": "TAirSup",
+   "to": "max1.u1"
+  },
+  {
+   "from": "TAirMix",
+   "to": "max1.u2"
+  },
+  {
+   "from": "uOutDamPosMin",
+   "to": "minVen.u1"
+  },
+  {
+   "from": "lat.y",
+   "to": "minVen.u2"
+  },
+  {
+   "from": "uOutDam",
+   "to": "minVen.u3"
+  },
+  {
+   "from": "lat1.y",
+   "to": "norSta3.u"
+  },
+  {
+   "from": "lat1.y",
+   "to": "not1.u"
+  },
+  {
+   "from": "lat2.y",
+   "to": "not2.u"
+  },
+  {
+   "from": "tim.passed",
+   "to": "or2.u1"
+  },
+  {
+   "from": "falEdg.y",
+   "to": "or2.u2"
+  },
+  {
+   "from": "tim3.passed",
+   "to": "or6.u1"
+  },
+  {
+   "from": "tim4.passed",
+   "to": "or6.u2"
+  },
+  {
+   "from": "or6.y",
+   "to": "or7.u1"
+  },
+  {
+   "from": "con2.y",
+   "to": "or7.u2"
+  },
+  {
+   "from": "con3.y",
+   "to": "outDam.u1"
+  },
+  {
+   "from": "lat1.y",
+   "to": "outDam.u2"
+  },
+  {
+   "from": "outDam2.y",
+   "to": "outDam.u3"
+  },
+  {
+   "from": "con.y",
+   "to": "outDam2.u1"
+  },
+  {
+   "from": "lat2.y",
+   "to": "outDam2.u2"
+  },
+  {
+   "from": "minVen.y",
+   "to": "outDam2.u3"
+  },
+  {
+   "from": "or7.y",
+   "to": "pre.u"
+  },
+  {
+   "from": "con3.y",
+   "to": "retDam.u1"
+  },
+  {
+   "from": "lat1.y",
+   "to": "retDam.u2"
+  },
+  {
+   "from": "retDam2.y",
+   "to": "retDam.u3"
+  },
+  {
+   "from": "con1.y",
+   "to": "retDam2.u1"
+  },
+  {
+   "from": "lat2.y",
+   "to": "retDam2.u2"
+  },
+  {
+   "from": "uRetDam",
+   "to": "retDam2.u3"
+  },
+  {
+   "from": "con3.y",
+   "to": "supFan.u1"
+  },
+  {
+   "from": "lat1.y",
+   "to": "supFan.u2"
+  },
+  {
+   "from": "uSupFan",
+   "to": "supFan.u3"
+  },
+  {
+   "from": "lesThr.y",
+   "to": "tim.u"
+  },
+  {
+   "from": "greThr.y",
+   "to": "tim1.u"
+  },
+  {
+   "from": "lesThr1.y",
+   "to": "tim2.u"
+  },
+  {
+   "from": "lesThr1.y",
+   "to": "tim3.u"
+  },
+  {
+   "from": "lesThr2.y",
+   "to": "tim4.u"
+  },
+  {
+   "from": "holSta2.y",
+   "to": "tim5.u"
+  },
+  {
+   "from": "lat1.y",
+   "to": "y1EneCHWPum"
+  },
+  {
+   "from": "and3.y",
+   "to": "y1SupFan"
+  },
+  {
+   "from": "intSwi3.y",
+   "to": "yAla"
+  },
+  {
+   "from": "cooCoi.y",
+   "to": "yCooCoi"
+  },
+  {
+   "from": "intSwi2.y",
+   "to": "yFreProSta"
+  },
+  {
+   "from": "heaCoiPos.y",
+   "to": "yHeaCoi"
+  },
+  {
+   "from": "hotWatPlaReq3.y",
+   "to": "yHotWatPlaReq"
+  },
+  {
+   "from": "outDam.y",
+   "to": "yOutDam"
+  },
+  {
+   "from": "retDam.y",
+   "to": "yRetDam"
+  },
+  {
+   "from": "supFan.y",
+   "to": "ySupFan"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.FreezeProtection",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.Validation.FreezeProtection.frePro",
+  "placeholders": [],
+  "dropped_asserts": [
+   "shuDowWar",
+   "disMinVenWar"
+  ],
+  "net_problems": []
+ }
+}

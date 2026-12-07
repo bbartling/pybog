@@ -1,0 +1,330 @@
+{
+ "name": "Plants_Chillers_HeadPressure_Subsequences_MappingWithWSE",
+ "inputs": [
+  {
+   "name": "uHeaPreCon",
+   "type": "real"
+  },
+  {
+   "name": "desConWatPumSpe",
+   "type": "real"
+  },
+  {
+   "name": "uWSE",
+   "type": "boolean"
+  },
+  {
+   "name": "uHeaPreEna",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yMaxTowSpeSet",
+   "type": "real"
+  },
+  {
+   "name": "yConWatPumSpeSet",
+   "type": "real"
+  },
+  {
+   "name": "yHeaPreConVal",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "maxCooTowSpeSet",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "zer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "one",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "hal",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "hpTowMaxSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "conWatPumSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "hal1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "one2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "one3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "one4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "con1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "zer1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "heaPreConVal",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "zer2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "swi4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "desConWatPumSpe",
+   "to": "conWatPumSpe.f1"
+  },
+  {
+   "from": "con.y",
+   "to": "conWatPumSpe.f2"
+  },
+  {
+   "from": "uHeaPreCon",
+   "to": "conWatPumSpe.u"
+  },
+  {
+   "from": "hal1.y",
+   "to": "conWatPumSpe.x1"
+  },
+  {
+   "from": "one2.y",
+   "to": "conWatPumSpe.x2"
+  },
+  {
+   "from": "one3.y",
+   "to": "heaPreConVal.f1"
+  },
+  {
+   "from": "con1.y",
+   "to": "heaPreConVal.f2"
+  },
+  {
+   "from": "uHeaPreCon",
+   "to": "heaPreConVal.u"
+  },
+  {
+   "from": "zer1.y",
+   "to": "heaPreConVal.x1"
+  },
+  {
+   "from": "one4.y",
+   "to": "heaPreConVal.x2"
+  },
+  {
+   "from": "one.y",
+   "to": "maxCooTowSpeSet.f1"
+  },
+  {
+   "from": "hpTowMaxSpe.y",
+   "to": "maxCooTowSpeSet.f2"
+  },
+  {
+   "from": "uHeaPreCon",
+   "to": "maxCooTowSpeSet.u"
+  },
+  {
+   "from": "zer.y",
+   "to": "maxCooTowSpeSet.x1"
+  },
+  {
+   "from": "hal.y",
+   "to": "maxCooTowSpeSet.x2"
+  },
+  {
+   "from": "maxCooTowSpeSet.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "uHeaPreEna",
+   "to": "swi.u2"
+  },
+  {
+   "from": "zer2.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "conWatPumSpe.y",
+   "to": "swi1.u1"
+  },
+  {
+   "from": "uHeaPreEna",
+   "to": "swi1.u2"
+  },
+  {
+   "from": "zer2.y",
+   "to": "swi1.u3"
+  },
+  {
+   "from": "heaPreConVal.y",
+   "to": "swi2.u1"
+  },
+  {
+   "from": "uWSE",
+   "to": "swi2.u2"
+  },
+  {
+   "from": "one4.y",
+   "to": "swi2.u3"
+  },
+  {
+   "from": "swi2.y",
+   "to": "swi3.u1"
+  },
+  {
+   "from": "uHeaPreEna",
+   "to": "swi3.u2"
+  },
+  {
+   "from": "zer2.y",
+   "to": "swi3.u3"
+  },
+  {
+   "from": "desConWatPumSpe",
+   "to": "swi4.u1"
+  },
+  {
+   "from": "uWSE",
+   "to": "swi4.u2"
+  },
+  {
+   "from": "swi1.y",
+   "to": "swi4.u3"
+  },
+  {
+   "from": "one.y",
+   "to": "swi5.u1"
+  },
+  {
+   "from": "uWSE",
+   "to": "swi5.u2"
+  },
+  {
+   "from": "swi.y",
+   "to": "swi5.u3"
+  },
+  {
+   "from": "swi4.y",
+   "to": "yConWatPumSpeSet"
+  },
+  {
+   "from": "swi3.y",
+   "to": "yHeaPreConVal"
+  },
+  {
+   "from": "swi5.y",
+   "to": "yMaxTowSpeSet"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.HeadPressure.Subsequences.MappingWithWSE",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.HeadPressure.Subsequences.Validation.MappingWithWSE.witWSE",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

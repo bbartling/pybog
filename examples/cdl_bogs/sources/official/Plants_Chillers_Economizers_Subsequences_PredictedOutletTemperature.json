@@ -1,0 +1,169 @@
+{
+ "name": "Plants_Chillers_Economizers_Subsequences_PredictedOutletTemperature",
+ "inputs": [
+  {
+   "name": "uTunPar",
+   "type": "real"
+  },
+  {
+   "name": "TOutWet",
+   "type": "real"
+  },
+  {
+   "name": "VChiWat_flow",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "y",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "heaExcPlr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "heaExcDes_flow",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.01
+   }
+  },
+  {
+   "id": "heaAppDes",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "pro",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "sub1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "TWetDes",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 288.15
+   }
+  },
+  {
+   "id": "pro1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "towAppDes",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "mulSum",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+   "parameters": {
+    "nin": 4,
+    "k": [
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "min1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "VChiWat_flow",
+   "to": "heaExcPlr.u1"
+  },
+  {
+   "from": "heaExcDes_flow.y",
+   "to": "heaExcPlr.u2"
+  },
+  {
+   "from": "con.y",
+   "to": "min1.u1"
+  },
+  {
+   "from": "heaExcPlr.y",
+   "to": "min1.u2"
+  },
+  {
+   "from": "TOutWet",
+   "to": "mulSum.u1"
+  },
+  {
+   "from": "pro.y",
+   "to": "mulSum.u2"
+  },
+  {
+   "from": "pro1.y",
+   "to": "mulSum.u3"
+  },
+  {
+   "from": "towAppDes.y",
+   "to": "mulSum.u4"
+  },
+  {
+   "from": "min1.y",
+   "to": "pro.u1"
+  },
+  {
+   "from": "heaAppDes.y",
+   "to": "pro.u2"
+  },
+  {
+   "from": "sub1.y",
+   "to": "pro1.u1"
+  },
+  {
+   "from": "uTunPar",
+   "to": "pro1.u2"
+  },
+  {
+   "from": "TWetDes.y",
+   "to": "sub1.u1"
+  },
+  {
+   "from": "TOutWet",
+   "to": "sub1.u2"
+  },
+  {
+   "from": "mulSum.y",
+   "to": "y"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Economizers.Subsequences.PredictedOutletTemperature",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Economizers.Subsequences.Validation.PredictedOutletTemperature.wseTOut",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

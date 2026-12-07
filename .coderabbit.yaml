@@ -1,0 +1,7 @@
+# Generated data is checked by tests and the sweep tool, not by review.
+reviews:
+  path_filters:
+    - "!examples/cdl_bogs/sources/official/**"
+    - "!examples/cdl_bogs/official/**"
+    - "!tests/fixtures/modelica_json/**"
+    - "!context/llms-full.txt"

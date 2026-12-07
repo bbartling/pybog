@@ -1,0 +1,99 @@
+{
+ "name": "Plants_Chillers_Pumps_ChilledWater_Subsequences_EnableLead_headered",
+ "inputs": [
+  {
+   "name": "u1ChiWatIsoVal_1",
+   "type": "boolean"
+  },
+  {
+   "name": "u1ChiWatIsoVal_2",
+   "type": "boolean"
+  },
+  {
+   "name": "uWse",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yLea",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "leaPumSta",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "con1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "anyIsoVal",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "u1ChiWatIsoVal_1",
+   "to": "anyIsoVal.u1"
+  },
+  {
+   "from": "u1ChiWatIsoVal_2",
+   "to": "anyIsoVal.u2"
+  },
+  {
+   "from": "con.y",
+   "to": "leaPumSta.u1"
+  },
+  {
+   "from": "or2.y",
+   "to": "leaPumSta.u2"
+  },
+  {
+   "from": "con1.y",
+   "to": "leaPumSta.u3"
+  },
+  {
+   "from": "anyIsoVal.y",
+   "to": "or2.u1"
+  },
+  {
+   "from": "uWse",
+   "to": "or2.u2"
+  },
+  {
+   "from": "leaPumSta.y",
+   "to": "yLea"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Subsequences.EnableLead_headered",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Subsequences.Validation.EnableLead_headered.enaLeaChiPum",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

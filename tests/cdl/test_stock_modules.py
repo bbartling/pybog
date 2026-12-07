@@ -47,16 +47,13 @@ def test_parse_results_and_pins() -> None:
     assert rows["lbnl.reals.limit_slew"]["pybog"] == "pass"
     assert rows["g36.import.boiler_staging"]["oce"] == "pass"
     assert rows["g36.import.boiler_staging"]["obc"] == "pass"
-    assert rows["g36.import.g36_duct_static_trim_respond"]["oce"] == "unsupported"
-    assert rows["g36.import.g36_duct_static_trim_respond"]["obc"] == "unsupported"
-    # No peer engine ran this case, so PyBog traces are produced but unverified.
-    assert rows["g36.import.g36_duct_static_trim_respond"]["pybog"] == "unverified"
+    assert not any("trim_respond" in case for case in rows)  # unofficial class retired
     oce_label, obc_label = pin_labels()
     assert "v0.7.0" in oce_label
     assert "75386ae" in oce_label
     assert obc_label == "e9f382d"
     assert case_id_for_source("elementary/reals_limit_slew_rate.json") == "lbnl.reals.limit_slew"
-    assert case_id_for_source("g36/boiler_staging.json") == "g36.import.boiler_staging"
+    assert case_id_for_source("importer_fixtures/boiler_staging.json") == "g36.import.boiler_staging"
     assert case_id_for_source("elementary/reals_subtract.json") is None
 
 

@@ -1,0 +1,315 @@
+{
+ "name": "FanCoilUnits_Subsequences_FanSpeed",
+ "inputs": [
+  {
+   "name": "u1FanPro",
+   "type": "boolean"
+  },
+  {
+   "name": "opeMod",
+   "type": "real"
+  },
+  {
+   "name": "uHea",
+   "type": "real"
+  },
+  {
+   "name": "uCoo",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "y1Fan",
+   "type": "boolean"
+  },
+  {
+   "name": "yFan",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "isUnOcc",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "notUno",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "swiFanPro",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "booToRea",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "linHeaFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "linCooFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "hysDeaHea",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.05,
+    "uHigh": 0.1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "swiDeaHea",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "hysDeaCoo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.05,
+    "uHigh": 0.1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "swiDeaCoo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "mulFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "mulDeaSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "unOccMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 7
+   }
+  },
+  {
+   "id": "conuCoo_max",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "concooSpe_max",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "conheaSpe_max",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.6
+   }
+  },
+  {
+   "id": "conuHea_max",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "conuCoo_min",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "conDeaFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "conuHea_min",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "conheaSpe_min",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "concooSpe_min",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.2
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "notUno.y",
+   "to": "booToRea.u"
+  },
+  {
+   "from": "uCoo",
+   "to": "hysDeaCoo.u"
+  },
+  {
+   "from": "uHea",
+   "to": "hysDeaHea.u"
+  },
+  {
+   "from": "opeMod",
+   "to": "isUnOcc.u1"
+  },
+  {
+   "from": "unOccMod.y",
+   "to": "isUnOcc.u2"
+  },
+  {
+   "from": "concooSpe_min.y",
+   "to": "linCooFanSpe.f1"
+  },
+  {
+   "from": "concooSpe_max.y",
+   "to": "linCooFanSpe.f2"
+  },
+  {
+   "from": "uCoo",
+   "to": "linCooFanSpe.u"
+  },
+  {
+   "from": "conuCoo_min.y",
+   "to": "linCooFanSpe.x1"
+  },
+  {
+   "from": "conuCoo_max.y",
+   "to": "linCooFanSpe.x2"
+  },
+  {
+   "from": "conheaSpe_min.y",
+   "to": "linHeaFanSpe.f1"
+  },
+  {
+   "from": "conheaSpe_max.y",
+   "to": "linHeaFanSpe.f2"
+  },
+  {
+   "from": "uHea",
+   "to": "linHeaFanSpe.u"
+  },
+  {
+   "from": "conuHea_min.y",
+   "to": "linHeaFanSpe.x1"
+  },
+  {
+   "from": "conuHea_max.y",
+   "to": "linHeaFanSpe.x2"
+  },
+  {
+   "from": "booToRea.y",
+   "to": "mulDeaSpe.u1"
+  },
+  {
+   "from": "conDeaFanSpe.y",
+   "to": "mulDeaSpe.u2"
+  },
+  {
+   "from": "booToRea.y",
+   "to": "mulFanSpe.u1"
+  },
+  {
+   "from": "swiDeaCoo.y",
+   "to": "mulFanSpe.u2"
+  },
+  {
+   "from": "isUnOcc.y",
+   "to": "notUno.u"
+  },
+  {
+   "from": "linCooFanSpe.y",
+   "to": "swiDeaCoo.u1"
+  },
+  {
+   "from": "hysDeaCoo.y",
+   "to": "swiDeaCoo.u2"
+  },
+  {
+   "from": "swiDeaHea.y",
+   "to": "swiDeaCoo.u3"
+  },
+  {
+   "from": "linHeaFanSpe.y",
+   "to": "swiDeaHea.u1"
+  },
+  {
+   "from": "hysDeaHea.y",
+   "to": "swiDeaHea.u2"
+  },
+  {
+   "from": "conDeaFanSpe.y",
+   "to": "swiDeaHea.u3"
+  },
+  {
+   "from": "mulFanSpe.y",
+   "to": "swiFanPro.u1"
+  },
+  {
+   "from": "u1FanPro",
+   "to": "swiFanPro.u2"
+  },
+  {
+   "from": "mulDeaSpe.y",
+   "to": "swiFanPro.u3"
+  },
+  {
+   "from": "notUno.y",
+   "to": "y1Fan"
+  },
+  {
+   "from": "swiFanPro.y",
+   "to": "yFan"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.FanCoilUnits.Subsequences.FanSpeed",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.FanCoilUnits.Subsequences.Validation.FanSpeed.fanSpe",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

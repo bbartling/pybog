@@ -1,0 +1,140 @@
+{
+ "name": "AHUs_SingleZone_VAV_SetPoints_ReliefDamper",
+ "inputs": [
+  {
+   "name": "uOutDam_min",
+   "type": "real"
+  },
+  {
+   "name": "uOutDam",
+   "type": "real"
+  },
+  {
+   "name": "u1SupFan",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yRelDam",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "greThr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.05,
+    "h": 0.05,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "zerDam",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "minRel",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "maxRel",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.6
+   }
+  },
+  {
+   "id": "fulOpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "relDam",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "greThr.y",
+   "to": "and2.u1"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "and2.u2"
+  },
+  {
+   "from": "uOutDam",
+   "to": "greThr.u"
+  },
+  {
+   "from": "minRel.y",
+   "to": "relDam.f1"
+  },
+  {
+   "from": "maxRel.y",
+   "to": "relDam.f2"
+  },
+  {
+   "from": "uOutDam",
+   "to": "relDam.u"
+  },
+  {
+   "from": "uOutDam_min",
+   "to": "relDam.x1"
+  },
+  {
+   "from": "fulOpe.y",
+   "to": "relDam.x2"
+  },
+  {
+   "from": "relDam.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "and2.y",
+   "to": "swi.u2"
+  },
+  {
+   "from": "zerDam.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "swi.y",
+   "to": "yRelDam"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.ReliefDamper",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.Validation.ReliefDamper.relDam",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

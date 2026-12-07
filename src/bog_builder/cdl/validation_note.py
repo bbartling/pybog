@@ -133,7 +133,7 @@ def case_id_for_source(relative_source: Path | str) -> str | None:
     path = Path(relative_source)
     stem = path.stem
     parent = path.parent.name
-    if parent == "g36":
+    if parent in ("g36", "importer_fixtures"):
         if stem in ELEMENTARY_CASE_IDS:
             return ELEMENTARY_CASE_IDS[stem]
         return f"g36.import.{stem}"

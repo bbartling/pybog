@@ -1,0 +1,198 @@
+{
+ "name": "AHUs_MultiZone_VAV_SetPoints_SupplySignals",
+ "inputs": [
+  {
+   "name": "TAirSup",
+   "type": "real"
+  },
+  {
+   "name": "TAirSupSet",
+   "type": "real"
+  },
+  {
+   "name": "u1SupFan",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yHeaCoi",
+   "type": "real"
+  },
+  {
+   "name": "yCooCoi",
+   "type": "real"
+  },
+  {
+   "name": "uTSup",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "conTSup",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 0.05,
+    "Ti": 600,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": -1,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": false,
+    "y_reset": 0,
+    "revAct": -1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "uHeaMaxCon",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": -0.25
+   }
+  },
+  {
+   "id": "negOne",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": -1
+   }
+  },
+  {
+   "id": "uCooMinCon",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.25
+   }
+  },
+  {
+   "id": "zer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "one",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "conSigCoo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": false
+   }
+  },
+  {
+   "id": "conSigHea",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": false,
+    "limitAbove": true
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "zer.y",
+   "to": "conSigCoo.f1"
+  },
+  {
+   "from": "one.y",
+   "to": "conSigCoo.f2"
+  },
+  {
+   "from": "swi.y",
+   "to": "conSigCoo.u"
+  },
+  {
+   "from": "uCooMinCon.y",
+   "to": "conSigCoo.x1"
+  },
+  {
+   "from": "one.y",
+   "to": "conSigCoo.x2"
+  },
+  {
+   "from": "one.y",
+   "to": "conSigHea.f1"
+  },
+  {
+   "from": "zer.y",
+   "to": "conSigHea.f2"
+  },
+  {
+   "from": "swi.y",
+   "to": "conSigHea.u"
+  },
+  {
+   "from": "negOne.y",
+   "to": "conSigHea.x1"
+  },
+  {
+   "from": "uHeaMaxCon.y",
+   "to": "conSigHea.x2"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "conTSup.trigger"
+  },
+  {
+   "from": "TAirSup",
+   "to": "conTSup.u_m"
+  },
+  {
+   "from": "TAirSupSet",
+   "to": "conTSup.u_s"
+  },
+  {
+   "from": "conTSup.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "swi.u2"
+  },
+  {
+   "from": "zer.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "swi.y",
+   "to": "uTSup"
+  },
+  {
+   "from": "conSigCoo.y",
+   "to": "yCooCoi"
+  },
+  {
+   "from": "conSigHea.y",
+   "to": "yHeaCoi"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.SupplySignals",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.Validation.SupplySignals.supSig",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

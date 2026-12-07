@@ -1,7 +1,7 @@
 # CDL-JSON sequence sources
 
-These CDL-JSON documents follow the structure produced by [LBNL modelica-json](https://github.com/lbl-srg/modelica-json) (ASHRAE Standard 231). **`elementary/`** and **`g36/`** are produced by `generate_elementary_sources.py` (run automatically from `build_cdl_bogs.py`). Matching CXF JSON-LD for **`g36/`** lives under **`cxf/g36/`** (see [docs/CXF.md](../../../docs/CXF.md) and `tools/cxf/generate_g36_cxf_fixtures.py`). Prefer importing CXF with `bog_builder.cdl.import_cxf`; CDL-JSON remains supported via `import_cdl_json`.
+These CDL-JSON documents follow the structure produced by [LBNL modelica-json](https://github.com/lbl-srg/modelica-json) (ASHRAE Standard 231). **`elementary/`** and **`importer_fixtures/`** are produced by `generate_elementary_sources.py` (run automatically from `build_cdl_bogs.py`). `importer_fixtures/` holds small hand-written importer fixtures, not official Guideline 36 sequences. **`g36/`** are worked example sequences; matching CXF JSON-LD lives under **`cxf/g36/`** (see [docs/CXF.md](../../../docs/CXF.md) and `tools/cxf/generate_g36_cxf_fixtures.py`). **`official/`** holds official Modelica Buildings Library sequences, flattened by `tools/g36_official/sweep.py flatten` (see [docs/making-cdl.md](../../../docs/making-cdl.md)). Prefer importing CXF with `bog_builder.cdl.import_cxf`; CDL-JSON remains supported via `import_cdl_json`.
 
 **License:** modelica-json is part of the OpenBuildingControl tooling ecosystem maintained by Lawrence Berkeley National Laboratory. When exporting from the upstream parser, retain its license and attribution files alongside vendored JSON.
 
-**Gap markers:** Sequences that require `CDL.Reals.G36.TrimAndRespond` or `CDL.Reals.Hysteresis` note the gap in the parent [README](../README.md); those blocks are not imported automatically.
+**Gaps:** what each official sequence still needs is listed in [docs/g36-official-sweep.md](../../../docs/g36-official-sweep.md).

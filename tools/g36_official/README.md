@@ -1,0 +1,3 @@
+# Official Guideline 36 sequences
+
+`sweep.py flatten` converts modelica-json output of `Buildings.Controls.OBC.ASHRAE.G36` into `examples/cdl_bogs/sources/official/*.json`, one flat CDL-JSON document per block class. `sweep.py report` imports them all and writes [docs/g36-official-sweep.md](../../docs/g36-official-sweep.md). `pins.json` pins the library and modelica-json revisions. `flatten_failures.json` lists the classes the flattener cannot handle yet, with the reason. Step-by-step instructions are in [docs/making-cdl.md](../../docs/making-cdl.md).

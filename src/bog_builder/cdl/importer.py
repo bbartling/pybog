@@ -52,7 +52,6 @@ from .compose import (
     install_time_suppression,
     install_time_table,
     install_triggered_sampler,
-    install_trim_and_respond,
     install_wetbulb_tdrybul_phi,
     round_scale,
 )
@@ -129,7 +128,6 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Reals.Sources.Sin": install_sin_source,
     "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse": install_pulse_source,
     "Buildings.Controls.OBC.CDL.Reals.MultiSum": install_multisum,
-    "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond": install_trim_and_respond,
     "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset": install_integrator_with_reset,
     "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal": install_boolean_to_real,
     "Buildings.Controls.OBC.CDL.Conversions.RealToBoolean": install_real_to_boolean,
@@ -370,6 +368,8 @@ def _composite_port_map(
     cdl_class: str, block_id: str, out_id: str, parameters: dict[str, Any] | None = None
 ) -> _PortMap:
     parameters = parameters or {}
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Line":
+        return _default_port_map(cdl_class, "kitControl:Reset", block_id)
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Limiter":
         return _PortMap(out_id, inputs={"u": (f"{block_id}__max", "inA")})
     if cdl_class in (
@@ -384,6 +384,8 @@ def _composite_port_map(
         return _PortMap(
             out_id,
             inputs={
+                "u_s": (block_id, "setpoint"),
+                "u_m": (block_id, "controlledVariable"),
                 "u": (block_id, "controlledVariable"),
                 "yMea": (block_id, "controlledVariable"),
                 "ySet": (block_id, "setpoint"),
@@ -394,6 +396,8 @@ def _composite_port_map(
         return _PortMap(
             out_id,
             inputs={
+                "u_s": (pid, "setpoint"),
+                "u_m": (pid, "controlledVariable"),
                 "u": (pid, "controlledVariable"),
                 "yMea": (pid, "controlledVariable"),
                 "ySet": (pid, "setpoint"),
@@ -407,17 +411,6 @@ def _composite_port_map(
                     (f"{block_id}__gt", "inA"),
                     (f"{block_id}__lt", "inA"),
                 ]
-            },
-        )
-    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond":
-        return _PortMap(
-            out_id,
-            inputs={
-                "uNumReq": [
-                    (f"{block_id}__is_resp", "inA"),
-                    (f"{block_id}__excess", "inA"),
-                ],
-                "uTim": (f"{block_id}__state", "clock"),
             },
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal":
@@ -596,10 +589,24 @@ def _default_port_map(cdl_class: str, kit_type: str, block_id: str) -> _PortMap:
                 "u3": (block_id, "inFalse"),
             },
         )
+    if kit_type == "kitControl:Reset":
+        # CDL Line points (x1, f1) and (x2, f2) are inputs in Buildings v14.
+        return _PortMap(
+            block_id,
+            inputs={
+                "u": (block_id, "inA"),
+                "x1": (block_id, "inputLowLimit"),
+                "f1": (block_id, "outputLowLimit"),
+                "x2": (block_id, "inputHighLimit"),
+                "f2": (block_id, "outputHighLimit"),
+            },
+        )
     if kit_type == "kitControl:LoopPoint":
         return _PortMap(
             block_id,
             inputs={
+                "u_s": (block_id, "setpoint"),
+                "u_m": (block_id, "controlledVariable"),
                 "u": (block_id, "controlledVariable"),
                 "yMea": (block_id, "controlledVariable"),
                 "ySet": (block_id, "setpoint"),
@@ -717,6 +724,8 @@ def _cdl_slot_to_kit(slot: str, is_const: bool, *, as_target: bool = False) -> s
         "in": "in",
         "yMea": "controlledVariable",
         "ySet": "setpoint",
+        "u_s": "setpoint",
+        "u_m": "controlledVariable",
         "sp": "setpoint",
         "enable": "loopEnable",
         "uNumReq": "inA",

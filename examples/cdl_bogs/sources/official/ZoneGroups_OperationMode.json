@@ -1,0 +1,1039 @@
+{
+ "name": "ZoneGroups_OperationMode",
+ "inputs": [
+  {
+   "name": "u1Occ",
+   "type": "boolean"
+  },
+  {
+   "name": "tNexOcc",
+   "type": "real"
+  },
+  {
+   "name": "maxCooDowTim",
+   "type": "real"
+  },
+  {
+   "name": "u1HigOccCoo",
+   "type": "boolean"
+  },
+  {
+   "name": "maxWarUpTim",
+   "type": "real"
+  },
+  {
+   "name": "u1OccHeaHig",
+   "type": "boolean"
+  },
+  {
+   "name": "uOpeWin",
+   "type": "real"
+  },
+  {
+   "name": "totColZon",
+   "type": "real"
+  },
+  {
+   "name": "u1SetBac",
+   "type": "boolean"
+  },
+  {
+   "name": "u1EndSetBac",
+   "type": "boolean"
+  },
+  {
+   "name": "TZonMin",
+   "type": "real"
+  },
+  {
+   "name": "totHotZon",
+   "type": "real"
+  },
+  {
+   "name": "u1SetUp",
+   "type": "boolean"
+  },
+  {
+   "name": "u1EndSetUp",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yOpeMod",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "occModInd",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "unoPerInd",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "corCooDowTim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "corWarUpTim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "intGreThr",
+   "class": "Buildings.Controls.OBC.CDL.Integers.GreaterThreshold",
+   "parameters": {
+    "t": 4
+   }
+  },
+  {
+   "id": "lat",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "lat1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "lat2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "hys2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -60,
+    "uHigh": 0,
+    "pre_y_start": true
+   }
+  },
+  {
+   "id": "hys3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -60,
+    "uHigh": 0,
+    "pre_y_start": true
+   }
+  },
+  {
+   "id": "sub5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "hys4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -60,
+    "uHigh": 0,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "hys5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -60,
+    "uHigh": 0,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "sub6",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "hys9",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -0.1,
+    "uHigh": 0.1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "hys10",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -0.1,
+    "uHigh": 0.1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "maxWarCooTime",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 10800
+   }
+  },
+  {
+   "id": "intGreThr2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.GreaterThreshold",
+   "parameters": {
+    "t": 4
+   }
+  },
+  {
+   "id": "addInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Add",
+   "parameters": {}
+  },
+  {
+   "id": "addInt1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Add",
+   "parameters": {}
+  },
+  {
+   "id": "addInt2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Add",
+   "parameters": {}
+  },
+  {
+   "id": "addInt3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Add",
+   "parameters": {}
+  },
+  {
+   "id": "addInt4",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Add",
+   "parameters": {}
+  },
+  {
+   "id": "addInt5",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Add",
+   "parameters": {}
+  },
+  {
+   "id": "occMod",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+   "parameters": {}
+  },
+  {
+   "id": "setBacMod",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+   "parameters": {}
+  },
+  {
+   "id": "freProSetBacMod",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+   "parameters": {}
+  },
+  {
+   "id": "setUpMod",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+   "parameters": {}
+  },
+  {
+   "id": "edg",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "truFalHol",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+   "parameters": {
+    "trueHoldDuration": 10800,
+    "falseHoldDuration": 10800,
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "edg1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "truFalHol1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+   "parameters": {
+    "trueHoldDuration": 10800,
+    "falseHoldDuration": 10800,
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "booToRea1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 4,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "booToRea",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 2,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "booToInt3",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 7,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "booToRea6",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 3,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "booToRea4",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 6,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "booToRea3",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 5,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "not2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "and1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "or1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or9",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or5",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or6",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "not5",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "notOcc",
+   "class": "Buildings.Controls.OBC.CDL.Integers.GreaterThreshold",
+   "parameters": {
+    "t": 1
+   }
+  },
+  {
+   "id": "and3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "swi1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "setBacMod1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+   "parameters": {}
+  },
+  {
+   "id": "swi2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "setBacMod2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+   "parameters": {}
+  },
+  {
+   "id": "and4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and5",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "totZon",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "allCol",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "allHot",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "actFreProTem",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 277.15
+   }
+  },
+  {
+   "id": "endFreProTem",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 280.15
+   }
+  },
+  {
+   "id": "sub2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "sub1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or7",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "sub3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "sub4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "endSetBac",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "endSetUp",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "intGreThr1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.GreaterThreshold",
+   "parameters": {
+    "t": 1
+   }
+  },
+  {
+   "id": "addInt6",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Add",
+   "parameters": {}
+  },
+  {
+   "id": "addInt7",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Add",
+   "parameters": {}
+  },
+  {
+   "id": "or8",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or10",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "setBacMod1.y",
+   "to": "addInt.u1"
+  },
+  {
+   "from": "setBacMod2.y",
+   "to": "addInt.u2"
+  },
+  {
+   "from": "occMod.y",
+   "to": "addInt1.u1"
+  },
+  {
+   "from": "addInt.y",
+   "to": "addInt1.u2"
+  },
+  {
+   "from": "setBacMod.y",
+   "to": "addInt2.u1"
+  },
+  {
+   "from": "freProSetBacMod.y",
+   "to": "addInt2.u2"
+  },
+  {
+   "from": "addInt2.y",
+   "to": "addInt3.u1"
+  },
+  {
+   "from": "setUpMod.y",
+   "to": "addInt3.u2"
+  },
+  {
+   "from": "addInt3.y",
+   "to": "addInt4.u1"
+  },
+  {
+   "from": "booToInt3.y",
+   "to": "addInt4.u2"
+  },
+  {
+   "from": "addInt1.y",
+   "to": "addInt5.u1"
+  },
+  {
+   "from": "addInt4.y",
+   "to": "addInt5.u2"
+  },
+  {
+   "from": "uOpeWin",
+   "to": "addInt6.u1"
+  },
+  {
+   "from": "totColZon",
+   "to": "addInt6.u2"
+  },
+  {
+   "from": "uOpeWin",
+   "to": "addInt7.u1"
+  },
+  {
+   "from": "totHotZon",
+   "to": "addInt7.u2"
+  },
+  {
+   "from": "addInt6.y",
+   "to": "allCol.u1"
+  },
+  {
+   "from": "totZon.y",
+   "to": "allCol.u2"
+  },
+  {
+   "from": "addInt7.y",
+   "to": "allHot.u1"
+  },
+  {
+   "from": "totZon.y",
+   "to": "allHot.u2"
+  },
+  {
+   "from": "hys5.y",
+   "to": "and1.u1"
+  },
+  {
+   "from": "truFalHol1.y",
+   "to": "and1.u2"
+  },
+  {
+   "from": "hys4.y",
+   "to": "and2.u1"
+  },
+  {
+   "from": "u1HigOccCoo",
+   "to": "and2.u2"
+  },
+  {
+   "from": "intGreThr1.y",
+   "to": "and3.u1"
+  },
+  {
+   "from": "notOcc.y",
+   "to": "and3.u2"
+  },
+  {
+   "from": "hys4.y",
+   "to": "and4.u1"
+  },
+  {
+   "from": "truFalHol.y",
+   "to": "and4.u2"
+  },
+  {
+   "from": "hys5.y",
+   "to": "and5.u1"
+  },
+  {
+   "from": "u1OccHeaHig",
+   "to": "and5.u2"
+  },
+  {
+   "from": "not2.y",
+   "to": "booToInt3.u"
+  },
+  {
+   "from": "and4.y",
+   "to": "booToRea.u"
+  },
+  {
+   "from": "and1.y",
+   "to": "booToRea1.u"
+  },
+  {
+   "from": "lat.y",
+   "to": "booToRea3.u"
+  },
+  {
+   "from": "lat1.y",
+   "to": "booToRea4.u"
+  },
+  {
+   "from": "lat2.y",
+   "to": "booToRea6.u"
+  },
+  {
+   "from": "maxCooDowTim",
+   "to": "corCooDowTim.u1"
+  },
+  {
+   "from": "hys2.y",
+   "to": "corCooDowTim.u2"
+  },
+  {
+   "from": "maxWarCooTime.y",
+   "to": "corCooDowTim.u3"
+  },
+  {
+   "from": "maxWarUpTim",
+   "to": "corWarUpTim.u1"
+  },
+  {
+   "from": "hys3.y",
+   "to": "corWarUpTim.u2"
+  },
+  {
+   "from": "maxWarCooTime.y",
+   "to": "corWarUpTim.u3"
+  },
+  {
+   "from": "and5.y",
+   "to": "edg.u"
+  },
+  {
+   "from": "and2.y",
+   "to": "edg1.u"
+  },
+  {
+   "from": "u1EndSetBac",
+   "to": "endSetBac.u"
+  },
+  {
+   "from": "u1EndSetUp",
+   "to": "endSetUp.u"
+  },
+  {
+   "from": "swi4.y",
+   "to": "freProSetBacMod.u"
+  },
+  {
+   "from": "sub1.y",
+   "to": "hys10.u"
+  },
+  {
+   "from": "sub3.y",
+   "to": "hys2.u"
+  },
+  {
+   "from": "sub4.y",
+   "to": "hys3.u"
+  },
+  {
+   "from": "sub5.y",
+   "to": "hys4.u"
+  },
+  {
+   "from": "sub6.y",
+   "to": "hys5.u"
+  },
+  {
+   "from": "sub2.y",
+   "to": "hys9.u"
+  },
+  {
+   "from": "totColZon",
+   "to": "intGreThr.u"
+  },
+  {
+   "from": "uOpeWin",
+   "to": "intGreThr1.u"
+  },
+  {
+   "from": "totHotZon",
+   "to": "intGreThr2.u"
+  },
+  {
+   "from": "endSetBac.y",
+   "to": "lat.clr"
+  },
+  {
+   "from": "or2.y",
+   "to": "lat.u"
+  },
+  {
+   "from": "hys10.y",
+   "to": "lat1.clr"
+  },
+  {
+   "from": "hys9.y",
+   "to": "lat1.u"
+  },
+  {
+   "from": "endSetUp.y",
+   "to": "lat2.clr"
+  },
+  {
+   "from": "or7.y",
+   "to": "lat2.u"
+  },
+  {
+   "from": "and3.y",
+   "to": "not1.u"
+  },
+  {
+   "from": "or6.y",
+   "to": "not2.u"
+  },
+  {
+   "from": "lat1.y",
+   "to": "not5.u"
+  },
+  {
+   "from": "addInt5.y",
+   "to": "notOcc.u"
+  },
+  {
+   "from": "swi.y",
+   "to": "occMod.u"
+  },
+  {
+   "from": "intGreThr.y",
+   "to": "or1.u1"
+  },
+  {
+   "from": "allCol.y",
+   "to": "or1.u2"
+  },
+  {
+   "from": "or5.y",
+   "to": "or10.u1"
+  },
+  {
+   "from": "lat.y",
+   "to": "or10.u2"
+  },
+  {
+   "from": "or1.y",
+   "to": "or2.u1"
+  },
+  {
+   "from": "u1SetBac",
+   "to": "or2.u2"
+  },
+  {
+   "from": "intGreThr2.y",
+   "to": "or4.u1"
+  },
+  {
+   "from": "allHot.y",
+   "to": "or4.u2"
+  },
+  {
+   "from": "lat2.y",
+   "to": "or5.u1"
+  },
+  {
+   "from": "lat1.y",
+   "to": "or5.u2"
+  },
+  {
+   "from": "or10.y",
+   "to": "or6.u1"
+  },
+  {
+   "from": "or8.y",
+   "to": "or6.u2"
+  },
+  {
+   "from": "or4.y",
+   "to": "or7.u1"
+  },
+  {
+   "from": "u1SetUp",
+   "to": "or7.u2"
+  },
+  {
+   "from": "or9.y",
+   "to": "or8.u1"
+  },
+  {
+   "from": "u1Occ",
+   "to": "or8.u2"
+  },
+  {
+   "from": "and1.y",
+   "to": "or9.u1"
+  },
+  {
+   "from": "and4.y",
+   "to": "or9.u2"
+  },
+  {
+   "from": "swi3.y",
+   "to": "setBacMod.u"
+  },
+  {
+   "from": "swi1.y",
+   "to": "setBacMod1.u"
+  },
+  {
+   "from": "swi2.y",
+   "to": "setBacMod2.u"
+  },
+  {
+   "from": "swi5.y",
+   "to": "setUpMod.u"
+  },
+  {
+   "from": "TZonMin",
+   "to": "sub1.u1"
+  },
+  {
+   "from": "endFreProTem.y",
+   "to": "sub1.u2"
+  },
+  {
+   "from": "actFreProTem.y",
+   "to": "sub2.u1"
+  },
+  {
+   "from": "TZonMin",
+   "to": "sub2.u2"
+  },
+  {
+   "from": "maxWarCooTime.y",
+   "to": "sub3.u1"
+  },
+  {
+   "from": "maxCooDowTim",
+   "to": "sub3.u2"
+  },
+  {
+   "from": "maxWarCooTime.y",
+   "to": "sub4.u1"
+  },
+  {
+   "from": "maxWarUpTim",
+   "to": "sub4.u2"
+  },
+  {
+   "from": "corCooDowTim.y",
+   "to": "sub5.u1"
+  },
+  {
+   "from": "tNexOcc",
+   "to": "sub5.u2"
+  },
+  {
+   "from": "corWarUpTim.y",
+   "to": "sub6.u1"
+  },
+  {
+   "from": "tNexOcc",
+   "to": "sub6.u2"
+  },
+  {
+   "from": "occModInd.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "u1Occ",
+   "to": "swi.u2"
+  },
+  {
+   "from": "unoPerInd.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "unoPerInd.y",
+   "to": "swi1.u1"
+  },
+  {
+   "from": "u1Occ",
+   "to": "swi1.u2"
+  },
+  {
+   "from": "booToRea.y",
+   "to": "swi1.u3"
+  },
+  {
+   "from": "unoPerInd.y",
+   "to": "swi2.u1"
+  },
+  {
+   "from": "u1Occ",
+   "to": "swi2.u2"
+  },
+  {
+   "from": "booToRea1.y",
+   "to": "swi2.u3"
+  },
+  {
+   "from": "unoPerInd.y",
+   "to": "swi3.u1"
+  },
+  {
+   "from": "or8.y",
+   "to": "swi3.u2"
+  },
+  {
+   "from": "booToRea3.y",
+   "to": "swi3.u3"
+  },
+  {
+   "from": "unoPerInd.y",
+   "to": "swi4.u1"
+  },
+  {
+   "from": "or8.y",
+   "to": "swi4.u2"
+  },
+  {
+   "from": "booToRea4.y",
+   "to": "swi4.u3"
+  },
+  {
+   "from": "unoPerInd.y",
+   "to": "swi5.u1"
+  },
+  {
+   "from": "or8.y",
+   "to": "swi5.u2"
+  },
+  {
+   "from": "booToRea6.y",
+   "to": "swi5.u3"
+  },
+  {
+   "from": "edg1.y",
+   "to": "truFalHol.u"
+  },
+  {
+   "from": "edg.y",
+   "to": "truFalHol1.u"
+  },
+  {
+   "from": "addInt5.y",
+   "to": "yOpeMod"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.ZoneGroups.OperationMode",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.ZoneGroups.Validation.OperationMode.opeModSel",
+  "placeholders": [],
+  "dropped_asserts": [
+   "assMes",
+   "winOpe"
+  ],
+  "net_problems": []
+ }
+}

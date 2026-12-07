@@ -1,0 +1,189 @@
+{
+ "name": "Plants_Chillers_Staging_SetPoints_Subsequences_CapacityRequirement",
+ "inputs": [
+  {
+   "name": "chaPro",
+   "type": "boolean"
+  },
+  {
+   "name": "TChiWatSupSet",
+   "type": "real"
+  },
+  {
+   "name": "TChiWatRet",
+   "type": "real"
+  },
+  {
+   "name": "VChiWat_flow",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "y",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "triSam",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+   "parameters": {
+    "y_start": 0
+   }
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "truFalHol",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+   "parameters": {
+    "trueHoldDuration": 900,
+    "falseHoldDuration": 0,
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "density",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1000
+   }
+  },
+  {
+   "id": "speHeaCap",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 4184
+   }
+  },
+  {
+   "id": "minLim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "sub1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "movMea",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MovingAverage",
+   "parameters": {
+    "delta": 300,
+    "tStart": 1.0
+   }
+  },
+  {
+   "id": "pro",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "pro1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "pro2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "max",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "minLim.y",
+   "to": "max.u1"
+  },
+  {
+   "from": "movMea.y",
+   "to": "max.u2"
+  },
+  {
+   "from": "pro.y",
+   "to": "movMea.u"
+  },
+  {
+   "from": "sub1.y",
+   "to": "pro.u1"
+  },
+  {
+   "from": "pro2.y",
+   "to": "pro.u2"
+  },
+  {
+   "from": "density.y",
+   "to": "pro1.u1"
+  },
+  {
+   "from": "speHeaCap.y",
+   "to": "pro1.u2"
+  },
+  {
+   "from": "VChiWat_flow",
+   "to": "pro2.u1"
+  },
+  {
+   "from": "pro1.y",
+   "to": "pro2.u2"
+  },
+  {
+   "from": "TChiWatRet",
+   "to": "sub1.u1"
+  },
+  {
+   "from": "TChiWatSupSet",
+   "to": "sub1.u2"
+  },
+  {
+   "from": "triSam.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "truFalHol.y",
+   "to": "swi.u2"
+  },
+  {
+   "from": "max.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "chaPro",
+   "to": "triSam.trigger"
+  },
+  {
+   "from": "max.y",
+   "to": "triSam.u"
+  },
+  {
+   "from": "chaPro",
+   "to": "truFalHol.u"
+  },
+  {
+   "from": "swi.y",
+   "to": "y"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.CapacityRequirement",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Validation.CapacityRequirement.capReq",
+  "placeholders": [
+   "movMea.tStart"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

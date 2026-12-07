@@ -808,79 +808,67 @@
       "id": "g36.import.boiler_staging",
       "name": "G36 boiler_staging CDL import",
       "kind": "cdl_import",
-      "cdl_document": "examples/cdl_bogs/sources/g36/boiler_staging.json"
+      "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/boiler_staging.json"
     },
     {
       "id": "g36.import.chiller_staging",
       "name": "G36 chiller_staging CDL import",
       "kind": "cdl_import",
-      "cdl_document": "examples/cdl_bogs/sources/g36/chiller_staging.json"
+      "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/chiller_staging.json"
     },
     {
       "id": "g36.import.duct_static_oat_reset",
       "name": "G36 duct_static_oat_reset CDL import",
       "kind": "cdl_import",
-      "cdl_document": "examples/cdl_bogs/sources/g36/duct_static_oat_reset.json"
+      "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/duct_static_oat_reset.json"
     },
     {
       "id": "g36.import.economizer_free_cool",
       "name": "G36 economizer_free_cool CDL import",
       "kind": "cdl_import",
-      "cdl_document": "examples/cdl_bogs/sources/g36/economizer_free_cool.json"
+      "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/economizer_free_cool.json"
     },
     {
       "id": "g36.import.economizer_high_limit",
       "name": "G36 economizer_high_limit CDL import",
       "kind": "cdl_import",
-      "cdl_document": "examples/cdl_bogs/sources/g36/economizer_high_limit.json"
-    },
-    {
-      "id": "g36.import.g36_duct_static_trim_respond",
-      "name": "G36 duct static trim/respond CDL import",
-      "kind": "cdl_import",
-      "cdl_document": "examples/cdl_bogs/sources/g36/g36_duct_static_trim_respond.json"
-    },
-    {
-      "id": "g36.import.g36_sat_trim_respond",
-      "name": "G36 SAT trim/respond CDL import",
-      "kind": "cdl_import",
-      "cdl_document": "examples/cdl_bogs/sources/g36/g36_sat_trim_respond.json"
+      "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/economizer_high_limit.json"
     },
     {
       "id": "g36.import.min_outdoor_air_enable",
       "name": "G36 min_outdoor_air_enable CDL import",
       "kind": "cdl_import",
-      "cdl_document": "examples/cdl_bogs/sources/g36/min_outdoor_air_enable.json"
+      "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/min_outdoor_air_enable.json"
     },
     {
       "id": "g36.import.plant_enable",
       "name": "G36 plant_enable CDL import",
       "kind": "cdl_import",
-      "cdl_document": "examples/cdl_bogs/sources/g36/plant_enable.json"
+      "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/plant_enable.json"
     },
     {
       "id": "g36.import.single_zone_vav",
       "name": "G36 single_zone_vav CDL import",
       "kind": "cdl_import",
-      "cdl_document": "examples/cdl_bogs/sources/g36/single_zone_vav.json"
+      "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/single_zone_vav.json"
     },
     {
       "id": "g36.import.vav_cooling_only",
       "name": "G36 vav_cooling_only CDL import",
       "kind": "cdl_import",
-      "cdl_document": "examples/cdl_bogs/sources/g36/vav_cooling_only.json"
+      "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/vav_cooling_only.json"
     },
     {
       "id": "g36.import.vav_damper_min_flow",
       "name": "G36 vav_damper_min_flow CDL import",
       "kind": "cdl_import",
-      "cdl_document": "examples/cdl_bogs/sources/g36/vav_damper_min_flow.json"
+      "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/vav_damper_min_flow.json"
     },
     {
       "id": "g36.import.vav_reheat_terminal",
       "name": "G36 vav_reheat_terminal CDL import",
       "kind": "cdl_import",
-      "cdl_document": "examples/cdl_bogs/sources/g36/vav_reheat_terminal.json"
+      "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/vav_reheat_terminal.json"
     }
   ]
 }

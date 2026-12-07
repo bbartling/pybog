@@ -1,0 +1,87 @@
+{
+ "name": "Plants_Chillers_Towers_WaterLevel",
+ "inputs": [
+  {
+   "name": "watLev",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yMakUp",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "hys",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.7,
+    "uHigh": 1.2,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "minWatLev",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.7
+   }
+  },
+  {
+   "id": "maxWatLev",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1.2
+   }
+  },
+  {
+   "id": "greEqu",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Greater",
+   "parameters": {
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "maxWatLev.y",
+   "to": "greEqu.u1"
+  },
+  {
+   "from": "minWatLev.y",
+   "to": "greEqu.u2"
+  },
+  {
+   "from": "watLev",
+   "to": "hys.u"
+  },
+  {
+   "from": "hys.y",
+   "to": "not1.u"
+  },
+  {
+   "from": "not1.y",
+   "to": "yMakUp"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.WaterLevel",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.Validation.WaterLevel.makUpWat",
+  "placeholders": [],
+  "dropped_asserts": [
+   "assMes"
+  ],
+  "net_problems": []
+ }
+}

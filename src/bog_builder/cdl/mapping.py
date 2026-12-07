@@ -119,12 +119,6 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "External reset and tracking behavior is not modeled identically in LoopPoint.",
     ),
     CdlKitMapping(
-        "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond",
-        "kitControl:NumericLatch",
-        MappingKind.APPROXIMATE,
-        "Composed trim/respond stack (see cdl.compose.install_trim_and_respond).",
-    ),
-    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.Abs",
         "kitControl:AbsValue",
         MappingKind.EXACT,
@@ -154,7 +148,9 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Reals.Line",
         "kitControl:Reset",
         MappingKind.APPROXIMATE,
-        "CDL Line parameters x1/f1/x2/f2 map to Reset limit slots.",
+        "CDL Line inputs x1/f1/x2/f2 map to Reset inputLowLimit/outputLowLimit/"
+        "inputHighLimit/outputHighLimit; Reset needs x1 < x2 and always clamps "
+        "(limitBelow/limitAbove=true).",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.Limiter",

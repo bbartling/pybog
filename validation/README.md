@@ -116,9 +116,7 @@ Outputs are compared pairwise with the documented tolerance
 `defaults.lbnl_tol` in `cases.json` (currently 0.001), read by the G36 runner;
 a case may override it with `tol` or `lbnl_tol`. Booleans must both be booleans
 and must match exactly. If the pinned toolchain is present but an engine cannot
-officially run a block (for example unofficial `Reals.G36.TrimAndRespond`, whose
-official counterpart is `ASHRAE.G36.Generic.TrimAndRespond` with different
-parameters and ports), the row is **unsupported** with that reason. `skip` is
+officially run a block, the row is **unsupported** with that reason. `skip` is
 used when `OCE_BIN` or `OBC_ROOT` is unset (or not a usable file/directory),
 and also for engines that a case kind does not compare — the three elementary
 step-trace rows skip obc even when `OBC_ROOT` is set, because those fixtures
