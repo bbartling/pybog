@@ -1,0 +1,514 @@
+{
+ "name": "Plants_Chillers_Generic_ChillerLifts",
+ "inputs": [
+  {
+   "name": "uChi_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uChi_2",
+   "type": "boolean"
+  },
+  {
+   "name": "uChi_3",
+   "type": "boolean"
+  },
+  {
+   "name": "uChi_4",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yLifMax",
+   "type": "real"
+  },
+  {
+   "name": "yLifMin",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "minLif_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 12
+   }
+  },
+  {
+   "id": "minLif_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 10
+   }
+  },
+  {
+   "id": "minLif_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 13
+   }
+  },
+  {
+   "id": "minLif_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 11
+   }
+  },
+  {
+   "id": "zeoCon_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "zeoCon_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "zeoCon_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "zeoCon_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "swi_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "maxLif_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 18
+   }
+  },
+  {
+   "id": "maxLif_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 18
+   }
+  },
+  {
+   "id": "maxLif_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 18
+   }
+  },
+  {
+   "id": "maxLif_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 18
+   }
+  },
+  {
+   "id": "swi1_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi1_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi1_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi1_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "one",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "booToRea_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "booToRea_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "booToRea_3",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "booToRea_4",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "mulSum",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+   "parameters": {
+    "nin": 4,
+    "k": [
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "minLifSum",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+   "parameters": {
+    "nin": 4,
+    "k": [
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "maxLifSum",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+   "parameters": {
+    "nin": 4,
+    "k": [
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "chiOn",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 4
+   }
+  },
+  {
+   "id": "swi2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "maxLifMea",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "minLifMea",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "swi4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "uChi_1",
+   "to": "booToRea_1.u"
+  },
+  {
+   "from": "uChi_2",
+   "to": "booToRea_2.u"
+  },
+  {
+   "from": "uChi_3",
+   "to": "booToRea_3.u"
+  },
+  {
+   "from": "uChi_4",
+   "to": "booToRea_4.u"
+  },
+  {
+   "from": "uChi_1",
+   "to": "chiOn.u1"
+  },
+  {
+   "from": "uChi_2",
+   "to": "chiOn.u2"
+  },
+  {
+   "from": "uChi_3",
+   "to": "chiOn.u3"
+  },
+  {
+   "from": "uChi_4",
+   "to": "chiOn.u4"
+  },
+  {
+   "from": "maxLifSum.y",
+   "to": "maxLifMea.u1"
+  },
+  {
+   "from": "swi2.y",
+   "to": "maxLifMea.u2"
+  },
+  {
+   "from": "swi1_1.y",
+   "to": "maxLifSum.u1"
+  },
+  {
+   "from": "swi1_2.y",
+   "to": "maxLifSum.u2"
+  },
+  {
+   "from": "swi1_3.y",
+   "to": "maxLifSum.u3"
+  },
+  {
+   "from": "swi1_4.y",
+   "to": "maxLifSum.u4"
+  },
+  {
+   "from": "minLifSum.y",
+   "to": "minLifMea.u1"
+  },
+  {
+   "from": "swi2.y",
+   "to": "minLifMea.u2"
+  },
+  {
+   "from": "swi_1.y",
+   "to": "minLifSum.u1"
+  },
+  {
+   "from": "swi_2.y",
+   "to": "minLifSum.u2"
+  },
+  {
+   "from": "swi_3.y",
+   "to": "minLifSum.u3"
+  },
+  {
+   "from": "swi_4.y",
+   "to": "minLifSum.u4"
+  },
+  {
+   "from": "booToRea_1.y",
+   "to": "mulSum.u1"
+  },
+  {
+   "from": "booToRea_2.y",
+   "to": "mulSum.u2"
+  },
+  {
+   "from": "booToRea_3.y",
+   "to": "mulSum.u3"
+  },
+  {
+   "from": "booToRea_4.y",
+   "to": "mulSum.u4"
+  },
+  {
+   "from": "maxLif_1.y",
+   "to": "swi1_1.u1"
+  },
+  {
+   "from": "uChi_1",
+   "to": "swi1_1.u2"
+  },
+  {
+   "from": "zeoCon_1.y",
+   "to": "swi1_1.u3"
+  },
+  {
+   "from": "maxLif_2.y",
+   "to": "swi1_2.u1"
+  },
+  {
+   "from": "uChi_2",
+   "to": "swi1_2.u2"
+  },
+  {
+   "from": "zeoCon_2.y",
+   "to": "swi1_2.u3"
+  },
+  {
+   "from": "maxLif_3.y",
+   "to": "swi1_3.u1"
+  },
+  {
+   "from": "uChi_3",
+   "to": "swi1_3.u2"
+  },
+  {
+   "from": "zeoCon_3.y",
+   "to": "swi1_3.u3"
+  },
+  {
+   "from": "maxLif_4.y",
+   "to": "swi1_4.u1"
+  },
+  {
+   "from": "uChi_4",
+   "to": "swi1_4.u2"
+  },
+  {
+   "from": "zeoCon_4.y",
+   "to": "swi1_4.u3"
+  },
+  {
+   "from": "mulSum.y",
+   "to": "swi2.u1"
+  },
+  {
+   "from": "chiOn.y",
+   "to": "swi2.u2"
+  },
+  {
+   "from": "one.y",
+   "to": "swi2.u3"
+  },
+  {
+   "from": "minLifMea.y",
+   "to": "swi3.u1"
+  },
+  {
+   "from": "chiOn.y",
+   "to": "swi3.u2"
+  },
+  {
+   "from": "minLif_1.y",
+   "to": "swi3.u3"
+  },
+  {
+   "from": "maxLifMea.y",
+   "to": "swi4.u1"
+  },
+  {
+   "from": "chiOn.y",
+   "to": "swi4.u2"
+  },
+  {
+   "from": "maxLif_1.y",
+   "to": "swi4.u3"
+  },
+  {
+   "from": "minLif_1.y",
+   "to": "swi_1.u1"
+  },
+  {
+   "from": "uChi_1",
+   "to": "swi_1.u2"
+  },
+  {
+   "from": "zeoCon_1.y",
+   "to": "swi_1.u3"
+  },
+  {
+   "from": "minLif_2.y",
+   "to": "swi_2.u1"
+  },
+  {
+   "from": "uChi_2",
+   "to": "swi_2.u2"
+  },
+  {
+   "from": "zeoCon_2.y",
+   "to": "swi_2.u3"
+  },
+  {
+   "from": "minLif_3.y",
+   "to": "swi_3.u1"
+  },
+  {
+   "from": "uChi_3",
+   "to": "swi_3.u2"
+  },
+  {
+   "from": "zeoCon_3.y",
+   "to": "swi_3.u3"
+  },
+  {
+   "from": "minLif_4.y",
+   "to": "swi_4.u1"
+  },
+  {
+   "from": "uChi_4",
+   "to": "swi_4.u2"
+  },
+  {
+   "from": "zeoCon_4.y",
+   "to": "swi_4.u3"
+  },
+  {
+   "from": "swi4.y",
+   "to": "yLifMax"
+  },
+  {
+   "from": "swi3.y",
+   "to": "yLifMin"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Generic.ChillerLifts",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Generic.Validation.ChillerLifts.chiLif",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

@@ -206,54 +206,6 @@ def install_ramp(
     return block_id
 
 
-def install_trim_and_respond(
-    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
-) -> str:
-    """G36-style trim/respond accumulator (approximate, one-shot trim per pulse)."""
-    sp_trim = float(parameters.get("SPtrim", parameters.get("trim", -0.02)))
-    sp_res = float(parameters.get("SPres", parameters.get("res", 0.04)))
-    sp_res_max = float(parameters.get("SPResMax", parameters.get("resMax", 0.08)))
-    ignore = float(parameters.get("ignore", parameters.get("Ignore", 1.0)))
-    sp_min = float(parameters.get("SPmin", parameters.get("yMin", 0.4)))
-    sp_max = float(parameters.get("SPmax", parameters.get("yMax", 1.25)))
-
-    builder.add_numeric_const(f"{block_id}__trim", value=sp_trim)
-    builder.add_numeric_const(f"{block_id}__pres", value=sp_res)
-    builder.add_numeric_const(f"{block_id}__res_max", value=sp_res_max)
-    builder.add_numeric_const(f"{block_id}__ign", value=ignore)
-    builder.add_numeric_const(f"{block_id}__spmin", value=sp_min)
-    builder.add_numeric_const(f"{block_id}__spmax", value=sp_max)
-
-    builder.add_greater_than(f"{block_id}__is_resp")
-    builder.add_subtract(f"{block_id}__excess")
-    builder.add_multiply(f"{block_id}__prop")
-    builder.add_minimum(f"{block_id}__cap")
-    builder.add_numeric_switch(f"{block_id}__adj")
-
-    builder.add_numeric_latch(f"{block_id}__state")
-    builder.add_add(f"{block_id}__add")
-    builder.add_minimum(f"{block_id}__hi")
-    builder.add_maximum(f"{block_id}__out")
-
-    builder.add_link(f"{block_id}__ign", "out", f"{block_id}__is_resp", "inB")
-    builder.add_link(f"{block_id}__ign", "out", f"{block_id}__excess", "inB")
-    builder.add_link(f"{block_id}__excess", "out", f"{block_id}__prop", "inA")
-    builder.add_link(f"{block_id}__pres", "out", f"{block_id}__prop", "inB")
-    builder.add_link(f"{block_id}__prop", "out", f"{block_id}__cap", "inA")
-    builder.add_link(f"{block_id}__res_max", "out", f"{block_id}__cap", "inB")
-    builder.add_link(f"{block_id}__is_resp", "out", f"{block_id}__adj", "inSwitch")
-    builder.add_link(f"{block_id}__cap", "out", f"{block_id}__adj", "inTrue")
-    builder.add_link(f"{block_id}__trim", "out", f"{block_id}__adj", "inFalse")
-    builder.add_link(f"{block_id}__state", "out", f"{block_id}__add", "inA")
-    builder.add_link(f"{block_id}__adj", "out", f"{block_id}__add", "inB")
-    builder.add_link(f"{block_id}__add", "out", f"{block_id}__hi", "inA")
-    builder.add_link(f"{block_id}__spmax", "out", f"{block_id}__hi", "inB")
-    builder.add_link(f"{block_id}__hi", "out", f"{block_id}__out", "inA")
-    builder.add_link(f"{block_id}__spmin", "out", f"{block_id}__out", "inB")
-    builder.add_link(f"{block_id}__out", "out", f"{block_id}__state", "in")
-    return f"{block_id}__out"
-
-
 def install_nand(builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]) -> str:
     del parameters
     builder.add_and(f"{block_id}__and")

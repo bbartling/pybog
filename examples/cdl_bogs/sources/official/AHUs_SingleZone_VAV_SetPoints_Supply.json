@@ -1,0 +1,636 @@
+{
+ "name": "AHUs_SingleZone_VAV_SetPoints_Supply",
+ "inputs": [
+  {
+   "name": "uOpeMod",
+   "type": "real"
+  },
+  {
+   "name": "TZon",
+   "type": "real"
+  },
+  {
+   "name": "TOut",
+   "type": "real"
+  },
+  {
+   "name": "uHea",
+   "type": "real"
+  },
+  {
+   "name": "uCoo",
+   "type": "real"
+  },
+  {
+   "name": "TCooSet",
+   "type": "real"
+  },
+  {
+   "name": "THeaSet",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "y",
+   "type": "real"
+  },
+  {
+   "name": "y1SupFan",
+   "type": "boolean"
+  },
+  {
+   "name": "TSupHeaEcoSet",
+   "type": "real"
+  },
+  {
+   "name": "TSupCooSet",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "fanOff",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "fanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "ramLim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.LimitSlewRate",
+   "parameters": {
+    "raisingSlewRate": 0.0016666666666666668,
+    "fallingSlewRate": -0.0016666666666666668,
+    "Td": 60,
+    "enable": true
+   }
+  },
+  {
+   "id": "unoMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 7
+   }
+  },
+  {
+   "id": "isUnoMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "supFanSpe__maxDewPoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 292.15
+   }
+  },
+  {
+   "id": "supFanSpe__addPar",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": -1
+   }
+  },
+  {
+   "id": "supFanSpe__addPar1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": -6
+   }
+  },
+  {
+   "id": "supFanSpe__addPar2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": 0.5
+   }
+  },
+  {
+   "id": "supFanSpe__endPoiTwo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "supFanSpe__endPoiOne",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "supFanSpe__minFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.3
+   }
+  },
+  {
+   "id": "supFanSpe__maxCooFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.9
+   }
+  },
+  {
+   "id": "supFanSpe__medFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "supFanSpe__one",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "supFanSpe__heaFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "supFanSpe__speOnePoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "supFanSpe__maxHeaFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.7
+   }
+  },
+  {
+   "id": "supFanSpe__speTwoPoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.25
+   }
+  },
+  {
+   "id": "supFanSpe__speThrPoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "supFanSpe__speFouPoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.75
+   }
+  },
+  {
+   "id": "supFanSpe__cooFanSpe1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "supFanSpe__cooFanSpe2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "supFanSpe__spe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "supFanSpe__cooFan",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "supFanSpe__les",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Less",
+   "parameters": {
+    "h": 0.25,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "supTemSet__aveZonSet",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Average",
+   "parameters": {}
+  },
+  {
+   "id": "supTemSet__lim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Limiter",
+   "parameters": {
+    "uMax": 297.15,
+    "uMin": 294.15
+   }
+  },
+  {
+   "id": "supTemSet__zer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "supTemSet__heaSupTemDif",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "supTemSet__temOnePoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "supTemSet__maxSupTem",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 303.15
+   }
+  },
+  {
+   "id": "supTemSet__temTwoPoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.25
+   }
+  },
+  {
+   "id": "supTemSet__cooSupTem",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "supTemSet__supCooTem",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 289.15
+   }
+  },
+  {
+   "id": "supTemSet__addPar3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": -1
+   }
+  },
+  {
+   "id": "supTemSet__cooSupTem1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "supTemSet__temThrPoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "supTemSet__temFouPoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.75
+   }
+  },
+  {
+   "id": "supTemSet__cooSet",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "supTemSet__heaEcoSet",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "supTemSet__sub",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "supTemSet__cooSet.y",
+   "to": "TSupCooSet"
+  },
+  {
+   "from": "supTemSet__heaEcoSet.y",
+   "to": "TSupHeaEcoSet"
+  },
+  {
+   "from": "fanOff.y",
+   "to": "fanSpe.u1"
+  },
+  {
+   "from": "isUnoMod.y",
+   "to": "fanSpe.u2"
+  },
+  {
+   "from": "supFanSpe__spe.y",
+   "to": "fanSpe.u3"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "isUnoMod.u1"
+  },
+  {
+   "from": "unoMod.y",
+   "to": "isUnoMod.u2"
+  },
+  {
+   "from": "isUnoMod.y",
+   "to": "not1.u"
+  },
+  {
+   "from": "fanSpe.y",
+   "to": "ramLim.u"
+  },
+  {
+   "from": "supFanSpe__maxDewPoi.y",
+   "to": "supFanSpe__addPar.u"
+  },
+  {
+   "from": "TZon",
+   "to": "supFanSpe__addPar1.u"
+  },
+  {
+   "from": "TZon",
+   "to": "supFanSpe__addPar2.u"
+  },
+  {
+   "from": "supFanSpe__cooFanSpe1.y",
+   "to": "supFanSpe__cooFan.u1"
+  },
+  {
+   "from": "supFanSpe__les.y",
+   "to": "supFanSpe__cooFan.u2"
+  },
+  {
+   "from": "supFanSpe__cooFanSpe2.y",
+   "to": "supFanSpe__cooFan.u3"
+  },
+  {
+   "from": "supFanSpe__minFanSpe.y",
+   "to": "supFanSpe__cooFanSpe1.f1"
+  },
+  {
+   "from": "supFanSpe__medFanSpe.y",
+   "to": "supFanSpe__cooFanSpe1.f2"
+  },
+  {
+   "from": "uCoo",
+   "to": "supFanSpe__cooFanSpe1.u"
+  },
+  {
+   "from": "supFanSpe__speTwoPoi.y",
+   "to": "supFanSpe__cooFanSpe1.x1"
+  },
+  {
+   "from": "supFanSpe__speThrPoi.y",
+   "to": "supFanSpe__cooFanSpe1.x2"
+  },
+  {
+   "from": "supFanSpe__medFanSpe.y",
+   "to": "supFanSpe__cooFanSpe2.f1"
+  },
+  {
+   "from": "supFanSpe__maxCooFanSpe.y",
+   "to": "supFanSpe__cooFanSpe2.f2"
+  },
+  {
+   "from": "uCoo",
+   "to": "supFanSpe__cooFanSpe2.u"
+  },
+  {
+   "from": "supFanSpe__speFouPoi.y",
+   "to": "supFanSpe__cooFanSpe2.x1"
+  },
+  {
+   "from": "supFanSpe__one.y",
+   "to": "supFanSpe__cooFanSpe2.x2"
+  },
+  {
+   "from": "supFanSpe__maxDewPoi.y",
+   "to": "supFanSpe__endPoiOne.u1"
+  },
+  {
+   "from": "supFanSpe__addPar2.y",
+   "to": "supFanSpe__endPoiOne.u2"
+  },
+  {
+   "from": "supFanSpe__addPar.y",
+   "to": "supFanSpe__endPoiTwo.u1"
+  },
+  {
+   "from": "supFanSpe__addPar1.y",
+   "to": "supFanSpe__endPoiTwo.u2"
+  },
+  {
+   "from": "supFanSpe__minFanSpe.y",
+   "to": "supFanSpe__heaFanSpe.f1"
+  },
+  {
+   "from": "supFanSpe__maxHeaFanSpe.y",
+   "to": "supFanSpe__heaFanSpe.f2"
+  },
+  {
+   "from": "uHea",
+   "to": "supFanSpe__heaFanSpe.u"
+  },
+  {
+   "from": "supFanSpe__speOnePoi.y",
+   "to": "supFanSpe__heaFanSpe.x1"
+  },
+  {
+   "from": "supFanSpe__one.y",
+   "to": "supFanSpe__heaFanSpe.x2"
+  },
+  {
+   "from": "uCoo",
+   "to": "supFanSpe__les.u1"
+  },
+  {
+   "from": "supFanSpe__speThrPoi.y",
+   "to": "supFanSpe__les.u2"
+  },
+  {
+   "from": "supFanSpe__maxCooFanSpe.y",
+   "to": "supFanSpe__medFanSpe.f1"
+  },
+  {
+   "from": "supFanSpe__minFanSpe.y",
+   "to": "supFanSpe__medFanSpe.f2"
+  },
+  {
+   "from": "TOut",
+   "to": "supFanSpe__medFanSpe.u"
+  },
+  {
+   "from": "supFanSpe__endPoiTwo.y",
+   "to": "supFanSpe__medFanSpe.x1"
+  },
+  {
+   "from": "supFanSpe__endPoiOne.y",
+   "to": "supFanSpe__medFanSpe.x2"
+  },
+  {
+   "from": "supFanSpe__heaFanSpe.y",
+   "to": "supFanSpe__spe.u1"
+  },
+  {
+   "from": "supFanSpe__cooFan.y",
+   "to": "supFanSpe__spe.u2"
+  },
+  {
+   "from": "supTemSet__supCooTem.y",
+   "to": "supTemSet__addPar3.u"
+  },
+  {
+   "from": "TCooSet",
+   "to": "supTemSet__aveZonSet.u1"
+  },
+  {
+   "from": "THeaSet",
+   "to": "supTemSet__aveZonSet.u2"
+  },
+  {
+   "from": "supTemSet__cooSupTem.y",
+   "to": "supTemSet__cooSet.u1"
+  },
+  {
+   "from": "supTemSet__cooSupTem1.y",
+   "to": "supTemSet__cooSet.u2"
+  },
+  {
+   "from": "supTemSet__lim.y",
+   "to": "supTemSet__cooSupTem.f1"
+  },
+  {
+   "from": "supTemSet__addPar3.y",
+   "to": "supTemSet__cooSupTem.f2"
+  },
+  {
+   "from": "uCoo",
+   "to": "supTemSet__cooSupTem.u"
+  },
+  {
+   "from": "supTemSet__zer.y",
+   "to": "supTemSet__cooSupTem.x1"
+  },
+  {
+   "from": "supTemSet__temTwoPoi.y",
+   "to": "supTemSet__cooSupTem.x2"
+  },
+  {
+   "from": "supTemSet__lim.y",
+   "to": "supTemSet__cooSupTem1.f1"
+  },
+  {
+   "from": "supTemSet__supCooTem.y",
+   "to": "supTemSet__cooSupTem1.f2"
+  },
+  {
+   "from": "uCoo",
+   "to": "supTemSet__cooSupTem1.u"
+  },
+  {
+   "from": "supTemSet__temThrPoi.y",
+   "to": "supTemSet__cooSupTem1.x1"
+  },
+  {
+   "from": "supTemSet__temFouPoi.y",
+   "to": "supTemSet__cooSupTem1.x2"
+  },
+  {
+   "from": "supTemSet__heaSupTemDif.y",
+   "to": "supTemSet__heaEcoSet.u1"
+  },
+  {
+   "from": "supTemSet__cooSupTem.y",
+   "to": "supTemSet__heaEcoSet.u2"
+  },
+  {
+   "from": "supTemSet__zer.y",
+   "to": "supTemSet__heaSupTemDif.f1"
+  },
+  {
+   "from": "supTemSet__sub.y",
+   "to": "supTemSet__heaSupTemDif.f2"
+  },
+  {
+   "from": "uHea",
+   "to": "supTemSet__heaSupTemDif.u"
+  },
+  {
+   "from": "supTemSet__zer.y",
+   "to": "supTemSet__heaSupTemDif.x1"
+  },
+  {
+   "from": "supTemSet__temOnePoi.y",
+   "to": "supTemSet__heaSupTemDif.x2"
+  },
+  {
+   "from": "supTemSet__aveZonSet.y",
+   "to": "supTemSet__lim.u"
+  },
+  {
+   "from": "supTemSet__maxSupTem.y",
+   "to": "supTemSet__sub.u1"
+  },
+  {
+   "from": "supTemSet__lim.y",
+   "to": "supTemSet__sub.u2"
+  },
+  {
+   "from": "ramLim.y",
+   "to": "y"
+  },
+  {
+   "from": "not1.y",
+   "to": "y1SupFan"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.Supply",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.Validation.Supply_T.setPoiVAV",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

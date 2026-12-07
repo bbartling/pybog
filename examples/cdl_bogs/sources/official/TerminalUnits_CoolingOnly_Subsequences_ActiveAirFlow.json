@@ -1,0 +1,175 @@
+{
+ "name": "TerminalUnits_CoolingOnly_Subsequences_ActiveAirFlow",
+ "inputs": [
+  {
+   "name": "uOpeMod",
+   "type": "real"
+  },
+  {
+   "name": "VOccMin_flow",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "VActCooMax_flow",
+   "type": "real"
+  },
+  {
+   "name": "VActMin_flow",
+   "type": "real"
+  },
+  {
+   "name": "VActHeaMax_flow",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "actCooMax",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 0.5,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "or3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "booToRea",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "actMin",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "occMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "intEqu",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "cooDowMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "setUpMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 3
+   }
+  },
+  {
+   "id": "intEqu2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "intEqu1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "actCooMax.y",
+   "to": "VActCooMax_flow"
+  },
+  {
+   "from": "actMin.y",
+   "to": "VActHeaMax_flow"
+  },
+  {
+   "from": "actMin.y",
+   "to": "VActMin_flow"
+  },
+  {
+   "from": "or2.y",
+   "to": "actCooMax.u"
+  },
+  {
+   "from": "booToRea.y",
+   "to": "actMin.u1"
+  },
+  {
+   "from": "VOccMin_flow",
+   "to": "actMin.u2"
+  },
+  {
+   "from": "intEqu.y",
+   "to": "booToRea.u"
+  },
+  {
+   "from": "occMod.y",
+   "to": "intEqu.u1"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "intEqu.u2"
+  },
+  {
+   "from": "cooDowMod.y",
+   "to": "intEqu1.u1"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "intEqu1.u2"
+  },
+  {
+   "from": "setUpMod.y",
+   "to": "intEqu2.u1"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "intEqu2.u2"
+  },
+  {
+   "from": "or3.y",
+   "to": "or2.u1"
+  },
+  {
+   "from": "intEqu2.y",
+   "to": "or2.u2"
+  },
+  {
+   "from": "intEqu.y",
+   "to": "or3.u1"
+  },
+  {
+   "from": "intEqu1.y",
+   "to": "or3.u2"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.CoolingOnly.Subsequences.ActiveAirFlow",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.CoolingOnly.Subsequences.Validation.ActiveAirFlow.actAirSet",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

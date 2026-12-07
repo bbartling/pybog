@@ -1,0 +1,228 @@
+{
+ "name": "Plants_Chillers_Generic_PlantEnable_EnableDevices",
+ "inputs": [
+  {
+   "name": "uPla",
+   "type": "boolean"
+  },
+  {
+   "name": "uIni",
+   "type": "real"
+  },
+  {
+   "name": "uChiSta",
+   "type": "real"
+  },
+  {
+   "name": "uChiWatPum_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uChiWatPum_2",
+   "type": "boolean"
+  },
+  {
+   "name": "uConWatPum_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uConWatPum_2",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yEnaPlaPro",
+   "type": "boolean"
+  },
+  {
+   "name": "yChiWatIsoVal",
+   "type": "boolean"
+  },
+  {
+   "name": "yConWatIsoVal",
+   "type": "boolean"
+  },
+  {
+   "name": "yLeaPriChiPum",
+   "type": "boolean"
+  },
+  {
+   "name": "yLeaConPum",
+   "type": "boolean"
+  },
+  {
+   "name": "yLeaTowCel",
+   "type": "boolean"
+  },
+  {
+   "name": "yLeaChi",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "intEqu1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "enaPro",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "conInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "intChiMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "and1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "chiWatPumOn",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "conWatPumOn",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "intChiMod.y",
+   "to": "and1.u1"
+  },
+  {
+   "from": "enaPro.y",
+   "to": "and1.u2"
+  },
+  {
+   "from": "chiWatPumOn.y",
+   "to": "and2.u1"
+  },
+  {
+   "from": "conWatPumOn.y",
+   "to": "and2.u2"
+  },
+  {
+   "from": "and1.y",
+   "to": "and3.u1"
+  },
+  {
+   "from": "and2.y",
+   "to": "and3.u2"
+  },
+  {
+   "from": "uChiWatPum_1",
+   "to": "chiWatPumOn.u1"
+  },
+  {
+   "from": "uChiWatPum_2",
+   "to": "chiWatPumOn.u2"
+  },
+  {
+   "from": "uConWatPum_1",
+   "to": "conWatPumOn.u1"
+  },
+  {
+   "from": "uConWatPum_2",
+   "to": "conWatPumOn.u2"
+  },
+  {
+   "from": "not1.y",
+   "to": "enaPro.clr"
+  },
+  {
+   "from": "uPla",
+   "to": "enaPro.u"
+  },
+  {
+   "from": "uIni",
+   "to": "intChiMod.u1"
+  },
+  {
+   "from": "conInt.y",
+   "to": "intChiMod.u2"
+  },
+  {
+   "from": "uIni",
+   "to": "intEqu1.u1"
+  },
+  {
+   "from": "uChiSta",
+   "to": "intEqu1.u2"
+  },
+  {
+   "from": "intEqu1.y",
+   "to": "not1.u"
+  },
+  {
+   "from": "and1.y",
+   "to": "yChiWatIsoVal"
+  },
+  {
+   "from": "and1.y",
+   "to": "yConWatIsoVal"
+  },
+  {
+   "from": "enaPro.y",
+   "to": "yEnaPlaPro"
+  },
+  {
+   "from": "and3.y",
+   "to": "yLeaChi"
+  },
+  {
+   "from": "enaPro.y",
+   "to": "yLeaConPum"
+  },
+  {
+   "from": "enaPro.y",
+   "to": "yLeaPriChiPum"
+  },
+  {
+   "from": "enaPro.y",
+   "to": "yLeaTowCel"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Generic.PlantEnable.EnableDevices",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Generic.PlantEnable.Validation.EnableDevices.enaDev",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

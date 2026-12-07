@@ -1,0 +1,220 @@
+{
+ "name": "Plants_Chillers_Pumps_ChilledWater_Subsequences_Speed_primary_localDp",
+ "inputs": [
+  {
+   "name": "dpChiWat_local",
+   "type": "real"
+  },
+  {
+   "name": "dpChiWatSet_local",
+   "type": "real"
+  },
+  {
+   "name": "uChiWatPum_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uChiWatPum_2",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yChiWatPumSpe",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "conPID__conPID",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 1,
+    "Ti": 0.5,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": true,
+    "y_reset": 0,
+    "revAct": 1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "conPID__swiInp",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conPID__swiOut",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conPID__valDis",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "pumSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "zer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "one",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "pumSpe_min",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "pumSpe_max",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "div",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "mulOr",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "mulOr.y",
+   "to": "conPID__conPID.trigger"
+  },
+  {
+   "from": "div.y",
+   "to": "conPID__conPID.u_m"
+  },
+  {
+   "from": "conPID__swiInp.y",
+   "to": "conPID__conPID.u_s"
+  },
+  {
+   "from": "one.y",
+   "to": "conPID__swiInp.u1"
+  },
+  {
+   "from": "mulOr.y",
+   "to": "conPID__swiInp.u2"
+  },
+  {
+   "from": "div.y",
+   "to": "conPID__swiInp.u3"
+  },
+  {
+   "from": "conPID__conPID.y",
+   "to": "conPID__swiOut.u1"
+  },
+  {
+   "from": "mulOr.y",
+   "to": "conPID__swiOut.u2"
+  },
+  {
+   "from": "conPID__valDis.y",
+   "to": "conPID__swiOut.u3"
+  },
+  {
+   "from": "dpChiWat_local",
+   "to": "div.u1"
+  },
+  {
+   "from": "dpChiWatSet_local",
+   "to": "div.u2"
+  },
+  {
+   "from": "uChiWatPum_1",
+   "to": "mulOr.u1"
+  },
+  {
+   "from": "uChiWatPum_2",
+   "to": "mulOr.u2"
+  },
+  {
+   "from": "pumSpe_min.y",
+   "to": "pumSpe.f1"
+  },
+  {
+   "from": "pumSpe_max.y",
+   "to": "pumSpe.f2"
+  },
+  {
+   "from": "conPID__swiOut.y",
+   "to": "pumSpe.u"
+  },
+  {
+   "from": "zer.y",
+   "to": "pumSpe.x1"
+  },
+  {
+   "from": "one.y",
+   "to": "pumSpe.x2"
+  },
+  {
+   "from": "pumSpe.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "mulOr.y",
+   "to": "swi.u2"
+  },
+  {
+   "from": "zer.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "swi.y",
+   "to": "yChiWatPumSpe"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Subsequences.Speed_primary_localDp",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Subsequences.Validation.Speed_primary_localDp.chiPumSpe",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

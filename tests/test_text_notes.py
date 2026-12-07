@@ -87,7 +87,7 @@ def test_every_cdl_import_gets_a_dev_note(policy: str, tmp_path: Path) -> None:
 
 
 def test_time_suppression_stand_in_says_approximation() -> None:
-    doc = json.loads((SOURCES / "g36" / "time_suppression.json").read_text(encoding="utf-8"))
+    doc = json.loads((SOURCES / "importer_fixtures" / "time_suppression.json").read_text(encoding="utf-8"))
     note = import_cdl_json(doc).get_text_note()
     assert "APPROXIMATION" in note
     assert "NOT equivalent" in note

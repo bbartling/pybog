@@ -1,0 +1,132 @@
+{
+ "name": "Plants_Chillers_Pumps_ChilledWater_Subsequences_EnableLead_dedicated",
+ "inputs": [
+  {
+   "name": "uPla",
+   "type": "boolean"
+  },
+  {
+   "name": "uLeaChiEna",
+   "type": "boolean"
+  },
+  {
+   "name": "uLeaChiSta",
+   "type": "boolean"
+  },
+  {
+   "name": "uLeaChiWatReq",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yLea",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "leaPumSta",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "noChiWatReq",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "proOff",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "tim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 180
+   }
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "disLeaChi",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "disLeaPum",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "disLeaChi.y",
+   "to": "and2.u1"
+  },
+  {
+   "from": "or2.y",
+   "to": "and2.u2"
+  },
+  {
+   "from": "uLeaChiEna",
+   "to": "disLeaChi.u"
+  },
+  {
+   "from": "and2.y",
+   "to": "disLeaPum.u"
+  },
+  {
+   "from": "disLeaPum.y",
+   "to": "leaPumSta.clr"
+  },
+  {
+   "from": "uPla",
+   "to": "leaPumSta.u"
+  },
+  {
+   "from": "uLeaChiWatReq",
+   "to": "noChiWatReq.u"
+  },
+  {
+   "from": "tim.passed",
+   "to": "or2.u1"
+  },
+  {
+   "from": "noChiWatReq.y",
+   "to": "or2.u2"
+  },
+  {
+   "from": "uLeaChiSta",
+   "to": "proOff.u"
+  },
+  {
+   "from": "proOff.y",
+   "to": "tim.u"
+  },
+  {
+   "from": "leaPumSta.y",
+   "to": "yLea"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Subsequences.EnableLead_dedicated",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Subsequences.Validation.EnableLead_dedicated.enaLeaChiPum",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

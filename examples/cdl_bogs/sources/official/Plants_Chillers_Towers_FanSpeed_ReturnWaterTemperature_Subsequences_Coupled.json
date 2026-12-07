@@ -1,0 +1,302 @@
+{
+ "name": "Plants_Chillers_Towers_FanSpeed_ReturnWaterTemperature_Subsequences_Coupled",
+ "inputs": [
+  {
+   "name": "TConWatRetSet",
+   "type": "real"
+  },
+  {
+   "name": "TConWatRet",
+   "type": "real"
+  },
+  {
+   "name": "uConWatPum_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uConWatPum_2",
+   "type": "boolean"
+  },
+  {
+   "name": "uMaxSpeSet_1",
+   "type": "real"
+  },
+  {
+   "name": "uMaxSpeSet_2",
+   "type": "real"
+  },
+  {
+   "name": "uChi_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uChi_2",
+   "type": "boolean"
+  },
+  {
+   "name": "plrTowMaxSpe",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "ySpeSet",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "conPID__conPID",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 0.1,
+    "Ti": 5,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": false,
+    "y_reset": 0,
+    "revAct": -1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "conPID__swiInp",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conPID__swiOut",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conPID__valDis",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "CWRTSpd",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "minTowSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "zer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "one",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "anyProOn",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "fanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiMin",
+   "parameters": {
+    "nin": 3
+   }
+  },
+  {
+   "id": "maxSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiMin",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi1_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi1_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "one1_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "one1_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "minTowSpe.y",
+   "to": "CWRTSpd.f1"
+  },
+  {
+   "from": "one.y",
+   "to": "CWRTSpd.f2"
+  },
+  {
+   "from": "conPID__swiOut.y",
+   "to": "CWRTSpd.u"
+  },
+  {
+   "from": "zer.y",
+   "to": "CWRTSpd.x1"
+  },
+  {
+   "from": "one.y",
+   "to": "CWRTSpd.x2"
+  },
+  {
+   "from": "uConWatPum_1",
+   "to": "anyProOn.u1"
+  },
+  {
+   "from": "uConWatPum_2",
+   "to": "anyProOn.u2"
+  },
+  {
+   "from": "anyProOn.y",
+   "to": "conPID__conPID.trigger"
+  },
+  {
+   "from": "TConWatRet",
+   "to": "conPID__conPID.u_m"
+  },
+  {
+   "from": "conPID__swiInp.y",
+   "to": "conPID__conPID.u_s"
+  },
+  {
+   "from": "TConWatRetSet",
+   "to": "conPID__swiInp.u1"
+  },
+  {
+   "from": "anyProOn.y",
+   "to": "conPID__swiInp.u2"
+  },
+  {
+   "from": "TConWatRet",
+   "to": "conPID__swiInp.u3"
+  },
+  {
+   "from": "conPID__conPID.y",
+   "to": "conPID__swiOut.u1"
+  },
+  {
+   "from": "anyProOn.y",
+   "to": "conPID__swiOut.u2"
+  },
+  {
+   "from": "conPID__valDis.y",
+   "to": "conPID__swiOut.u3"
+  },
+  {
+   "from": "CWRTSpd.y",
+   "to": "fanSpe.u1"
+  },
+  {
+   "from": "maxSpe.y",
+   "to": "fanSpe.u2"
+  },
+  {
+   "from": "plrTowMaxSpe",
+   "to": "fanSpe.u3"
+  },
+  {
+   "from": "swi1_1.y",
+   "to": "maxSpe.u1"
+  },
+  {
+   "from": "swi1_2.y",
+   "to": "maxSpe.u2"
+  },
+  {
+   "from": "fanSpe.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "anyProOn.y",
+   "to": "swi.u2"
+  },
+  {
+   "from": "zer.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "uMaxSpeSet_1",
+   "to": "swi1_1.u1"
+  },
+  {
+   "from": "uChi_1",
+   "to": "swi1_1.u2"
+  },
+  {
+   "from": "one1_1.y",
+   "to": "swi1_1.u3"
+  },
+  {
+   "from": "uMaxSpeSet_2",
+   "to": "swi1_2.u1"
+  },
+  {
+   "from": "uChi_2",
+   "to": "swi1_2.u2"
+  },
+  {
+   "from": "one1_2.y",
+   "to": "swi1_2.u3"
+  },
+  {
+   "from": "swi.y",
+   "to": "ySpeSet"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.ReturnWaterTemperature.Subsequences.Coupled",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.ReturnWaterTemperature.Subsequences.Validation.Coupled.couTowSpe",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

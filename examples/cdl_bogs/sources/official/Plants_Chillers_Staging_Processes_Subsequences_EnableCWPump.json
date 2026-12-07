@@ -1,0 +1,163 @@
+{
+ "name": "Plants_Chillers_Staging_Processes_Subsequences_EnableCWPump",
+ "inputs": [
+  {
+   "name": "uUpsDevSta",
+   "type": "boolean"
+  },
+  {
+   "name": "uStaUp",
+   "type": "boolean"
+  },
+  {
+   "name": "uStaDow",
+   "type": "boolean"
+  },
+  {
+   "name": "uEnaPla",
+   "type": "boolean"
+  },
+  {
+   "name": "uChiSta",
+   "type": "real"
+  },
+  {
+   "name": "uStaSet",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yChiSta",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "swi1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "and1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "swi2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi4",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "uUpsDevSta",
+   "to": "and1.u1"
+  },
+  {
+   "from": "uStaDow",
+   "to": "and1.u2"
+  },
+  {
+   "from": "uUpsDevSta",
+   "to": "and2.u1"
+  },
+  {
+   "from": "uStaUp",
+   "to": "and2.u2"
+  },
+  {
+   "from": "swi1.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "uStaUp",
+   "to": "swi.u2"
+  },
+  {
+   "from": "swi3.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "uStaSet",
+   "to": "swi1.u1"
+  },
+  {
+   "from": "and2.y",
+   "to": "swi1.u2"
+  },
+  {
+   "from": "uChiSta",
+   "to": "swi1.u3"
+  },
+  {
+   "from": "uStaSet",
+   "to": "swi2.u1"
+  },
+  {
+   "from": "and1.y",
+   "to": "swi2.u2"
+  },
+  {
+   "from": "uChiSta",
+   "to": "swi2.u3"
+  },
+  {
+   "from": "swi2.y",
+   "to": "swi3.u1"
+  },
+  {
+   "from": "uStaDow",
+   "to": "swi3.u2"
+  },
+  {
+   "from": "uStaSet",
+   "to": "swi3.u3"
+  },
+  {
+   "from": "uStaSet",
+   "to": "swi4.u1"
+  },
+  {
+   "from": "uEnaPla",
+   "to": "swi4.u2"
+  },
+  {
+   "from": "swi.y",
+   "to": "swi4.u3"
+  },
+  {
+   "from": "swi4.y",
+   "to": "yChiSta"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.EnableCWPump",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.Validation.EnableCWPump.staUpInd",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

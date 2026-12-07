@@ -1,0 +1,166 @@
+{
+ "name": "AHUs_MultiZone_VAV_Economizers_Subsequences_Modulations_Reliefs",
+ "inputs": [
+  {
+   "name": "uTSup",
+   "type": "real"
+  },
+  {
+   "name": "uOutDam_min",
+   "type": "real"
+  },
+  {
+   "name": "uOutDam_max",
+   "type": "real"
+  },
+  {
+   "name": "uRetDam_min",
+   "type": "real"
+  },
+  {
+   "name": "uRetDam_max",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yOutDam",
+   "type": "real"
+  },
+  {
+   "name": "yRetDam",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "outDamMinLimSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": -0.25
+   }
+  },
+  {
+   "id": "outDamMaxLimSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.0
+   }
+  },
+  {
+   "id": "retDamConMinLimSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.0
+   }
+  },
+  {
+   "id": "retDamMaxLimSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.25
+   }
+  },
+  {
+   "id": "outDamPos",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "retDamPos",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "min",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "max",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "retDamPos.y",
+   "to": "max.u1"
+  },
+  {
+   "from": "uRetDam_min",
+   "to": "max.u2"
+  },
+  {
+   "from": "outDamPos.y",
+   "to": "min.u1"
+  },
+  {
+   "from": "uOutDam_max",
+   "to": "min.u2"
+  },
+  {
+   "from": "uOutDam_min",
+   "to": "outDamPos.f1"
+  },
+  {
+   "from": "uOutDam_max",
+   "to": "outDamPos.f2"
+  },
+  {
+   "from": "uTSup",
+   "to": "outDamPos.u"
+  },
+  {
+   "from": "outDamMinLimSig.y",
+   "to": "outDamPos.x1"
+  },
+  {
+   "from": "outDamMaxLimSig.y",
+   "to": "outDamPos.x2"
+  },
+  {
+   "from": "uRetDam_max",
+   "to": "retDamPos.f1"
+  },
+  {
+   "from": "uRetDam_min",
+   "to": "retDamPos.f2"
+  },
+  {
+   "from": "uTSup",
+   "to": "retDamPos.u"
+  },
+  {
+   "from": "retDamConMinLimSig.y",
+   "to": "retDamPos.x1"
+  },
+  {
+   "from": "retDamMaxLimSig.y",
+   "to": "retDamPos.x2"
+  },
+  {
+   "from": "min.y",
+   "to": "yOutDam"
+  },
+  {
+   "from": "max.y",
+   "to": "yRetDam"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Modulations.Reliefs",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Modulations.Validation.Reliefs.mod1",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

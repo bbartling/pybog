@@ -1,0 +1,243 @@
+{
+ "name": "Plants_Chillers_Generic_PlantEnable_Enable",
+ "inputs": [
+  {
+   "name": "chiPlaReq",
+   "type": "real"
+  },
+  {
+   "name": "TOut",
+   "type": "real"
+  },
+  {
+   "name": "uPlaSchEna",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yPla",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "disTim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 900
+   }
+  },
+  {
+   "id": "hasReq",
+   "class": "Buildings.Controls.OBC.CDL.Integers.GreaterThreshold",
+   "parameters": {
+    "t": 1
+   }
+  },
+  {
+   "id": "enaPla",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiAnd",
+   "parameters": {
+    "nin": 4
+   }
+  },
+  {
+   "id": "enaTim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 900
+   }
+  },
+  {
+   "id": "enaTim1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 180,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "not2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "disPla",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "plaSta",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "hys",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0,
+    "uHigh": 0.5555555555555556,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "disPlaCon",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "lesReq",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "notLoc",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "pre1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Pre",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "chiLocOutTem",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 277.5
+   }
+  },
+  {
+   "id": "sub1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "or1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "enaTim.passed",
+   "to": "disPla.u1"
+  },
+  {
+   "from": "disPlaCon.y",
+   "to": "disPla.u2"
+  },
+  {
+   "from": "not2.y",
+   "to": "disPlaCon.u1"
+  },
+  {
+   "from": "or1.y",
+   "to": "disPlaCon.u2"
+  },
+  {
+   "from": "not1.y",
+   "to": "disTim.u"
+  },
+  {
+   "from": "disTim.passed",
+   "to": "enaPla.u1"
+  },
+  {
+   "from": "hasReq.y",
+   "to": "enaPla.u2"
+  },
+  {
+   "from": "notLoc.y",
+   "to": "enaPla.u3"
+  },
+  {
+   "from": "uPlaSchEna",
+   "to": "enaPla.u4"
+  },
+  {
+   "from": "pre1.y",
+   "to": "enaTim.u"
+  },
+  {
+   "from": "lesReq.y",
+   "to": "enaTim1.u"
+  },
+  {
+   "from": "chiPlaReq",
+   "to": "hasReq.u"
+  },
+  {
+   "from": "sub1.y",
+   "to": "hys.u"
+  },
+  {
+   "from": "hasReq.y",
+   "to": "lesReq.u"
+  },
+  {
+   "from": "pre1.y",
+   "to": "not1.u"
+  },
+  {
+   "from": "uPlaSchEna",
+   "to": "not2.u"
+  },
+  {
+   "from": "hys.y",
+   "to": "notLoc.u"
+  },
+  {
+   "from": "enaTim1.y",
+   "to": "or1.u1"
+  },
+  {
+   "from": "hys.y",
+   "to": "or1.u2"
+  },
+  {
+   "from": "disPla.y",
+   "to": "plaSta.clr"
+  },
+  {
+   "from": "enaPla.y",
+   "to": "plaSta.u"
+  },
+  {
+   "from": "plaSta.y",
+   "to": "pre1.u"
+  },
+  {
+   "from": "chiLocOutTem.y",
+   "to": "sub1.u1"
+  },
+  {
+   "from": "TOut",
+   "to": "sub1.u2"
+  },
+  {
+   "from": "plaSta.y",
+   "to": "yPla"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Generic.PlantEnable.Enable",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Generic.PlantEnable.Validation.Enable.disPlaSch",
+  "placeholders": [
+   "enaTim1.t_past"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

@@ -10,7 +10,7 @@ from bog_builder.bog_inspect import normalize_bog_xml, read_bog_xml
 from bog_builder.cdl import import_cdl_json
 
 REPO = Path(__file__).resolve().parents[1]
-TRIM_RESPOND = REPO / "examples/cdl_bogs/sources/g36/g36_duct_static_trim_respond.json"
+HYSTERESIS = REPO / "examples/cdl_bogs/sources/elementary/reals_hysteresis.json"
 
 
 def _tiers(b: BogFolderBuilder) -> dict[str, int]:
@@ -53,17 +53,17 @@ def test_acyclic_layering_is_unchanged() -> None:
     assert b._calculate_levels(scope) == [["X", "Y"], ["Sum"], ["Out"]]
 
 
-def test_trim_respond_output_is_right_of_feedback_group() -> None:
-    doc = json.loads(TRIM_RESPOND.read_text(encoding="utf-8"))
+def test_hysteresis_output_is_right_of_feedback_group() -> None:
+    doc = json.loads(HYSTERESIS.read_text(encoding="utf-8"))
     t = _tiers(import_cdl_json(doc))
-    loop = ["tr__add", "tr__hi", "tr__out", "tr__state"]
+    loop = ["h__hold", "h__set"]  # Or/And set-hold loop
     assert len({t[n] for n in loop}) == 1
-    assert t["Duct_Static_SP"] > t["tr__out"]
-    assert t["Duct_Static_SP"] == max(t.values())
+    assert t["y"] > t["h__set"]
+    assert t["y"] == max(t.values())
 
 
 def test_layout_is_deterministic_across_builds(tmp_path: Path) -> None:
-    doc = json.loads(TRIM_RESPOND.read_text(encoding="utf-8"))
+    doc = json.loads(HYSTERESIS.read_text(encoding="utf-8"))
     xmls = []
     for i in range(3):
         path = tmp_path / f"tr{i}.bog"

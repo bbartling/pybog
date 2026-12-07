@@ -8,7 +8,7 @@ You can prototype wire sheets by uploading this repository to a coding agent (e.
 
 An agent picks one of three paths for each request, in this order:
 
-1. **Official CDL sequence.** If an official sequence from the Modelica Buildings Library (OBC CDL, ASHRAE Guideline 36) fits, import its CDL-JSON with `bog_builder.cdl.import_cdl_json`. Do not re-implement it by hand.
+1. **Official CDL sequence.** If an official sequence from the Modelica Buildings Library (OBC CDL, ASHRAE Guideline 36) fits, import its CDL-JSON from `examples/cdl_bogs/sources/official/` with `bog_builder.cdl.import_cdl_json`. [g36-official-sweep.md](g36-official-sweep.md) lists which sequences import today. Do not re-implement it by hand.
 2. **New CDL.** For anything non-trivial (memory, deadbands, timers, resets, staging, modes, PID), write a small CDL sequence and import it. Write CDL-JSON directly in the format of `examples/cdl_bogs/sources/`, or write a CDL Modelica `.mo` model, translate it with modelica-json, flatten it and import it. CDL can be simulated and compared with reference results; hand-wired Python cannot.
 3. **Plain Python.** Use the `BogFolderBuilder` helpers only for simple glue: a writable point, a unit conversion, one comparison, a constant.
 

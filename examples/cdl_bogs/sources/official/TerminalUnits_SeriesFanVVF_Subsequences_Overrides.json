@@ -1,0 +1,288 @@
+{
+ "name": "TerminalUnits_SeriesFanVVF_Subsequences_Overrides",
+ "inputs": [
+  {
+   "name": "oveDamPos",
+   "type": "real"
+  },
+  {
+   "name": "uDam",
+   "type": "real"
+  },
+  {
+   "name": "uHeaOff",
+   "type": "boolean"
+  },
+  {
+   "name": "uVal",
+   "type": "real"
+  },
+  {
+   "name": "oveFan",
+   "type": "real"
+  },
+  {
+   "name": "u1Fan",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yDam",
+   "type": "real"
+  },
+  {
+   "name": "yVal",
+   "type": "real"
+  },
+  {
+   "name": "y1Fan",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "conInt3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "intEqu3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "intEqu4",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "conInt4",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "cloDam",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 0,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "opeDam",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "add3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "swi1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "pro",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "booToRea",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 0,
+    "realFalse": 1
+   }
+  },
+  {
+   "id": "conInt5",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "intEqu1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "intEqu2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "conInt6",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "logSwi",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "logSwi1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "cloDam.y",
+   "to": "add3.u1"
+  },
+  {
+   "from": "opeDam.y",
+   "to": "add3.u2"
+  },
+  {
+   "from": "uHeaOff",
+   "to": "booToRea.u"
+  },
+  {
+   "from": "intEqu3.y",
+   "to": "cloDam.u"
+  },
+  {
+   "from": "oveFan",
+   "to": "intEqu1.u1"
+  },
+  {
+   "from": "conInt5.y",
+   "to": "intEqu1.u2"
+  },
+  {
+   "from": "oveFan",
+   "to": "intEqu2.u1"
+  },
+  {
+   "from": "conInt6.y",
+   "to": "intEqu2.u2"
+  },
+  {
+   "from": "oveDamPos",
+   "to": "intEqu3.u1"
+  },
+  {
+   "from": "conInt3.y",
+   "to": "intEqu3.u2"
+  },
+  {
+   "from": "oveDamPos",
+   "to": "intEqu4.u1"
+  },
+  {
+   "from": "conInt4.y",
+   "to": "intEqu4.u2"
+  },
+  {
+   "from": "con.y",
+   "to": "logSwi.u1"
+  },
+  {
+   "from": "intEqu1.y",
+   "to": "logSwi.u2"
+  },
+  {
+   "from": "logSwi1.y",
+   "to": "logSwi.u3"
+  },
+  {
+   "from": "con1.y",
+   "to": "logSwi1.u1"
+  },
+  {
+   "from": "intEqu2.y",
+   "to": "logSwi1.u2"
+  },
+  {
+   "from": "u1Fan",
+   "to": "logSwi1.u3"
+  },
+  {
+   "from": "intEqu4.y",
+   "to": "opeDam.u"
+  },
+  {
+   "from": "intEqu3.y",
+   "to": "or2.u1"
+  },
+  {
+   "from": "intEqu4.y",
+   "to": "or2.u2"
+  },
+  {
+   "from": "booToRea.y",
+   "to": "pro.u1"
+  },
+  {
+   "from": "uVal",
+   "to": "pro.u2"
+  },
+  {
+   "from": "add3.y",
+   "to": "swi1.u1"
+  },
+  {
+   "from": "or2.y",
+   "to": "swi1.u2"
+  },
+  {
+   "from": "uDam",
+   "to": "swi1.u3"
+  },
+  {
+   "from": "logSwi.y",
+   "to": "y1Fan"
+  },
+  {
+   "from": "swi1.y",
+   "to": "yDam"
+  },
+  {
+   "from": "pro.y",
+   "to": "yVal"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanVVF.Subsequences.Overrides",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanVVF.Subsequences.Validation.Overrides.ove",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

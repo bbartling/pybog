@@ -1,0 +1,556 @@
+{
+ "name": "Plants_Chillers_Staging_Processes_Subsequences_HeadControl",
+ "inputs": [
+  {
+   "name": "uEnaPla",
+   "type": "boolean"
+  },
+  {
+   "name": "nexChaChi",
+   "type": "real"
+  },
+  {
+   "name": "uUpsDevSta",
+   "type": "boolean"
+  },
+  {
+   "name": "uChiHeaCon_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uChiHeaCon_2",
+   "type": "boolean"
+  },
+  {
+   "name": "uStaPro",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yChiHeaCon_1",
+   "type": "boolean"
+  },
+  {
+   "name": "yChiHeaCon_2",
+   "type": "boolean"
+  },
+  {
+   "name": "yEnaHeaCon",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "tim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 0
+   }
+  },
+  {
+   "id": "lat",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "greThr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 10,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "triSam_1",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+   "parameters": {
+    "y_start": 0
+   }
+  },
+  {
+   "id": "triSam_2",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+   "parameters": {
+    "y_start": 0
+   }
+  },
+  {
+   "id": "booToRea_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "booToRea_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "booRep",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "swi_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "greThr1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 40,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "booRep1",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "greEquThr_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.5,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "greEquThr_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.5,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "not2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "swi1_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi1_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "booRep2",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "intRep",
+   "class": "Buildings.Controls.OBC.CDL.Routing.IntegerScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "intEqu_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "intEqu_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "swi2_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi2_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "booToRea1_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "booToRea1_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "booRep3",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "logSwi",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "con1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "conInt_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "conInt_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "and1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "logSwi1_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "logSwi1_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "booRep4",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "or1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "greThr1.y",
+   "to": "and1.u1"
+  },
+  {
+   "from": "or1.y",
+   "to": "and1.u2"
+  },
+  {
+   "from": "or1.y",
+   "to": "and2.u1"
+  },
+  {
+   "from": "uStaPro",
+   "to": "and2.u2"
+  },
+  {
+   "from": "and2.y",
+   "to": "booRep.u"
+  },
+  {
+   "from": "greThr.y",
+   "to": "booRep1.u"
+  },
+  {
+   "from": "not2.y",
+   "to": "booRep2.u"
+  },
+  {
+   "from": "logSwi.y",
+   "to": "booRep3.u"
+  },
+  {
+   "from": "uStaPro",
+   "to": "booRep4.u"
+  },
+  {
+   "from": "booRep3.y1",
+   "to": "booToRea1_1.u"
+  },
+  {
+   "from": "booRep3.y2",
+   "to": "booToRea1_2.u"
+  },
+  {
+   "from": "uChiHeaCon_1",
+   "to": "booToRea_1.u"
+  },
+  {
+   "from": "uChiHeaCon_2",
+   "to": "booToRea_2.u"
+  },
+  {
+   "from": "swi_1.y",
+   "to": "greEquThr_1.u"
+  },
+  {
+   "from": "swi_2.y",
+   "to": "greEquThr_2.u"
+  },
+  {
+   "from": "tim.y",
+   "to": "greThr.u"
+  },
+  {
+   "from": "tim.y",
+   "to": "greThr1.u"
+  },
+  {
+   "from": "intRep.y1",
+   "to": "intEqu_1.u1"
+  },
+  {
+   "from": "conInt_1.y",
+   "to": "intEqu_1.u2"
+  },
+  {
+   "from": "intRep.y2",
+   "to": "intEqu_2.u1"
+  },
+  {
+   "from": "conInt_2.y",
+   "to": "intEqu_2.u2"
+  },
+  {
+   "from": "nexChaChi",
+   "to": "intRep.u"
+  },
+  {
+   "from": "not1.y",
+   "to": "lat.clr"
+  },
+  {
+   "from": "and2.y",
+   "to": "lat.u"
+  },
+  {
+   "from": "con1.y",
+   "to": "logSwi.u1"
+  },
+  {
+   "from": "greThr.y",
+   "to": "logSwi.u2"
+  },
+  {
+   "from": "con.y",
+   "to": "logSwi.u3"
+  },
+  {
+   "from": "greEquThr_1.y",
+   "to": "logSwi1_1.u1"
+  },
+  {
+   "from": "booRep4.y1",
+   "to": "logSwi1_1.u2"
+  },
+  {
+   "from": "uChiHeaCon_1",
+   "to": "logSwi1_1.u3"
+  },
+  {
+   "from": "greEquThr_2.y",
+   "to": "logSwi1_2.u1"
+  },
+  {
+   "from": "booRep4.y2",
+   "to": "logSwi1_2.u2"
+  },
+  {
+   "from": "uChiHeaCon_2",
+   "to": "logSwi1_2.u3"
+  },
+  {
+   "from": "uStaPro",
+   "to": "not1.u"
+  },
+  {
+   "from": "lat.y",
+   "to": "not2.u"
+  },
+  {
+   "from": "uEnaPla",
+   "to": "or1.u1"
+  },
+  {
+   "from": "uUpsDevSta",
+   "to": "or1.u2"
+  },
+  {
+   "from": "booToRea_1.y",
+   "to": "swi1_1.u1"
+  },
+  {
+   "from": "booRep2.y1",
+   "to": "swi1_1.u2"
+  },
+  {
+   "from": "triSam_1.y",
+   "to": "swi1_1.u3"
+  },
+  {
+   "from": "booToRea_2.y",
+   "to": "swi1_2.u1"
+  },
+  {
+   "from": "booRep2.y2",
+   "to": "swi1_2.u2"
+  },
+  {
+   "from": "triSam_2.y",
+   "to": "swi1_2.u3"
+  },
+  {
+   "from": "booToRea1_1.y",
+   "to": "swi2_1.u1"
+  },
+  {
+   "from": "intEqu_1.y",
+   "to": "swi2_1.u2"
+  },
+  {
+   "from": "triSam_1.y",
+   "to": "swi2_1.u3"
+  },
+  {
+   "from": "booToRea1_2.y",
+   "to": "swi2_2.u1"
+  },
+  {
+   "from": "intEqu_2.y",
+   "to": "swi2_2.u2"
+  },
+  {
+   "from": "triSam_2.y",
+   "to": "swi2_2.u3"
+  },
+  {
+   "from": "swi2_1.y",
+   "to": "swi_1.u1"
+  },
+  {
+   "from": "booRep1.y1",
+   "to": "swi_1.u2"
+  },
+  {
+   "from": "swi1_1.y",
+   "to": "swi_1.u3"
+  },
+  {
+   "from": "swi2_2.y",
+   "to": "swi_2.u1"
+  },
+  {
+   "from": "booRep1.y2",
+   "to": "swi_2.u2"
+  },
+  {
+   "from": "swi1_2.y",
+   "to": "swi_2.u3"
+  },
+  {
+   "from": "lat.y",
+   "to": "tim.u"
+  },
+  {
+   "from": "booRep.y1",
+   "to": "triSam_1.trigger"
+  },
+  {
+   "from": "booToRea_1.y",
+   "to": "triSam_1.u"
+  },
+  {
+   "from": "booRep.y2",
+   "to": "triSam_2.trigger"
+  },
+  {
+   "from": "booToRea_2.y",
+   "to": "triSam_2.u"
+  },
+  {
+   "from": "logSwi1_1.y",
+   "to": "yChiHeaCon_1"
+  },
+  {
+   "from": "logSwi1_2.y",
+   "to": "yChiHeaCon_2"
+  },
+  {
+   "from": "and1.y",
+   "to": "yEnaHeaCon"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.HeadControl",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.Validation.HeadControl.enaHeaCon",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

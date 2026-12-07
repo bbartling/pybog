@@ -1,0 +1,97 @@
+{
+ "name": "AHUs_MultiZone_VAV_Economizers_Subsequences_Modulations_ReturnFan",
+ "inputs": [
+  {
+   "name": "uTSup",
+   "type": "real"
+  },
+  {
+   "name": "uRetDam_max",
+   "type": "real"
+  },
+  {
+   "name": "uRetDam_min",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yRetDam",
+   "type": "real"
+  },
+  {
+   "name": "yOutDam",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "damMinLimSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": -0.25
+   }
+  },
+  {
+   "id": "damMaxLimSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.25
+   }
+  },
+  {
+   "id": "retDamPos",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "one",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "uRetDam_max",
+   "to": "retDamPos.f1"
+  },
+  {
+   "from": "uRetDam_min",
+   "to": "retDamPos.f2"
+  },
+  {
+   "from": "uTSup",
+   "to": "retDamPos.u"
+  },
+  {
+   "from": "damMinLimSig.y",
+   "to": "retDamPos.x1"
+  },
+  {
+   "from": "damMaxLimSig.y",
+   "to": "retDamPos.x2"
+  },
+  {
+   "from": "one.y",
+   "to": "yOutDam"
+  },
+  {
+   "from": "retDamPos.y",
+   "to": "yRetDam"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Modulations.ReturnFan",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Modulations.Validation.ReturnFan.ecoMod",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

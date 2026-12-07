@@ -21,8 +21,12 @@ EXCLUDED_DIRS = frozenset({"archive", "__pycache__"})
 #: scripts are bundled. Scripts anywhere else are left out.
 SCRIPT_DIRS = frozenset({".", "cdl_bogs"})
 
-#: Allowlist: CDL-JSON sources are bundled from this tree only.
-CDL_SOURCE_ROOT = "cdl_bogs/sources"
+#: Allowlist: CDL-JSON sources bundled in full (small elementary sequences).
+CDL_FULL_TEXT_DIRS = frozenset({"cdl_bogs/sources/elementary"})
+
+#: Allowlist: CDL-JSON sources listed by name only. The official Guideline 36
+#: sequences are too large to inline; an agent imports the JSON file itself.
+CDL_INDEX_ONLY_DIRS = frozenset({"cdl_bogs/sources/official"})
 
 #: Written at the top of both bundle files so an agent sees the rules first.
 HEADER = (
@@ -38,7 +42,11 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _is_cdl_source(rel: Path) -> bool:
-    return rel.suffix == ".json" and rel.as_posix().startswith(CDL_SOURCE_ROOT + "/")
+    return rel.suffix == ".json" and rel.parent.as_posix() in CDL_FULL_TEXT_DIRS | CDL_INDEX_ONLY_DIRS
+
+
+def _is_index_only(rel: Path) -> bool:
+    return rel.parent.as_posix() in CDL_INDEX_ONLY_DIRS
 
 
 def _is_bundled_script(rel: Path) -> bool:
@@ -49,7 +57,9 @@ def iter_example_files(examples_dir: Path) -> Iterable[Path]:
     """Yield the example files for the bundle, in sorted order.
 
     Allowlist only: ``.py`` scripts directly in a directory of
-    :data:`SCRIPT_DIRS` and CDL-JSON sources under :data:`CDL_SOURCE_ROOT`.
+    :data:`SCRIPT_DIRS` and CDL-JSON sources directly in a directory of
+    :data:`CDL_FULL_TEXT_DIRS` or :data:`CDL_INDEX_ONLY_DIRS` (importer test
+    fixtures are left out).
     Hidden files, ``UNVERIFIED_`` scripts and any directory named in
     :data:`EXCLUDED_DIRS` (``archive`` included) are skipped.
     Traversal is recursive and deterministic.
@@ -88,11 +98,15 @@ def generate_docs(examples_dir: Path, output_dir: Path) -> None:
     ) as full_f:
         llms_f.write(HEADER)
         full_f.write(HEADER + "\n")
+        index_only: list[Path] = []
         for file_path in iter_example_files(examples_dir):
             rel_dir = file_path.parent.relative_to(examples_dir)
             file_name = file_path.name
             # Write entry to sitemap
             llms_f.write(f"{file_name}\t{rel_dir.as_posix()}\n")
+            if _is_index_only(file_path.relative_to(examples_dir)):
+                index_only.append(file_path.relative_to(examples_dir))
+                continue
 
             # Read file contents safely
             try:
@@ -108,6 +122,15 @@ def generate_docs(examples_dir: Path, output_dir: Path) -> None:
             if not code.endswith("\n"):
                 full_f.write("\n")
             full_f.write("=== CODE END ===\n\n")
+        if index_only:
+            full_f.write("=== OFFICIAL CDL SEQUENCES (index only) ===\n")
+            full_f.write(
+                "Official Guideline 36 sequences, flattened CDL-JSON. Import the file with\n"
+                "bog_builder.cdl.import_cdl_json; docs/g36-official-sweep.md says which import.\n"
+            )
+            for rel in index_only:
+                full_f.write(f"examples/{rel.as_posix()}\n")
+            full_f.write("=== INDEX END ===\n")
 
 
 def main() -> None:

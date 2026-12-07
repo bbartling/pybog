@@ -1,0 +1,325 @@
+{
+ "name": "AHUs_SingleZone_VAV_SetPoints_SupplyFan",
+ "inputs": [
+  {
+   "name": "TZon",
+   "type": "real"
+  },
+  {
+   "name": "TOut",
+   "type": "real"
+  },
+  {
+   "name": "uHea",
+   "type": "real"
+  },
+  {
+   "name": "uCoo",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "y",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "maxDewPoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 297.15
+   }
+  },
+  {
+   "id": "addPar",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": -1
+   }
+  },
+  {
+   "id": "addPar1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": -6
+   }
+  },
+  {
+   "id": "addPar2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": 0.5
+   }
+  },
+  {
+   "id": "endPoiTwo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "endPoiOne",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "minFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.3
+   }
+  },
+  {
+   "id": "maxCooFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "medFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "one",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "heaFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "speOnePoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "maxHeaFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.7
+   }
+  },
+  {
+   "id": "speTwoPoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.25
+   }
+  },
+  {
+   "id": "speThrPoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "speFouPoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.75
+   }
+  },
+  {
+   "id": "cooFanSpe1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "cooFanSpe2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "spe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "cooFan",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "les",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Less",
+   "parameters": {
+    "h": 0.25,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "maxDewPoi.y",
+   "to": "addPar.u"
+  },
+  {
+   "from": "TZon",
+   "to": "addPar1.u"
+  },
+  {
+   "from": "TZon",
+   "to": "addPar2.u"
+  },
+  {
+   "from": "cooFanSpe1.y",
+   "to": "cooFan.u1"
+  },
+  {
+   "from": "les.y",
+   "to": "cooFan.u2"
+  },
+  {
+   "from": "cooFanSpe2.y",
+   "to": "cooFan.u3"
+  },
+  {
+   "from": "minFanSpe.y",
+   "to": "cooFanSpe1.f1"
+  },
+  {
+   "from": "medFanSpe.y",
+   "to": "cooFanSpe1.f2"
+  },
+  {
+   "from": "uCoo",
+   "to": "cooFanSpe1.u"
+  },
+  {
+   "from": "speTwoPoi.y",
+   "to": "cooFanSpe1.x1"
+  },
+  {
+   "from": "speThrPoi.y",
+   "to": "cooFanSpe1.x2"
+  },
+  {
+   "from": "medFanSpe.y",
+   "to": "cooFanSpe2.f1"
+  },
+  {
+   "from": "maxCooFanSpe.y",
+   "to": "cooFanSpe2.f2"
+  },
+  {
+   "from": "uCoo",
+   "to": "cooFanSpe2.u"
+  },
+  {
+   "from": "speFouPoi.y",
+   "to": "cooFanSpe2.x1"
+  },
+  {
+   "from": "one.y",
+   "to": "cooFanSpe2.x2"
+  },
+  {
+   "from": "maxDewPoi.y",
+   "to": "endPoiOne.u1"
+  },
+  {
+   "from": "addPar2.y",
+   "to": "endPoiOne.u2"
+  },
+  {
+   "from": "addPar.y",
+   "to": "endPoiTwo.u1"
+  },
+  {
+   "from": "addPar1.y",
+   "to": "endPoiTwo.u2"
+  },
+  {
+   "from": "minFanSpe.y",
+   "to": "heaFanSpe.f1"
+  },
+  {
+   "from": "maxHeaFanSpe.y",
+   "to": "heaFanSpe.f2"
+  },
+  {
+   "from": "uHea",
+   "to": "heaFanSpe.u"
+  },
+  {
+   "from": "speOnePoi.y",
+   "to": "heaFanSpe.x1"
+  },
+  {
+   "from": "one.y",
+   "to": "heaFanSpe.x2"
+  },
+  {
+   "from": "uCoo",
+   "to": "les.u1"
+  },
+  {
+   "from": "speThrPoi.y",
+   "to": "les.u2"
+  },
+  {
+   "from": "maxCooFanSpe.y",
+   "to": "medFanSpe.f1"
+  },
+  {
+   "from": "minFanSpe.y",
+   "to": "medFanSpe.f2"
+  },
+  {
+   "from": "TOut",
+   "to": "medFanSpe.u"
+  },
+  {
+   "from": "endPoiTwo.y",
+   "to": "medFanSpe.x1"
+  },
+  {
+   "from": "endPoiOne.y",
+   "to": "medFanSpe.x2"
+  },
+  {
+   "from": "heaFanSpe.y",
+   "to": "spe.u1"
+  },
+  {
+   "from": "cooFan.y",
+   "to": "spe.u2"
+  },
+  {
+   "from": "spe.y",
+   "to": "y"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.SupplyFan",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.Validation.SupplyFan.setPoiVAV",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

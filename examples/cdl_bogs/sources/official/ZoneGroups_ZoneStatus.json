@@ -1,0 +1,400 @@
+{
+ "name": "ZoneGroups_ZoneStatus",
+ "inputs": [
+  {
+   "name": "cooDowTim",
+   "type": "real"
+  },
+  {
+   "name": "warUpTim",
+   "type": "real"
+  },
+  {
+   "name": "TZon",
+   "type": "real"
+  },
+  {
+   "name": "TOccHeaSet",
+   "type": "real"
+  },
+  {
+   "name": "TOccCooSet",
+   "type": "real"
+  },
+  {
+   "name": "TUnoHeaSet",
+   "type": "real"
+  },
+  {
+   "name": "TUnoCooSet",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yCooTim",
+   "type": "real"
+  },
+  {
+   "name": "yWarTim",
+   "type": "real"
+  },
+  {
+   "name": "yOccHeaHig",
+   "type": "boolean"
+  },
+  {
+   "name": "yHigOccCoo",
+   "type": "boolean"
+  },
+  {
+   "name": "yUnoHeaHig",
+   "type": "boolean"
+  },
+  {
+   "name": "yEndSetBac",
+   "type": "boolean"
+  },
+  {
+   "name": "yHigUnoCoo",
+   "type": "boolean"
+  },
+  {
+   "name": "yEndSetUp",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "pro",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "pro1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "sub",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "hys",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -0.1,
+    "uHigh": 0.1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "sub1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "hys1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -0.1,
+    "uHigh": 0.1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "sub2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "hys2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -0.1,
+    "uHigh": 0.1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "sub5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "hys5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -0.1,
+    "uHigh": 0.1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "booToRea",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "sub3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "hys3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0,
+    "uHigh": 1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "sub4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "hys4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0,
+    "uHigh": 1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "and5",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "or1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "hys1.y",
+   "to": "and1.u1"
+  },
+  {
+   "from": "not1.y",
+   "to": "and1.u2"
+  },
+  {
+   "from": "hys.y",
+   "to": "and2.u1"
+  },
+  {
+   "from": "not1.y",
+   "to": "and2.u2"
+  },
+  {
+   "from": "hys2.y",
+   "to": "and3.u1"
+  },
+  {
+   "from": "not1.y",
+   "to": "and3.u2"
+  },
+  {
+   "from": "hys5.y",
+   "to": "and5.u1"
+  },
+  {
+   "from": "not1.y",
+   "to": "and5.u2"
+  },
+  {
+   "from": "not1.y",
+   "to": "booToRea.u"
+  },
+  {
+   "from": "sub.y",
+   "to": "hys.u"
+  },
+  {
+   "from": "sub1.y",
+   "to": "hys1.u"
+  },
+  {
+   "from": "sub2.y",
+   "to": "hys2.u"
+  },
+  {
+   "from": "sub3.y",
+   "to": "hys3.u"
+  },
+  {
+   "from": "sub4.y",
+   "to": "hys4.u"
+  },
+  {
+   "from": "sub5.y",
+   "to": "hys5.u"
+  },
+  {
+   "from": "con.y",
+   "to": "not1.u"
+  },
+  {
+   "from": "hys4.y",
+   "to": "or1.u1"
+  },
+  {
+   "from": "con.y",
+   "to": "or1.u2"
+  },
+  {
+   "from": "hys3.y",
+   "to": "or2.u1"
+  },
+  {
+   "from": "con.y",
+   "to": "or2.u2"
+  },
+  {
+   "from": "cooDowTim",
+   "to": "pro.u1"
+  },
+  {
+   "from": "booToRea.y",
+   "to": "pro.u2"
+  },
+  {
+   "from": "warUpTim",
+   "to": "pro1.u1"
+  },
+  {
+   "from": "booToRea.y",
+   "to": "pro1.u2"
+  },
+  {
+   "from": "TOccHeaSet",
+   "to": "sub.u1"
+  },
+  {
+   "from": "TZon",
+   "to": "sub.u2"
+  },
+  {
+   "from": "TZon",
+   "to": "sub1.u1"
+  },
+  {
+   "from": "TOccCooSet",
+   "to": "sub1.u2"
+  },
+  {
+   "from": "TUnoHeaSet",
+   "to": "sub2.u1"
+  },
+  {
+   "from": "TZon",
+   "to": "sub2.u2"
+  },
+  {
+   "from": "TZon",
+   "to": "sub3.u1"
+  },
+  {
+   "from": "TUnoHeaSet",
+   "to": "sub3.u2"
+  },
+  {
+   "from": "TUnoCooSet",
+   "to": "sub4.u1"
+  },
+  {
+   "from": "TZon",
+   "to": "sub4.u2"
+  },
+  {
+   "from": "TZon",
+   "to": "sub5.u1"
+  },
+  {
+   "from": "TUnoCooSet",
+   "to": "sub5.u2"
+  },
+  {
+   "from": "pro.y",
+   "to": "yCooTim"
+  },
+  {
+   "from": "or2.y",
+   "to": "yEndSetBac"
+  },
+  {
+   "from": "or1.y",
+   "to": "yEndSetUp"
+  },
+  {
+   "from": "and1.y",
+   "to": "yHigOccCoo"
+  },
+  {
+   "from": "and5.y",
+   "to": "yHigUnoCoo"
+  },
+  {
+   "from": "and2.y",
+   "to": "yOccHeaHig"
+  },
+  {
+   "from": "and3.y",
+   "to": "yUnoHeaHig"
+  },
+  {
+   "from": "pro1.y",
+   "to": "yWarTim"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.ZoneGroups.ZoneStatus",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.ZoneGroups.Validation.ZoneStatus.noWinZonSta",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

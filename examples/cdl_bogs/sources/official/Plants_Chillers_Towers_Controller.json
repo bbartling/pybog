@@ -1,0 +1,4189 @@
+{
+ "name": "Plants_Chillers_Towers_Controller",
+ "inputs": [
+  {
+   "name": "uChiLoa",
+   "type": "real"
+  },
+  {
+   "name": "uChi_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uChi_2",
+   "type": "boolean"
+  },
+  {
+   "name": "uWse",
+   "type": "boolean"
+  },
+  {
+   "name": "TChiWatSup",
+   "type": "real"
+  },
+  {
+   "name": "TChiWatSupSet",
+   "type": "real"
+  },
+  {
+   "name": "reqPlaCap",
+   "type": "real"
+  },
+  {
+   "name": "uMaxSpeSet_1",
+   "type": "real"
+  },
+  {
+   "name": "uMaxSpeSet_2",
+   "type": "real"
+  },
+  {
+   "name": "uTowSta_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uTowSta_2",
+   "type": "boolean"
+  },
+  {
+   "name": "uPla",
+   "type": "boolean"
+  },
+  {
+   "name": "TConWatRet",
+   "type": "real"
+  },
+  {
+   "name": "uConWatPum_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uConWatPum_2",
+   "type": "boolean"
+  },
+  {
+   "name": "TConWatSup",
+   "type": "real"
+  },
+  {
+   "name": "uEnaPla",
+   "type": "boolean"
+  },
+  {
+   "name": "uChiSta",
+   "type": "real"
+  },
+  {
+   "name": "uChiStaSet",
+   "type": "real"
+  },
+  {
+   "name": "uTowStaCha",
+   "type": "boolean"
+  },
+  {
+   "name": "watLev",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yLifMax",
+   "type": "real"
+  },
+  {
+   "name": "yLifMin",
+   "type": "real"
+  },
+  {
+   "name": "TConWatRetSet",
+   "type": "real"
+  },
+  {
+   "name": "TConWatSupSet",
+   "type": "real"
+  },
+  {
+   "name": "yLeaCel",
+   "type": "boolean"
+  },
+  {
+   "name": "y1IsoVal_1",
+   "type": "boolean"
+  },
+  {
+   "name": "y1IsoVal_2",
+   "type": "boolean"
+  },
+  {
+   "name": "yTowSta_1",
+   "type": "boolean"
+  },
+  {
+   "name": "yTowSta_2",
+   "type": "boolean"
+  },
+  {
+   "name": "ySpeSet",
+   "type": "real"
+  },
+  {
+   "name": "yMakUp",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__conWatRet",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__lifMax",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiMin",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__chiLifMin_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 12
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__chiLifMin_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 12
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__zeoCon_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__zeoCon_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__swi_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__swi_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__lifMin",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiMax",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__coeA",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__coeB",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__pro",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__add2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__min",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__tarLif",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__zeoTim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__maxRamTim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 180
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__delPlaEna",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 600,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__chaTim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__lin",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__desConWatRet_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 303.15
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__desConWatRet_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 303.15
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__minChiWatSup_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 278.15
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__minChiWatSup_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 278.15
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__maxLif_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__maxLif_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__addPar",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": -5.555555555555555
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__lowDesConWatRet",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiMin",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__gai",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 1.1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__swi1_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__swi1_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__con1_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 100
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__conWatRetSet__con1_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 100
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__sub0_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__sub0_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__hys_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.005,
+    "uHigh": 0.01,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__hys_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.005,
+    "uHigh": 0.01,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__mulOr",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__not1_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__not1_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__truDel2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 300,
+    "delayOnInit": true,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__hys1_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.005,
+    "uHigh": 0.01,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__hys1_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.005,
+    "uHigh": 0.01,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__swi_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__swi_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__sub1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__hys2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.005,
+    "uHigh": 0.01,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__not2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__sub2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__hys3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.1,
+    "uHigh": 0.15,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__disTow",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__mulOr1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__not3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__truDel",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 60,
+    "delayOnInit": true,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__sub3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__hys4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.1,
+    "uHigh": 0.15,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__mulAnd",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiAnd",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__enaTow",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__intEqu",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__conInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__minTowSpe_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__minTowSpe_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__one_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__one_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__addPar",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": 0.5555555555555556
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__addPar1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": -0.5555555555555556
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__truDel1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 300,
+    "delayOnInit": true,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__logSwi2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__disFan1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__logSwi1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__chaTow",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__and1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__logSwi3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__con",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__enaTow__pre2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Pre",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__conPID",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 1,
+    "Ti": 0.5,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": false,
+    "y_reset": 0,
+    "revAct": -1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__swiInp",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__swiOut",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__valDis",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__anyProOn",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__minTowSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__zer1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__one1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__CWSTSpd",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__maxSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiMin",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__fanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiMin",
+   "parameters": {
+    "nin": 3
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__zer2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__one2_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__one2_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__swi1_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__swi1_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__booToRea_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__booToRea_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__enaDesConWatRet_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 303.15
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__enaDesConWatRet_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 303.15
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__enaDesConWatSup_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 293.15
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__enaDesConWatSup_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 293.15
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__sub2_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__sub2_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__multiMax",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiMax",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__truDel",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 600,
+    "delayOnInit": true,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__delTem",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__meaTemDif",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__movMea",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MovingAverage",
+   "parameters": {
+    "delta": 300,
+    "tStart": 1.0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__sam",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
+   "parameters": {
+    "samplePeriod": 30,
+    "t0": 1.0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__conWatSupSet",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__gai_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lesCouTowSpe__gai_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__mulOr",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__parLoaRat",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 1e-06
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__plrTowMaxSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__swi1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__lowPlrTowMaxSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.7
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__zer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__hal",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__uppPlrTowMaxSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__zer1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__booToInt_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__booToInt_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeRetTem__mulSumInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.MultiSum",
+   "parameters": {
+    "nin": 2,
+    "k": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__fanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__chiMinCycLoa_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 10000
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__chiMinCycLoa_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 10000
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__swi_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__swi_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__zer_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__zer_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__loaCon__conPID",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 1,
+    "Ti": 0.5,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": false,
+    "y_reset": 1,
+    "revAct": -1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__loaCon__swiInp",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__loaCon__swiOut",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__loaCon__valDis",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__totMinCycLoa",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+   "parameters": {
+    "nin": 2,
+    "k": [
+     1.1,
+     1.1
+    ]
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__minCycLoa",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+   "parameters": {
+    "nin": 2,
+    "k": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__div",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__div1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__chiOn",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__regFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__zer1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__one",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__minTowSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__maxTowSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__froWseOnl",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__lat",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__intOpeTim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 600
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__and3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__pre",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Pre",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__intOpeMod",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__intOpe__notSwi",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__fanCycOff",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__minTowSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__dFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__hys2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.005,
+    "uHigh": 0.01,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__not2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__dTChiSup",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__hys1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -0.1,
+    "uHigh": 0.1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__hys3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.2777777777777778,
+    "uHigh": 0.8333333333333334,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__conPID",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 0.5,
+    "Ti": 10,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": false,
+    "y_reset": 0,
+    "revAct": -1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__swiInp",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__swiOut",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__valDis",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__zer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__one",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__maxTowSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__lin",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__cycOn",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__truDel",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 300,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__cycOffTim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 180,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__pre",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Pre",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__pre1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Pre",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__enaFan",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__zerSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__not3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__anyEnaChi",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__noChi",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__wseOpe__onlWse",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__mulOr",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__swi1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towFanSpe__fanSpeWse__zer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towFanSpe__con1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "towSta__enaCel__booToRea1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "towSta__enaCel__add3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__enaCel__reaRep",
+   "class": "Buildings.Controls.OBC.CDL.Routing.RealScalarReplicator",
+   "parameters": {
+    "nout": 5
+   }
+  },
+  {
+   "id": "towSta__enaCel__con4_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towSta__enaCel__con4_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "towSta__enaCel__con4_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "towSta__enaCel__con4_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1.5
+   }
+  },
+  {
+   "id": "towSta__enaCel__con4_5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "towSta__enaCel__sub4_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__enaCel__sub4_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__enaCel__sub4_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__enaCel__sub4_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__enaCel__sub4_5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__enaCel__greEquThr_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": -0.1,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "towSta__enaCel__greEquThr_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": -0.1,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "towSta__enaCel__greEquThr_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": -0.1,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "towSta__enaCel__greEquThr_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": -0.1,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "towSta__enaCel__greEquThr_5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": -0.1,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "towSta__enaCel__booToInt_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "towSta__enaCel__booToInt_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "towSta__enaCel__booToInt_3",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "towSta__enaCel__booToInt_4",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "towSta__enaCel__booToInt_5",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "towSta__enaCel__mulSumInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.MultiSum",
+   "parameters": {
+    "nin": 5,
+    "k": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "towSta__enaCel__celOnNum",
+   "class": "Buildings.Controls.OBC.CDL.Routing.IntegerExtractor",
+   "parameters": {
+    "nin": 5
+   }
+  },
+  {
+   "id": "towSta__enaCel__con5_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "towSta__enaCel__con5_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "towSta__enaCel__con5_3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "towSta__enaCel__con5_4",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "towSta__enaCel__con5_5",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "towSta__enaCel__intToRea1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__enaCel__intToRea2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__enaCel__norOpe",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__enaCel__swi1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__enaCel__or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__enaCel__swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__enaCel__pre1_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Pre",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "towSta__enaCel__pre1_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Pre",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "towSta__enaCel__pre1_3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Pre",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "towSta__enaCel__pre1_4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Pre",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "towSta__enaCel__pre1_5",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Pre",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "towSta__enaCel__intSwi",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__enaCel__conInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "towSta__enaCel__intGreThr",
+   "class": "Buildings.Controls.OBC.CDL.Integers.GreaterThreshold",
+   "parameters": {
+    "t": 0
+   }
+  },
+  {
+   "id": "towSta__enaCel__booToInt1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "towSta__enaCel__mulInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__enaCel__anyPumOn",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__enaCel__or1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__and1_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__and1_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__con1_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "towSta__staPro__con1_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "towSta__staPro__enaNexCel_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__enaNexCel_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__and2_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__and2_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__not1_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__not1_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__enaCel",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiAnd",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "towSta__staPro__enaPro",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__disCel",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__disPro",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__newTowCell_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__newTowCell_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__booRep2",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "towSta__staPro__disExiCel_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__disExiCel_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__booRep3",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "towSta__staPro__staPro",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "towSta__staPro__booRep4",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "towSta__staPro__celChaSta_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__celChaSta_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__falEdg_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.FallingEdge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "towSta__staPro__falEdg_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.FallingEdge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "towSta__staPro__edg_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "towSta__staPro__edg_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "towSta__staPro__endStaPro",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "towSta__staPro__lat_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__lat_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__and4_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__and4_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__disExiCel1_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__disExiCel1_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__con2_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "towSta__staPro__con2_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "towSta__staPro__disCelVec_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__disCelVec_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__booRep1",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "towSta__staPro__booRep5",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "towSta__staPro__celVec_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__celVec_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__enaCelVec_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__enaCelVec_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__booScaRep",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "towSta__staPro__chaValSta_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "towSta__staPro__chaValSta_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "towSta__staPro__intEqu1_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__intEqu1_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__celVec1_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__celVec1_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__staPro__booScaRep1",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "towSta__staPro__enaCelSta_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "towSta__staPro__enaCelSta_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "towSta__staPro__newValCha",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 90,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "towSta__ideChaCel__conInt_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "towSta__ideChaCel__conInt_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "towSta__ideChaCel__intRep",
+   "class": "Buildings.Controls.OBC.CDL.Routing.IntegerScalarReplicator",
+   "parameters": {
+    "nout": 2
+   }
+  },
+  {
+   "id": "towSta__ideChaCel__chaCel_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__ideChaCel__chaCel_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__ideChaCel__intLesEqu_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.LessEqual",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__ideChaCel__intLesEqu_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.LessEqual",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__ideChaCel__booToInt_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "towSta__ideChaCel__booToInt_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "towSta__ideChaCel__intEqu_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__ideChaCel__intEqu_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__ideChaCel__booToInt1_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "towSta__ideChaCel__booToInt1_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "towSta__ideChaCel__not1_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__ideChaCel__not1_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__ideChaCel__truDel_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 1,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "towSta__ideChaCel__truDel_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 1,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "towSta__ideChaCel__not2_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "towSta__ideChaCel__not2_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "makUpWat__hys",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.7,
+    "uHigh": 1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "makUpWat__not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "makUpWat__minWatLev",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.7
+   }
+  },
+  {
+   "id": "makUpWat__maxWatLev",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "makUpWat__greEqu",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Greater",
+   "parameters": {
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "zer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "mulOr",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "mulOr1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__lin.y",
+   "to": "TConWatRetSet"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__conWatSupSet.y",
+   "to": "TConWatSupSet"
+  },
+  {
+   "from": "makUpWat__maxWatLev.y",
+   "to": "makUpWat__greEqu.u1"
+  },
+  {
+   "from": "makUpWat__minWatLev.y",
+   "to": "makUpWat__greEqu.u2"
+  },
+  {
+   "from": "watLev",
+   "to": "makUpWat__hys.u"
+  },
+  {
+   "from": "makUpWat__hys.y",
+   "to": "makUpWat__not1.u"
+  },
+  {
+   "from": "towSta__staPro__newTowCell_1.y",
+   "to": "mulOr.u1"
+  },
+  {
+   "from": "towSta__staPro__newTowCell_2.y",
+   "to": "mulOr.u2"
+  },
+  {
+   "from": "uConWatPum_1",
+   "to": "mulOr1.u1"
+  },
+  {
+   "from": "uConWatPum_2",
+   "to": "mulOr1.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__swi1.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "mulOr.y",
+   "to": "swi.u2"
+  },
+  {
+   "from": "zer.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__mulOr.y",
+   "to": "towFanSpe__fanSpeRetTem__and2.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__not1.y",
+   "to": "towFanSpe__fanSpeRetTem__and2.u2"
+  },
+  {
+   "from": "uConWatPum_1",
+   "to": "towFanSpe__fanSpeRetTem__booToInt_1.u"
+  },
+  {
+   "from": "uConWatPum_2",
+   "to": "towFanSpe__fanSpeRetTem__booToInt_2.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__coeB.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__add2.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__pro.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__add2.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__lowDesConWatRet.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__addPar.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__delPlaEna.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__chaTim.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__lifMax.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__coeA.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__lifMin.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__coeA.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__lifMax.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__coeB.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__gai.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__coeB.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__tarLif.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__conWatRet.u1"
+  },
+  {
+   "from": "TChiWatSupSet",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__conWatRet.u2"
+  },
+  {
+   "from": "uPla",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__delPlaEna.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__coeA.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__gai.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__swi1_1.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__lifMax.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__swi1_2.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__lifMax.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__swi_1.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__lifMin.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__swi_2.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__lifMin.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__addPar.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__lin.f1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__conWatRet.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__lin.f2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__chaTim.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__lin.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__zeoTim.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__lin.x1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__maxRamTim.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__lin.x2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__desConWatRet_1.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__lowDesConWatRet.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__desConWatRet_2.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__lowDesConWatRet.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__desConWatRet_1.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__maxLif_1.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__minChiWatSup_1.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__maxLif_1.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__desConWatRet_2.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__maxLif_2.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__minChiWatSup_2.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__maxLif_2.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__add2.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__min.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__lifMax.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__min.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__gai.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__pro.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__parLoaRat.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__pro.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__maxLif_1.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__swi1_1.u1"
+  },
+  {
+   "from": "uChi_1",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__swi1_1.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__con1_1.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__swi1_1.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__maxLif_2.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__swi1_2.u1"
+  },
+  {
+   "from": "uChi_2",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__swi1_2.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__con1_2.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__swi1_2.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__chiLifMin_1.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__swi_1.u1"
+  },
+  {
+   "from": "uChi_1",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__swi_1.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__zeoCon_1.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__swi_1.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__chiLifMin_2.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__swi_2.u1"
+  },
+  {
+   "from": "uChi_2",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__swi_2.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__zeoCon_2.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__swi_2.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__lifMin.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__tarLif.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__min.y",
+   "to": "towFanSpe__fanSpeRetTem__conWatRetSet__tarLif.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__lin.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__addPar.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__lin.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__addPar1.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__mulAnd.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__and1.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__hys4.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__and1.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__truDel1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__and2.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__hys3.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__and2.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__enaTow.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__chaTow.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__disTow.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__chaTow.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__truDel2.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__disTow.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__and2.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__disTow.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__and1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__enaTow.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__truDel.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__enaTow.u2"
+  },
+  {
+   "from": "uMaxSpeSet_1",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__hys1_1.u"
+  },
+  {
+   "from": "uMaxSpeSet_2",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__hys1_2.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__sub1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__hys2.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__sub2.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__hys3.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__sub3.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__hys4.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__sub0_1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__hys_1.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__sub0_2.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__hys_2.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__mulSumInt.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__intEqu.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__conInt.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__intEqu.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__logSwi3.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__logSwi1.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__chaTow.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__logSwi1.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__mulOr1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__logSwi1.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__disFan1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__logSwi2.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__intEqu.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__logSwi2.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__logSwi1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__logSwi2.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__con.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__logSwi3.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__disTow.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__logSwi3.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__enaTow.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__logSwi3.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__hys_1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__mulAnd.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__hys_2.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__mulAnd.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__not1_1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__mulOr.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__not1_2.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__mulOr.u2"
+  },
+  {
+   "from": "uTowSta_1",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__mulOr1.u1"
+  },
+  {
+   "from": "uTowSta_2",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__mulOr1.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__hys_1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__not1_1.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__hys_2.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__not1_2.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__hys2.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__not2.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__mulOr1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__not3.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__logSwi2.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__pre2.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__swi_1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__sub0_1.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__minTowSpe_1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__sub0_1.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__swi_2.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__sub0_2.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__minTowSpe_2.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__sub0_2.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__swi1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__sub1.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__minTowSpe_1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__sub1.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__addPar1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__sub2.u1"
+  },
+  {
+   "from": "TConWatRet",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__sub2.u2"
+  },
+  {
+   "from": "TConWatRet",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__sub3.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__addPar.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__sub3.u2"
+  },
+  {
+   "from": "uMaxSpeSet_1",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__swi_1.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__hys1_1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__swi_1.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__one_1.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__swi_1.u3"
+  },
+  {
+   "from": "uMaxSpeSet_2",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__swi_2.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__hys1_2.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__swi_2.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__one_2.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__swi_2.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__not3.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__truDel.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__not2.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__truDel1.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__mulOr.y",
+   "to": "towFanSpe__fanSpeRetTem__enaTow__truDel2.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__minTowSpe.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__CWSTSpd.f1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__one1.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__CWSTSpd.f2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__swiOut.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__CWSTSpd.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__zer1.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__CWSTSpd.x1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__one1.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__CWSTSpd.x2"
+  },
+  {
+   "from": "uConWatPum_1",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__anyProOn.u1"
+  },
+  {
+   "from": "uConWatPum_2",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__anyProOn.u2"
+  },
+  {
+   "from": "uChi_1",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__booToRea_1.u"
+  },
+  {
+   "from": "uChi_2",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__booToRea_2.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__lin.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__conWatSupSet.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__delTem.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__conWatSupSet.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__movMea.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__delTem.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__truDel.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__delTem.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__multiMax.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__delTem.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__booToRea_1.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__enaDesConWatRet_1.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__booToRea_2.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__enaDesConWatRet_2.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__booToRea_1.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__enaDesConWatSup_1.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__booToRea_2.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__enaDesConWatSup_2.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__CWSTSpd.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__fanSpe.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__maxSpe.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__fanSpe.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__plrTowMaxSpe.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__fanSpe.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__sub2_1.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__gai_1.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__sub2_2.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__gai_2.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__swi1_1.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__maxSpe.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__swi1_2.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__maxSpe.u2"
+  },
+  {
+   "from": "TConWatRet",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__meaTemDif.u1"
+  },
+  {
+   "from": "TConWatSup",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__meaTemDif.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__sam.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__movMea.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__gai_1.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__multiMax.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__gai_2.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__multiMax.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__meaTemDif.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__sam.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__enaDesConWatRet_1.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__sub2_1.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__enaDesConWatSup_1.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__sub2_1.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__enaDesConWatRet_2.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__sub2_2.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__enaDesConWatSup_2.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__sub2_2.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__anyProOn.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__conPID.trigger"
+  },
+  {
+   "from": "TConWatSup",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__conPID.u_m"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__swiInp.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__conPID.u_s"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__conWatSupSet.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__swiInp.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__anyProOn.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__swiInp.u2"
+  },
+  {
+   "from": "TConWatSup",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__swiInp.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__conPID.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__swiOut.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__anyProOn.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__swiOut.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__valDis.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__supCon__swiOut.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__fanSpe.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__swi.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__anyProOn.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__swi.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__zer2.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__swi.u3"
+  },
+  {
+   "from": "uMaxSpeSet_1",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__swi1_1.u1"
+  },
+  {
+   "from": "uChi_1",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__swi1_1.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__one2_1.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__swi1_1.u3"
+  },
+  {
+   "from": "uMaxSpeSet_2",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__swi1_2.u1"
+  },
+  {
+   "from": "uChi_2",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__swi1_2.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__one2_2.y",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__swi1_2.u3"
+  },
+  {
+   "from": "uPla",
+   "to": "towFanSpe__fanSpeRetTem__lesCouTowSpe__truDel.u"
+  },
+  {
+   "from": "uChi_1",
+   "to": "towFanSpe__fanSpeRetTem__mulOr.u1"
+  },
+  {
+   "from": "uChi_2",
+   "to": "towFanSpe__fanSpeRetTem__mulOr.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__booToInt_1.y",
+   "to": "towFanSpe__fanSpeRetTem__mulSumInt.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__booToInt_2.y",
+   "to": "towFanSpe__fanSpeRetTem__mulSumInt.u2"
+  },
+  {
+   "from": "uWse",
+   "to": "towFanSpe__fanSpeRetTem__not1.u"
+  },
+  {
+   "from": "reqPlaCap",
+   "to": "towFanSpe__fanSpeRetTem__parLoaRat.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lowPlrTowMaxSpe.y",
+   "to": "towFanSpe__fanSpeRetTem__plrTowMaxSpe.f1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__uppPlrTowMaxSpe.y",
+   "to": "towFanSpe__fanSpeRetTem__plrTowMaxSpe.f2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__parLoaRat.y",
+   "to": "towFanSpe__fanSpeRetTem__plrTowMaxSpe.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__zer.y",
+   "to": "towFanSpe__fanSpeRetTem__plrTowMaxSpe.x1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__hal.y",
+   "to": "towFanSpe__fanSpeRetTem__plrTowMaxSpe.x2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__lesCouTowSpe__swi.y",
+   "to": "towFanSpe__fanSpeRetTem__swi.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__enaTow__pre2.y",
+   "to": "towFanSpe__fanSpeRetTem__swi.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__zer1.y",
+   "to": "towFanSpe__fanSpeRetTem__swi.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__swi.y",
+   "to": "towFanSpe__fanSpeRetTem__swi1.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__and2.y",
+   "to": "towFanSpe__fanSpeRetTem__swi1.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__swi1.y",
+   "to": "towFanSpe__fanSpeRetTem__swi1.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__chiOn.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__and3.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__notSwi.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__and3.u2"
+  },
+  {
+   "from": "uChi_1",
+   "to": "towFanSpe__fanSpeWse__intOpe__chiOn.u1"
+  },
+  {
+   "from": "uChi_2",
+   "to": "towFanSpe__fanSpeWse__intOpe__chiOn.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__totMinCycLoa.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__div.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__minCycLoa.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__div.u2"
+  },
+  {
+   "from": "uChiLoa",
+   "to": "towFanSpe__fanSpeWse__intOpe__div1.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__minCycLoa.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__div1.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__maxTowSpe.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__fanSpe.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__lat.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__fanSpe.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__regFanSpe.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__fanSpe.u3"
+  },
+  {
+   "from": "uWse",
+   "to": "towFanSpe__fanSpeWse__intOpe__froWseOnl.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__chiOn.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__froWseOnl.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__and3.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__intOpeMod.u1"
+  },
+  {
+   "from": "uWse",
+   "to": "towFanSpe__fanSpeWse__intOpe__intOpeMod.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__lat.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__intOpeTim.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__pre.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__lat.clr"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__froWseOnl.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__lat.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__intOpeMod.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__loaCon__conPID.trigger"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__div1.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__loaCon__conPID.u_m"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__loaCon__swiInp.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__loaCon__conPID.u_s"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__div.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__loaCon__swiInp.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__intOpeMod.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__loaCon__swiInp.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__div1.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__loaCon__swiInp.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__loaCon__conPID.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__loaCon__swiOut.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__intOpeMod.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__loaCon__swiOut.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__loaCon__valDis.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__loaCon__swiOut.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__chiMinCycLoa_1.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__minCycLoa.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__chiMinCycLoa_2.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__minCycLoa.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__lat.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__notSwi.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__intOpeTim.passed",
+   "to": "towFanSpe__fanSpeWse__intOpe__pre.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__minTowSpe.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__regFanSpe.f1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__maxTowSpe.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__regFanSpe.f2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__loaCon__swiOut.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__regFanSpe.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__zer1.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__regFanSpe.x1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__one.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__regFanSpe.x2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__chiMinCycLoa_1.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__swi_1.u1"
+  },
+  {
+   "from": "uChi_1",
+   "to": "towFanSpe__fanSpeWse__intOpe__swi_1.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__zer_1.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__swi_1.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__chiMinCycLoa_2.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__swi_2.u1"
+  },
+  {
+   "from": "uChi_2",
+   "to": "towFanSpe__fanSpeWse__intOpe__swi_2.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__zer_2.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__swi_2.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__swi_1.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__totMinCycLoa.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__swi_2.y",
+   "to": "towFanSpe__fanSpeWse__intOpe__totMinCycLoa.u2"
+  },
+  {
+   "from": "uChi_1",
+   "to": "towFanSpe__fanSpeWse__mulOr.u1"
+  },
+  {
+   "from": "uChi_2",
+   "to": "towFanSpe__fanSpeWse__mulOr.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__intOpe__fanSpe.y",
+   "to": "towFanSpe__fanSpeWse__swi.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__mulOr.y",
+   "to": "towFanSpe__fanSpeWse__swi.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__swi.y",
+   "to": "towFanSpe__fanSpeWse__swi.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__swi.y",
+   "to": "towFanSpe__fanSpeWse__swi1.u1"
+  },
+  {
+   "from": "uWse",
+   "to": "towFanSpe__fanSpeWse__swi1.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__zer.y",
+   "to": "towFanSpe__fanSpeWse__swi1.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__not1.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__and2.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__not2.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__and2.u2"
+  },
+  {
+   "from": "uChi_1",
+   "to": "towFanSpe__fanSpeWse__wseOpe__anyEnaChi.u1"
+  },
+  {
+   "from": "uChi_2",
+   "to": "towFanSpe__fanSpeWse__wseOpe__anyEnaChi.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__enaFan.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__conPID.trigger"
+  },
+  {
+   "from": "TChiWatSup",
+   "to": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__conPID.u_m"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__swiInp.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__conPID.u_s"
+  },
+  {
+   "from": "TChiWatSupSet",
+   "to": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__swiInp.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__enaFan.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__swiInp.u2"
+  },
+  {
+   "from": "TChiWatSup",
+   "to": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__swiInp.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__conPID.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__swiOut.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__enaFan.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__swiOut.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__valDis.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__swiOut.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__fanCycOff.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__cycOffTim.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__cycOffTim.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__cycOn.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__hys3.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__cycOn.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__swi1.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__dFanSpe.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__minTowSpe.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__dFanSpe.u2"
+  },
+  {
+   "from": "TChiWatSup",
+   "to": "towFanSpe__fanSpeWse__wseOpe__dTChiSup.u1"
+  },
+  {
+   "from": "TChiWatSupSet",
+   "to": "towFanSpe__fanSpeWse__wseOpe__dTChiSup.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__onlWse.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__enaFan.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__not3.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__enaFan.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__pre.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__fanCycOff.clr"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__truDel.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__fanCycOff.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__dTChiSup.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__hys1.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__dFanSpe.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__hys2.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__dTChiSup.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__hys3.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__minTowSpe.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__lin.f1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__maxTowSpe.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__lin.f2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__chiWatTemCon__swiOut.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__lin.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__zer.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__lin.x1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__one.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__lin.x2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__anyEnaChi.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__noChi.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__hys1.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__not1.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__hys2.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__not2.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__fanCycOff.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__not3.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__noChi.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__onlWse.u1"
+  },
+  {
+   "from": "uWse",
+   "to": "towFanSpe__fanSpeWse__wseOpe__onlWse.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__cycOn.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__pre.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__and2.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__pre1.u"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__lin.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__swi.u1"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__enaFan.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__swi.u2"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__zerSpe.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__swi.u3"
+  },
+  {
+   "from": "towFanSpe__fanSpeWse__wseOpe__pre1.y",
+   "to": "towFanSpe__fanSpeWse__wseOpe__truDel.u"
+  },
+  {
+   "from": "towSta__enaCel__swi.y",
+   "to": "towSta__enaCel__add3.u1"
+  },
+  {
+   "from": "towSta__enaCel__booToRea1.y",
+   "to": "towSta__enaCel__add3.u2"
+  },
+  {
+   "from": "uPla",
+   "to": "towSta__enaCel__anyPumOn.u1"
+  },
+  {
+   "from": "mulOr1.y",
+   "to": "towSta__enaCel__anyPumOn.u2"
+  },
+  {
+   "from": "towSta__enaCel__intGreThr.y",
+   "to": "towSta__enaCel__booToInt1.u"
+  },
+  {
+   "from": "towSta__enaCel__pre1_1.y",
+   "to": "towSta__enaCel__booToInt_1.u"
+  },
+  {
+   "from": "towSta__enaCel__pre1_2.y",
+   "to": "towSta__enaCel__booToInt_2.u"
+  },
+  {
+   "from": "towSta__enaCel__pre1_3.y",
+   "to": "towSta__enaCel__booToInt_3.u"
+  },
+  {
+   "from": "towSta__enaCel__pre1_4.y",
+   "to": "towSta__enaCel__booToInt_4.u"
+  },
+  {
+   "from": "towSta__enaCel__pre1_5.y",
+   "to": "towSta__enaCel__booToInt_5.u"
+  },
+  {
+   "from": "uWse",
+   "to": "towSta__enaCel__booToRea1.u"
+  },
+  {
+   "from": "towSta__enaCel__intSwi.y",
+   "to": "towSta__enaCel__celOnNum.index"
+  },
+  {
+   "from": "towSta__enaCel__con5_1.y",
+   "to": "towSta__enaCel__celOnNum.u1"
+  },
+  {
+   "from": "towSta__enaCel__con5_2.y",
+   "to": "towSta__enaCel__celOnNum.u2"
+  },
+  {
+   "from": "towSta__enaCel__con5_3.y",
+   "to": "towSta__enaCel__celOnNum.u3"
+  },
+  {
+   "from": "towSta__enaCel__con5_4.y",
+   "to": "towSta__enaCel__celOnNum.u4"
+  },
+  {
+   "from": "towSta__enaCel__con5_5.y",
+   "to": "towSta__enaCel__celOnNum.u5"
+  },
+  {
+   "from": "towSta__enaCel__sub4_1.y",
+   "to": "towSta__enaCel__greEquThr_1.u"
+  },
+  {
+   "from": "towSta__enaCel__sub4_2.y",
+   "to": "towSta__enaCel__greEquThr_2.u"
+  },
+  {
+   "from": "towSta__enaCel__sub4_3.y",
+   "to": "towSta__enaCel__greEquThr_3.u"
+  },
+  {
+   "from": "towSta__enaCel__sub4_4.y",
+   "to": "towSta__enaCel__greEquThr_4.u"
+  },
+  {
+   "from": "towSta__enaCel__sub4_5.y",
+   "to": "towSta__enaCel__greEquThr_5.u"
+  },
+  {
+   "from": "towSta__enaCel__mulSumInt.y",
+   "to": "towSta__enaCel__intGreThr.u"
+  },
+  {
+   "from": "towSta__enaCel__mulSumInt.y",
+   "to": "towSta__enaCel__intSwi.u1"
+  },
+  {
+   "from": "towSta__enaCel__intGreThr.y",
+   "to": "towSta__enaCel__intSwi.u2"
+  },
+  {
+   "from": "towSta__enaCel__conInt.y",
+   "to": "towSta__enaCel__intSwi.u3"
+  },
+  {
+   "from": "uChiSta",
+   "to": "towSta__enaCel__intToRea1.u"
+  },
+  {
+   "from": "uChiStaSet",
+   "to": "towSta__enaCel__intToRea2.u"
+  },
+  {
+   "from": "towSta__enaCel__celOnNum.y",
+   "to": "towSta__enaCel__mulInt.u1"
+  },
+  {
+   "from": "towSta__enaCel__booToInt1.y",
+   "to": "towSta__enaCel__mulInt.u2"
+  },
+  {
+   "from": "towSta__enaCel__booToInt_1.y",
+   "to": "towSta__enaCel__mulSumInt.u1"
+  },
+  {
+   "from": "towSta__enaCel__booToInt_2.y",
+   "to": "towSta__enaCel__mulSumInt.u2"
+  },
+  {
+   "from": "towSta__enaCel__booToInt_3.y",
+   "to": "towSta__enaCel__mulSumInt.u3"
+  },
+  {
+   "from": "towSta__enaCel__booToInt_4.y",
+   "to": "towSta__enaCel__mulSumInt.u4"
+  },
+  {
+   "from": "towSta__enaCel__booToInt_5.y",
+   "to": "towSta__enaCel__mulSumInt.u5"
+  },
+  {
+   "from": "uChiSta",
+   "to": "towSta__enaCel__norOpe.u1"
+  },
+  {
+   "from": "uChiStaSet",
+   "to": "towSta__enaCel__norOpe.u2"
+  },
+  {
+   "from": "uTowStaCha",
+   "to": "towSta__enaCel__or1.u1"
+  },
+  {
+   "from": "uEnaPla",
+   "to": "towSta__enaCel__or1.u2"
+  },
+  {
+   "from": "uEnaPla",
+   "to": "towSta__enaCel__or2.u1"
+  },
+  {
+   "from": "towSta__enaCel__anyPumOn.y",
+   "to": "towSta__enaCel__or2.u2"
+  },
+  {
+   "from": "towSta__enaCel__greEquThr_1.y",
+   "to": "towSta__enaCel__pre1_1.u"
+  },
+  {
+   "from": "towSta__enaCel__greEquThr_2.y",
+   "to": "towSta__enaCel__pre1_2.u"
+  },
+  {
+   "from": "towSta__enaCel__greEquThr_3.y",
+   "to": "towSta__enaCel__pre1_3.u"
+  },
+  {
+   "from": "towSta__enaCel__greEquThr_4.y",
+   "to": "towSta__enaCel__pre1_4.u"
+  },
+  {
+   "from": "towSta__enaCel__greEquThr_5.y",
+   "to": "towSta__enaCel__pre1_5.u"
+  },
+  {
+   "from": "towSta__enaCel__add3.y",
+   "to": "towSta__enaCel__reaRep.u"
+  },
+  {
+   "from": "towSta__enaCel__reaRep.y1",
+   "to": "towSta__enaCel__sub4_1.u1"
+  },
+  {
+   "from": "towSta__enaCel__con4_1.y",
+   "to": "towSta__enaCel__sub4_1.u2"
+  },
+  {
+   "from": "towSta__enaCel__reaRep.y2",
+   "to": "towSta__enaCel__sub4_2.u1"
+  },
+  {
+   "from": "towSta__enaCel__con4_2.y",
+   "to": "towSta__enaCel__sub4_2.u2"
+  },
+  {
+   "from": "towSta__enaCel__reaRep.y3",
+   "to": "towSta__enaCel__sub4_3.u1"
+  },
+  {
+   "from": "towSta__enaCel__con4_3.y",
+   "to": "towSta__enaCel__sub4_3.u2"
+  },
+  {
+   "from": "towSta__enaCel__reaRep.y4",
+   "to": "towSta__enaCel__sub4_4.u1"
+  },
+  {
+   "from": "towSta__enaCel__con4_4.y",
+   "to": "towSta__enaCel__sub4_4.u2"
+  },
+  {
+   "from": "towSta__enaCel__reaRep.y5",
+   "to": "towSta__enaCel__sub4_5.u1"
+  },
+  {
+   "from": "towSta__enaCel__con4_5.y",
+   "to": "towSta__enaCel__sub4_5.u2"
+  },
+  {
+   "from": "towSta__enaCel__intToRea1.y",
+   "to": "towSta__enaCel__swi.u1"
+  },
+  {
+   "from": "towSta__enaCel__norOpe.y",
+   "to": "towSta__enaCel__swi.u2"
+  },
+  {
+   "from": "towSta__enaCel__swi1.y",
+   "to": "towSta__enaCel__swi.u3"
+  },
+  {
+   "from": "towSta__enaCel__intToRea2.y",
+   "to": "towSta__enaCel__swi1.u1"
+  },
+  {
+   "from": "towSta__enaCel__or1.y",
+   "to": "towSta__enaCel__swi1.u2"
+  },
+  {
+   "from": "towSta__enaCel__intToRea1.y",
+   "to": "towSta__enaCel__swi1.u3"
+  },
+  {
+   "from": "uTowSta_1",
+   "to": "towSta__ideChaCel__booToInt1_1.u"
+  },
+  {
+   "from": "uTowSta_2",
+   "to": "towSta__ideChaCel__booToInt1_2.u"
+  },
+  {
+   "from": "towSta__ideChaCel__not2_1.y",
+   "to": "towSta__ideChaCel__booToInt_1.u"
+  },
+  {
+   "from": "towSta__ideChaCel__not2_2.y",
+   "to": "towSta__ideChaCel__booToInt_2.u"
+  },
+  {
+   "from": "towSta__ideChaCel__intEqu_1.y",
+   "to": "towSta__ideChaCel__chaCel_1.u"
+  },
+  {
+   "from": "towSta__ideChaCel__intEqu_2.y",
+   "to": "towSta__ideChaCel__chaCel_2.u"
+  },
+  {
+   "from": "towSta__ideChaCel__booToInt_1.y",
+   "to": "towSta__ideChaCel__intEqu_1.u1"
+  },
+  {
+   "from": "towSta__ideChaCel__booToInt1_1.y",
+   "to": "towSta__ideChaCel__intEqu_1.u2"
+  },
+  {
+   "from": "towSta__ideChaCel__booToInt_2.y",
+   "to": "towSta__ideChaCel__intEqu_2.u1"
+  },
+  {
+   "from": "towSta__ideChaCel__booToInt1_2.y",
+   "to": "towSta__ideChaCel__intEqu_2.u2"
+  },
+  {
+   "from": "towSta__ideChaCel__conInt_1.y",
+   "to": "towSta__ideChaCel__intLesEqu_1.u1"
+  },
+  {
+   "from": "towSta__ideChaCel__intRep.y1",
+   "to": "towSta__ideChaCel__intLesEqu_1.u2"
+  },
+  {
+   "from": "towSta__ideChaCel__conInt_2.y",
+   "to": "towSta__ideChaCel__intLesEqu_2.u1"
+  },
+  {
+   "from": "towSta__ideChaCel__intRep.y2",
+   "to": "towSta__ideChaCel__intLesEqu_2.u2"
+  },
+  {
+   "from": "towSta__enaCel__mulInt.y",
+   "to": "towSta__ideChaCel__intRep.u"
+  },
+  {
+   "from": "towSta__ideChaCel__intLesEqu_1.y",
+   "to": "towSta__ideChaCel__not1_1.u"
+  },
+  {
+   "from": "towSta__ideChaCel__intLesEqu_2.y",
+   "to": "towSta__ideChaCel__not1_2.u"
+  },
+  {
+   "from": "towSta__ideChaCel__truDel_1.y",
+   "to": "towSta__ideChaCel__not2_1.u"
+  },
+  {
+   "from": "towSta__ideChaCel__truDel_2.y",
+   "to": "towSta__ideChaCel__not2_2.u"
+  },
+  {
+   "from": "towSta__ideChaCel__not1_1.y",
+   "to": "towSta__ideChaCel__truDel_1.u"
+  },
+  {
+   "from": "towSta__ideChaCel__not1_2.y",
+   "to": "towSta__ideChaCel__truDel_2.u"
+  },
+  {
+   "from": "towSta__staPro__booRep1.y1",
+   "to": "towSta__staPro__and1_1.u1"
+  },
+  {
+   "from": "towSta__staPro__lat_1.y",
+   "to": "towSta__staPro__and1_1.u2"
+  },
+  {
+   "from": "towSta__staPro__booRep1.y2",
+   "to": "towSta__staPro__and1_2.u1"
+  },
+  {
+   "from": "towSta__staPro__lat_2.y",
+   "to": "towSta__staPro__and1_2.u2"
+  },
+  {
+   "from": "towSta__staPro__lat_1.y",
+   "to": "towSta__staPro__and2_1.u1"
+  },
+  {
+   "from": "uTowSta_1",
+   "to": "towSta__staPro__and2_1.u2"
+  },
+  {
+   "from": "towSta__staPro__lat_2.y",
+   "to": "towSta__staPro__and2_2.u1"
+  },
+  {
+   "from": "uTowSta_2",
+   "to": "towSta__staPro__and2_2.u2"
+  },
+  {
+   "from": "towSta__staPro__booRep5.y1",
+   "to": "towSta__staPro__and4_1.u1"
+  },
+  {
+   "from": "towSta__staPro__lat_1.y",
+   "to": "towSta__staPro__and4_1.u2"
+  },
+  {
+   "from": "towSta__staPro__booRep5.y2",
+   "to": "towSta__staPro__and4_2.u1"
+  },
+  {
+   "from": "towSta__staPro__lat_2.y",
+   "to": "towSta__staPro__and4_2.u2"
+  },
+  {
+   "from": "towSta__staPro__newValCha.y",
+   "to": "towSta__staPro__booRep1.u"
+  },
+  {
+   "from": "towSta__staPro__enaPro.y",
+   "to": "towSta__staPro__booRep2.u"
+  },
+  {
+   "from": "towSta__staPro__disPro.y",
+   "to": "towSta__staPro__booRep3.u"
+  },
+  {
+   "from": "towSta__staPro__endStaPro.y",
+   "to": "towSta__staPro__booRep4.u"
+  },
+  {
+   "from": "towSta__staPro__newValCha.y",
+   "to": "towSta__staPro__booRep5.u"
+  },
+  {
+   "from": "towSta__staPro__enaCel.y",
+   "to": "towSta__staPro__booScaRep.u"
+  },
+  {
+   "from": "towSta__staPro__disPro.y",
+   "to": "towSta__staPro__booScaRep1.u"
+  },
+  {
+   "from": "towSta__staPro__falEdg_1.y",
+   "to": "towSta__staPro__celChaSta_1.u1"
+  },
+  {
+   "from": "towSta__staPro__edg_1.y",
+   "to": "towSta__staPro__celChaSta_1.u2"
+  },
+  {
+   "from": "towSta__staPro__falEdg_2.y",
+   "to": "towSta__staPro__celChaSta_2.u1"
+  },
+  {
+   "from": "towSta__staPro__edg_2.y",
+   "to": "towSta__staPro__celChaSta_2.u2"
+  },
+  {
+   "from": "towSta__staPro__disCelVec_1.y",
+   "to": "towSta__staPro__celVec1_1.u1"
+  },
+  {
+   "from": "towSta__staPro__booScaRep1.y1",
+   "to": "towSta__staPro__celVec1_1.u2"
+  },
+  {
+   "from": "uTowSta_1",
+   "to": "towSta__staPro__celVec1_1.u3"
+  },
+  {
+   "from": "towSta__staPro__disCelVec_2.y",
+   "to": "towSta__staPro__celVec1_2.u1"
+  },
+  {
+   "from": "towSta__staPro__booScaRep1.y2",
+   "to": "towSta__staPro__celVec1_2.u2"
+  },
+  {
+   "from": "uTowSta_2",
+   "to": "towSta__staPro__celVec1_2.u3"
+  },
+  {
+   "from": "towSta__staPro__enaCelVec_1.y",
+   "to": "towSta__staPro__celVec_1.u1"
+  },
+  {
+   "from": "towSta__staPro__booScaRep.y1",
+   "to": "towSta__staPro__celVec_1.u2"
+  },
+  {
+   "from": "towSta__staPro__celVec1_1.y",
+   "to": "towSta__staPro__celVec_1.u3"
+  },
+  {
+   "from": "towSta__staPro__enaCelVec_2.y",
+   "to": "towSta__staPro__celVec_2.u1"
+  },
+  {
+   "from": "towSta__staPro__booScaRep.y2",
+   "to": "towSta__staPro__celVec_2.u2"
+  },
+  {
+   "from": "towSta__staPro__celVec1_2.y",
+   "to": "towSta__staPro__celVec_2.u3"
+  },
+  {
+   "from": "towSta__staPro__lat_1.y",
+   "to": "towSta__staPro__chaValSta_1.u"
+  },
+  {
+   "from": "towSta__staPro__lat_2.y",
+   "to": "towSta__staPro__chaValSta_2.u"
+  },
+  {
+   "from": "towSta__staPro__enaCel.y",
+   "to": "towSta__staPro__disCel.u"
+  },
+  {
+   "from": "towSta__staPro__intEqu1_1.y",
+   "to": "towSta__staPro__disCelVec_1.u"
+  },
+  {
+   "from": "towSta__staPro__intEqu1_2.y",
+   "to": "towSta__staPro__disCelVec_2.u"
+  },
+  {
+   "from": "towSta__staPro__con2_1.y",
+   "to": "towSta__staPro__disExiCel1_1.u1"
+  },
+  {
+   "from": "towSta__staPro__lat_1.y",
+   "to": "towSta__staPro__disExiCel1_1.u2"
+  },
+  {
+   "from": "uTowSta_1",
+   "to": "towSta__staPro__disExiCel1_1.u3"
+  },
+  {
+   "from": "towSta__staPro__con2_2.y",
+   "to": "towSta__staPro__disExiCel1_2.u1"
+  },
+  {
+   "from": "towSta__staPro__lat_2.y",
+   "to": "towSta__staPro__disExiCel1_2.u2"
+  },
+  {
+   "from": "uTowSta_2",
+   "to": "towSta__staPro__disExiCel1_2.u3"
+  },
+  {
+   "from": "towSta__staPro__disExiCel1_1.y",
+   "to": "towSta__staPro__disExiCel_1.u1"
+  },
+  {
+   "from": "towSta__staPro__booRep3.y1",
+   "to": "towSta__staPro__disExiCel_1.u2"
+  },
+  {
+   "from": "uTowSta_1",
+   "to": "towSta__staPro__disExiCel_1.u3"
+  },
+  {
+   "from": "towSta__staPro__disExiCel1_2.y",
+   "to": "towSta__staPro__disExiCel_2.u1"
+  },
+  {
+   "from": "towSta__staPro__booRep3.y2",
+   "to": "towSta__staPro__disExiCel_2.u2"
+  },
+  {
+   "from": "uTowSta_2",
+   "to": "towSta__staPro__disExiCel_2.u3"
+  },
+  {
+   "from": "towSta__staPro__disCel.y",
+   "to": "towSta__staPro__disPro.u1"
+  },
+  {
+   "from": "towSta__staPro__staPro.y",
+   "to": "towSta__staPro__disPro.u2"
+  },
+  {
+   "from": "uTowSta_1",
+   "to": "towSta__staPro__edg_1.u"
+  },
+  {
+   "from": "uTowSta_2",
+   "to": "towSta__staPro__edg_2.u"
+  },
+  {
+   "from": "towSta__staPro__not1_1.y",
+   "to": "towSta__staPro__enaCel.u1"
+  },
+  {
+   "from": "towSta__staPro__not1_2.y",
+   "to": "towSta__staPro__enaCel.u2"
+  },
+  {
+   "from": "uTowSta_1",
+   "to": "towSta__staPro__enaCelSta_1.u"
+  },
+  {
+   "from": "uTowSta_2",
+   "to": "towSta__staPro__enaCelSta_2.u"
+  },
+  {
+   "from": "towSta__staPro__lat_1.y",
+   "to": "towSta__staPro__enaCelVec_1.u1"
+  },
+  {
+   "from": "uTowSta_1",
+   "to": "towSta__staPro__enaCelVec_1.u2"
+  },
+  {
+   "from": "towSta__staPro__lat_2.y",
+   "to": "towSta__staPro__enaCelVec_2.u1"
+  },
+  {
+   "from": "uTowSta_2",
+   "to": "towSta__staPro__enaCelVec_2.u2"
+  },
+  {
+   "from": "towSta__staPro__con1_1.y",
+   "to": "towSta__staPro__enaNexCel_1.u1"
+  },
+  {
+   "from": "towSta__staPro__and1_1.y",
+   "to": "towSta__staPro__enaNexCel_1.u2"
+  },
+  {
+   "from": "uTowSta_1",
+   "to": "towSta__staPro__enaNexCel_1.u3"
+  },
+  {
+   "from": "towSta__staPro__con1_2.y",
+   "to": "towSta__staPro__enaNexCel_2.u1"
+  },
+  {
+   "from": "towSta__staPro__and1_2.y",
+   "to": "towSta__staPro__enaNexCel_2.u2"
+  },
+  {
+   "from": "uTowSta_2",
+   "to": "towSta__staPro__enaNexCel_2.u3"
+  },
+  {
+   "from": "towSta__staPro__enaCel.y",
+   "to": "towSta__staPro__enaPro.u1"
+  },
+  {
+   "from": "towSta__staPro__staPro.y",
+   "to": "towSta__staPro__enaPro.u2"
+  },
+  {
+   "from": "towSta__staPro__celChaSta_1.y",
+   "to": "towSta__staPro__endStaPro.u1"
+  },
+  {
+   "from": "towSta__staPro__celChaSta_2.y",
+   "to": "towSta__staPro__endStaPro.u2"
+  },
+  {
+   "from": "uTowSta_1",
+   "to": "towSta__staPro__falEdg_1.u"
+  },
+  {
+   "from": "uTowSta_2",
+   "to": "towSta__staPro__falEdg_2.u"
+  },
+  {
+   "from": "towSta__staPro__enaCelSta_1.y",
+   "to": "towSta__staPro__intEqu1_1.u1"
+  },
+  {
+   "from": "towSta__staPro__chaValSta_1.y",
+   "to": "towSta__staPro__intEqu1_1.u2"
+  },
+  {
+   "from": "towSta__staPro__enaCelSta_2.y",
+   "to": "towSta__staPro__intEqu1_2.u1"
+  },
+  {
+   "from": "towSta__staPro__chaValSta_2.y",
+   "to": "towSta__staPro__intEqu1_2.u2"
+  },
+  {
+   "from": "towSta__staPro__booRep4.y1",
+   "to": "towSta__staPro__lat_1.clr"
+  },
+  {
+   "from": "towSta__ideChaCel__chaCel_1.y",
+   "to": "towSta__staPro__lat_1.u"
+  },
+  {
+   "from": "towSta__staPro__booRep4.y2",
+   "to": "towSta__staPro__lat_2.clr"
+  },
+  {
+   "from": "towSta__ideChaCel__chaCel_2.y",
+   "to": "towSta__staPro__lat_2.u"
+  },
+  {
+   "from": "towSta__staPro__enaNexCel_1.y",
+   "to": "towSta__staPro__newTowCell_1.u1"
+  },
+  {
+   "from": "towSta__staPro__booRep2.y1",
+   "to": "towSta__staPro__newTowCell_1.u2"
+  },
+  {
+   "from": "towSta__staPro__disExiCel_1.y",
+   "to": "towSta__staPro__newTowCell_1.u3"
+  },
+  {
+   "from": "towSta__staPro__enaNexCel_2.y",
+   "to": "towSta__staPro__newTowCell_2.u1"
+  },
+  {
+   "from": "towSta__staPro__booRep2.y2",
+   "to": "towSta__staPro__newTowCell_2.u2"
+  },
+  {
+   "from": "towSta__staPro__disExiCel_2.y",
+   "to": "towSta__staPro__newTowCell_2.u3"
+  },
+  {
+   "from": "towSta__staPro__staPro.y",
+   "to": "towSta__staPro__newValCha.u"
+  },
+  {
+   "from": "towSta__staPro__and2_1.y",
+   "to": "towSta__staPro__not1_1.u"
+  },
+  {
+   "from": "towSta__staPro__and2_2.y",
+   "to": "towSta__staPro__not1_2.u"
+  },
+  {
+   "from": "towSta__staPro__lat_1.y",
+   "to": "towSta__staPro__staPro.u1"
+  },
+  {
+   "from": "towSta__staPro__lat_2.y",
+   "to": "towSta__staPro__staPro.u2"
+  },
+  {
+   "from": "towSta__staPro__celVec_1.y",
+   "to": "y1IsoVal_1"
+  },
+  {
+   "from": "towSta__staPro__celVec_2.y",
+   "to": "y1IsoVal_2"
+  },
+  {
+   "from": "towSta__enaCel__or2.y",
+   "to": "yLeaCel"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__lifMax.y",
+   "to": "yLifMax"
+  },
+  {
+   "from": "towFanSpe__fanSpeRetTem__conWatRetSet__lifMin.y",
+   "to": "yLifMin"
+  },
+  {
+   "from": "makUpWat__not1.y",
+   "to": "yMakUp"
+  },
+  {
+   "from": "swi.y",
+   "to": "ySpeSet"
+  },
+  {
+   "from": "towSta__staPro__newTowCell_1.y",
+   "to": "yTowSta_1"
+  },
+  {
+   "from": "towSta__staPro__newTowCell_2.y",
+   "to": "yTowSta_2"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.Controller",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.Validation.WithWSE.towCon",
+  "placeholders": [
+   "towFanSpe.fanSpeRetTem.conWatRetSet.delPlaEna.t_past",
+   "towFanSpe.fanSpeRetTem.enaTow.truDel2.t_past",
+   "towFanSpe.fanSpeRetTem.enaTow.truDel.t_past",
+   "towFanSpe.fanSpeRetTem.enaTow.truDel1.t_past",
+   "towFanSpe.fanSpeRetTem.lesCouTowSpe.truDel.t_past",
+   "towFanSpe.fanSpeRetTem.lesCouTowSpe.movMea.tStart",
+   "towFanSpe.fanSpeRetTem.lesCouTowSpe.sam.t0",
+   "towFanSpe.fanSpeWse.wseOpe.truDel.t_past",
+   "towFanSpe.fanSpeWse.wseOpe.cycOffTim.t_past",
+   "towSta.staPro.newValCha.t_past",
+   "towSta.ideChaCel.truDel[1].t_past",
+   "towSta.ideChaCel.truDel[2].t_past"
+  ],
+  "dropped_asserts": [
+   "towFanSpe.assMes",
+   "makUpWat.assMes"
+  ],
+  "net_problems": []
+ }
+}
