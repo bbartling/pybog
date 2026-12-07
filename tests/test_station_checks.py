@@ -104,8 +104,6 @@ def _component_index(xml: str) -> dict[str, str]:
 
 
 def _find_component(root, name: str):
-    import xml.etree.ElementTree as ET
-
     for el in root.iter("p"):
         if el.attrib.get("n") == name:
             return el
@@ -117,7 +115,6 @@ def _link_exists(root, src: str, src_slot: str, tgt: str, tgt_slot: str) -> bool
     tgt_el = _find_component(root, tgt)
     if tgt_el is None:
         return False
-    tgt_h = tgt_el.attrib.get("h", "")
     src_h = idx.get(src, "")
     if not src_h:
         return False
