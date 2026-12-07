@@ -183,8 +183,10 @@ Selects one numeric input by index (`kitControl:NumericSelect`).
 
 ## Linking and I/O
 
-- `add_link(source_name, source_slot, target_name, target_slot)` — validates types and inserts converters when needed.
+- `add_link(source_name, source_slot, target_name, target_slot)` — validates types and inserts converters when needed. The four names go through `LinkDefinition` first (non-empty, surrounding whitespace removed, a slot cannot link to itself), so the model and the builder cannot disagree.
 - `start_sub_folder(name)` / `end_sub_folder()` — optional folder hierarchy.
 - `save(file_path)` — write a `.bog` zip archive.
+- Properties — the typed methods for the points, constants, switches, delays, `Counter`, `Reset`, `LoopPoint`, `Psychrometric` and the schedules write a fixed set of properties. `add_loop_point` raises `ValueError` for a key outside `loopEnable`, `controlledVariable`, `setpoint`, `loopAction`, `proportionalConstant`, `integralConstant`, `derivativeConstant`, `minimumOutput`, `maximumOutput`; the other fixed types log a warning that names the key. Nothing is left out of an archive without a message.
+- Messages — the builder prints nothing. Warnings go to the `bog_builder.builder` logger; `BogFolderBuilder(name, debug=True)` also logs its layout decisions and the converters it applies there at `DEBUG` level (`logging.basicConfig(level=logging.DEBUG)` shows them).
 
 See [builder-tutorial.md](builder-tutorial.md) and [architecture.md](architecture.md).

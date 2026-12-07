@@ -24,10 +24,13 @@ The wire sheet's own ``Validation`` note carries the source digest, not the
 archive digest: the archive digest would change when the note is written,
 so it lives only in the sidecar.
 
+This module serves the repository's example build and is not part of the
+installed ``bog_builder`` package. Run it from the repository root.
+
 CLI::
 
-    python -m bog_builder.evidence ingest-bogcheck DIR bogcheck-log.txt [more logs]
-    python -m bog_builder.evidence verify DIR
+    python -m validation.evidence ingest-bogcheck DIR bogcheck-log.txt [more logs]
+    python -m validation.evidence verify DIR
 """
 
 from __future__ import annotations
@@ -84,7 +87,7 @@ def build_manifest(
     pins_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Create the manifest for a freshly saved archive."""
-    from .bog_inspect import inspect_bog_archive
+    from bog_builder.bog_inspect import inspect_bog_archive
 
     report = inspect_bog_archive(bog_path)
     blocking = [d for d in export_diagnostics if getattr(d, "blocking", False)]
@@ -210,7 +213,7 @@ def ingest_bogcheck(directory: str | Path, logs: list[str | Path]) -> dict[str, 
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m bog_builder.evidence")
+    parser = argparse.ArgumentParser(prog="python -m validation.evidence")
     sub = parser.add_subparsers(dest="cmd", required=True)
     ing = sub.add_parser("ingest-bogcheck", help="attach BogCheck results by archive SHA-256")
     ing.add_argument("directory", type=Path)

@@ -58,6 +58,28 @@ def install_extractor(
     return block_id
 
 
+def install_boolean_extractor(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Routing.BooleanExtractor``: ``y = u[index]`` with ``index`` clamped to ``1..nin``.
+
+    Same index clamp as :func:`install_extractor`, then a BooleanSelect. The
+    kitControl guide says the select components differ only in the type of
+    their inputs; that ``select`` 1 picks ``inA`` on a BooleanSelect has not
+    been checked on a station (export policy marks the block undemonstrated).
+    """
+    nin = int(parameters.get("nin", 1))
+    if not 1 <= nin <= len(NUMERIC_SELECT_INPUTS):
+        raise ValueError(
+            f"{block_id}: nin={nin} needs more than the "
+            f"{len(NUMERIC_SELECT_INPUTS)} inputs of a BooleanSelect"
+        )
+    clamp = install_limiter(builder, f"{block_id}__index", {"uMin": 1.0, "uMax": float(nin)})
+    builder.add_boolean_select(block_id)
+    builder.add_link(clamp, "out", block_id, "select")
+    return block_id
+
+
 #: NumericSelect value inputs in select order (select 1 = inA).
 NUMERIC_SELECT_INPUTS = tuple(f"in{c}" for c in "ABCDEFGHIJ")
 
@@ -437,9 +459,20 @@ def install_limit_slew_rate(
 def install_ramp(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
-    """Ramp rate limit via NumericDelay maxStepSize (approximate)."""
-    step = float(parameters.get("step", parameters.get("raisingSlewRate", 0.01)))
-    builder.add_numeric_delay(block_id, properties={"maxStepSize": step})
+    """CDL ``Reals.Ramp``: ``y`` follows ``u`` at a limited rate while ``active``, else ``y = u``.
+
+    ``{block_id}__lim`` is a NumericDelay that moves toward ``u`` by at most
+    ``raisingSlewRate`` every second (Update Time 1 s); ``block_id`` is a
+    NumericSwitch that passes it while ``active`` is true and ``u`` otherwise.
+    The delay is not restarted from ``u`` when ``active`` rises, and
+    ``fallingSlewRate`` and ``Td`` are not written (export policy marks the
+    block undemonstrated).
+    """
+    step = abs(float(parameters.get("step", parameters.get("raisingSlewRate", 0.01))))
+    lim = f"{block_id}__lim"
+    builder.add_numeric_delay(lim, update_time="1000", max_step_size=step)
+    builder.add_numeric_switch(block_id)
+    builder.add_link(lim, "out", block_id, "inTrue")
     return block_id
 
 

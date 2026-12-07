@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
 
-from bog_builder.generate_llm_docs import generate_docs, iter_example_files
-
 REPO = Path(__file__).resolve().parents[1]
+
+_SPEC = importlib.util.spec_from_file_location(
+    "generate_llm_docs", REPO / "tools" / "generate_llm_docs.py"
+)
+_tool = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_tool)
+generate_docs, iter_example_files = _tool.generate_docs, _tool.iter_example_files
 
 
 def test_bundle_skips_archive_and_includes_cdl_sources(tmp_path: Path) -> None:
@@ -74,7 +80,7 @@ def test_committed_context_matches_generator(tmp_path: Path) -> None:
         expected = (tmp_path / name).read_text(encoding="utf-8")
         committed = (REPO / "context" / name).read_text(encoding="utf-8")
         assert committed.replace("\r\n", "\n") == expected.replace("\r\n", "\n"), (
-            f"context/{name} is stale; run python src/bog_builder/generate_llm_docs.py"
+            f"context/{name} is stale; run python tools/generate_llm_docs.py"
         )
 
 

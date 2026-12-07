@@ -184,7 +184,18 @@ class ComponentDefinition(BaseModel):
 
 
 class LinkDefinition(BaseModel):
-    """Pydantic model to validate a link between two components."""
+    """The four names of a link between two components.
+
+    :meth:`bog_builder.BogFolderBuilder.add_link` builds one for every link, so
+    these rules apply to every link in an archive: each name is a non-empty
+    string (surrounding whitespace is removed), and a slot cannot be linked to
+    itself.
+
+    The model only sees names. Whether the components exist, the slots exist on
+    their types and the slot types are compatible depends on the builder's
+    components, so ``add_link`` checks those next with
+    :mod:`bog_builder.type_maps`.
+    """
 
     source_name: str
     source_slot: str

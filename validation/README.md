@@ -149,8 +149,8 @@ The wire sheet's `Validation` note carries the offline row and the source digest
 python examples/cdl_bogs/build_cdl_bogs.py
 powershell -File tools/bogcheck/build.ps1 -NiagaraHome $env:NIAGARA_HOME
 powershell -File tools/bogcheck/run.ps1 -NiagaraHome $env:NIAGARA_HOME -Target examples/cdl_bogs
-python -m bog_builder.evidence ingest-bogcheck examples/cdl_bogs $env:TEMP/bogcheck/bogcheck-log.txt
-python -m bog_builder.evidence verify examples/cdl_bogs
+python -m validation.evidence ingest-bogcheck examples/cdl_bogs $env:TEMP/bogcheck/bogcheck-log.txt
+python -m validation.evidence verify examples/cdl_bogs
 ```
 
 See [docs/headless-validation.md](../docs/headless-validation.md) and [docs/export-policy.md](../docs/export-policy.md).

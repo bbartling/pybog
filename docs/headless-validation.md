@@ -21,7 +21,7 @@ A small Java program run with the Niagara Runtime Environment (`nre`). It decode
 ```text
 powershell -File tools/bogcheck/build.ps1 -NiagaraHome C:\path\to\Niagara-4.15
 powershell -File tools/bogcheck/run.ps1   -NiagaraHome C:\path\to\Niagara-4.15 -Target path\to\dir-or-file.bog
-python -m bog_builder.evidence ingest-bogcheck path\to\dir path\to\bogcheck-log.txt
+python -m validation.evidence ingest-bogcheck path\to\dir path\to\bogcheck-log.txt
 ```
 
 `build.ps1` compiles `tools/bogcheck/src` against the install's `modules/baja.jar` with the install's JDK. `run.ps1` writes a policy file that allows read access to the target only, runs `bogcheck.Launch` under `nre`, and writes `bogcheck-log.txt`. Every `PASS`/`FAIL` line is followed by `sha256=<archive digest>`, and the log opens with `RUNTIME baja=<version> java=<version>`. `ingest-bogcheck` copies a result into an archive's evidence sidecar only when that digest matches both the sidecar and the file on disk.

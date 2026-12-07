@@ -216,6 +216,16 @@ _UNDEMONSTRATED_CLASSES = {
         "as the remainder of inA / inB for integer inputs and does not give the sign "
         "of the result for a negative operand"
     ),
+    "Buildings.Controls.OBC.CDL.Routing.BooleanExtractor": (
+        "BooleanSelect has not been run on a station: that select 1 picks inA is "
+        "assumed from NumericSelect (station check G in examples/station_checks)"
+    ),
+    "Buildings.Controls.OBC.CDL.Reals.Ramp": (
+        "NumericDelay keeps moving toward u while active is false, so y does not "
+        "restart from u when active rises as the CDL block does; fallingSlewRate and "
+        "Td are not exported, and the Update Time step has not been compared with "
+        "the CDL ramp on a station"
+    ),
 }
 
 # Stock defaults that an initial-condition sim property may silently assume.

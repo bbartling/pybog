@@ -1,4 +1,10 @@
-"""Pure-Python step simulator for kitControl blocks emitted by PyBog."""
+"""Pure-Python step simulator for kitControl blocks emitted by PyBog.
+
+It models the combinational blocks in ``SIMULATABLE_TYPES`` and nothing else.
+:meth:`SimulationGraph.step` raises ``NotImplementedError`` for any other block
+type and for a link into a slot a model does not read, so a graph it cannot
+evaluate is not reported with stale outputs.
+"""
 
 from __future__ import annotations
 
@@ -15,7 +21,10 @@ def _slot(component: str, slot: str) -> SlotKey:
 
 _BLOCK_IMPLEMENTATIONS: dict[str, BlockFn] = {}
 
-# Writable I/O points are driven by external inputs or in16 links, not stepped here.
+_AB = frozenset(("inA", "inB"))
+_ABCD = frozenset(("inA", "inB", "inC", "inD"))
+
+# Writable I/O points are driven by external inputs or in1..in16 links, not stepped here.
 SIMULATABLE_TYPES = {
     "kitControl:NumericConst",
     "kitControl:BooleanConst",
@@ -51,9 +60,16 @@ def _const_bool(values: dict[SlotKey, float | bool], name: str) -> bool:
     return bool(values.get(_slot(name, "out"), False))
 
 
+def _extra(values: dict[SlotKey, float | bool], name: str) -> list[float | bool]:
+    """Values on ``inC`` and ``inD``. Only a link puts a value on an input slot,
+    so an unlinked third or fourth input is left out, as on a station."""
+    return [values[key] for key in (_slot(name, "inC"), _slot(name, "inD")) if key in values]
+
+
 @_register("kitControl:Add")
 def _add(values: dict[SlotKey, float | bool], name: str) -> float:
-    return float(values.get(_slot(name, "inA"), 0.0)) + float(values.get(_slot(name, "inB"), 0.0))
+    total = float(values.get(_slot(name, "inA"), 0.0)) + float(values.get(_slot(name, "inB"), 0.0))
+    return total + sum(float(v) for v in _extra(values, name))
 
 
 @_register("kitControl:Subtract")
@@ -63,7 +79,10 @@ def _sub(values: dict[SlotKey, float | bool], name: str) -> float:
 
 @_register("kitControl:Multiply")
 def _mul(values: dict[SlotKey, float | bool], name: str) -> float:
-    return float(values.get(_slot(name, "inA"), 1.0)) * float(values.get(_slot(name, "inB"), 1.0))
+    product = float(values.get(_slot(name, "inA"), 1.0)) * float(values.get(_slot(name, "inB"), 1.0))
+    for v in _extra(values, name):
+        product *= float(v)
+    return product
 
 
 @_register("kitControl:Divide")
@@ -96,12 +115,20 @@ def _neq(values: dict[SlotKey, float | bool], name: str) -> bool:
 
 @_register("kitControl:And")
 def _and(values: dict[SlotKey, float | bool], name: str) -> bool:
-    return bool(values.get(_slot(name, "inA"), False)) and bool(values.get(_slot(name, "inB"), False))
+    return (
+        bool(values.get(_slot(name, "inA"), False))
+        and bool(values.get(_slot(name, "inB"), False))
+        and all(bool(v) for v in _extra(values, name))
+    )
 
 
 @_register("kitControl:Or")
 def _or(values: dict[SlotKey, float | bool], name: str) -> bool:
-    return bool(values.get(_slot(name, "inA"), False)) or bool(values.get(_slot(name, "inB"), False))
+    return (
+        bool(values.get(_slot(name, "inA"), False))
+        or bool(values.get(_slot(name, "inB"), False))
+        or any(bool(v) for v in _extra(values, name))
+    )
 
 
 @_register("kitControl:Not")
@@ -110,6 +137,24 @@ def _not(values: dict[SlotKey, float | bool], name: str) -> bool:
 
 
 _PRIORITY_INDEX = {f"in{i}": i for i in range(1, 17)}
+
+#: Input slots each block model reads.
+MODELED_INPUTS: dict[str, frozenset[str]] = {
+    # A link into a constant's out replaces its value.
+    "kitControl:NumericConst": frozenset(("out",)),
+    "kitControl:BooleanConst": frozenset(("out",)),
+    "kitControl:Add": _ABCD,
+    "kitControl:Subtract": _AB,
+    "kitControl:Multiply": _ABCD,
+    "kitControl:Divide": _AB,
+    "kitControl:GreaterThan": _AB,
+    "kitControl:LessThan": _AB,
+    "kitControl:Equal": _AB,
+    "kitControl:NotEqual": _AB,
+    "kitControl:And": _ABCD,
+    "kitControl:Or": _ABCD,
+    "kitControl:Not": frozenset(("in",)),
+}
 
 
 def apply_writable_priorities(
@@ -144,7 +189,32 @@ class SimulationGraph:
     links: list[tuple[str, str, str, str]]
     constants: dict[SlotKey, float | bool] = field(default_factory=dict)
 
+    def check_modeled(self) -> None:
+        """Raise ``NotImplementedError`` for a block or a link this simulator ignores.
+
+        A block type outside ``SIMULATABLE_TYPES`` (other than a ``control:``
+        writable point) would keep its initial output, and a link into a slot
+        the model does not read would have no effect.
+        """
+        for comp, kit_type in self.block_types.items():
+            if kit_type not in SIMULATABLE_TYPES and not str(kit_type).startswith("control:"):
+                raise NotImplementedError(
+                    f"Step simulation does not implement {kit_type!r} ({comp}); "
+                    "use bog_builder.cdl.timed_simulator"
+                )
+        for _src, _src_slot, tgt, tgt_slot in self.links:
+            kit_type = self.block_types.get(tgt)
+            if kit_type is None:
+                continue
+            modeled = MODELED_INPUTS.get(kit_type, frozenset(_PRIORITY_INDEX))
+            if tgt_slot not in modeled:
+                raise NotImplementedError(
+                    f"Step simulation of {kit_type!r} ({tgt}) does not model a link "
+                    f"into {tgt_slot}"
+                )
+
     def step(self, inputs: dict[str, float | bool]) -> dict[str, float | bool]:
+        self.check_modeled()
         values: dict[SlotKey, float | bool] = dict(self.constants)
         for name, value in inputs.items():
             values[_slot(name, "out")] = value

@@ -3,6 +3,9 @@
 PyBog emits the .bog; obc is the reference compiler/structure check; OCE is
 an independent simulation check. Verdicts are read from validation/RESULTS.md
 and pinned revisions from validation/pins.json.
+
+This module reads those files from the repository, so it lives beside them and
+is not part of the installed ``bog_builder`` package.
 """
 
 from __future__ import annotations
@@ -12,7 +15,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-_REPO = Path(__file__).resolve().parents[3]
+_REPO = Path(__file__).resolve().parents[1]
 _RESULTS = _REPO / "validation" / "RESULTS.md"
 _PINS = _REPO / "validation" / "pins.json"
 _RESULTS_SOURCES = _REPO / "validation" / "results_sources.json"
@@ -192,7 +195,7 @@ def offline_evidence_for_source(
     The verdict is ``STALE`` when any input the harness hashed has changed
     since RESULTS.md was generated.
     """
-    from ..evidence import text_sha256
+    from .evidence import text_sha256
 
     case_id = case_id_for_source(relative_source)
     if case_id is None:

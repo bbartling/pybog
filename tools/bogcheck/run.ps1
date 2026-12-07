@@ -7,7 +7,7 @@ Run build.ps1 first. Writes bogcheck-out.txt / bogcheck-err.txt to OutDir and
 prints the SUMMARY line.
 Exits 0 when every archive decodes, 1 on any FAIL, 2 on timeout and 3 when
 no SUMMARY line was written. Both streams are combined into bogcheck-log.txt,
-which is the file to pass to `python -m bog_builder.evidence ingest-bogcheck`. Each PASS/FAIL line is followed by the archive's
+which is the file to pass to `python -m validation.evidence ingest-bogcheck`. Each PASS/FAIL line is followed by the archive's
 sha256 so evidence binds to one exact file. This decodes archives only; it
 does not start a station or run any logic.
 #>

@@ -27,7 +27,7 @@ Some documents and examples are generated, and tests fail when they are stale. R
 | --- | --- |
 | `docs/kitcontrol-coverage.md` | `python tools/kitcontrol_coverage.py` |
 | `docs/g36-official-sweep.md` | `python tools/g36_official/sweep.py report` |
-| `context/llms.txt`, `context/llms-full.txt` | `python src/bog_builder/generate_llm_docs.py --examples examples --output context` |
+| `context/llms.txt`, `context/llms-full.txt` | `python tools/generate_llm_docs.py --examples examples --output context` |
 
 The example archives are not committed. `python examples/cdl_bogs/build_cdl_bogs.py -o out` builds all of them from the sources under `examples/cdl_bogs/sources/`.
 
@@ -42,7 +42,7 @@ Do not start a station or save into one from a script or an automated agent; the
 
 ## Adding a CDL block
 
-1. Add the class to `CDL_KITCONTROL_MAPPINGS` in `src/bog_builder/cdl/mapping.py` with its kind (`exact` or `approximate`) and a note that states the difference.
+1. In `src/bog_builder/cdl/mapping.py`, move the class from `_NOT_MAPPED` to `_MAPPED` with its kind (`exact` or `approximate`) and a note that states the difference. Every class of the v14 CDL package has exactly one row; a name that is not in that package goes in `CDL_ALIAS_MAPPINGS`.
 2. Lower it in `src/bog_builder/cdl/importer.py`, or as an installer in `compose.py` when it takes more than one stock block.
 3. If the archive differs from the CDL for some parameter values, add the finding in `export_policy.py`.
 4. Add an elementary example under `examples/cdl_bogs/sources/elementary/` and a test under `tests/cdl/`.

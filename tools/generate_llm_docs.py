@@ -5,6 +5,8 @@ CDL comes first: the bundle lists the CDL-JSON sources under
 ``bog_builder.cdl.import_cdl_json``) and the kitControl primitive examples.
 Any ``archive`` directory is skipped, so retired hand-written sequences never
 become AI context.
+
+    python tools/generate_llm_docs.py --examples examples --output context
 """
 
 from __future__ import annotations
@@ -37,8 +39,8 @@ HEADER = (
     "# archive/ is excluded: retired, unvalidated sequences.\n"
 )
 
-#: src/bog_builder/generate_llm_docs.py -> repository root.
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+#: tools/generate_llm_docs.py -> repository root.
+_REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _is_cdl_source(rel: Path) -> bool:

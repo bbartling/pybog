@@ -13,12 +13,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `bog_builder.cdl`, the CDL translator:
   - `import_cxf` and `cxf_to_cdl_document` read CXF (JSON-LD) as written by `modelica-json -o cxf --elementary`. Parameter values that refer to the block's own parameters, or do arithmetic on them, are evaluated; `parameters={...}` supplies a parameter that has no default.
   - `import_cdl_json` reads a flat CDL-JSON document.
-  - 113 CDL block classes are mapped: 38 lower exactly to stock blocks, 69 lower with a documented difference, and 6 run in the offline simulator only and cannot be saved. The table is in [docs/kitcontrol-coverage.md](docs/kitcontrol-coverage.md).
+  - Of the 132 elementary block classes in the CDL package of the Modelica Buildings Library v14.0.0, 109 are mapped: 38 lower exactly to stock blocks, 65 lower with a documented difference, and 6 run in the offline simulator only and cannot be saved. The other 23 stop the import with the reason. 12 further names that are not classes of that package are still accepted. The table is in [docs/kitcontrol-coverage.md](docs/kitcontrol-coverage.md).
+  - The registry has one row per v14 class (`CDL_V14_ELEMENTARY_CLASSES`), with the names that are not v14 classes apart in `CDL_ALIAS_MAPPINGS`. `coverage_summary()` reports offline-only and unmapped classes separately, and `unmapped_cdl_classes()` lists the unmapped ones.
+  - `Routing.BooleanExtractSignal`, `IntegerExtractSignal`, `RealExtractSignal` and the three `VectorFilter` classes are folded into links. `Utilities.Assert` is accepted and not exported, as in the CXF importer. `Routing.BooleanExtractor` lowers to `kitControl:BooleanSelect`; the select numbering is not station-checked, so it stops a `commissioning` export.
+  - `Reals.Ramp` has its `active` input: a `NumericDelay` behind a `NumericSwitch`. It does not restart from `u` when `active` rises, so it stops a `commissioning` export.
   - Export policies. `exploratory` (the default) writes every mappable block and records the findings on `builder.export_diagnostics`. `commissioning` raises `CommissioningExportError` for any sequence whose archive is known to differ from the CDL. See [docs/export-policy.md](docs/export-policy.md).
   - The CDL PID blocks are written to `kitControl:LoopPoint` with `proportionalConstant = k / r`, `integralConstant = 60 / Ti` (repeats per minute), Loop Action from `reverseActing` and the output limits from `yMin` and `yMax`. The gain units follow a station check; the lowering still stops a `commissioning` export. See [docs/export-policy.md](docs/export-policy.md#pid).
   - `bog_builder.cdl.flatten` turns `modelica-json -o json` output for a composite sequence into the flat document the importer reads.
   - Every imported sequence carries a wire-sheet text note that lists its blocks, inputs, outputs and export findings.
   - Offline simulators (`graph_from_builder`, `timed_graph_from_builder`) replay a built graph for comparison with reference traces.
+    - Both raise `NotImplementedError` for a block type they do not model and for a link into a slot the block's model does not read, instead of leaving the output at its initial value.
+    - The blocks with up to four inputs (`And`, `Or`, `Xor`, `Add`, `Multiply`, `Average`, `Maximum`, `Minimum`) read `inC` and `inD` when they are linked.
+    - The timed simulator models `kitControl:BooleanSwitch`, `BooleanSelect`, `NumericDelay` and `LoopPoint` (PI only) from the kitControl guide.
+    - `kitControl:Modulus` with a zero divisor gives NaN, as the kitControl guide says.
   - `normalize_cdl_graph` and `python -m bog_builder.cdl` write a sorted block, parameter and connection listing for diffing against other CDL tools.
 - The `pybog` command (also `python -m bog_builder`): `pybog convert FILE` writes a `.bog` from a CXF or CDL-JSON file, with `--policy`, `--param NAME=VALUE`, `--format`, `-o` and `--no-note`.
 - `bog_builder.bog_inspect`: `inspect_bog_archive`, `validate_bog_archive` and `assert_valid_bog` check a written archive for duplicate handles, unresolved link sources, unknown slots and link type mismatches.
@@ -39,6 +46,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Wire-sheet layout places feedback loops as a group, so the blocks after a loop follow it.
 - The repository's hand-written example sequences moved to `archive/`; new sequences are written as CDL.
 - Package metadata: SPDX license expression, classifiers for the supported Python versions, and project URLs. `black` and `matplotlib` are no longer in the `dev` extra.
+- `BogFolderBuilder` prints nothing. Its warnings go to the `bog_builder.builder` logger, and `debug=True` (now off by default) sends the layout trace there at `DEBUG` level. An unknown component type is warned about whether or not `debug` is set. (#71)
+- `add_link` checks its four names with `LinkDefinition`, so the exported model and the builder apply the same rules. (#74)
+- `add_loop_point` raises `ValueError` for a property it does not write; the other fixed-format blocks log a warning. Such a property used to be left out of the archive without a message. The LoopPoint property names are unchanged. (#74)
+- The wheel and sdist include the Modelica Buildings Library license, unchanged, for the class descriptions in `bog_builder/cdl/cdl_class_docs.json`. (#73)
 
 ### Fixed
 
@@ -50,6 +61,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `bog_builder.Analyzer`. It was always `None`; the analyzer is the module `bog_builder.analyzer`.
 - `_parse_time_to_ms` is no longer listed in `bog_builder.__all__`. It can still be imported.
+- `bog_builder.generate_llm_docs` is no longer in the wheel. It builds the repository's `context/` files and is now `tools/generate_llm_docs.py`; the repository's evidence, validation-note and output-folder helpers moved out of the package with it. (#70)
+- The vendor's kitControl guide PDF is no longer in the repository; the docs point to the vendor's copy. (#73)
 
 [0.2.0]: https://github.com/bbartling/pybog/blob/develop/CHANGELOG.md#020---2026-12-07
 [0.1.6]: https://pypi.org/project/pybog/0.1.6/
