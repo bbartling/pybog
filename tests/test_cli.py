@@ -151,6 +151,50 @@ def test_document_without_blocks_is_refused(tmp_path: Path, capsys, text: str) -
     assert not source.with_suffix(".bog").exists()
 
 
+def _write_graph(tmp_path: Path, graph: list[dict]) -> Path:
+    source = tmp_path / "Shell.jsonld"
+    source.write_text(
+        json.dumps({"@context": {"S231P": "https://data.ashrae.org/S231P#"}, "@graph": graph}),
+        encoding="utf-8",
+    )
+    return source
+
+
+def test_cxf_block_with_nothing_in_it_is_refused(tmp_path: Path, capsys) -> None:
+    graph = [{"@id": f"{EX}Demo.Shell", "@type": "S231P:Block", "S231P:label": "Shell"}]
+    source = _write_graph(tmp_path, graph)
+    assert main(["convert", str(source)]) == 1
+    captured = capsys.readouterr()
+    assert captured.err.strip() == f"pybog: {source} has no CDL blocks to convert"
+    assert captured.out == ""
+    assert not source.with_suffix(".bog").exists()
+
+
+def test_cxf_block_that_only_wires_an_input_to_an_output_is_converted(tmp_path: Path, capsys) -> None:
+    root = f"{EX}Demo.Shell"
+    graph = [
+        {
+            "@id": root,
+            "@type": "S231P:Block",
+            "S231P:hasInput": {"@id": f"{root}.u"},
+            "S231P:hasOutput": {"@id": f"{root}.y"},
+            "S231P:label": "Shell",
+        },
+        {
+            "@id": f"{root}.u",
+            "@type": "S231P:RealInput",
+            "S231P:label": "u",
+            "S231P:isConnectedTo": {"@id": f"{root}.y"},
+        },
+        {"@id": f"{root}.y", "@type": "S231P:RealOutput", "S231P:label": "y"},
+    ]
+    source = _write_graph(tmp_path, graph)
+    assert main(["convert", str(source), "--no-note"]) == 0
+    assert "(0 CDL block(s))" in capsys.readouterr().out
+    xml = read_bog_xml(source.with_suffix(".bog"))
+    assert b'n="u"' in xml and b'n="y"' in xml and b"b:Link" in xml
+
+
 def test_version_flag(capsys) -> None:
     with pytest.raises(SystemExit) as info:
         main(["--version"])

@@ -19,8 +19,10 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
-from .cdl import CommissioningExportError, ExportPolicy, import_cdl_json, import_cxf
+from .cdl import CommissioningExportError, ExportPolicy, cxf_to_cdl_document, import_cdl_json
 from .cdl.export_policy import blocking
+
+_CDL_CONTENT_KEYS = ("blocks", "inputs", "outputs", "connections")
 
 
 def _parameter(text: str) -> tuple[str, Any]:
@@ -96,10 +98,13 @@ def _convert(args: argparse.Namespace) -> int:
     output = args.output or args.input.with_suffix(".bog")
     options = {"policy": args.policy, "dev_note": not args.no_note}
     try:
+        document = payload
         if fmt == "cxf":
-            builder = import_cxf(payload, parameters=dict(args.param), **options)
-        else:
-            builder = import_cdl_json(payload, **options)
+            document = cxf_to_cdl_document(payload, parameters=dict(args.param))
+            if not any(document.get(key) for key in _CDL_CONTENT_KEYS):
+                print(f"pybog: {args.input} has no CDL blocks to convert", file=sys.stderr)
+                return 1
+        builder = import_cdl_json(document, **options)
         builder.save(output)
     except CommissioningExportError as exc:
         print(f"pybog: {exc}", file=sys.stderr)
