@@ -44,7 +44,7 @@ Two options matter early:
 
 ## What is supported
 
-- **CDL elementary blocks.** 113 classes are mapped: 38 exact, 69 with a documented difference, and 6 that only run in the offline simulator and cannot be saved. [kitcontrol-coverage.md](https://github.com/bbartling/pybog/blob/develop/docs/kitcontrol-coverage.md) lists each class, the `kitControl` blocks it becomes, and what backs the mapping.
+- **CDL blocks.** 113 classes are mapped: 38 exact, 69 with a documented difference, and 6 that only run in the offline simulator and cannot be saved. [kitcontrol-coverage.md](https://github.com/bbartling/pybog/blob/develop/docs/kitcontrol-coverage.md) lists each class, the `kitControl` blocks it becomes, and what backs the mapping. Not every CDL elementary block is mapped; one that is not stops the import with an error that names it.
 - **Guideline 36 sequences** from the Modelica Buildings Library v14.0.0. Of 187 sequence classes, 180 flatten to elementary blocks, 141 save as a `.bog`, and 56 pass the `commissioning` policy. [g36-official-sweep.md](https://github.com/bbartling/pybog/blob/develop/docs/g36-official-sweep.md) lists what blocks the rest.
 - **Input.** CXF directly for a sequence made of elementary blocks. A sequence that contains other sequences, or conditional components, has to be flattened first with `python -m bog_builder.cdl.flatten`; this covers most Guideline 36 sequences.
 - **A Python builder**, `BogFolderBuilder`, for writing `kitControl` logic by hand ([builder tutorial](https://github.com/bbartling/pybog/blob/develop/docs/builder-tutorial.md)), and `python -m bog_builder.analyzer` to inspect or diff archives.

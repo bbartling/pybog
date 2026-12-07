@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `bog_builder.cdl`, the CDL translator:
   - `import_cxf` and `cxf_to_cdl_document` read CXF (JSON-LD) as written by `modelica-json -o cxf --elementary`. Parameter values that refer to the block's own parameters, or do arithmetic on them, are evaluated; `parameters={...}` supplies a parameter that has no default.
   - `import_cdl_json` reads a flat CDL-JSON document.
-  - 113 CDL elementary block classes are mapped: 38 lower exactly to stock blocks, 69 lower with a documented difference, and 6 run in the offline simulator only and cannot be saved. The table is in [docs/kitcontrol-coverage.md](docs/kitcontrol-coverage.md).
+  - 113 CDL block classes are mapped: 38 lower exactly to stock blocks, 69 lower with a documented difference, and 6 run in the offline simulator only and cannot be saved. The table is in [docs/kitcontrol-coverage.md](docs/kitcontrol-coverage.md).
   - Export policies. `exploratory` (the default) writes every mappable block and records the findings on `builder.export_diagnostics`. `commissioning` raises `CommissioningExportError` for any sequence whose archive is known to differ from the CDL. See [docs/export-policy.md](docs/export-policy.md).
   - `bog_builder.cdl.flatten` turns `modelica-json -o json` output for a composite sequence into the flat document the importer reads.
   - Every imported sequence carries a wire-sheet text note that lists its blocks, inputs, outputs and export findings.
