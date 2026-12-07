@@ -29,6 +29,12 @@ No Arguments: The script must not accept any command-line arguments.
 
 Sub-Folders: Use sub-folders (builder.start_sub_folder()) to organize complex logic, mirroring the patterns in the llms-full.txt examples.
 
+Handles (multi-bog / station folders): Niagara resolves link sourceOrd (h:…) station-wide. If more than one .bog will be imported under the same parent folder, assign disjoint handle_base values on BogFolderBuilder (e.g. index * 0x1000 per file) or ship one combined .bog. Never reuse h:1..h:N in every file when those files load together—links will attach to the wrong components (see docs/headless-validation.md, "Lessons from the first station import").
+
+Links: Every add_link is validated against bog_builder.type_maps (slot names and Status* types). For station-bound packs, use strict_link_validation=True and explicit converter_type when bridging boolean and numeric on purpose. BogCheck PASS means decodes, not runs. After save(), read docs/station-parse-check.md: ask the human if they want an optional live station parse check (conversation only; never auto-touch production). Station-verified = pass that check on a human-named throwaway station.
+
+Station-confirmed kitControl notes: LoopPoint.resetIntegral is an action slot; NumericSelect select N maps to in{A,B,C,…} with N=1 → inA; Counter clear action resets count to 0.
+
 3. BogFolderBuilder API Reference
 This is your primary reference for available functions. Only use methods from this list.
 
@@ -41,7 +47,7 @@ set_text_note(text: str, name: str = "DevNote"): Writes the TextBlock note on th
 append_text_note(text: str, name: str = "DevNote"): Adds a paragraph to the note (creates it if missing).
 
 Core & I/O
-BogFolderBuilder(folder_name: str, debug: bool = True): Initializes the builder.
+BogFolderBuilder(folder_name: str, debug: bool = True, *, handle_base: int = 0, strict_link_validation: bool = False): Initializes the builder. Use handle_base (e.g. check_index * 0x1000) when several .bog files will load into one station folder. Use strict_link_validation=True for station-bound packs to forbid implicit StatusBoolean↔StatusNumeric links without converter_type.
 
 add_numeric_writable(name: str, default_value: float = 0.0, precision: int = 2)
 

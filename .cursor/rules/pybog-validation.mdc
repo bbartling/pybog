@@ -1,0 +1,15 @@
+---
+description: PyBog .bog validation ladder and optional live station parse check
+globs:
+  - "**/*.bog"
+  - "**/build_*station*.py"
+  - "**/bog_builder/**"
+alwaysApply: true
+---
+
+When generating or modifying Niagara `.bog` archives:
+
+1. Follow `AGENTS.md` and `docs/station-parse-check.md`.
+2. Run the validation ladder: builder link types → pack/pytest handles → BogCheck decode (if human has Niagara) → **ask** the human about optional live station parse check.
+3. Live station check is a **conversation only** — never auto-start, import, or save on a station without explicit human consent and a named **throwaway** station (not production).
+4. BogCheck PASS means decodes, not runs. Record live check results in README tables when applicable.

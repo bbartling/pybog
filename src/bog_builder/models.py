@@ -21,6 +21,7 @@ from .type_maps import (
     CONVERSION_MAP,
     SLOT_TYPE_MAPPING,
     expected_slot_type,
+    link_source_data_type,
     resolve_link_conversion,
     validate_link_slot,
 )
@@ -36,6 +37,7 @@ __all__ = [
     "ReductionBlockDefinition",
     "_parse_time_to_ms",
     "expected_slot_type",
+    "link_source_data_type",
     "resolve_link_conversion",
     "validate_link_slot",
 ]
