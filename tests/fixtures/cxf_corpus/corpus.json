@@ -1,0 +1,60 @@
+{
+ "s231": {
+  "form": "`S231:` terms and `ex:` names, as modelica-json 9f6ec3d writes them (Modelica Buildings Library v14.0.0).",
+  "sequences": {
+   "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.PlantRequests": {
+    "official": "AHUs_MultiZone_VAV_SetPoints_PlantRequests"
+   },
+   "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.SupplyFan": {
+    "parameters": {
+     "Td": 1,
+     "controllerType": "Buildings.Controls.OBC.CDL.Types.SimpleController.PI",
+     "maxSet": 400,
+     "k": 0.001,
+     "Ti": 10
+    },
+    "official": "AHUs_MultiZone_VAV_SetPoints_SupplyFan"
+   },
+   "Buildings.Controls.OBC.ASHRAE.G36.Generic.TrimAndRespond": {
+    "parameters": {
+     "iniSet": 120,
+     "minSet": 37,
+     "maxSet": 370,
+     "delTim": 300,
+     "samplePeriod": 120,
+     "numIgnReq": 2,
+     "triAmo": -10,
+     "resAmo": 15,
+     "maxRes": 37
+    },
+    "official": "Generic_TrimAndRespond"
+   },
+   "Buildings.Controls.OBC.UnitConversions.From_degC": {}
+  }
+ },
+ "s231p": {
+  "form": "`S231P:` terms and full IRIs, as in the CXF files of the pinned obc checkout (`validation/pins.json`).",
+  "sequences": {
+   "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.SupplyTemperature": {},
+   "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.ReturnFan": {},
+   "Buildings.Controls.OBC.ASHRAE.G36.Generic.TrimAndRespond": {
+    "parameters": {
+     "iniSet": 120,
+     "minSet": 37,
+     "maxSet": 370,
+     "delTim": 300,
+     "samplePeriod": 120,
+     "numIgnReq": 2,
+     "triAmo": -10,
+     "resAmo": 15,
+     "maxRes": 37
+    }
+   },
+   "Buildings.Controls.OBC.ASHRAE.G36.Generic.Validation.TrimAndRespond": {
+    "not_written": "a source block that has no stock kitControl block"
+   },
+   "Buildings.Controls.OBC.ASHRAE.G36.ThermalZones.ZoneStates": {},
+   "Buildings.Controls.OBC.CDL.Reals.Sources.Validation.Constant": {}
+  }
+ }
+}
