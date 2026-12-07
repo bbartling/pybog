@@ -2,7 +2,7 @@
 
 The `context/` directory holds documentation formatted for LLM agents.
 
-**Agent rules.** See **[`AGENTS.md`](../AGENTS.md)** at the repo root (handles, link validation, BogCheck vs station-verify, owner-confirmed kitControl slots). Detailed validation approaches: [headless-validation.md](headless-validation.md).
+**Agent rules.** See **[`AGENTS.md`](../AGENTS.md)** (handles, links, kitControl slots). **After generating `.bog` files:** **[`station-parse-check.md`](station-parse-check.md)** (validation ladder + optional live station check, human-only). BogCheck decode: [headless-validation.md](headless-validation.md). Also: [`CLAUDE.md`](../CLAUDE.md), [`.cursor/rules/pybog-validation.mdc`](../.cursor/rules/pybog-validation.mdc).
 
 **CDL first.** The bundle teaches three paths, in order: (a) import an official CDL sequence when one fits, (b) write new CDL for anything non-trivial and import it with `bog_builder.cdl.import_cdl_json`, (c) plain Python only for simple glue. Every generated sheet carries a TextBlock developer note (`set_text_note` / `append_text_note`), and the logic has to fit stock kitControl blocks. The rules live in `context/kitControlIntrol.txt` and [ai-agent-workflow.md](ai-agent-workflow.md), which includes a worked example from a plain-English request to CDL to a `.bog`. See also [CDL_COVERAGE.md](CDL_COVERAGE.md) and [export-policy.md](export-policy.md).
 

@@ -2,6 +2,8 @@
 
 You can prototype wire sheets by uploading this repository to a coding agent (e.g. ChatGPT Agent mode), describing the control sequence in natural language, and iterating until a valid `.bog` is produced.
 
+After a `.bog` is generated, follow the validation ladder in **[station-parse-check.md](station-parse-check.md)**. The optional **live station parse check** is always a conversation with the human (Workbench paste or permitted `station.exe` on a throwaway station)—never automatic on production.
+
 ![Agent mode in ChatGPT](https://raw.githubusercontent.com/bbartling/pybog/develop/snips/agent_mode_snip.png)
 
 ## Three paths

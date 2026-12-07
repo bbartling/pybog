@@ -2,6 +2,8 @@
 
 **Status:** approach 1 is built. BogCheck (`tools/bogcheck`) decodes archives under a local Niagara 4.15 `nre`. It is not run in CI, because CI has no licensed Niagara install. Approaches 2 and 3 (a running station) are still designed, not built, so station behavior is **UNTESTED**.
 
+**Full validation ladder and optional live station parse check (human conversation):** [station-parse-check.md](station-parse-check.md).
+
 ## Goal
 
 Check that a generated `.bog` loads in Niagara without opening Workbench.
@@ -81,7 +83,7 @@ During the first **`examples/station_checks/`** import, several `.bog` files wer
 |-------|----------------|--------|
 | **(a) Builder-time link validation** | `BogFolderBuilder.add_link` resolves source/target slot types from `type_maps`, rejects unknown slots on known types, and (with `strict_link_validation=True`) forbids silent StatusBoolean ↔ StatusNumeric bridges without an explicit `converter_type`. Catches wiring mistakes before save. | **In place** |
 | **(b) Pack-level archive checks** | `examples/station_checks/build_station_checks.py` assigns disjoint handle bases per file (`handle_base = index × 0x1000`) and emits `station_checks_all.bog` with one combined handle space. Pytest walks every committed pack `.bog`: disjoint handle ranges across individual files, unique handles in the combined file, `bog_inspect` on each archive, and expected link endpoints. | **In place** |
-| **(c) Station-start log scrape** | On a **throwaway** station copy (never a running production station): import one `.bog`, start headless with `<NiagaraHome>\bin\station.exe <stationName>` (same class of output as Platform → Application Director in Workbench), capture stdout for a fixed interval, grep for `SEVERE`, `Cannot activate link`, and `Link propagate`, then stop the process. Repeat per file and again with all checks loaded together. | **Planned, UNTESTED** — same family as approach 3 below; no automation in this repo yet |
+| **(c) Station-start log scrape** | Optional **live station parse check** — always via conversation with the human; see [station-parse-check.md](station-parse-check.md). May use Workbench paste or, with permission, `<NiagaraHome>\bin\station.exe <stationName>`. | **Documented; automation UNTESTED** |
 
 Station checks regen: `python examples/station_checks/build_station_checks.py`. Prefer **`bogs/station_checks_all.bog`** or the per-check files with disjoint handles (see `examples/station_checks/README.md`).
 

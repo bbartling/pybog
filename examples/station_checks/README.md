@@ -15,7 +15,9 @@ python examples/station_checks/build_station_checks.py
 
 Committed outputs live in `bogs/`.
 
-**Why handles matter when importing multiple files:** see [Lessons from the first station import](../../docs/headless-validation.md#lessons-from-the-first-station-import) in `docs/headless-validation.md` (cross-bog `h:` collision, BogCheck limits, builder + pack checks, planned station-start log scrape).
+**Validation ladder (builder → pack pytest → BogCheck → optional live station check):** [docs/station-parse-check.md](../../docs/station-parse-check.md). After you fill the tables below, record whether a live parse check was run and pass/fail/unavailable.
+
+**Why handles matter when importing multiple files:** [Lessons from the first station import](../../docs/headless-validation.md#lessons-from-the-first-station-import) (`docs/headless-validation.md`).
 
 **PyBog mapping notes (no station names):**
 

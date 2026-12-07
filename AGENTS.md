@@ -1,6 +1,8 @@
 # Agent instructions (PyBog)
 
-Primary API and workflow rules for coding agents live in **`context/kitControlIntrol.txt`** and **`docs/ai-agent-workflow.md`**. Validation depth is in **`docs/headless-validation.md`**.
+Primary API and workflow rules for coding agents live in **`context/kitControlIntrol.txt`** and **`docs/ai-agent-workflow.md`**.
+
+**Validating `.bog` files (required reading after generating archives):** [`docs/station-parse-check.md`](docs/station-parse-check.md) — validation ladder and **optional live station parse check** (human conversation only). BogCheck / headless decode: [`docs/headless-validation.md`](docs/headless-validation.md).
 
 ## Archive handles and multi-file import
 
@@ -11,7 +13,8 @@ Primary API and workflow rules for coding agents live in **`context/kitControlIn
 
 - Every `add_link` must pass slot-name validation and type compatibility via `bog_builder.type_maps`. Use `strict_link_validation=True` on builders meant for station deployment packs; pass `converter_type=` when bridging StatusBoolean ↔ StatusNumeric intentionally.
 - **BogCheck PASS** (and `bog_inspect` clean) means the archive **decodes** under `nre`; it is **not** proof the logic **runs** on a station.
-- A `.bog` is **station-verified** only after a station-start log on a disposable station shows **zero SEVERE link errors** (`Cannot activate link`, `Link propagate`, etc.). See [Lessons from the first station import](docs/headless-validation.md#lessons-from-the-first-station-import).
+- A `.bog` is **station-verified** only after the optional live parse check in [station-parse-check.md](docs/station-parse-check.md) passes on a **human-named throwaway** station (zero link-activation failure strings). If the human has no Workbench, mark the check **unavailable**, not failed.
+- After generating bogs, **ask** the human if they want that live check; use the prompt template in `station-parse-check.md`. Never start or save into a station without explicit consent and a confirmed disposable station name.
 
 ## Owner-confirmed kitControl semantics (station)
 

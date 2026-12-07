@@ -10,6 +10,15 @@ pybog generates Niagara N4 wire sheets (`.bog` files) from Python, including fro
 
 ![pybog wire-sheet example](https://raw.githubusercontent.com/bbartling/pybog/develop/pybog_image.png)
 
+## Validating bogs
+
+Validation is staged; later steps are stronger but may need a local Niagara install.
+
+1. **Builder** — `add_link` slot and type checks (`bog_builder.type_maps`; `strict_link_validation` for station packs).
+2. **Pack / pytest** — handle uniqueness and `bog_inspect` where applicable (`examples/station_checks/`).
+3. **BogCheck** — archive **decode** under `nre` ([headless-validation.md](docs/headless-validation.md)); PASS means decodes, not runs.
+4. **Optional live station parse check** — human-in-the-loop station start and Application Director / console log review ([station-parse-check.md](docs/station-parse-check.md)). Agents must **ask** the human; never auto-start production stations.
+
 ## Install
 
 Clone the repository and install in editable mode. Python **3.10–3.14** is tested in CI (3.14 is the primary dev version).
@@ -81,6 +90,8 @@ PyBog emits Niagara `kitControl` wire sheets (`.bog` files) from CDL-JSON. Two i
 | Analyzer / comparator | [analyzer.md](docs/analyzer.md) |
 | `kitControl` checklist | [kitcontrol-components.md](docs/kitcontrol-components.md) |
 | CDL mapping | [CDL_COVERAGE.md](docs/CDL_COVERAGE.md) |
+| Validating bogs (ladder + optional live check) | [station-parse-check.md](docs/station-parse-check.md) |
+| Headless decode (BogCheck) | [headless-validation.md](docs/headless-validation.md) |
 
 ## License
 
