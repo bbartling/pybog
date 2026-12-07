@@ -34,7 +34,7 @@ The example archives are not committed. `python examples/cdl_bogs/build_cdl_bogs
 ## What a change needs
 
 - **A test that fails without it.** For a lowering, assert on the blocks, links and property values in the archive, not only that a file was written.
-- **A source for Niagara behavior.** Use the public kitControl documentation, a `.bog` saved by Workbench, or a black-box BogCheck result. If none of these shows how a block behaves, mark the lowering `undemonstrated` in `bog_builder.cdl.export_policy` so a `commissioning` export refuses it.
+- **A source for Niagara behavior.** Use the public kitControl documentation, a `.bog` saved by Workbench, a black-box BogCheck result, or an owner station check of a pybog-generated bog (documented result). If none of these shows how a block behaves, mark the lowering `undemonstrated` in `bog_builder.cdl.export_policy` so a `commissioning` export refuses it.
 - **Numbers that come from running the code.** Counts in the docs are generated or checked by tests; do not type them in.
 - **Accurate claims.** A BogCheck pass means the archive decodes under a Niagara runtime. It does not mean the logic was run in a station. See [docs/station-parse-check.md](docs/station-parse-check.md) for the validation levels and the wording to use for each.
 

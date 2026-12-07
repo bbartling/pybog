@@ -24,5 +24,5 @@ Primary API and workflow rules for coding agents live in **`context/kitControlIn
 
 ## Do not
 
-- Use anything but public kitControl documentation, Workbench-saved sample bogs and black-box BogCheck results as a source for Niagara behavior.
+- Use anything but public kitControl documentation, Workbench-saved sample bogs, black-box BogCheck results and owner station checks of pybog-generated bogs (documented results) as a source for Niagara behavior.
 - Put anything that identifies a deployment or a sponsor (site names, hostnames, addresses) in generated archives or docs.
