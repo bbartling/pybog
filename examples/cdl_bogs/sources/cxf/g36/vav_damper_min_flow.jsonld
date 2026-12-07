@@ -1,0 +1,170 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:pybog:validation#vav_damper_min_flow.root",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "urn:pybog:validation#vav_damper_min_flow.min_pos"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_damper_min_flow.ge"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_damper_min_flow.and1"
+        }
+      ],
+      "S231:label": "VAV_Min_Flow_Enable",
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#vav_damper_min_flow.Damper_Pos"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_damper_min_flow.Cooling_Request"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:pybog:validation#vav_damper_min_flow.Min_Flow_Enable"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#vav_damper_min_flow.min_pos.k",
+      "S231:value": {
+        "@value": "0.3",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_damper_min_flow.min_pos.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_damper_min_flow.min_pos",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:pybog:validation#vav_damper_min_flow.min_pos.k"
+        }
+      ],
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#vav_damper_min_flow.min_pos.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_damper_min_flow.ge.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_damper_min_flow.ge.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_damper_min_flow.Damper_Pos"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_damper_min_flow.ge.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_damper_min_flow.min_pos.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_damper_min_flow.ge",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterEqual",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#vav_damper_min_flow.ge.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#vav_damper_min_flow.ge.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_damper_min_flow.ge.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#vav_damper_min_flow.and1.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_damper_min_flow.Min_Flow_Enable"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_damper_min_flow.and1.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_damper_min_flow.Cooling_Request"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_damper_min_flow.and1.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#vav_damper_min_flow.ge.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_damper_min_flow.and1",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#vav_damper_min_flow.and1.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#vav_damper_min_flow.and1.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#vav_damper_min_flow.and1.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#vav_damper_min_flow.Damper_Pos",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_damper_min_flow.Cooling_Request",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#vav_damper_min_flow.Min_Flow_Enable",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

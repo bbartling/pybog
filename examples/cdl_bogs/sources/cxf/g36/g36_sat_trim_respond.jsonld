@@ -1,0 +1,288 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.root",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.tr"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.oat_line"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.min_sat"
+        }
+      ],
+      "S231:label": "G36_SAT_Trim_Respond",
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.CoolingRequests"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.UpdatePulse"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.OAT_F"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.SAT_Setpoint_F"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.SPtrim",
+      "S231:value": {
+        "@value": "0.25",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.SPres",
+      "S231:value": {
+        "@value": "-0.5",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.SPResMax",
+      "S231:value": {
+        "@value": "-1.5",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.ignore",
+      "S231:value": {
+        "@value": "2.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.SPmin",
+      "S231:value": {
+        "@value": "55.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.SPmax",
+      "S231:value": {
+        "@value": "70.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.uNumReq",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#g36_sat_trim_respond.CoolingRequests"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.uTim",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#g36_sat_trim_respond.UpdatePulse"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.tr",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.SPtrim"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.SPres"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.SPResMax"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.ignore"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.SPmin"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.SPmax"
+        }
+      ],
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.uNumReq"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.uTim"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.oat_line.x1",
+      "S231:value": {
+        "@value": "20.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.oat_line.x2",
+      "S231:value": {
+        "@value": "75.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.oat_line.f1",
+      "S231:value": {
+        "@value": "65.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.oat_line.f2",
+      "S231:value": {
+        "@value": "55.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.oat_line.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.oat_line.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#g36_sat_trim_respond.OAT_F"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.oat_line",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Line",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.oat_line.x1"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.oat_line.x2"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.oat_line.f1"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.oat_line.f2"
+        }
+      ],
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#g36_sat_trim_respond.oat_line.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.oat_line.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.min_sat.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#g36_sat_trim_respond.SAT_Setpoint_F"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.min_sat.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#g36_sat_trim_respond.tr.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.min_sat.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#g36_sat_trim_respond.oat_line.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.min_sat",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Min",
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#g36_sat_trim_respond.min_sat.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.min_sat.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#g36_sat_trim_respond.min_sat.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.CoolingRequests",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.UpdatePulse",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.OAT_F",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:defaultValue": 40.0
+    },
+    {
+      "@id": "urn:pybog:validation#g36_sat_trim_respond.SAT_Setpoint_F",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    }
+  ]
+}

@@ -119,6 +119,12 @@ CDL_KITCONTROL_MAPPINGS: tuple[CdlKitMapping, ...] = (
         "External reset and tracking behavior is not modeled identically in LoopPoint.",
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.G36.TrimAndRespond",
+        "kitControl:NumericLatch",
+        MappingKind.APPROXIMATE,
+        "Composed trim/respond stack (see cdl.compose.install_trim_and_respond).",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.Abs",
         "kitControl:AbsValue",
         MappingKind.EXACT,

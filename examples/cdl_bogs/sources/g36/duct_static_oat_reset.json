@@ -1,0 +1,38 @@
+{
+  "name": "G36_Duct_Static_OAT_Reset",
+  "inputs": [
+    {
+      "name": "OAT_F",
+      "type": "real",
+      "default": 40.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Duct_Static_SP",
+      "type": "real"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ln",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+      "parameters": {
+        "x1": 20.0,
+        "x2": 70.0,
+        "f1": 0.15,
+        "f2": 0.05
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "OAT_F",
+      "to": "ln.u"
+    },
+    {
+      "from": "ln",
+      "to": "Duct_Static_SP"
+    }
+  ]
+}

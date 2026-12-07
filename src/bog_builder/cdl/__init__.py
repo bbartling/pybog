@@ -1,5 +1,6 @@
 """CDL front-end foundation: mapping, import, and offline simulation."""
 
+from .cxf_importer import cxf_to_cdl_document, import_cxf
 from .export_policy import (
     CommissioningExportError,
     ExportDiagnostic,
@@ -14,6 +15,7 @@ from .mapping import (
     coverage_summary,
     lookup_cdl_mapping,
 )
+from .normalized_graph import dump_normalized_cdl_graph, graphs_equal, normalize_cdl_graph
 from .simulator import SimulationGraph, graph_from_builder
 
 __all__ = [
@@ -26,7 +28,12 @@ __all__ = [
     "MappingKind",
     "SimulationGraph",
     "coverage_summary",
+    "cxf_to_cdl_document",
+    "dump_normalized_cdl_graph",
     "graph_from_builder",
     "import_cdl_json",
+    "import_cxf",
+    "graphs_equal",
+    "normalize_cdl_graph",
     "lookup_cdl_mapping",
 ]
