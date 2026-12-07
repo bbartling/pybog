@@ -1,0 +1,558 @@
+{
+ "name": "Plants_Chillers_Pumps_CondenserWater_Subsequences_Speed",
+ "inputs": [
+  {
+   "name": "uChiSta",
+   "type": "real"
+  },
+  {
+   "name": "uWSE",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yConWatPumNum",
+   "type": "real"
+  },
+  {
+   "name": "yDesConWatPumSpe",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "conWatPumOn",
+   "class": "Buildings.Controls.OBC.CDL.Routing.IntegerExtractor",
+   "parameters": {
+    "nin": 6
+   }
+  },
+  {
+   "id": "conWatPumSpe",
+   "class": "Buildings.Controls.OBC.CDL.Routing.RealExtractor",
+   "parameters": {
+    "nin": 6
+   }
+  },
+  {
+   "id": "con1_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "con1_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "con1_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.75
+   }
+  },
+  {
+   "id": "con1_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.6
+   }
+  },
+  {
+   "id": "con1_5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.75
+   }
+  },
+  {
+   "id": "con1_6",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.9
+   }
+  },
+  {
+   "id": "conInt1_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "conInt1_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "conInt1_3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "conInt1_4",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "conInt1_5",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "conInt1_6",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "intToRea",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
+   "parameters": {}
+  },
+  {
+   "id": "con3_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "con3_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "con3_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "con3_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1.5
+   }
+  },
+  {
+   "id": "con3_5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "con3_6",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 2.5
+   }
+  },
+  {
+   "id": "booToRea",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 0.5,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "add2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "reaRep",
+   "class": "Buildings.Controls.OBC.CDL.Routing.RealScalarReplicator",
+   "parameters": {
+    "nout": 6
+   }
+  },
+  {
+   "id": "sub1_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "sub1_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "sub1_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "sub1_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "sub1_5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "sub1_6",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "greEquThr_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": -0.1,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "greEquThr_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": -0.1,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "greEquThr_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": -0.1,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "greEquThr_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": -0.1,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "greEquThr_5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": -0.1,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "greEquThr_6",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": -0.1,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "booToInt_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "booToInt_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "booToInt_3",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "booToInt_4",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "booToInt_5",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "booToInt_6",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "mulSumInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.MultiSum",
+   "parameters": {
+    "nin": 6,
+    "k": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "intToRea.y",
+   "to": "add2.u1"
+  },
+  {
+   "from": "booToRea.y",
+   "to": "add2.u2"
+  },
+  {
+   "from": "greEquThr_1.y",
+   "to": "booToInt_1.u"
+  },
+  {
+   "from": "greEquThr_2.y",
+   "to": "booToInt_2.u"
+  },
+  {
+   "from": "greEquThr_3.y",
+   "to": "booToInt_3.u"
+  },
+  {
+   "from": "greEquThr_4.y",
+   "to": "booToInt_4.u"
+  },
+  {
+   "from": "greEquThr_5.y",
+   "to": "booToInt_5.u"
+  },
+  {
+   "from": "greEquThr_6.y",
+   "to": "booToInt_6.u"
+  },
+  {
+   "from": "uWSE",
+   "to": "booToRea.u"
+  },
+  {
+   "from": "mulSumInt.y",
+   "to": "conWatPumOn.index"
+  },
+  {
+   "from": "conInt1_1.y",
+   "to": "conWatPumOn.u1"
+  },
+  {
+   "from": "conInt1_2.y",
+   "to": "conWatPumOn.u2"
+  },
+  {
+   "from": "conInt1_3.y",
+   "to": "conWatPumOn.u3"
+  },
+  {
+   "from": "conInt1_4.y",
+   "to": "conWatPumOn.u4"
+  },
+  {
+   "from": "conInt1_5.y",
+   "to": "conWatPumOn.u5"
+  },
+  {
+   "from": "conInt1_6.y",
+   "to": "conWatPumOn.u6"
+  },
+  {
+   "from": "mulSumInt.y",
+   "to": "conWatPumSpe.index"
+  },
+  {
+   "from": "con1_1.y",
+   "to": "conWatPumSpe.u1"
+  },
+  {
+   "from": "con1_2.y",
+   "to": "conWatPumSpe.u2"
+  },
+  {
+   "from": "con1_3.y",
+   "to": "conWatPumSpe.u3"
+  },
+  {
+   "from": "con1_4.y",
+   "to": "conWatPumSpe.u4"
+  },
+  {
+   "from": "con1_5.y",
+   "to": "conWatPumSpe.u5"
+  },
+  {
+   "from": "con1_6.y",
+   "to": "conWatPumSpe.u6"
+  },
+  {
+   "from": "sub1_1.y",
+   "to": "greEquThr_1.u"
+  },
+  {
+   "from": "sub1_2.y",
+   "to": "greEquThr_2.u"
+  },
+  {
+   "from": "sub1_3.y",
+   "to": "greEquThr_3.u"
+  },
+  {
+   "from": "sub1_4.y",
+   "to": "greEquThr_4.u"
+  },
+  {
+   "from": "sub1_5.y",
+   "to": "greEquThr_5.u"
+  },
+  {
+   "from": "sub1_6.y",
+   "to": "greEquThr_6.u"
+  },
+  {
+   "from": "uChiSta",
+   "to": "intToRea.u"
+  },
+  {
+   "from": "booToInt_1.y",
+   "to": "mulSumInt.u1"
+  },
+  {
+   "from": "booToInt_2.y",
+   "to": "mulSumInt.u2"
+  },
+  {
+   "from": "booToInt_3.y",
+   "to": "mulSumInt.u3"
+  },
+  {
+   "from": "booToInt_4.y",
+   "to": "mulSumInt.u4"
+  },
+  {
+   "from": "booToInt_5.y",
+   "to": "mulSumInt.u5"
+  },
+  {
+   "from": "booToInt_6.y",
+   "to": "mulSumInt.u6"
+  },
+  {
+   "from": "add2.y",
+   "to": "reaRep.u"
+  },
+  {
+   "from": "reaRep.y1",
+   "to": "sub1_1.u1"
+  },
+  {
+   "from": "con3_1.y",
+   "to": "sub1_1.u2"
+  },
+  {
+   "from": "reaRep.y2",
+   "to": "sub1_2.u1"
+  },
+  {
+   "from": "con3_2.y",
+   "to": "sub1_2.u2"
+  },
+  {
+   "from": "reaRep.y3",
+   "to": "sub1_3.u1"
+  },
+  {
+   "from": "con3_3.y",
+   "to": "sub1_3.u2"
+  },
+  {
+   "from": "reaRep.y4",
+   "to": "sub1_4.u1"
+  },
+  {
+   "from": "con3_4.y",
+   "to": "sub1_4.u2"
+  },
+  {
+   "from": "reaRep.y5",
+   "to": "sub1_5.u1"
+  },
+  {
+   "from": "con3_5.y",
+   "to": "sub1_5.u2"
+  },
+  {
+   "from": "reaRep.y6",
+   "to": "sub1_6.u1"
+  },
+  {
+   "from": "con3_6.y",
+   "to": "sub1_6.u2"
+  },
+  {
+   "from": "conWatPumOn.y",
+   "to": "yConWatPumNum"
+  },
+  {
+   "from": "conWatPumSpe.y",
+   "to": "yDesConWatPumSpe"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.CondenserWater.Subsequences.Speed",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.CondenserWater.Subsequences.Validation.Speed.conPumSpe",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

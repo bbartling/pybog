@@ -1,0 +1,77 @@
+{
+ "name": "Plants_Chillers_Staging_SetPoints_Subsequences_EfficiencyCondition",
+ "inputs": [
+  {
+   "name": "uOpe",
+   "type": "real"
+  },
+  {
+   "name": "uStaUp",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "y",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "truDel",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 900,
+    "delayOnInit": true,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "hysOpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0,
+    "uHigh": 0.05,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "sub",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "sub.y",
+   "to": "hysOpe.u"
+  },
+  {
+   "from": "uOpe",
+   "to": "sub.u1"
+  },
+  {
+   "from": "uStaUp",
+   "to": "sub.u2"
+  },
+  {
+   "from": "hysOpe.y",
+   "to": "truDel.u"
+  },
+  {
+   "from": "truDel.y",
+   "to": "y"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.EfficiencyCondition",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Validation.EfficiencyCondition.effCon",
+  "placeholders": [
+   "truDel.t_past"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

@@ -68,7 +68,7 @@ PyBog emits Niagara `kitControl` wire sheets (`.bog` files) from CDL-JSON. Two i
 - **obc** (the Normal Framework CDL compiler, pinned in `validation/pins.json`) is the reference compiler and structure check. Official CDL JS factories are also stepped on example sequences that have no Dymola trace.
 - **Open Control Engine (OCE)** is an independent simulation check against the same reference traces, or pairwise against PyBog and obc when no reference exists.
 
-`validation/RESULTS.md` records `pass` / `fail` / `skip` / `unsupported` for each case. Each generated CDL example `.bog` (under `examples/cdl_bogs/elementary` and `examples/cdl_bogs/g36`) carries a wire-sheet text note (`b:WsTextBlock`, the same object Workbench creates for a note) that explains in plain English what the sequence does, its inputs and outputs, how faithful the export is, the three verdicts with the pinned OCE and obc revisions, and the source fingerprint.
+`validation/RESULTS.md` records `pass` / `fail` / `skip` / `unsupported` for each case. Each generated CDL example `.bog` (under `examples/cdl_bogs/elementary` and `examples/cdl_bogs/importer_fixtures`) carries a wire-sheet text note (`b:WsTextBlock`, the same object Workbench creates for a note) that explains in plain English what the sequence does, its inputs and outputs, how faithful the export is, the three verdicts with the pinned OCE and obc revisions, and the source fingerprint.
 
 ## Documentation
 

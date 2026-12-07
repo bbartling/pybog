@@ -1,0 +1,301 @@
+{
+ "name": "ThermalZones_ControlLoops",
+ "inputs": [
+  {
+   "name": "TCooSet",
+   "type": "real"
+  },
+  {
+   "name": "TZon",
+   "type": "real"
+  },
+  {
+   "name": "THeaSet",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yCoo",
+   "type": "real"
+  },
+  {
+   "name": "yHea",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "conCoo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 0.1,
+    "Ti": 900,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": false,
+    "y_reset": 0,
+    "revAct": -1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "conHea",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 0.1,
+    "Ti": 900,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": true,
+    "y_reset": 0,
+    "revAct": 1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "enaHeaLoo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Less",
+   "parameters": {
+    "h": 0.25,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "enaCooLoo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Less",
+   "parameters": {
+    "h": 0.25,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "disCoo",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 30,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "colZon",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "zerCoo",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 0,
+    "realFalse": 1
+   }
+  },
+  {
+   "id": "cooConSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "holZon",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "disHea",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 30,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "zerHea",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 0,
+    "realFalse": 1
+   }
+  },
+  {
+   "id": "heaConSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "zerCon",
+   "class": "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+   "parameters": {
+    "t": 0.01,
+    "h": 0.008,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "zerCon1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+   "parameters": {
+    "t": 0.01,
+    "h": 0.008,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "disCooCon",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "disHeaCon",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "enaCooLoo.y",
+   "to": "colZon.u"
+  },
+  {
+   "from": "enaCooLoo.y",
+   "to": "conCoo.trigger"
+  },
+  {
+   "from": "TZon",
+   "to": "conCoo.u_m"
+  },
+  {
+   "from": "TCooSet",
+   "to": "conCoo.u_s"
+  },
+  {
+   "from": "enaHeaLoo.y",
+   "to": "conHea.trigger"
+  },
+  {
+   "from": "TZon",
+   "to": "conHea.u_m"
+  },
+  {
+   "from": "THeaSet",
+   "to": "conHea.u_s"
+  },
+  {
+   "from": "conCoo.y",
+   "to": "cooConSig.u1"
+  },
+  {
+   "from": "zerCoo.y",
+   "to": "cooConSig.u2"
+  },
+  {
+   "from": "zerCon.y",
+   "to": "disCoo.u"
+  },
+  {
+   "from": "disCoo.y",
+   "to": "disCooCon.u1"
+  },
+  {
+   "from": "colZon.y",
+   "to": "disCooCon.u2"
+  },
+  {
+   "from": "zerCon1.y",
+   "to": "disHea.u"
+  },
+  {
+   "from": "disHea.y",
+   "to": "disHeaCon.u1"
+  },
+  {
+   "from": "holZon.y",
+   "to": "disHeaCon.u2"
+  },
+  {
+   "from": "TCooSet",
+   "to": "enaCooLoo.u1"
+  },
+  {
+   "from": "TZon",
+   "to": "enaCooLoo.u2"
+  },
+  {
+   "from": "TZon",
+   "to": "enaHeaLoo.u1"
+  },
+  {
+   "from": "THeaSet",
+   "to": "enaHeaLoo.u2"
+  },
+  {
+   "from": "conHea.y",
+   "to": "heaConSig.u1"
+  },
+  {
+   "from": "zerHea.y",
+   "to": "heaConSig.u2"
+  },
+  {
+   "from": "enaHeaLoo.y",
+   "to": "holZon.u"
+  },
+  {
+   "from": "cooConSig.y",
+   "to": "yCoo"
+  },
+  {
+   "from": "heaConSig.y",
+   "to": "yHea"
+  },
+  {
+   "from": "conCoo.y",
+   "to": "zerCon.u"
+  },
+  {
+   "from": "conHea.y",
+   "to": "zerCon1.u"
+  },
+  {
+   "from": "disCooCon.y",
+   "to": "zerCoo.u"
+  },
+  {
+   "from": "disHeaCon.y",
+   "to": "zerHea.u"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.ThermalZones.ControlLoops",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.ThermalZones.Validation.ControlLoops.conLoo",
+  "placeholders": [
+   "disCoo.t_past",
+   "disHea.t_past"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

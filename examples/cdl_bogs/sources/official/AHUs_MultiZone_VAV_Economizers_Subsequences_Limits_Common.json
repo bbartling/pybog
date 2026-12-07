@@ -1,0 +1,299 @@
+{
+ "name": "AHUs_MultiZone_VAV_Economizers_Subsequences_Limits_Common",
+ "inputs": [
+  {
+   "name": "VOut_flow_normalized",
+   "type": "real"
+  },
+  {
+   "name": "VOutMinSet_flow_normalized",
+   "type": "real"
+  },
+  {
+   "name": "uOpeMod",
+   "type": "real"
+  },
+  {
+   "name": "u1SupFan",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yOutDam_min",
+   "type": "real"
+  },
+  {
+   "name": "yOutDam_max",
+   "type": "real"
+  },
+  {
+   "name": "yRetDam_min",
+   "type": "real"
+  },
+  {
+   "name": "yRetDam_max",
+   "type": "real"
+  },
+  {
+   "name": "yRetDamPhy_max",
+   "type": "real"
+  },
+  {
+   "name": "yEnaMinOut",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "damLimCon",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 0.05,
+    "Ti": 120,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": true,
+    "y_reset": 0,
+    "revAct": 1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "outDamPhyPosMinSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "outDamPhyPosMaxSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "retDamPhyPosMinSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "retDamPhyPosMaxSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "minSigLim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "maxSigLim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "sigFraForOutDam",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "minOutDam",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "minRetDam",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "retDamPosMinSwitch",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "outDamPosMaxSwitch",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "conInt1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "intEqu",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "and3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "u1SupFan",
+   "to": "and3.u1"
+  },
+  {
+   "from": "intEqu.y",
+   "to": "and3.u2"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "damLimCon.trigger"
+  },
+  {
+   "from": "VOut_flow_normalized",
+   "to": "damLimCon.u_m"
+  },
+  {
+   "from": "VOutMinSet_flow_normalized",
+   "to": "damLimCon.u_s"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "intEqu.u1"
+  },
+  {
+   "from": "conInt1.y",
+   "to": "intEqu.u2"
+  },
+  {
+   "from": "outDamPhyPosMinSig.y",
+   "to": "minOutDam.f1"
+  },
+  {
+   "from": "outDamPosMaxSwitch.y",
+   "to": "minOutDam.f2"
+  },
+  {
+   "from": "damLimCon.y",
+   "to": "minOutDam.u"
+  },
+  {
+   "from": "minSigLim.y",
+   "to": "minOutDam.x1"
+  },
+  {
+   "from": "sigFraForOutDam.y",
+   "to": "minOutDam.x2"
+  },
+  {
+   "from": "retDamPhyPosMaxSig.y",
+   "to": "minRetDam.f1"
+  },
+  {
+   "from": "retDamPosMinSwitch.y",
+   "to": "minRetDam.f2"
+  },
+  {
+   "from": "damLimCon.y",
+   "to": "minRetDam.u"
+  },
+  {
+   "from": "sigFraForOutDam.y",
+   "to": "minRetDam.x1"
+  },
+  {
+   "from": "maxSigLim.y",
+   "to": "minRetDam.x2"
+  },
+  {
+   "from": "and3.y",
+   "to": "not1.u"
+  },
+  {
+   "from": "outDamPhyPosMinSig.y",
+   "to": "outDamPosMaxSwitch.u1"
+  },
+  {
+   "from": "not1.y",
+   "to": "outDamPosMaxSwitch.u2"
+  },
+  {
+   "from": "outDamPhyPosMaxSig.y",
+   "to": "outDamPosMaxSwitch.u3"
+  },
+  {
+   "from": "retDamPhyPosMaxSig.y",
+   "to": "retDamPosMinSwitch.u1"
+  },
+  {
+   "from": "not1.y",
+   "to": "retDamPosMinSwitch.u2"
+  },
+  {
+   "from": "retDamPhyPosMinSig.y",
+   "to": "retDamPosMinSwitch.u3"
+  },
+  {
+   "from": "and3.y",
+   "to": "yEnaMinOut"
+  },
+  {
+   "from": "outDamPosMaxSwitch.y",
+   "to": "yOutDam_max"
+  },
+  {
+   "from": "minOutDam.y",
+   "to": "yOutDam_min"
+  },
+  {
+   "from": "retDamPhyPosMaxSig.y",
+   "to": "yRetDamPhy_max"
+  },
+  {
+   "from": "minRetDam.y",
+   "to": "yRetDam_max"
+  },
+  {
+   "from": "retDamPosMinSwitch.y",
+   "to": "yRetDam_min"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Limits.Common",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Limits.Validation.Common_LoopDisable.damLim",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

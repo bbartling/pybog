@@ -1,0 +1,454 @@
+{
+ "name": "Plants_Chillers_Towers_FanSpeed_ReturnWaterTemperature_Subsequences_Setpoint",
+ "inputs": [
+  {
+   "name": "uChi_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uChi_2",
+   "type": "boolean"
+  },
+  {
+   "name": "uOpeParLoaRat",
+   "type": "real"
+  },
+  {
+   "name": "TChiWatSupSet",
+   "type": "real"
+  },
+  {
+   "name": "uPla",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yLifMax",
+   "type": "real"
+  },
+  {
+   "name": "yLifMin",
+   "type": "real"
+  },
+  {
+   "name": "TConWatRetSet",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "conWatRet",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "lifMax",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiMin",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "chiLifMin_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 12
+   }
+  },
+  {
+   "id": "chiLifMin_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 14
+   }
+  },
+  {
+   "id": "zeoCon_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "zeoCon_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "swi_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "lifMin",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiMax",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "coeA",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "coeB",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "pro",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "add2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "min",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "tarLif",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "zeoTim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "maxRamTim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 600
+   }
+  },
+  {
+   "id": "delPlaEna",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 600,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "chaTim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 0
+   }
+  },
+  {
+   "id": "lin",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "desConWatRet_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 303.15
+   }
+  },
+  {
+   "id": "desConWatRet_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 305.15
+   }
+  },
+  {
+   "id": "minChiWatSup_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 278.15
+   }
+  },
+  {
+   "id": "minChiWatSup_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 278.15
+   }
+  },
+  {
+   "id": "maxLif_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "maxLif_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "addPar",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": -5.555555555555555
+   }
+  },
+  {
+   "id": "lowDesConWatRet",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiMin",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "gai",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 1.1
+   }
+  },
+  {
+   "id": "swi1_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi1_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con1_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 100
+   }
+  },
+  {
+   "id": "con1_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 100
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "lin.y",
+   "to": "TConWatRetSet"
+  },
+  {
+   "from": "coeB.y",
+   "to": "add2.u1"
+  },
+  {
+   "from": "pro.y",
+   "to": "add2.u2"
+  },
+  {
+   "from": "lowDesConWatRet.y",
+   "to": "addPar.u"
+  },
+  {
+   "from": "delPlaEna.y",
+   "to": "chaTim.u"
+  },
+  {
+   "from": "lifMax.y",
+   "to": "coeA.u1"
+  },
+  {
+   "from": "lifMin.y",
+   "to": "coeA.u2"
+  },
+  {
+   "from": "lifMax.y",
+   "to": "coeB.u1"
+  },
+  {
+   "from": "gai.y",
+   "to": "coeB.u2"
+  },
+  {
+   "from": "tarLif.y",
+   "to": "conWatRet.u1"
+  },
+  {
+   "from": "TChiWatSupSet",
+   "to": "conWatRet.u2"
+  },
+  {
+   "from": "uPla",
+   "to": "delPlaEna.u"
+  },
+  {
+   "from": "coeA.y",
+   "to": "gai.u"
+  },
+  {
+   "from": "swi1_1.y",
+   "to": "lifMax.u1"
+  },
+  {
+   "from": "swi1_2.y",
+   "to": "lifMax.u2"
+  },
+  {
+   "from": "swi_1.y",
+   "to": "lifMin.u1"
+  },
+  {
+   "from": "swi_2.y",
+   "to": "lifMin.u2"
+  },
+  {
+   "from": "addPar.y",
+   "to": "lin.f1"
+  },
+  {
+   "from": "conWatRet.y",
+   "to": "lin.f2"
+  },
+  {
+   "from": "chaTim.y",
+   "to": "lin.u"
+  },
+  {
+   "from": "zeoTim.y",
+   "to": "lin.x1"
+  },
+  {
+   "from": "maxRamTim.y",
+   "to": "lin.x2"
+  },
+  {
+   "from": "desConWatRet_1.y",
+   "to": "lowDesConWatRet.u1"
+  },
+  {
+   "from": "desConWatRet_2.y",
+   "to": "lowDesConWatRet.u2"
+  },
+  {
+   "from": "desConWatRet_1.y",
+   "to": "maxLif_1.u1"
+  },
+  {
+   "from": "minChiWatSup_1.y",
+   "to": "maxLif_1.u2"
+  },
+  {
+   "from": "desConWatRet_2.y",
+   "to": "maxLif_2.u1"
+  },
+  {
+   "from": "minChiWatSup_2.y",
+   "to": "maxLif_2.u2"
+  },
+  {
+   "from": "add2.y",
+   "to": "min.u1"
+  },
+  {
+   "from": "lifMax.y",
+   "to": "min.u2"
+  },
+  {
+   "from": "gai.y",
+   "to": "pro.u1"
+  },
+  {
+   "from": "uOpeParLoaRat",
+   "to": "pro.u2"
+  },
+  {
+   "from": "maxLif_1.y",
+   "to": "swi1_1.u1"
+  },
+  {
+   "from": "uChi_1",
+   "to": "swi1_1.u2"
+  },
+  {
+   "from": "con1_1.y",
+   "to": "swi1_1.u3"
+  },
+  {
+   "from": "maxLif_2.y",
+   "to": "swi1_2.u1"
+  },
+  {
+   "from": "uChi_2",
+   "to": "swi1_2.u2"
+  },
+  {
+   "from": "con1_2.y",
+   "to": "swi1_2.u3"
+  },
+  {
+   "from": "chiLifMin_1.y",
+   "to": "swi_1.u1"
+  },
+  {
+   "from": "uChi_1",
+   "to": "swi_1.u2"
+  },
+  {
+   "from": "zeoCon_1.y",
+   "to": "swi_1.u3"
+  },
+  {
+   "from": "chiLifMin_2.y",
+   "to": "swi_2.u1"
+  },
+  {
+   "from": "uChi_2",
+   "to": "swi_2.u2"
+  },
+  {
+   "from": "zeoCon_2.y",
+   "to": "swi_2.u3"
+  },
+  {
+   "from": "lifMin.y",
+   "to": "tarLif.u1"
+  },
+  {
+   "from": "min.y",
+   "to": "tarLif.u2"
+  },
+  {
+   "from": "lifMax.y",
+   "to": "yLifMax"
+  },
+  {
+   "from": "lifMin.y",
+   "to": "yLifMin"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.ReturnWaterTemperature.Subsequences.Setpoint",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.ReturnWaterTemperature.Subsequences.Validation.Setpoint.conWatRetSet",
+  "placeholders": [
+   "delPlaEna.t_past"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

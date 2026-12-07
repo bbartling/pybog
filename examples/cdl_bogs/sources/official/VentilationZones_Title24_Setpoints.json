@@ -1,0 +1,291 @@
+{
+ "name": "VentilationZones_Title24_Setpoints",
+ "inputs": [],
+ "outputs": [
+  {
+   "name": "VZonAbsMin_flow",
+   "type": "real"
+  },
+  {
+   "name": "VZonDesMin_flow",
+   "type": "real"
+  },
+  {
+   "name": "VOccZonMin_flow",
+   "type": "real"
+  },
+  {
+   "name": "yCO2",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "gai",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 0.25
+   }
+  },
+  {
+   "id": "max1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "zonOccOAMin",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.015
+   }
+  },
+  {
+   "id": "zonAreOAMin",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.012
+   }
+  },
+  {
+   "id": "zonAbsMin",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "zer1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "notOcc",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "zonAbsMin1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "havCO2Sen",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "zonAbsMin2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "zonDesMin",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "zonDesMin1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "zonOccMin",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "zonOccMin1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "zer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "one",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "zonMinFlo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.018
+   }
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "con1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "gai1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "one2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "zer3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "zonOccMin.y",
+   "to": "VOccZonMin_flow"
+  },
+  {
+   "from": "zonAbsMin.y",
+   "to": "VZonAbsMin_flow"
+  },
+  {
+   "from": "zonDesMin.y",
+   "to": "VZonDesMin_flow"
+  },
+  {
+   "from": "zonAreOAMin.y",
+   "to": "gai.u"
+  },
+  {
+   "from": "zonMinFlo.y",
+   "to": "gai1.u"
+  },
+  {
+   "from": "zonOccOAMin.y",
+   "to": "max1.u1"
+  },
+  {
+   "from": "zonAreOAMin.y",
+   "to": "max1.u2"
+  },
+  {
+   "from": "con1.y",
+   "to": "notOcc.u"
+  },
+  {
+   "from": "zer3.y",
+   "to": "yCO2"
+  },
+  {
+   "from": "zer1.y",
+   "to": "zonAbsMin.u1"
+  },
+  {
+   "from": "con.y",
+   "to": "zonAbsMin.u2"
+  },
+  {
+   "from": "zonAbsMin1.y",
+   "to": "zonAbsMin.u3"
+  },
+  {
+   "from": "gai.y",
+   "to": "zonAbsMin1.u1"
+  },
+  {
+   "from": "notOcc.y",
+   "to": "zonAbsMin1.u2"
+  },
+  {
+   "from": "zonAbsMin2.y",
+   "to": "zonAbsMin1.u3"
+  },
+  {
+   "from": "zonAreOAMin.y",
+   "to": "zonAbsMin2.u1"
+  },
+  {
+   "from": "havCO2Sen.y",
+   "to": "zonAbsMin2.u2"
+  },
+  {
+   "from": "zonDesMin.y",
+   "to": "zonAbsMin2.u3"
+  },
+  {
+   "from": "zer1.y",
+   "to": "zonDesMin.u1"
+  },
+  {
+   "from": "con.y",
+   "to": "zonDesMin.u2"
+  },
+  {
+   "from": "zonDesMin1.y",
+   "to": "zonDesMin.u3"
+  },
+  {
+   "from": "gai.y",
+   "to": "zonDesMin1.u1"
+  },
+  {
+   "from": "notOcc.y",
+   "to": "zonDesMin1.u2"
+  },
+  {
+   "from": "max1.y",
+   "to": "zonDesMin1.u3"
+  },
+  {
+   "from": "gai.y",
+   "to": "zonOccMin.u1"
+  },
+  {
+   "from": "notOcc.y",
+   "to": "zonOccMin.u2"
+  },
+  {
+   "from": "zonOccMin1.y",
+   "to": "zonOccMin.u3"
+  },
+  {
+   "from": "zer1.y",
+   "to": "zonOccMin1.u1"
+  },
+  {
+   "from": "con.y",
+   "to": "zonOccMin1.u2"
+  },
+  {
+   "from": "gai1.y",
+   "to": "zonOccMin1.u3"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.VentilationZones.Title24.Setpoints",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.VentilationZones.Title24.Validation.Setpoints.noSenZon",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

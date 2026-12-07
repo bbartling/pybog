@@ -1,0 +1,378 @@
+{
+ "name": "Plants_Chillers_Staging_SetPoints_Subsequences_Up",
+ "inputs": [
+  {
+   "name": "uAvaCur",
+   "type": "boolean"
+  },
+  {
+   "name": "u",
+   "type": "real"
+  },
+  {
+   "name": "uOpe",
+   "type": "real"
+  },
+  {
+   "name": "uStaUp",
+   "type": "real"
+  },
+  {
+   "name": "dpChiWatSet_local",
+   "type": "real"
+  },
+  {
+   "name": "dpChiWat_local",
+   "type": "real"
+  },
+  {
+   "name": "TChiWatSupSet",
+   "type": "real"
+  },
+  {
+   "name": "TChiWatSup",
+   "type": "real"
+  },
+  {
+   "name": "uPla",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "y",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "faiSafCon__hysdpSup",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 10342.5,
+    "uHigh": 13790,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "faiSafCon__hysTSup",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0,
+    "uHigh": 1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "faiSafCon__truDel",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 900,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "faiSafCon__or1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "faiSafCon__sub0",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "faiSafCon__sub1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "faiSafCon__truDel2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 900,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "effCon__truDel",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 900,
+    "delayOnInit": true,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "effCon__hysOpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0,
+    "uHigh": 0.05,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "effCon__sub",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "orStaUp",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "logSwi",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "intGreThr",
+   "class": "Buildings.Controls.OBC.CDL.Integers.GreaterThreshold",
+   "parameters": {
+    "t": 0
+   }
+  },
+  {
+   "id": "hysTSup",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0,
+    "uHigh": 1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "hysTSup1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 1,
+    "uHigh": 2,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "orStaUp1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "sub1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "truDel",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 1200,
+    "delayOnInit": true,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "truDel1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 600,
+    "delayOnInit": true,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "logSwi1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "noUp",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "lat",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "effCon__sub.y",
+   "to": "effCon__hysOpe.u"
+  },
+  {
+   "from": "uOpe",
+   "to": "effCon__sub.u1"
+  },
+  {
+   "from": "uStaUp",
+   "to": "effCon__sub.u2"
+  },
+  {
+   "from": "effCon__hysOpe.y",
+   "to": "effCon__truDel.u"
+  },
+  {
+   "from": "faiSafCon__sub0.y",
+   "to": "faiSafCon__hysTSup.u"
+  },
+  {
+   "from": "faiSafCon__sub1.y",
+   "to": "faiSafCon__hysdpSup.u"
+  },
+  {
+   "from": "faiSafCon__truDel.y",
+   "to": "faiSafCon__or1.u1"
+  },
+  {
+   "from": "faiSafCon__truDel2.y",
+   "to": "faiSafCon__or1.u2"
+  },
+  {
+   "from": "TChiWatSup",
+   "to": "faiSafCon__sub0.u1"
+  },
+  {
+   "from": "TChiWatSupSet",
+   "to": "faiSafCon__sub0.u2"
+  },
+  {
+   "from": "dpChiWatSet_local",
+   "to": "faiSafCon__sub1.u1"
+  },
+  {
+   "from": "dpChiWat_local",
+   "to": "faiSafCon__sub1.u2"
+  },
+  {
+   "from": "faiSafCon__hysTSup.y",
+   "to": "faiSafCon__truDel.u"
+  },
+  {
+   "from": "faiSafCon__hysdpSup.y",
+   "to": "faiSafCon__truDel2.u"
+  },
+  {
+   "from": "sub1.y",
+   "to": "hysTSup.u"
+  },
+  {
+   "from": "sub1.y",
+   "to": "hysTSup1.u"
+  },
+  {
+   "from": "u",
+   "to": "intGreThr.u"
+  },
+  {
+   "from": "logSwi.y",
+   "to": "lat.clr"
+  },
+  {
+   "from": "uPla",
+   "to": "lat.u"
+  },
+  {
+   "from": "orStaUp.y",
+   "to": "logSwi.u1"
+  },
+  {
+   "from": "intGreThr.y",
+   "to": "logSwi.u2"
+  },
+  {
+   "from": "orStaUp1.y",
+   "to": "logSwi.u3"
+  },
+  {
+   "from": "noUp.y",
+   "to": "logSwi1.u1"
+  },
+  {
+   "from": "lat.y",
+   "to": "logSwi1.u2"
+  },
+  {
+   "from": "logSwi.y",
+   "to": "logSwi1.u3"
+  },
+  {
+   "from": "uAvaCur",
+   "to": "not1.u"
+  },
+  {
+   "from": "effCon__truDel.y",
+   "to": "or2.u1"
+  },
+  {
+   "from": "faiSafCon__or1.y",
+   "to": "or2.u2"
+  },
+  {
+   "from": "or2.y",
+   "to": "orStaUp.u1"
+  },
+  {
+   "from": "not1.y",
+   "to": "orStaUp.u2"
+  },
+  {
+   "from": "truDel.y",
+   "to": "orStaUp1.u1"
+  },
+  {
+   "from": "truDel1.y",
+   "to": "orStaUp1.u2"
+  },
+  {
+   "from": "TChiWatSup",
+   "to": "sub1.u1"
+  },
+  {
+   "from": "TChiWatSupSet",
+   "to": "sub1.u2"
+  },
+  {
+   "from": "hysTSup.y",
+   "to": "truDel.u"
+  },
+  {
+   "from": "hysTSup1.y",
+   "to": "truDel1.u"
+  },
+  {
+   "from": "logSwi1.y",
+   "to": "y"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Up",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Validation.Up.staUp",
+  "placeholders": [
+   "faiSafCon.truDel.t_past",
+   "faiSafCon.truDel2.t_past",
+   "effCon.truDel.t_past",
+   "truDel.t_past",
+   "truDel1.t_past"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

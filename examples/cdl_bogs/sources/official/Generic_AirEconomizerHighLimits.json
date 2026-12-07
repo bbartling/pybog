@@ -1,0 +1,869 @@
+{
+ "name": "Generic_AirEconomizerHighLimits",
+ "inputs": [],
+ "outputs": [
+  {
+   "name": "TCut",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "fixDryBul",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "difDryBul",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "fixEntFixDryBul",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "difEntFixDryBul",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ash1A",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ash1B",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "ash2A",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ash2B",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ash3A",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ash3B",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ash3C",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ash4A",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ash4B",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ash4C",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ash5A",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ash5B",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ash5C",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ash6A",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ash6B",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ash7",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "ash8",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "or23",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or6",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or7",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or5",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 297.15
+   }
+  },
+  {
+   "id": "swi1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 294.15
+   }
+  },
+  {
+   "id": "swi2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 291.15
+   }
+  },
+  {
+   "id": "or10",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or11",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or12",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or13",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or14",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or15",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "swi3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "or8",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or9",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "and4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "con3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 297.15
+   }
+  },
+  {
+   "id": "swi4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 66000
+   }
+  },
+  {
+   "id": "con10",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "con11",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "fixDryBulDifDryBul",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "and12",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "min1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "swi13",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "and13",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "min2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "con12",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 294.15
+   }
+  },
+  {
+   "id": "swi14",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "and14",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "not3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "noAshCli",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "noTit24Cli",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "noCli",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "not4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "or22",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or24",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or25",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or26",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or27",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or28",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or29",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or30",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or31",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "or33",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "swi.y",
+   "to": "TCut"
+  },
+  {
+   "from": "or5.y",
+   "to": "and1.u1"
+  },
+  {
+   "from": "fixDryBul.y",
+   "to": "and1.u2"
+  },
+  {
+   "from": "or7.y",
+   "to": "and12.u1"
+  },
+  {
+   "from": "fixDryBulDifDryBul.y",
+   "to": "and12.u2"
+  },
+  {
+   "from": "fixDryBulDifDryBul.y",
+   "to": "and13.u1"
+  },
+  {
+   "from": "or5.y",
+   "to": "and13.u2"
+  },
+  {
+   "from": "fixDryBulDifDryBul.y",
+   "to": "and14.u1"
+  },
+  {
+   "from": "or9.y",
+   "to": "and14.u2"
+  },
+  {
+   "from": "or7.y",
+   "to": "and2.u1"
+  },
+  {
+   "from": "fixDryBul.y",
+   "to": "and2.u2"
+  },
+  {
+   "from": "or15.y",
+   "to": "and3.u1"
+  },
+  {
+   "from": "difDryBul.y",
+   "to": "and3.u2"
+  },
+  {
+   "from": "or9.y",
+   "to": "and4.u1"
+  },
+  {
+   "from": "difDryBul.y",
+   "to": "and4.u2"
+  },
+  {
+   "from": "con3.y",
+   "to": "min1.u1"
+  },
+  {
+   "from": "con11.y",
+   "to": "min1.u2"
+  },
+  {
+   "from": "con12.y",
+   "to": "min2.u1"
+  },
+  {
+   "from": "con11.y",
+   "to": "min2.u2"
+  },
+  {
+   "from": "noAshCli.y",
+   "to": "noCli.u1"
+  },
+  {
+   "from": "noTit24Cli.y",
+   "to": "noCli.u2"
+  },
+  {
+   "from": "and4.y",
+   "to": "not1.u"
+  },
+  {
+   "from": "and14.y",
+   "to": "not3.u"
+  },
+  {
+   "from": "noCli.y",
+   "to": "not4.u"
+  },
+  {
+   "from": "or24.y",
+   "to": "or1.u1"
+  },
+  {
+   "from": "ash4C.y",
+   "to": "or1.u2"
+  },
+  {
+   "from": "ash1B.y",
+   "to": "or10.u1"
+  },
+  {
+   "from": "ash2B.y",
+   "to": "or10.u2"
+  },
+  {
+   "from": "ash3C.y",
+   "to": "or11.u1"
+  },
+  {
+   "from": "ash4B.y",
+   "to": "or11.u2"
+  },
+  {
+   "from": "ash5A.y",
+   "to": "or12.u1"
+  },
+  {
+   "from": "ash5B.y",
+   "to": "or12.u2"
+  },
+  {
+   "from": "ash6A.y",
+   "to": "or13.u1"
+  },
+  {
+   "from": "ash6B.y",
+   "to": "or13.u2"
+  },
+  {
+   "from": "or29.y",
+   "to": "or14.u1"
+  },
+  {
+   "from": "or30.y",
+   "to": "or14.u2"
+  },
+  {
+   "from": "or3.y",
+   "to": "or15.u1"
+  },
+  {
+   "from": "ash8.y",
+   "to": "or15.u2"
+  },
+  {
+   "from": "or25.y",
+   "to": "or2.u1"
+  },
+  {
+   "from": "ash6B.y",
+   "to": "or2.u2"
+  },
+  {
+   "from": "ash1B.y",
+   "to": "or22.u1"
+  },
+  {
+   "from": "ash2B.y",
+   "to": "or22.u2"
+  },
+  {
+   "from": "or22.y",
+   "to": "or23.u1"
+  },
+  {
+   "from": "ash3B.y",
+   "to": "or23.u2"
+  },
+  {
+   "from": "ash3C.y",
+   "to": "or24.u1"
+  },
+  {
+   "from": "ash4B.y",
+   "to": "or24.u2"
+  },
+  {
+   "from": "ash5B.y",
+   "to": "or25.u1"
+  },
+  {
+   "from": "ash5C.y",
+   "to": "or25.u2"
+  },
+  {
+   "from": "or2.y",
+   "to": "or26.u1"
+  },
+  {
+   "from": "or6.y",
+   "to": "or26.u2"
+  },
+  {
+   "from": "or10.y",
+   "to": "or27.u1"
+  },
+  {
+   "from": "ash3B.y",
+   "to": "or27.u2"
+  },
+  {
+   "from": "or11.y",
+   "to": "or28.u1"
+  },
+  {
+   "from": "ash4C.y",
+   "to": "or28.u2"
+  },
+  {
+   "from": "or12.y",
+   "to": "or29.u1"
+  },
+  {
+   "from": "ash5C.y",
+   "to": "or29.u2"
+  },
+  {
+   "from": "or31.y",
+   "to": "or3.u1"
+  },
+  {
+   "from": "or14.y",
+   "to": "or3.u2"
+  },
+  {
+   "from": "or13.y",
+   "to": "or30.u1"
+  },
+  {
+   "from": "ash7.y",
+   "to": "or30.u2"
+  },
+  {
+   "from": "or27.y",
+   "to": "or31.u1"
+  },
+  {
+   "from": "or28.y",
+   "to": "or31.u2"
+  },
+  {
+   "from": "or8.y",
+   "to": "or33.u1"
+  },
+  {
+   "from": "ash1A.y",
+   "to": "or33.u2"
+  },
+  {
+   "from": "or23.y",
+   "to": "or4.u1"
+  },
+  {
+   "from": "or1.y",
+   "to": "or4.u2"
+  },
+  {
+   "from": "ash5A.y",
+   "to": "or5.u1"
+  },
+  {
+   "from": "ash6A.y",
+   "to": "or5.u2"
+  },
+  {
+   "from": "ash7.y",
+   "to": "or6.u1"
+  },
+  {
+   "from": "ash8.y",
+   "to": "or6.u2"
+  },
+  {
+   "from": "or4.y",
+   "to": "or7.u1"
+  },
+  {
+   "from": "or26.y",
+   "to": "or7.u2"
+  },
+  {
+   "from": "ash3A.y",
+   "to": "or8.u1"
+  },
+  {
+   "from": "ash2A.y",
+   "to": "or8.u2"
+  },
+  {
+   "from": "ash4A.y",
+   "to": "or9.u1"
+  },
+  {
+   "from": "or33.y",
+   "to": "or9.u2"
+  },
+  {
+   "from": "con.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "and2.y",
+   "to": "swi.u2"
+  },
+  {
+   "from": "swi1.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "con1.y",
+   "to": "swi1.u1"
+  },
+  {
+   "from": "and1.y",
+   "to": "swi1.u2"
+  },
+  {
+   "from": "swi2.y",
+   "to": "swi1.u3"
+  },
+  {
+   "from": "min1.y",
+   "to": "swi13.u1"
+  },
+  {
+   "from": "and12.y",
+   "to": "swi13.u2"
+  },
+  {
+   "from": "swi14.y",
+   "to": "swi13.u3"
+  },
+  {
+   "from": "min2.y",
+   "to": "swi14.u1"
+  },
+  {
+   "from": "and13.y",
+   "to": "swi14.u2"
+  },
+  {
+   "from": "con3.y",
+   "to": "swi14.u3"
+  },
+  {
+   "from": "con2.y",
+   "to": "swi2.u1"
+  },
+  {
+   "from": "fixDryBul.y",
+   "to": "swi2.u2"
+  },
+  {
+   "from": "swi3.y",
+   "to": "swi2.u3"
+  },
+  {
+   "from": "con11.y",
+   "to": "swi3.u1"
+  },
+  {
+   "from": "and3.y",
+   "to": "swi3.u2"
+  },
+  {
+   "from": "swi13.y",
+   "to": "swi3.u3"
+  },
+  {
+   "from": "con4.y",
+   "to": "swi4.u1"
+  },
+  {
+   "from": "fixEntFixDryBul.y",
+   "to": "swi4.u2"
+  },
+  {
+   "from": "con10.y",
+   "to": "swi4.u3"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Generic.AirEconomizerHighLimits",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Generic.Validation.AirEconomizerHighLimits.ecoHigLim",
+  "placeholders": [],
+  "dropped_asserts": [
+   "assMes",
+   "assMes2",
+   "assMes3"
+  ],
+  "net_problems": []
+ }
+}

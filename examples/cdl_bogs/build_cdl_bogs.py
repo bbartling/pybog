@@ -39,6 +39,31 @@ from bog_builder.evidence import build_manifest, evidence_path, text_sha256, wri
 HERE = Path(__file__).resolve().parent
 SOURCES = HERE / "sources"
 OUTPUT = HERE
+#: Source folders whose sequences may not import yet (official LBNL sequences):
+#: those are reported as skipped instead of failing the build.
+BEST_EFFORT = {"official"}
+#: Output folders of earlier layouts: old folder -> current source folder.
+LEGACY_OUTPUT = {"g36": "importer_fixtures", "g36_official": "official"}
+#: Archives of sources that were removed outright (no current source to match).
+RETIRED_OUTPUT = ("g36/g36_duct_static_trim_respond", "g36/g36_sat_trim_respond")
+
+
+def remove_outputs(output: Path, rel: Path) -> None:
+    """Delete an earlier run's archive and evidence sidecar for source ``rel``."""
+    bog = output / rel.with_suffix(".bog")
+    for stale in (bog, evidence_path(bog)):
+        if stale.is_file():
+            stale.unlink()  # generated output of an earlier run; never ship it
+
+
+def remove_legacy_outputs(output: Path) -> None:
+    """Archives an earlier layout wrote for sources that now live elsewhere."""
+    for old, new in LEGACY_OUTPUT.items():
+        for bog in sorted((output / old).glob("*.bog")):
+            if (SOURCES / new / f"{bog.stem}.json").is_file():
+                remove_outputs(output, Path(old) / f"{bog.stem}.json")
+    for retired in RETIRED_OUTPUT:
+        remove_outputs(output, Path(f"{retired}.json"))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -68,6 +93,7 @@ def main(argv: list[str] | None = None) -> int:
 
     gen = HERE / "generate_elementary_sources.py"
     subprocess.run([sys.executable, str(gen)], check=True)
+    remove_legacy_outputs(output)
 
     json_files = sorted(SOURCES.rglob("*.json"))
     if not json_files:
@@ -75,10 +101,12 @@ def main(argv: list[str] | None = None) -> int:
 
     report: dict[str, dict] = {}
     rejected = 0
+    skipped = 0
     for path in json_files:
         document = json.loads(path.read_text(encoding="utf-8"))
         rel = path.relative_to(SOURCES)
         key = rel.with_suffix("").as_posix()
+        best_effort = rel.parts[0] in BEST_EFFORT
         try:
             builder = import_cdl_json(document, policy=args.policy)
         except CommissioningExportError as exc:
@@ -87,15 +115,19 @@ def main(argv: list[str] | None = None) -> int:
                 "written": False,
                 "diagnostics": [d.as_dict() for d in exc.all_diagnostics],
             }
-            for stale in (
-                output / rel.with_suffix(".bog"),
-                evidence_path(output / rel.with_suffix(".bog")),
-            ):
-                if stale.is_file():
-                    stale.unlink()  # generated output of an earlier run; never ship it
+            remove_outputs(output, rel)
             print(f"REJECTED {key}")
             for diag in exc.diagnostics:
                 print(f"    {diag}")
+            continue
+        except (ValueError, KeyError) as exc:
+            if not best_effort:
+                raise
+            skipped += 1
+            remove_outputs(output, rel)
+            report[key] = {"written": False, "skipped": str(exc).splitlines()[0]}
+            if not args.quiet:
+                print(f"SKIPPED {key}: {str(exc).splitlines()[0][:120]}")
             continue
         out_bog = output / rel.with_suffix(".bog")
         out_bog.parent.mkdir(parents=True, exist_ok=True)
@@ -107,7 +139,17 @@ def main(argv: list[str] | None = None) -> int:
             source_sha256=text_sha256(path),
             evidence_file=evidence_path(out_bog).name,
         )
-        builder.save(str(out_bog))
+        try:
+            builder.save(str(out_bog))
+        except ValueError as exc:  # a simulation-only stand-in is left in the graph
+            if not best_effort:
+                raise
+            skipped += 1
+            remove_outputs(output, rel)
+            report[key] = {"written": False, "skipped": str(exc).splitlines()[0]}
+            if not args.quiet:
+                print(f"SKIPPED {key}: {str(exc).splitlines()[0][:120]}")
+            continue
         assert_valid_bog(out_bog)
         write_manifest(
             out_bog,
@@ -133,7 +175,7 @@ def main(argv: list[str] | None = None) -> int:
             encoding="utf-8",
         )
     written = sum(1 for r in report.values() if r["written"])
-    print(f"policy={args.policy} written={written} rejected={rejected}")
+    print(f"policy={args.policy} written={written} rejected={rejected} skipped={skipped}")
     return 1 if rejected else 0
 
 

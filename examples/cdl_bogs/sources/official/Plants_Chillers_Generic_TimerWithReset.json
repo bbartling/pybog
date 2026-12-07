@@ -1,0 +1,79 @@
+{
+ "name": "Plants_Chillers_Generic_TimerWithReset",
+ "inputs": [
+  {
+   "name": "u",
+   "type": "boolean"
+  },
+  {
+   "name": "reset",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "y",
+   "type": "real"
+  },
+  {
+   "name": "passed",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "edg",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "xor",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Xor",
+   "parameters": {}
+  },
+  {
+   "id": "tim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 0
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "reset",
+   "to": "edg.u"
+  },
+  {
+   "from": "tim.passed",
+   "to": "passed"
+  },
+  {
+   "from": "xor.y",
+   "to": "tim.u"
+  },
+  {
+   "from": "u",
+   "to": "xor.u1"
+  },
+  {
+   "from": "edg.y",
+   "to": "xor.u2"
+  },
+  {
+   "from": "tim.y",
+   "to": "y"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Generic.TimerWithReset",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Generic.Validation.TimerWithReset.noThr",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

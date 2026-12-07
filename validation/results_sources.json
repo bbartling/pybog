@@ -1,54 +1,46 @@
 {
   "g36.import.boiler_staging": {
-    "cdl_document": "examples/cdl_bogs/sources/g36/boiler_staging.json",
+    "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/boiler_staging.json",
     "cdl_document_sha256": "d3404240da41e52e25326ae4ae08017d8641fa242dc9d282a9dd621388b89c0b"
   },
   "g36.import.chiller_staging": {
-    "cdl_document": "examples/cdl_bogs/sources/g36/chiller_staging.json",
+    "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/chiller_staging.json",
     "cdl_document_sha256": "defd2b7221cdd5cac7c075452addde1ab18e0061b2afa96de9211e54d56232d3"
   },
   "g36.import.duct_static_oat_reset": {
-    "cdl_document": "examples/cdl_bogs/sources/g36/duct_static_oat_reset.json",
+    "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/duct_static_oat_reset.json",
     "cdl_document_sha256": "de7bb1b5a1d676db406f8476d38cab029d17ca693ea8dbaf17923ae816d39b4c"
   },
   "g36.import.economizer_free_cool": {
-    "cdl_document": "examples/cdl_bogs/sources/g36/economizer_free_cool.json",
+    "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/economizer_free_cool.json",
     "cdl_document_sha256": "ef51fcaa60e19705e903ef5aa6c52ee8ffe33161e489c169839f252fc0e7ba4e"
   },
   "g36.import.economizer_high_limit": {
-    "cdl_document": "examples/cdl_bogs/sources/g36/economizer_high_limit.json",
+    "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/economizer_high_limit.json",
     "cdl_document_sha256": "632421218b972c9c34192c9380f9d6ca35a4484c5cc4ef357595d146673179f3"
   },
-  "g36.import.g36_duct_static_trim_respond": {
-    "cdl_document": "examples/cdl_bogs/sources/g36/g36_duct_static_trim_respond.json",
-    "cdl_document_sha256": "63a5c76e58107748b246cdfbadaacb9f9b322da162a782c72685e53efc181ff8"
-  },
-  "g36.import.g36_sat_trim_respond": {
-    "cdl_document": "examples/cdl_bogs/sources/g36/g36_sat_trim_respond.json",
-    "cdl_document_sha256": "220cb02ceca8cb369b83fa5eb82348040b1ff8ff200ceebfa06e3d012f99dcd7"
-  },
   "g36.import.min_outdoor_air_enable": {
-    "cdl_document": "examples/cdl_bogs/sources/g36/min_outdoor_air_enable.json",
+    "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/min_outdoor_air_enable.json",
     "cdl_document_sha256": "912a2c80650194837b8f83d241ddfc077480a7d7ebf913668c5ef825879a5ebe"
   },
   "g36.import.plant_enable": {
-    "cdl_document": "examples/cdl_bogs/sources/g36/plant_enable.json",
+    "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/plant_enable.json",
     "cdl_document_sha256": "e6ec2f2b12d33af29a80b6509cf96ca1054aa03a36d08182f5fba074b3ab3220"
   },
   "g36.import.single_zone_vav": {
-    "cdl_document": "examples/cdl_bogs/sources/g36/single_zone_vav.json",
+    "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/single_zone_vav.json",
     "cdl_document_sha256": "866fdc6771ca713b81efd297459272695c2cfedbbc55c73899fd4173cd55ec50"
   },
   "g36.import.vav_cooling_only": {
-    "cdl_document": "examples/cdl_bogs/sources/g36/vav_cooling_only.json",
+    "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/vav_cooling_only.json",
     "cdl_document_sha256": "6dec231c7a592ae16f25660ff6efe0de8aeb1184c9963d24a570bfc0b95cc513"
   },
   "g36.import.vav_damper_min_flow": {
-    "cdl_document": "examples/cdl_bogs/sources/g36/vav_damper_min_flow.json",
+    "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/vav_damper_min_flow.json",
     "cdl_document_sha256": "acaee1acb1864c39818c0152e86328fffa86a7bd3f157dd680d9192bc3f08771"
   },
   "g36.import.vav_reheat_terminal": {
-    "cdl_document": "examples/cdl_bogs/sources/g36/vav_reheat_terminal.json",
+    "cdl_document": "examples/cdl_bogs/sources/importer_fixtures/vav_reheat_terminal.json",
     "cdl_document_sha256": "6e8fdd2dac0368fbb20d7ee44711e59599989439ce9e2b0c5a105fa26fe377d5"
   },
   "lbnl.conversions.boolean_to_integer": {

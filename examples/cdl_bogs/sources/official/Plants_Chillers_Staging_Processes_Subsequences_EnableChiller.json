@@ -1,0 +1,779 @@
+{
+ "name": "Plants_Chillers_Staging_Processes_Subsequences_EnableChiller",
+ "inputs": [
+  {
+   "name": "nexEnaChi",
+   "type": "real"
+  },
+  {
+   "name": "uStaUp",
+   "type": "boolean"
+  },
+  {
+   "name": "uEnaChiWatIsoVal",
+   "type": "boolean"
+  },
+  {
+   "name": "uChi_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uChi_2",
+   "type": "boolean"
+  },
+  {
+   "name": "uChi_3",
+   "type": "boolean"
+  },
+  {
+   "name": "uOnOff",
+   "type": "boolean"
+  },
+  {
+   "name": "nexDisChi",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yChi_1",
+   "type": "boolean"
+  },
+  {
+   "name": "yChi_2",
+   "type": "boolean"
+  },
+  {
+   "name": "yChi_3",
+   "type": "boolean"
+  },
+  {
+   "name": "yNewChiEna",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "logSwi_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "logSwi_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "logSwi_3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "booRep",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 3
+   }
+  },
+  {
+   "id": "and1_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and1_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and1_3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "con_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "con_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "con_3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": true
+   }
+  },
+  {
+   "id": "booToRea_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "booToRea_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "booToRea_3",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "greEquThr_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.5,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "greEquThr_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.5,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "greEquThr_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.5,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "logSwi1_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "logSwi1_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "logSwi1_3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "and3_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and3_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and3_3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "con1_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "con1_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "con1_3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "logSwi2_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "logSwi2_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "logSwi2_3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "intRep",
+   "class": "Buildings.Controls.OBC.CDL.Routing.IntegerScalarReplicator",
+   "parameters": {
+    "nout": 3
+   }
+  },
+  {
+   "id": "intEqu_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "intEqu_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "intEqu_3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "tim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 300
+   }
+  },
+  {
+   "id": "triSam_1",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+   "parameters": {
+    "y_start": 0
+   }
+  },
+  {
+   "id": "triSam_2",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+   "parameters": {
+    "y_start": 0
+   }
+  },
+  {
+   "id": "triSam_3",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+   "parameters": {
+    "y_start": 0
+   }
+  },
+  {
+   "id": "booRep1",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 3
+   }
+  },
+  {
+   "id": "booRep2",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 3
+   }
+  },
+  {
+   "id": "booRep3",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 3
+   }
+  },
+  {
+   "id": "not2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "conInt_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "conInt_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "conInt_3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 3
+   }
+  },
+  {
+   "id": "intRep1",
+   "class": "Buildings.Controls.OBC.CDL.Routing.IntegerScalarReplicator",
+   "parameters": {
+    "nout": 3
+   }
+  },
+  {
+   "id": "intEqu1_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "intEqu1_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "intEqu1_3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "logSwi3_1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "logSwi3_2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "logSwi3_3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "booRep4",
+   "class": "Buildings.Controls.OBC.CDL.Routing.BooleanScalarReplicator",
+   "parameters": {
+    "nout": 3
+   }
+  },
+  {
+   "id": "logSwi4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Switch",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "intEqu_1.y",
+   "to": "and1_1.u1"
+  },
+  {
+   "from": "booRep.y1",
+   "to": "and1_1.u2"
+  },
+  {
+   "from": "intEqu_2.y",
+   "to": "and1_2.u1"
+  },
+  {
+   "from": "booRep.y2",
+   "to": "and1_2.u2"
+  },
+  {
+   "from": "intEqu_3.y",
+   "to": "and1_3.u1"
+  },
+  {
+   "from": "booRep.y3",
+   "to": "and1_3.u2"
+  },
+  {
+   "from": "uStaUp",
+   "to": "and2.u1"
+  },
+  {
+   "from": "uEnaChiWatIsoVal",
+   "to": "and2.u2"
+  },
+  {
+   "from": "booRep2.y1",
+   "to": "and3_1.u1"
+  },
+  {
+   "from": "intEqu1_1.y",
+   "to": "and3_1.u2"
+  },
+  {
+   "from": "booRep2.y2",
+   "to": "and3_2.u1"
+  },
+  {
+   "from": "intEqu1_2.y",
+   "to": "and3_2.u2"
+  },
+  {
+   "from": "booRep2.y3",
+   "to": "and3_3.u1"
+  },
+  {
+   "from": "intEqu1_3.y",
+   "to": "and3_3.u2"
+  },
+  {
+   "from": "and2.y",
+   "to": "booRep.u"
+  },
+  {
+   "from": "uStaUp",
+   "to": "booRep1.u"
+  },
+  {
+   "from": "tim.passed",
+   "to": "booRep2.u"
+  },
+  {
+   "from": "or2.y",
+   "to": "booRep3.u"
+  },
+  {
+   "from": "uStaUp",
+   "to": "booRep4.u"
+  },
+  {
+   "from": "uChi_1",
+   "to": "booToRea_1.u"
+  },
+  {
+   "from": "uChi_2",
+   "to": "booToRea_2.u"
+  },
+  {
+   "from": "uChi_3",
+   "to": "booToRea_3.u"
+  },
+  {
+   "from": "triSam_1.y",
+   "to": "greEquThr_1.u"
+  },
+  {
+   "from": "triSam_2.y",
+   "to": "greEquThr_2.u"
+  },
+  {
+   "from": "triSam_3.y",
+   "to": "greEquThr_3.u"
+  },
+  {
+   "from": "intRep1.y1",
+   "to": "intEqu1_1.u1"
+  },
+  {
+   "from": "conInt_1.y",
+   "to": "intEqu1_1.u2"
+  },
+  {
+   "from": "intRep1.y2",
+   "to": "intEqu1_2.u1"
+  },
+  {
+   "from": "conInt_2.y",
+   "to": "intEqu1_2.u2"
+  },
+  {
+   "from": "intRep1.y3",
+   "to": "intEqu1_3.u1"
+  },
+  {
+   "from": "conInt_3.y",
+   "to": "intEqu1_3.u2"
+  },
+  {
+   "from": "intRep.y1",
+   "to": "intEqu_1.u1"
+  },
+  {
+   "from": "conInt_1.y",
+   "to": "intEqu_1.u2"
+  },
+  {
+   "from": "intRep.y2",
+   "to": "intEqu_2.u1"
+  },
+  {
+   "from": "conInt_2.y",
+   "to": "intEqu_2.u2"
+  },
+  {
+   "from": "intRep.y3",
+   "to": "intEqu_3.u1"
+  },
+  {
+   "from": "conInt_3.y",
+   "to": "intEqu_3.u2"
+  },
+  {
+   "from": "nexEnaChi",
+   "to": "intRep.u"
+  },
+  {
+   "from": "nexDisChi",
+   "to": "intRep1.u"
+  },
+  {
+   "from": "con1_1.y",
+   "to": "logSwi1_1.u1"
+  },
+  {
+   "from": "and3_1.y",
+   "to": "logSwi1_1.u2"
+  },
+  {
+   "from": "uChi_1",
+   "to": "logSwi1_1.u3"
+  },
+  {
+   "from": "con1_2.y",
+   "to": "logSwi1_2.u1"
+  },
+  {
+   "from": "and3_2.y",
+   "to": "logSwi1_2.u2"
+  },
+  {
+   "from": "uChi_2",
+   "to": "logSwi1_2.u3"
+  },
+  {
+   "from": "con1_3.y",
+   "to": "logSwi1_3.u1"
+  },
+  {
+   "from": "and3_3.y",
+   "to": "logSwi1_3.u2"
+  },
+  {
+   "from": "uChi_3",
+   "to": "logSwi1_3.u3"
+  },
+  {
+   "from": "logSwi_1.y",
+   "to": "logSwi2_1.u1"
+  },
+  {
+   "from": "booRep3.y1",
+   "to": "logSwi2_1.u2"
+  },
+  {
+   "from": "logSwi1_1.y",
+   "to": "logSwi2_1.u3"
+  },
+  {
+   "from": "logSwi_2.y",
+   "to": "logSwi2_2.u1"
+  },
+  {
+   "from": "booRep3.y2",
+   "to": "logSwi2_2.u2"
+  },
+  {
+   "from": "logSwi1_2.y",
+   "to": "logSwi2_2.u3"
+  },
+  {
+   "from": "logSwi_3.y",
+   "to": "logSwi2_3.u1"
+  },
+  {
+   "from": "booRep3.y3",
+   "to": "logSwi2_3.u2"
+  },
+  {
+   "from": "logSwi1_3.y",
+   "to": "logSwi2_3.u3"
+  },
+  {
+   "from": "greEquThr_1.y",
+   "to": "logSwi3_1.u1"
+  },
+  {
+   "from": "booRep4.y1",
+   "to": "logSwi3_1.u2"
+  },
+  {
+   "from": "uChi_1",
+   "to": "logSwi3_1.u3"
+  },
+  {
+   "from": "greEquThr_2.y",
+   "to": "logSwi3_2.u1"
+  },
+  {
+   "from": "booRep4.y2",
+   "to": "logSwi3_2.u2"
+  },
+  {
+   "from": "uChi_2",
+   "to": "logSwi3_2.u3"
+  },
+  {
+   "from": "greEquThr_3.y",
+   "to": "logSwi3_3.u1"
+  },
+  {
+   "from": "booRep4.y3",
+   "to": "logSwi3_3.u2"
+  },
+  {
+   "from": "uChi_3",
+   "to": "logSwi3_3.u3"
+  },
+  {
+   "from": "and2.y",
+   "to": "logSwi4.u1"
+  },
+  {
+   "from": "not2.y",
+   "to": "logSwi4.u2"
+  },
+  {
+   "from": "tim.passed",
+   "to": "logSwi4.u3"
+  },
+  {
+   "from": "con_1.y",
+   "to": "logSwi_1.u1"
+  },
+  {
+   "from": "and1_1.y",
+   "to": "logSwi_1.u2"
+  },
+  {
+   "from": "logSwi3_1.y",
+   "to": "logSwi_1.u3"
+  },
+  {
+   "from": "con_2.y",
+   "to": "logSwi_2.u1"
+  },
+  {
+   "from": "and1_2.y",
+   "to": "logSwi_2.u2"
+  },
+  {
+   "from": "logSwi3_2.y",
+   "to": "logSwi_2.u3"
+  },
+  {
+   "from": "con_3.y",
+   "to": "logSwi_3.u1"
+  },
+  {
+   "from": "and1_3.y",
+   "to": "logSwi_3.u2"
+  },
+  {
+   "from": "logSwi3_3.y",
+   "to": "logSwi_3.u3"
+  },
+  {
+   "from": "tim.passed",
+   "to": "not1.u"
+  },
+  {
+   "from": "uOnOff",
+   "to": "not2.u"
+  },
+  {
+   "from": "not2.y",
+   "to": "or2.u1"
+  },
+  {
+   "from": "not1.y",
+   "to": "or2.u2"
+  },
+  {
+   "from": "and2.y",
+   "to": "tim.u"
+  },
+  {
+   "from": "booRep1.y1",
+   "to": "triSam_1.trigger"
+  },
+  {
+   "from": "booToRea_1.y",
+   "to": "triSam_1.u"
+  },
+  {
+   "from": "booRep1.y2",
+   "to": "triSam_2.trigger"
+  },
+  {
+   "from": "booToRea_2.y",
+   "to": "triSam_2.u"
+  },
+  {
+   "from": "booRep1.y3",
+   "to": "triSam_3.trigger"
+  },
+  {
+   "from": "booToRea_3.y",
+   "to": "triSam_3.u"
+  },
+  {
+   "from": "logSwi2_1.y",
+   "to": "yChi_1"
+  },
+  {
+   "from": "logSwi2_2.y",
+   "to": "yChi_2"
+  },
+  {
+   "from": "logSwi2_3.y",
+   "to": "yChi_3"
+  },
+  {
+   "from": "logSwi4.y",
+   "to": "yNewChiEna"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.EnableChiller",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.Validation.EnableChiller.enaDisChi",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

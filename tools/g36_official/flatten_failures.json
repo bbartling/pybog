@@ -1,0 +1,9 @@
+{
+ "Plants.Chillers.Controller": "unresolved parameter: cannot evaluate Controller.nSta: size(staMat,1) (NameError: name 'staMat' is not defined)",
+ "Plants.Chillers.Generic.IdentifyStage": "multi-dim instance booToInt",
+ "Plants.Chillers.Staging.SetPoints.SetpointController": "multi-dim instance conf.chiStaMat",
+ "Plants.Chillers.Staging.SetPoints.Subsequences.ChillerIndices": "multi-dim instance staIndMatr",
+ "Plants.Chillers.Staging.SetPoints.Subsequences.Configurator": "multi-dim instance chiStaMat",
+ "ZoneGroups.GroupStatus": "unresolved parameter: cannot evaluate zonOccFil.mskId: Modelica.Math.BooleanVectors.index(msk) (NameError: name 'Modelica' is not defined)",
+ "ZoneGroups.ZoneStatusDuplicator": "multi-dim instance y1ZonOcc"
+}

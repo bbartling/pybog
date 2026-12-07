@@ -1,0 +1,260 @@
+{
+ "name": "AHUs_SingleZone_VAV_SetPoints_SupplyTemperature",
+ "inputs": [
+  {
+   "name": "uHea",
+   "type": "real"
+  },
+  {
+   "name": "uCoo",
+   "type": "real"
+  },
+  {
+   "name": "TCooSet",
+   "type": "real"
+  },
+  {
+   "name": "THeaSet",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "TSupHeaEcoSet",
+   "type": "real"
+  },
+  {
+   "name": "TSupCooSet",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "aveZonSet",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Average",
+   "parameters": {}
+  },
+  {
+   "id": "lim",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Limiter",
+   "parameters": {
+    "uMax": 297.15,
+    "uMin": 294.15
+   }
+  },
+  {
+   "id": "zer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "heaSupTemDif",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "temOnePoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "maxSupTem",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 303.15
+   }
+  },
+  {
+   "id": "temTwoPoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.25
+   }
+  },
+  {
+   "id": "cooSupTem",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "supCooTem",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 289.15
+   }
+  },
+  {
+   "id": "addPar3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": -1
+   }
+  },
+  {
+   "id": "cooSupTem1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "temThrPoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "temFouPoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.75
+   }
+  },
+  {
+   "id": "cooSet",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "heaEcoSet",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "sub",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "cooSet.y",
+   "to": "TSupCooSet"
+  },
+  {
+   "from": "heaEcoSet.y",
+   "to": "TSupHeaEcoSet"
+  },
+  {
+   "from": "supCooTem.y",
+   "to": "addPar3.u"
+  },
+  {
+   "from": "TCooSet",
+   "to": "aveZonSet.u1"
+  },
+  {
+   "from": "THeaSet",
+   "to": "aveZonSet.u2"
+  },
+  {
+   "from": "cooSupTem.y",
+   "to": "cooSet.u1"
+  },
+  {
+   "from": "cooSupTem1.y",
+   "to": "cooSet.u2"
+  },
+  {
+   "from": "lim.y",
+   "to": "cooSupTem.f1"
+  },
+  {
+   "from": "addPar3.y",
+   "to": "cooSupTem.f2"
+  },
+  {
+   "from": "uCoo",
+   "to": "cooSupTem.u"
+  },
+  {
+   "from": "zer.y",
+   "to": "cooSupTem.x1"
+  },
+  {
+   "from": "temTwoPoi.y",
+   "to": "cooSupTem.x2"
+  },
+  {
+   "from": "lim.y",
+   "to": "cooSupTem1.f1"
+  },
+  {
+   "from": "supCooTem.y",
+   "to": "cooSupTem1.f2"
+  },
+  {
+   "from": "uCoo",
+   "to": "cooSupTem1.u"
+  },
+  {
+   "from": "temThrPoi.y",
+   "to": "cooSupTem1.x1"
+  },
+  {
+   "from": "temFouPoi.y",
+   "to": "cooSupTem1.x2"
+  },
+  {
+   "from": "heaSupTemDif.y",
+   "to": "heaEcoSet.u1"
+  },
+  {
+   "from": "cooSupTem.y",
+   "to": "heaEcoSet.u2"
+  },
+  {
+   "from": "zer.y",
+   "to": "heaSupTemDif.f1"
+  },
+  {
+   "from": "sub.y",
+   "to": "heaSupTemDif.f2"
+  },
+  {
+   "from": "uHea",
+   "to": "heaSupTemDif.u"
+  },
+  {
+   "from": "zer.y",
+   "to": "heaSupTemDif.x1"
+  },
+  {
+   "from": "temOnePoi.y",
+   "to": "heaSupTemDif.x2"
+  },
+  {
+   "from": "aveZonSet.y",
+   "to": "lim.u"
+  },
+  {
+   "from": "maxSupTem.y",
+   "to": "sub.u1"
+  },
+  {
+   "from": "lim.y",
+   "to": "sub.u2"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.SupplyTemperature",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.Validation.SupplyTemperature.temSet",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

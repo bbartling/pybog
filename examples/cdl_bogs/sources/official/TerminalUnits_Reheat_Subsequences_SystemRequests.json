@@ -1,0 +1,708 @@
+{
+ "name": "TerminalUnits_Reheat_Subsequences_SystemRequests",
+ "inputs": [
+  {
+   "name": "uAftSup",
+   "type": "boolean"
+  },
+  {
+   "name": "TCooSet",
+   "type": "real"
+  },
+  {
+   "name": "TZon",
+   "type": "real"
+  },
+  {
+   "name": "uCoo",
+   "type": "real"
+  },
+  {
+   "name": "VSet_flow",
+   "type": "real"
+  },
+  {
+   "name": "VDis_flow",
+   "type": "real"
+  },
+  {
+   "name": "uDam",
+   "type": "real"
+  },
+  {
+   "name": "TDisSet",
+   "type": "real"
+  },
+  {
+   "name": "TDis",
+   "type": "real"
+  },
+  {
+   "name": "uVal",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yZonTemResReq",
+   "type": "real"
+  },
+  {
+   "name": "yZonPreResReq",
+   "type": "real"
+  },
+  {
+   "name": "yHeaValResReq",
+   "type": "real"
+  },
+  {
+   "name": "yHotWatPlaReq",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "les",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Less",
+   "parameters": {
+    "h": 0.25,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "les1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Less",
+   "parameters": {
+    "h": 0.25,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "greThr1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 3,
+    "h": 0.25,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "greThr2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 2,
+    "h": 0.25,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "greThr3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.95,
+    "h": 0.01,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "greThr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.95,
+    "h": 0.01,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "greThr4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.01,
+    "h": 0.005,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "booToInt",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "booToInt1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "gai1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "gai2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 0.7
+   }
+  },
+  {
+   "id": "sub2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "sub3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "and1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "thrCooResReq",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 3
+   }
+  },
+  {
+   "id": "twoCooResReq",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "thrPreResReq",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 3
+   }
+  },
+  {
+   "id": "twoPreResReq",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "intSwi",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "intSwi1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi4",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi5",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "tim1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 120,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "tim2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 120,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "tim3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 60,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "greEqu",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Greater",
+   "parameters": {
+    "h": 0.01,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "greEqu1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Greater",
+   "parameters": {
+    "h": 0.01,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "and5",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "addPar",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": 17
+   }
+  },
+  {
+   "id": "addPar1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": 8
+   }
+  },
+  {
+   "id": "thrHeaResReq",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 3
+   }
+  },
+  {
+   "id": "twoHeaResReq",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "intSwi2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "intSwi3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "tim4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 300,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "tim5",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 300,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "greThr5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.95,
+    "h": 0.01,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "booToInt2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "greThr6",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": 0.95,
+    "h": 0.85,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "booToInt3",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "sampler",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
+   "parameters": {
+    "samplePeriod": 120,
+    "t0": 1.0
+   }
+  },
+  {
+   "id": "sampler1",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
+   "parameters": {
+    "samplePeriod": 120,
+    "t0": 1.0
+   }
+  },
+  {
+   "id": "sampler2",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
+   "parameters": {
+    "samplePeriod": 120,
+    "t0": 1.0
+   }
+  },
+  {
+   "id": "sampler3",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.Sampler",
+   "parameters": {
+    "samplePeriod": 120,
+    "t0": 1.0
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "TDis",
+   "to": "addPar.u"
+  },
+  {
+   "from": "TDis",
+   "to": "addPar1.u"
+  },
+  {
+   "from": "uAftSup",
+   "to": "and1.u1"
+  },
+  {
+   "from": "tim2.y",
+   "to": "and1.u2"
+  },
+  {
+   "from": "uAftSup",
+   "to": "and2.u1"
+  },
+  {
+   "from": "tim1.y",
+   "to": "and2.u2"
+  },
+  {
+   "from": "and5.y",
+   "to": "and3.u1"
+  },
+  {
+   "from": "greEqu.y",
+   "to": "and3.u2"
+  },
+  {
+   "from": "and5.y",
+   "to": "and4.u1"
+  },
+  {
+   "from": "greEqu1.y",
+   "to": "and4.u2"
+  },
+  {
+   "from": "greThr4.y",
+   "to": "and5.u1"
+  },
+  {
+   "from": "tim3.y",
+   "to": "and5.u2"
+  },
+  {
+   "from": "greThr.y",
+   "to": "booToInt.u"
+  },
+  {
+   "from": "greThr3.y",
+   "to": "booToInt1.u"
+  },
+  {
+   "from": "greThr5.y",
+   "to": "booToInt2.u"
+  },
+  {
+   "from": "greThr6.y",
+   "to": "booToInt3.u"
+  },
+  {
+   "from": "sampler3.y",
+   "to": "gai1.u"
+  },
+  {
+   "from": "sampler3.y",
+   "to": "gai2.u"
+  },
+  {
+   "from": "gai1.y",
+   "to": "greEqu.u1"
+  },
+  {
+   "from": "sampler2.y",
+   "to": "greEqu.u2"
+  },
+  {
+   "from": "gai2.y",
+   "to": "greEqu1.u1"
+  },
+  {
+   "from": "sampler2.y",
+   "to": "greEqu1.u2"
+  },
+  {
+   "from": "sampler.y",
+   "to": "greThr.u"
+  },
+  {
+   "from": "sub2.y",
+   "to": "greThr1.u"
+  },
+  {
+   "from": "sub3.y",
+   "to": "greThr2.u"
+  },
+  {
+   "from": "sampler1.y",
+   "to": "greThr3.u"
+  },
+  {
+   "from": "sampler3.y",
+   "to": "greThr4.u"
+  },
+  {
+   "from": "uVal",
+   "to": "greThr5.u"
+  },
+  {
+   "from": "uVal",
+   "to": "greThr6.u"
+  },
+  {
+   "from": "thrCooResReq.y",
+   "to": "intSwi.u1"
+  },
+  {
+   "from": "and2.y",
+   "to": "intSwi.u2"
+  },
+  {
+   "from": "intSwi1.y",
+   "to": "intSwi.u3"
+  },
+  {
+   "from": "twoCooResReq.y",
+   "to": "intSwi1.u1"
+  },
+  {
+   "from": "and1.y",
+   "to": "intSwi1.u2"
+  },
+  {
+   "from": "booToInt.y",
+   "to": "intSwi1.u3"
+  },
+  {
+   "from": "thrHeaResReq.y",
+   "to": "intSwi2.u1"
+  },
+  {
+   "from": "tim4.y",
+   "to": "intSwi2.u2"
+  },
+  {
+   "from": "intSwi3.y",
+   "to": "intSwi2.u3"
+  },
+  {
+   "from": "twoHeaResReq.y",
+   "to": "intSwi3.u1"
+  },
+  {
+   "from": "tim5.y",
+   "to": "intSwi3.u2"
+  },
+  {
+   "from": "booToInt2.y",
+   "to": "intSwi3.u3"
+  },
+  {
+   "from": "addPar.y",
+   "to": "les.u1"
+  },
+  {
+   "from": "TDisSet",
+   "to": "les.u2"
+  },
+  {
+   "from": "addPar1.y",
+   "to": "les1.u1"
+  },
+  {
+   "from": "TDisSet",
+   "to": "les1.u2"
+  },
+  {
+   "from": "uCoo",
+   "to": "sampler.u"
+  },
+  {
+   "from": "uDam",
+   "to": "sampler1.u"
+  },
+  {
+   "from": "VDis_flow",
+   "to": "sampler2.u"
+  },
+  {
+   "from": "VSet_flow",
+   "to": "sampler3.u"
+  },
+  {
+   "from": "TZon",
+   "to": "sub2.u1"
+  },
+  {
+   "from": "TCooSet",
+   "to": "sub2.u2"
+  },
+  {
+   "from": "TZon",
+   "to": "sub3.u1"
+  },
+  {
+   "from": "TCooSet",
+   "to": "sub3.u2"
+  },
+  {
+   "from": "thrPreResReq.y",
+   "to": "swi4.u1"
+  },
+  {
+   "from": "and3.y",
+   "to": "swi4.u2"
+  },
+  {
+   "from": "swi5.y",
+   "to": "swi4.u3"
+  },
+  {
+   "from": "twoPreResReq.y",
+   "to": "swi5.u1"
+  },
+  {
+   "from": "and4.y",
+   "to": "swi5.u2"
+  },
+  {
+   "from": "booToInt1.y",
+   "to": "swi5.u3"
+  },
+  {
+   "from": "greThr1.y",
+   "to": "tim1.u"
+  },
+  {
+   "from": "greThr2.y",
+   "to": "tim2.u"
+  },
+  {
+   "from": "greThr3.y",
+   "to": "tim3.u"
+  },
+  {
+   "from": "les.y",
+   "to": "tim4.u"
+  },
+  {
+   "from": "les1.y",
+   "to": "tim5.u"
+  },
+  {
+   "from": "intSwi2.y",
+   "to": "yHeaValResReq"
+  },
+  {
+   "from": "booToInt3.y",
+   "to": "yHotWatPlaReq"
+  },
+  {
+   "from": "swi4.y",
+   "to": "yZonPreResReq"
+  },
+  {
+   "from": "intSwi.y",
+   "to": "yZonTemResReq"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.Reheat.Subsequences.SystemRequests",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.Reheat.Subsequences.Validation.SystemRequests.sysReq",
+  "placeholders": [
+   "tim1.t_past",
+   "tim2.t_past",
+   "tim3.t_past",
+   "tim4.t_past",
+   "tim5.t_past",
+   "sampler.t0",
+   "sampler1.t0",
+   "sampler2.t0",
+   "sampler3.t0"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

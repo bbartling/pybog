@@ -1,0 +1,368 @@
+{
+ "name": "Plants_Chillers_Pumps_ChilledWater_Subsequences_EnableLag_primary_dP",
+ "inputs": [
+  {
+   "name": "VChiWat_flow",
+   "type": "real"
+  },
+  {
+   "name": "uChiWatPum_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uChiWatPum_2",
+   "type": "boolean"
+  },
+  {
+   "name": "uChiWatPum_3",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yUp",
+   "type": "boolean"
+  },
+  {
+   "name": "yDown",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "enaPum",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -0.01,
+    "uHigh": 0.01,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "disPum",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -0.01,
+    "uHigh": 0.01,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "chiWatFloRat",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 2.0
+   }
+  },
+  {
+   "id": "tim__edg",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "tim__xor",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Xor",
+   "parameters": {}
+  },
+  {
+   "id": "tim__tim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 600
+   }
+  },
+  {
+   "id": "tim1__edg",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "tim1__xor",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Xor",
+   "parameters": {}
+  },
+  {
+   "id": "tim1__tim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 600
+   }
+  },
+  {
+   "id": "booToInt_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "booToInt_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "booToInt_3",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+   "parameters": {
+    "integerTrue": 1,
+    "integerFalse": 0
+   }
+  },
+  {
+   "id": "numOpePum",
+   "class": "Buildings.Controls.OBC.CDL.Integers.MultiSum",
+   "parameters": {
+    "nin": 3,
+    "k": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "intToRea",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
+   "parameters": {}
+  },
+  {
+   "id": "addPar1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": -1
+   }
+  },
+  {
+   "id": "sub2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "sub1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "nomPum",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 0.3333333333333333
+   }
+  },
+  {
+   "id": "nomPum1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 0.3333333333333333
+   }
+  },
+  {
+   "id": "con2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.03
+   }
+  },
+  {
+   "id": "sub",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "sub3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "intGreThr",
+   "class": "Buildings.Controls.OBC.CDL.Integers.GreaterThreshold",
+   "parameters": {
+    "t": 0
+   }
+  },
+  {
+   "id": "enaPum1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "disPum1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "cha",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Change",
+   "parameters": {
+    "pre_u_start": 0
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "intToRea.y",
+   "to": "addPar1.u"
+  },
+  {
+   "from": "uChiWatPum_1",
+   "to": "booToInt_1.u"
+  },
+  {
+   "from": "uChiWatPum_2",
+   "to": "booToInt_2.u"
+  },
+  {
+   "from": "uChiWatPum_3",
+   "to": "booToInt_3.u"
+  },
+  {
+   "from": "numOpePum.y",
+   "to": "cha.u"
+  },
+  {
+   "from": "VChiWat_flow",
+   "to": "chiWatFloRat.u"
+  },
+  {
+   "from": "sub1.y",
+   "to": "disPum.u"
+  },
+  {
+   "from": "disPum.y",
+   "to": "disPum1.u1"
+  },
+  {
+   "from": "intGreThr.y",
+   "to": "disPum1.u2"
+  },
+  {
+   "from": "sub2.y",
+   "to": "enaPum.u"
+  },
+  {
+   "from": "enaPum.y",
+   "to": "enaPum1.u1"
+  },
+  {
+   "from": "intGreThr.y",
+   "to": "enaPum1.u2"
+  },
+  {
+   "from": "numOpePum.y",
+   "to": "intGreThr.u"
+  },
+  {
+   "from": "numOpePum.y",
+   "to": "intToRea.u"
+  },
+  {
+   "from": "intToRea.y",
+   "to": "nomPum.u"
+  },
+  {
+   "from": "addPar1.y",
+   "to": "nomPum1.u"
+  },
+  {
+   "from": "booToInt_1.y",
+   "to": "numOpePum.u1"
+  },
+  {
+   "from": "booToInt_2.y",
+   "to": "numOpePum.u2"
+  },
+  {
+   "from": "booToInt_3.y",
+   "to": "numOpePum.u3"
+  },
+  {
+   "from": "nomPum1.y",
+   "to": "sub.u1"
+  },
+  {
+   "from": "con2.y",
+   "to": "sub.u2"
+  },
+  {
+   "from": "sub.y",
+   "to": "sub1.u1"
+  },
+  {
+   "from": "chiWatFloRat.y",
+   "to": "sub1.u2"
+  },
+  {
+   "from": "chiWatFloRat.y",
+   "to": "sub2.u1"
+  },
+  {
+   "from": "sub3.y",
+   "to": "sub2.u2"
+  },
+  {
+   "from": "nomPum.y",
+   "to": "sub3.u1"
+  },
+  {
+   "from": "con2.y",
+   "to": "sub3.u2"
+  },
+  {
+   "from": "cha.down",
+   "to": "tim1__edg.u"
+  },
+  {
+   "from": "tim1__xor.y",
+   "to": "tim1__tim.u"
+  },
+  {
+   "from": "disPum1.y",
+   "to": "tim1__xor.u1"
+  },
+  {
+   "from": "tim1__edg.y",
+   "to": "tim1__xor.u2"
+  },
+  {
+   "from": "cha.up",
+   "to": "tim__edg.u"
+  },
+  {
+   "from": "tim__xor.y",
+   "to": "tim__tim.u"
+  },
+  {
+   "from": "enaPum1.y",
+   "to": "tim__xor.u1"
+  },
+  {
+   "from": "tim__edg.y",
+   "to": "tim__xor.u2"
+  },
+  {
+   "from": "tim1__tim.passed",
+   "to": "yDown"
+  },
+  {
+   "from": "tim__tim.passed",
+   "to": "yUp"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Subsequences.EnableLag_primary_dP",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Pumps.ChilledWater.Subsequences.Validation.EnableLag_primary_dP.enaLagChiPum",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

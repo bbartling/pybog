@@ -1,0 +1,341 @@
+{
+ "name": "VentilationZones_ASHRAE62_1_Setpoints",
+ "inputs": [
+  {
+   "name": "uOpeMod",
+   "type": "real"
+  },
+  {
+   "name": "TZon",
+   "type": "real"
+  },
+  {
+   "name": "TDis",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "VAdjPopBreZon_flow",
+   "type": "real"
+  },
+  {
+   "name": "VOccZonMin_flow",
+   "type": "real"
+  },
+  {
+   "name": "VAdjAreBreZon_flow",
+   "type": "real"
+  },
+  {
+   "name": "VMinOA_flow",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "airDisEff",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0.8
+   }
+  },
+  {
+   "id": "inOccMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "zonMinFlo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.018
+   }
+  },
+  {
+   "id": "or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "notOccMod",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "zer1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "modPopBreAir",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "modAreBreAir",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "occMinAir",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "unpPopBreAir",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "unpAreBreAir",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "unpMinZonAir",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+   "parameters": {
+    "k": false
+   }
+  },
+  {
+   "id": "gai",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "gai1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "reqBreAir",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "minOA",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "occMod",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "zer2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "zer3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "cooSup",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Greater",
+   "parameters": {
+    "h": 0.25,
+    "pre_y_start": false,
+    "have_hysteresis": true
+   }
+  },
+  {
+   "id": "desAreAir",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.009
+   }
+  },
+  {
+   "id": "desPopAir",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.005
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "modAreBreAir.y",
+   "to": "VAdjAreBreZon_flow"
+  },
+  {
+   "from": "modPopBreAir.y",
+   "to": "VAdjPopBreZon_flow"
+  },
+  {
+   "from": "minOA.y",
+   "to": "VMinOA_flow"
+  },
+  {
+   "from": "occMinAir.y",
+   "to": "VOccZonMin_flow"
+  },
+  {
+   "from": "cooSup.y",
+   "to": "airDisEff.u"
+  },
+  {
+   "from": "TZon",
+   "to": "cooSup.u1"
+  },
+  {
+   "from": "TDis",
+   "to": "cooSup.u2"
+  },
+  {
+   "from": "zonMinFlo.y",
+   "to": "gai.u"
+  },
+  {
+   "from": "desPopAir.y",
+   "to": "gai1.u"
+  },
+  {
+   "from": "uOpeMod",
+   "to": "inOccMod.u1"
+  },
+  {
+   "from": "occMod.y",
+   "to": "inOccMod.u2"
+  },
+  {
+   "from": "reqBreAir.y",
+   "to": "minOA.u1"
+  },
+  {
+   "from": "airDisEff.y",
+   "to": "minOA.u2"
+  },
+  {
+   "from": "zer1.y",
+   "to": "modAreBreAir.u1"
+  },
+  {
+   "from": "or2.y",
+   "to": "modAreBreAir.u2"
+  },
+  {
+   "from": "unpAreBreAir.y",
+   "to": "modAreBreAir.u3"
+  },
+  {
+   "from": "zer1.y",
+   "to": "modPopBreAir.u1"
+  },
+  {
+   "from": "or2.y",
+   "to": "modPopBreAir.u2"
+  },
+  {
+   "from": "unpPopBreAir.y",
+   "to": "modPopBreAir.u3"
+  },
+  {
+   "from": "inOccMod.y",
+   "to": "notOccMod.u"
+  },
+  {
+   "from": "zer1.y",
+   "to": "occMinAir.u1"
+  },
+  {
+   "from": "or2.y",
+   "to": "occMinAir.u2"
+  },
+  {
+   "from": "unpMinZonAir.y",
+   "to": "occMinAir.u3"
+  },
+  {
+   "from": "con.y",
+   "to": "or2.u1"
+  },
+  {
+   "from": "notOccMod.y",
+   "to": "or2.u2"
+  },
+  {
+   "from": "modPopBreAir.y",
+   "to": "reqBreAir.u1"
+  },
+  {
+   "from": "modAreBreAir.y",
+   "to": "reqBreAir.u2"
+  },
+  {
+   "from": "zer2.y",
+   "to": "unpAreBreAir.u1"
+  },
+  {
+   "from": "con1.y",
+   "to": "unpAreBreAir.u2"
+  },
+  {
+   "from": "desAreAir.y",
+   "to": "unpAreBreAir.u3"
+  },
+  {
+   "from": "zer3.y",
+   "to": "unpMinZonAir.u1"
+  },
+  {
+   "from": "con1.y",
+   "to": "unpMinZonAir.u2"
+  },
+  {
+   "from": "gai.y",
+   "to": "unpMinZonAir.u3"
+  },
+  {
+   "from": "zer1.y",
+   "to": "unpPopBreAir.u1"
+  },
+  {
+   "from": "con1.y",
+   "to": "unpPopBreAir.u2"
+  },
+  {
+   "from": "gai1.y",
+   "to": "unpPopBreAir.u3"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.VentilationZones.ASHRAE62_1.Setpoints",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.VentilationZones.ASHRAE62_1.Validation.Setpoints.noSenZon",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

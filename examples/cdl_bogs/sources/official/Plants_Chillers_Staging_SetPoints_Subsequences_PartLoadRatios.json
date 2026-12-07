@@ -1,0 +1,798 @@
+{
+ "name": "Plants_Chillers_Staging_SetPoints_Subsequences_PartLoadRatios",
+ "inputs": [
+  {
+   "name": "u",
+   "type": "real"
+  },
+  {
+   "name": "uUp",
+   "type": "real"
+  },
+  {
+   "name": "uDown",
+   "type": "real"
+  },
+  {
+   "name": "uTyp_1",
+   "type": "real"
+  },
+  {
+   "name": "uTyp_2",
+   "type": "real"
+  },
+  {
+   "name": "uTyp_3",
+   "type": "real"
+  },
+  {
+   "name": "uUpCapDes",
+   "type": "real"
+  },
+  {
+   "name": "uCapReq",
+   "type": "real"
+  },
+  {
+   "name": "uCapDes",
+   "type": "real"
+  },
+  {
+   "name": "uUpCapMin",
+   "type": "real"
+  },
+  {
+   "name": "uDowCapDes",
+   "type": "real"
+  },
+  {
+   "name": "uCapMin",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yOpeUp",
+   "type": "real"
+  },
+  {
+   "name": "yOpeDow",
+   "type": "real"
+  },
+  {
+   "name": "yOpeMin",
+   "type": "real"
+  },
+  {
+   "name": "yOpe",
+   "type": "real"
+  },
+  {
+   "name": "yStaDow",
+   "type": "real"
+  },
+  {
+   "name": "yStaUp",
+   "type": "real"
+  },
+  {
+   "name": "yOpeUpMin",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "opePlrSta",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "extCurTyp",
+   "class": "Buildings.Controls.OBC.CDL.Routing.IntegerExtractor",
+   "parameters": {
+    "nin": 3
+   }
+  },
+  {
+   "id": "one",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "extUpTyp",
+   "class": "Buildings.Controls.OBC.CDL.Routing.IntegerExtractor",
+   "parameters": {
+    "nin": 3
+   }
+  },
+  {
+   "id": "extDowTyp",
+   "class": "Buildings.Controls.OBC.CDL.Routing.IntegerExtractor",
+   "parameters": {
+    "nin": 3
+   }
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conSpeCenTyp",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 3
+   }
+  },
+  {
+   "id": "posDisTyp",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "intEqu",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "posDisTypMult",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.8
+   }
+  },
+  {
+   "id": "conSpeCenTypMult",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.9
+   }
+  },
+  {
+   "id": "swi1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "intEqu1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "intEqu2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "minOpePlrUp",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "opePlrUp",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "const3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": -1
+   }
+  },
+  {
+   "id": "const4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": -1
+   }
+  },
+  {
+   "id": "greThr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": -0.5,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "greThr1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+   "parameters": {
+    "t": -0.5,
+    "h": 0,
+    "pre_y_start": false,
+    "have_hysteresis": false
+   }
+  },
+  {
+   "id": "opePlrDow",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "minOpePlr",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "intEqu3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "swi4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "const5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "intEqu4",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "maxInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Max",
+   "parameters": {}
+  },
+  {
+   "id": "maxIntUp",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Max",
+   "parameters": {}
+  },
+  {
+   "id": "maxIntDown",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Max",
+   "parameters": {}
+  },
+  {
+   "id": "conSpeCenTypMult1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.9
+   }
+  },
+  {
+   "id": "swi5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swi6",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "smaNum",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1e-60
+   }
+  },
+  {
+   "id": "max1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "max2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "max3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "intGreThr_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.GreaterThreshold",
+   "parameters": {
+    "t": 3
+   }
+  },
+  {
+   "id": "intGreThr_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.GreaterThreshold",
+   "parameters": {
+    "t": 3
+   }
+  },
+  {
+   "id": "intGreThr_3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.GreaterThreshold",
+   "parameters": {
+    "t": 3
+   }
+  },
+  {
+   "id": "intSwi_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "intSwi_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "intSwi_3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conInt_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 3
+   }
+  },
+  {
+   "id": "conInt_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 3
+   }
+  },
+  {
+   "id": "conInt_3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 3
+   }
+  },
+  {
+   "id": "intSwi1_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "intSwi1_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "intSwi1_3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": -1
+   }
+  },
+  {
+   "id": "con_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": -1
+   }
+  },
+  {
+   "id": "con_3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": -1
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "intSwi_1.y",
+   "to": "extCurTyp.index"
+  },
+  {
+   "from": "uTyp_1",
+   "to": "extCurTyp.u1"
+  },
+  {
+   "from": "uTyp_2",
+   "to": "extCurTyp.u2"
+  },
+  {
+   "from": "uTyp_3",
+   "to": "extCurTyp.u3"
+  },
+  {
+   "from": "intSwi_3.y",
+   "to": "extDowTyp.index"
+  },
+  {
+   "from": "uTyp_1",
+   "to": "extDowTyp.u1"
+  },
+  {
+   "from": "uTyp_2",
+   "to": "extDowTyp.u2"
+  },
+  {
+   "from": "uTyp_3",
+   "to": "extDowTyp.u3"
+  },
+  {
+   "from": "intSwi_2.y",
+   "to": "extUpTyp.index"
+  },
+  {
+   "from": "uTyp_1",
+   "to": "extUpTyp.u1"
+  },
+  {
+   "from": "uTyp_2",
+   "to": "extUpTyp.u2"
+  },
+  {
+   "from": "uTyp_3",
+   "to": "extUpTyp.u3"
+  },
+  {
+   "from": "swi.y",
+   "to": "greThr.u"
+  },
+  {
+   "from": "swi4.y",
+   "to": "greThr1.u"
+  },
+  {
+   "from": "intSwi1_2.y",
+   "to": "intEqu.u1"
+  },
+  {
+   "from": "conSpeCenTyp.y",
+   "to": "intEqu.u2"
+  },
+  {
+   "from": "intSwi1_1.y",
+   "to": "intEqu1.u1"
+  },
+  {
+   "from": "posDisTyp.y",
+   "to": "intEqu1.u2"
+  },
+  {
+   "from": "intSwi1_3.y",
+   "to": "intEqu2.u1"
+  },
+  {
+   "from": "posDisTyp.y",
+   "to": "intEqu2.u2"
+  },
+  {
+   "from": "intSwi1_1.y",
+   "to": "intEqu3.u1"
+  },
+  {
+   "from": "conSpeCenTyp.y",
+   "to": "intEqu3.u2"
+  },
+  {
+   "from": "one.y",
+   "to": "intEqu4.u1"
+  },
+  {
+   "from": "u",
+   "to": "intEqu4.u2"
+  },
+  {
+   "from": "maxInt.y",
+   "to": "intGreThr_1.u"
+  },
+  {
+   "from": "maxIntUp.y",
+   "to": "intGreThr_2.u"
+  },
+  {
+   "from": "maxIntDown.y",
+   "to": "intGreThr_3.u"
+  },
+  {
+   "from": "con_1.y",
+   "to": "intSwi1_1.u1"
+  },
+  {
+   "from": "intGreThr_1.y",
+   "to": "intSwi1_1.u2"
+  },
+  {
+   "from": "extCurTyp.y",
+   "to": "intSwi1_1.u3"
+  },
+  {
+   "from": "con_2.y",
+   "to": "intSwi1_2.u1"
+  },
+  {
+   "from": "intGreThr_2.y",
+   "to": "intSwi1_2.u2"
+  },
+  {
+   "from": "extUpTyp.y",
+   "to": "intSwi1_2.u3"
+  },
+  {
+   "from": "con_3.y",
+   "to": "intSwi1_3.u1"
+  },
+  {
+   "from": "intGreThr_3.y",
+   "to": "intSwi1_3.u2"
+  },
+  {
+   "from": "extDowTyp.y",
+   "to": "intSwi1_3.u3"
+  },
+  {
+   "from": "conInt_1.y",
+   "to": "intSwi_1.u1"
+  },
+  {
+   "from": "intGreThr_1.y",
+   "to": "intSwi_1.u2"
+  },
+  {
+   "from": "maxInt.y",
+   "to": "intSwi_1.u3"
+  },
+  {
+   "from": "conInt_2.y",
+   "to": "intSwi_2.u1"
+  },
+  {
+   "from": "intGreThr_2.y",
+   "to": "intSwi_2.u2"
+  },
+  {
+   "from": "maxIntUp.y",
+   "to": "intSwi_2.u3"
+  },
+  {
+   "from": "conInt_3.y",
+   "to": "intSwi_3.u1"
+  },
+  {
+   "from": "intGreThr_3.y",
+   "to": "intSwi_3.u2"
+  },
+  {
+   "from": "maxIntDown.y",
+   "to": "intSwi_3.u3"
+  },
+  {
+   "from": "smaNum.y",
+   "to": "max1.u1"
+  },
+  {
+   "from": "uCapDes",
+   "to": "max1.u2"
+  },
+  {
+   "from": "smaNum.y",
+   "to": "max2.u1"
+  },
+  {
+   "from": "uDowCapDes",
+   "to": "max2.u2"
+  },
+  {
+   "from": "smaNum.y",
+   "to": "max3.u1"
+  },
+  {
+   "from": "uUpCapDes",
+   "to": "max3.u2"
+  },
+  {
+   "from": "u",
+   "to": "maxInt.u1"
+  },
+  {
+   "from": "one.y",
+   "to": "maxInt.u2"
+  },
+  {
+   "from": "one.y",
+   "to": "maxIntDown.u1"
+  },
+  {
+   "from": "uDown",
+   "to": "maxIntDown.u2"
+  },
+  {
+   "from": "uUp",
+   "to": "maxIntUp.u1"
+  },
+  {
+   "from": "one.y",
+   "to": "maxIntUp.u2"
+  },
+  {
+   "from": "uCapMin",
+   "to": "minOpePlr.u1"
+  },
+  {
+   "from": "max1.y",
+   "to": "minOpePlr.u2"
+  },
+  {
+   "from": "uUpCapMin",
+   "to": "minOpePlrUp.u1"
+  },
+  {
+   "from": "max3.y",
+   "to": "minOpePlrUp.u2"
+  },
+  {
+   "from": "uCapReq",
+   "to": "opePlrDow.u1"
+  },
+  {
+   "from": "max2.y",
+   "to": "opePlrDow.u2"
+  },
+  {
+   "from": "uCapReq",
+   "to": "opePlrSta.u1"
+  },
+  {
+   "from": "max1.y",
+   "to": "opePlrSta.u2"
+  },
+  {
+   "from": "uCapReq",
+   "to": "opePlrUp.u1"
+  },
+  {
+   "from": "max3.y",
+   "to": "opePlrUp.u2"
+  },
+  {
+   "from": "conSpeCenTypMult.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "intEqu.y",
+   "to": "swi.u2"
+  },
+  {
+   "from": "swi1.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "posDisTypMult.y",
+   "to": "swi1.u1"
+  },
+  {
+   "from": "intEqu1.y",
+   "to": "swi1.u2"
+  },
+  {
+   "from": "const3.y",
+   "to": "swi1.u3"
+  },
+  {
+   "from": "conSpeCenTypMult.y",
+   "to": "swi2.u1"
+  },
+  {
+   "from": "intEqu3.y",
+   "to": "swi2.u2"
+  },
+  {
+   "from": "swi3.y",
+   "to": "swi2.u3"
+  },
+  {
+   "from": "posDisTypMult.y",
+   "to": "swi3.u1"
+  },
+  {
+   "from": "intEqu2.y",
+   "to": "swi3.u2"
+  },
+  {
+   "from": "const4.y",
+   "to": "swi3.u3"
+  },
+  {
+   "from": "const5.y",
+   "to": "swi4.u1"
+  },
+  {
+   "from": "intEqu4.y",
+   "to": "swi4.u2"
+  },
+  {
+   "from": "swi2.y",
+   "to": "swi4.u3"
+  },
+  {
+   "from": "swi.y",
+   "to": "swi5.u1"
+  },
+  {
+   "from": "greThr.y",
+   "to": "swi5.u2"
+  },
+  {
+   "from": "conSpeCenTypMult1.y",
+   "to": "swi5.u3"
+  },
+  {
+   "from": "swi4.y",
+   "to": "swi6.u1"
+  },
+  {
+   "from": "greThr1.y",
+   "to": "swi6.u2"
+  },
+  {
+   "from": "conSpeCenTypMult1.y",
+   "to": "swi6.u3"
+  },
+  {
+   "from": "opePlrSta.y",
+   "to": "yOpe"
+  },
+  {
+   "from": "opePlrDow.y",
+   "to": "yOpeDow"
+  },
+  {
+   "from": "minOpePlr.y",
+   "to": "yOpeMin"
+  },
+  {
+   "from": "opePlrUp.y",
+   "to": "yOpeUp"
+  },
+  {
+   "from": "minOpePlrUp.y",
+   "to": "yOpeUpMin"
+  },
+  {
+   "from": "swi6.y",
+   "to": "yStaDow"
+  },
+  {
+   "from": "swi5.y",
+   "to": "yStaUp"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.PartLoadRatios",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Validation.PartLoadRatios_u_uTyp.PLRs0",
+  "placeholders": [],
+  "dropped_asserts": [
+   "cheStaTyp",
+   "cheStaTyp1"
+  ],
+  "net_problems": []
+ }
+}

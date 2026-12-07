@@ -1,0 +1,249 @@
+{
+ "name": "AHUs_SingleZone_VAV_Economizers_Subsequences_Modulation",
+ "inputs": [
+  {
+   "name": "TSup",
+   "type": "real"
+  },
+  {
+   "name": "TSupHeaEcoSet",
+   "type": "real"
+  },
+  {
+   "name": "u1SupFan",
+   "type": "boolean"
+  },
+  {
+   "name": "uOutDam_min",
+   "type": "real"
+  },
+  {
+   "name": "uOutDam_max",
+   "type": "real"
+  },
+  {
+   "name": "uRetDam_min",
+   "type": "real"
+  },
+  {
+   "name": "uRetDam_max",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yHeaCoi",
+   "type": "real"
+  },
+  {
+   "name": "yOutDam",
+   "type": "real"
+  },
+  {
+   "name": "yRetDam",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "uTSup",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 1,
+    "Ti": 300,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": true,
+    "y_reset": 0,
+    "revAct": 1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "outDamMinLimSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "retDamMaxLimSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.9
+   }
+  },
+  {
+   "id": "outDamPos",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "retDamPos",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "HeaCoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "heaCoiMaxLimSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "heaCoiMinLimSig",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "uMaxHeaCoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "enaDis",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "Off",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "heaCoiMinLimSig.y",
+   "to": "HeaCoi.f1"
+  },
+  {
+   "from": "heaCoiMaxLimSig.y",
+   "to": "HeaCoi.f2"
+  },
+  {
+   "from": "uTSup.y",
+   "to": "HeaCoi.u"
+  },
+  {
+   "from": "retDamMaxLimSig.y",
+   "to": "HeaCoi.x1"
+  },
+  {
+   "from": "uMaxHeaCoi.y",
+   "to": "HeaCoi.x2"
+  },
+  {
+   "from": "HeaCoi.y",
+   "to": "enaDis.u1"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "enaDis.u2"
+  },
+  {
+   "from": "Off.y",
+   "to": "enaDis.u3"
+  },
+  {
+   "from": "uOutDam_max",
+   "to": "outDamPos.f1"
+  },
+  {
+   "from": "uOutDam_min",
+   "to": "outDamPos.f2"
+  },
+  {
+   "from": "uTSup.y",
+   "to": "outDamPos.u"
+  },
+  {
+   "from": "outDamMinLimSig.y",
+   "to": "outDamPos.x1"
+  },
+  {
+   "from": "retDamMaxLimSig.y",
+   "to": "outDamPos.x2"
+  },
+  {
+   "from": "uRetDam_min",
+   "to": "retDamPos.f1"
+  },
+  {
+   "from": "uRetDam_max",
+   "to": "retDamPos.f2"
+  },
+  {
+   "from": "uTSup.y",
+   "to": "retDamPos.u"
+  },
+  {
+   "from": "outDamMinLimSig.y",
+   "to": "retDamPos.x1"
+  },
+  {
+   "from": "retDamMaxLimSig.y",
+   "to": "retDamPos.x2"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "uTSup.trigger"
+  },
+  {
+   "from": "TSup",
+   "to": "uTSup.u_m"
+  },
+  {
+   "from": "TSupHeaEcoSet",
+   "to": "uTSup.u_s"
+  },
+  {
+   "from": "enaDis.y",
+   "to": "yHeaCoi"
+  },
+  {
+   "from": "outDamPos.y",
+   "to": "yOutDam"
+  },
+  {
+   "from": "retDamPos.y",
+   "to": "yRetDam"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.Economizers.Subsequences.Modulation",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.Economizers.Subsequences.Validation.Modulation_TSup.mod",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

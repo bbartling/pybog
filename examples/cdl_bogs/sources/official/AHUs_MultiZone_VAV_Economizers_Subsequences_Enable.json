@@ -1,0 +1,353 @@
+{
+ "name": "AHUs_MultiZone_VAV_Economizers_Subsequences_Enable",
+ "inputs": [
+  {
+   "name": "TOut",
+   "type": "real"
+  },
+  {
+   "name": "hOut",
+   "type": "real"
+  },
+  {
+   "name": "TOutCut",
+   "type": "real"
+  },
+  {
+   "name": "hOutCut",
+   "type": "real"
+  },
+  {
+   "name": "uOutDam_min",
+   "type": "real"
+  },
+  {
+   "name": "uOutDam_max",
+   "type": "real"
+  },
+  {
+   "name": "uRetDam_max",
+   "type": "real"
+  },
+  {
+   "name": "uRetDam_min",
+   "type": "real"
+  },
+  {
+   "name": "uRetDamPhy_max",
+   "type": "real"
+  },
+  {
+   "name": "u1SupFan",
+   "type": "boolean"
+  },
+  {
+   "name": "uFreProSta",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yOutDam_max",
+   "type": "real"
+  },
+  {
+   "name": "yRetDam_min",
+   "type": "real"
+  },
+  {
+   "name": "yRetDam_max",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "truFalHol",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
+   "parameters": {
+    "trueHoldDuration": 600,
+    "falseHoldDuration": 600,
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "andEnaDis",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "sub2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "sub1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "hysOutTem",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -1,
+    "uHigh": 0,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "hysOutEnt",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -1000,
+    "uHigh": 0,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "outDamSwitch",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "retDamSwitch",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "maxRetDamSwitch",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "minRetDamSwitch",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "not2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "intEqu",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "delOutDamOsc",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 15,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "delRetDam",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 180,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "conInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "truFalHol.y",
+   "to": "and1.u1"
+  },
+  {
+   "from": "u1SupFan",
+   "to": "and1.u2"
+  },
+  {
+   "from": "not2.y",
+   "to": "and2.u1"
+  },
+  {
+   "from": "not1.y",
+   "to": "and2.u2"
+  },
+  {
+   "from": "not2.y",
+   "to": "and3.u1"
+  },
+  {
+   "from": "delOutDamOsc.y",
+   "to": "and3.u2"
+  },
+  {
+   "from": "and1.y",
+   "to": "andEnaDis.u1"
+  },
+  {
+   "from": "intEqu.y",
+   "to": "andEnaDis.u2"
+  },
+  {
+   "from": "not2.y",
+   "to": "delOutDamOsc.u"
+  },
+  {
+   "from": "not2.y",
+   "to": "delRetDam.u"
+  },
+  {
+   "from": "sub2.y",
+   "to": "hysOutEnt.u"
+  },
+  {
+   "from": "sub1.y",
+   "to": "hysOutTem.u"
+  },
+  {
+   "from": "uFreProSta",
+   "to": "intEqu.u1"
+  },
+  {
+   "from": "conInt.y",
+   "to": "intEqu.u2"
+  },
+  {
+   "from": "uRetDamPhy_max",
+   "to": "maxRetDamSwitch.u1"
+  },
+  {
+   "from": "and2.y",
+   "to": "maxRetDamSwitch.u2"
+  },
+  {
+   "from": "uRetDam_max",
+   "to": "maxRetDamSwitch.u3"
+  },
+  {
+   "from": "uRetDamPhy_max",
+   "to": "minRetDamSwitch.u1"
+  },
+  {
+   "from": "and2.y",
+   "to": "minRetDamSwitch.u2"
+  },
+  {
+   "from": "retDamSwitch.y",
+   "to": "minRetDamSwitch.u3"
+  },
+  {
+   "from": "delRetDam.y",
+   "to": "not1.u"
+  },
+  {
+   "from": "andEnaDis.y",
+   "to": "not2.u"
+  },
+  {
+   "from": "hysOutTem.y",
+   "to": "or2.u1"
+  },
+  {
+   "from": "hysOutEnt.y",
+   "to": "or2.u2"
+  },
+  {
+   "from": "uOutDam_min",
+   "to": "outDamSwitch.u1"
+  },
+  {
+   "from": "and3.y",
+   "to": "outDamSwitch.u2"
+  },
+  {
+   "from": "uOutDam_max",
+   "to": "outDamSwitch.u3"
+  },
+  {
+   "from": "uRetDam_max",
+   "to": "retDamSwitch.u1"
+  },
+  {
+   "from": "not2.y",
+   "to": "retDamSwitch.u2"
+  },
+  {
+   "from": "uRetDam_min",
+   "to": "retDamSwitch.u3"
+  },
+  {
+   "from": "TOut",
+   "to": "sub1.u1"
+  },
+  {
+   "from": "TOutCut",
+   "to": "sub1.u2"
+  },
+  {
+   "from": "hOut",
+   "to": "sub2.u1"
+  },
+  {
+   "from": "hOutCut",
+   "to": "sub2.u2"
+  },
+  {
+   "from": "or2.y",
+   "to": "truFalHol.u"
+  },
+  {
+   "from": "outDamSwitch.y",
+   "to": "yOutDam_max"
+  },
+  {
+   "from": "maxRetDamSwitch.y",
+   "to": "yRetDam_max"
+  },
+  {
+   "from": "minRetDamSwitch.y",
+   "to": "yRetDam_min"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Enable",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Validation.Enable_FreProSta.enaDis",
+  "placeholders": [
+   "delOutDamOsc.t_past",
+   "delRetDam.t_past"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

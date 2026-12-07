@@ -1,0 +1,439 @@
+{
+ "name": "Plants_Chillers_Towers_FanSpeed_EnabledWSE_Subsequences_WSEOperation",
+ "inputs": [
+  {
+   "name": "TChiWatSupSet",
+   "type": "real"
+  },
+  {
+   "name": "uChi_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uChi_2",
+   "type": "boolean"
+  },
+  {
+   "name": "uWse",
+   "type": "boolean"
+  },
+  {
+   "name": "uFanSpe",
+   "type": "real"
+  },
+  {
+   "name": "TChiWatSup",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "ySpeSet",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "fanCycOff",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "and2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "minTowSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "dFanSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "hys2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.05,
+    "uHigh": 0.055,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "not2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "dTChiSup",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Subtract",
+   "parameters": {}
+  },
+  {
+   "id": "hys1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": -0.1,
+    "uHigh": 0.1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "hys3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.2777777777777778,
+    "uHigh": 0.8333333333333334,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "chiWatTemCon__conPID",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 0.1,
+    "Ti": 5,
+    "Td": 0.1,
+    "r": 1,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": false,
+    "y_reset": 0,
+    "revAct": -1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "chiWatTemCon__swiInp",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "chiWatTemCon__swiOut",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "chiWatTemCon__valDis",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "zer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "one",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "maxTowSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "lin",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "cycOn",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "truDel",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 300,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "cycOffTim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+   "parameters": {
+    "delayTime": 180,
+    "delayOnInit": false,
+    "t_past": 1.0
+   }
+  },
+  {
+   "id": "pre",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Pre",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "pre1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Pre",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "enaFan",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "zerSpe",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "not3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "anyEnaChi",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "noChi",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "onlWse",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "not1.y",
+   "to": "and2.u1"
+  },
+  {
+   "from": "not2.y",
+   "to": "and2.u2"
+  },
+  {
+   "from": "uChi_1",
+   "to": "anyEnaChi.u1"
+  },
+  {
+   "from": "uChi_2",
+   "to": "anyEnaChi.u2"
+  },
+  {
+   "from": "enaFan.y",
+   "to": "chiWatTemCon__conPID.trigger"
+  },
+  {
+   "from": "TChiWatSup",
+   "to": "chiWatTemCon__conPID.u_m"
+  },
+  {
+   "from": "chiWatTemCon__swiInp.y",
+   "to": "chiWatTemCon__conPID.u_s"
+  },
+  {
+   "from": "TChiWatSupSet",
+   "to": "chiWatTemCon__swiInp.u1"
+  },
+  {
+   "from": "enaFan.y",
+   "to": "chiWatTemCon__swiInp.u2"
+  },
+  {
+   "from": "TChiWatSup",
+   "to": "chiWatTemCon__swiInp.u3"
+  },
+  {
+   "from": "chiWatTemCon__conPID.y",
+   "to": "chiWatTemCon__swiOut.u1"
+  },
+  {
+   "from": "enaFan.y",
+   "to": "chiWatTemCon__swiOut.u2"
+  },
+  {
+   "from": "chiWatTemCon__valDis.y",
+   "to": "chiWatTemCon__swiOut.u3"
+  },
+  {
+   "from": "fanCycOff.y",
+   "to": "cycOffTim.u"
+  },
+  {
+   "from": "cycOffTim.y",
+   "to": "cycOn.u1"
+  },
+  {
+   "from": "hys3.y",
+   "to": "cycOn.u2"
+  },
+  {
+   "from": "uFanSpe",
+   "to": "dFanSpe.u1"
+  },
+  {
+   "from": "minTowSpe.y",
+   "to": "dFanSpe.u2"
+  },
+  {
+   "from": "TChiWatSup",
+   "to": "dTChiSup.u1"
+  },
+  {
+   "from": "TChiWatSupSet",
+   "to": "dTChiSup.u2"
+  },
+  {
+   "from": "onlWse.y",
+   "to": "enaFan.u1"
+  },
+  {
+   "from": "not3.y",
+   "to": "enaFan.u2"
+  },
+  {
+   "from": "pre.y",
+   "to": "fanCycOff.clr"
+  },
+  {
+   "from": "truDel.y",
+   "to": "fanCycOff.u"
+  },
+  {
+   "from": "dTChiSup.y",
+   "to": "hys1.u"
+  },
+  {
+   "from": "dFanSpe.y",
+   "to": "hys2.u"
+  },
+  {
+   "from": "dTChiSup.y",
+   "to": "hys3.u"
+  },
+  {
+   "from": "minTowSpe.y",
+   "to": "lin.f1"
+  },
+  {
+   "from": "maxTowSpe.y",
+   "to": "lin.f2"
+  },
+  {
+   "from": "chiWatTemCon__swiOut.y",
+   "to": "lin.u"
+  },
+  {
+   "from": "zer.y",
+   "to": "lin.x1"
+  },
+  {
+   "from": "one.y",
+   "to": "lin.x2"
+  },
+  {
+   "from": "anyEnaChi.y",
+   "to": "noChi.u"
+  },
+  {
+   "from": "hys1.y",
+   "to": "not1.u"
+  },
+  {
+   "from": "hys2.y",
+   "to": "not2.u"
+  },
+  {
+   "from": "fanCycOff.y",
+   "to": "not3.u"
+  },
+  {
+   "from": "noChi.y",
+   "to": "onlWse.u1"
+  },
+  {
+   "from": "uWse",
+   "to": "onlWse.u2"
+  },
+  {
+   "from": "cycOn.y",
+   "to": "pre.u"
+  },
+  {
+   "from": "and2.y",
+   "to": "pre1.u"
+  },
+  {
+   "from": "lin.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "enaFan.y",
+   "to": "swi.u2"
+  },
+  {
+   "from": "zerSpe.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "pre1.y",
+   "to": "truDel.u"
+  },
+  {
+   "from": "swi.y",
+   "to": "ySpeSet"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.EnabledWSE.Subsequences.WSEOperation",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Towers.FanSpeed.EnabledWSE.Subsequences.Validation.WSEOperation.wseOpe",
+  "placeholders": [
+   "truDel.t_past",
+   "cycOffTim.t_past"
+  ],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

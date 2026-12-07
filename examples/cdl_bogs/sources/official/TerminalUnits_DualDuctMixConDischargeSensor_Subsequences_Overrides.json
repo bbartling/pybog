@@ -1,0 +1,505 @@
+{
+ "name": "TerminalUnits_DualDuctMixConDischargeSensor_Subsequences_Overrides",
+ "inputs": [
+  {
+   "name": "oveFloSet",
+   "type": "real"
+  },
+  {
+   "name": "VActSet_flow",
+   "type": "real"
+  },
+  {
+   "name": "oveCooDamPos",
+   "type": "real"
+  },
+  {
+   "name": "uCooDam",
+   "type": "real"
+  },
+  {
+   "name": "oveHeaDamPos",
+   "type": "real"
+  },
+  {
+   "name": "uHeaDam",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "VSet_flow",
+   "type": "real"
+  },
+  {
+   "name": "yCooDam",
+   "type": "real"
+  },
+  {
+   "name": "yHeaDam",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "conInt",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "forZerFlo",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "forCooMax",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "conInt1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "forMinFlo",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "conInt2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 3
+   }
+  },
+  {
+   "id": "zerFlo",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 0,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "cooMax",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 0.9,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "minFlo",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 0.1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "add2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "add1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "or3",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "conInt3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "intEqu3",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "intEqu4",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "conInt4",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "cloDam",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 0,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "opeDam",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "add3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "swi1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "conInt5",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 4
+   }
+  },
+  {
+   "id": "forMinFlo1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "heaMax",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 0.8,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "add4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "or1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "conInt6",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "intEqu1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "intEqu2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "conInt7",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 2
+   }
+  },
+  {
+   "id": "cloDam1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 0,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "opeDam1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "add5",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Add",
+   "parameters": {}
+  },
+  {
+   "id": "or4",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "swi2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "or5",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "swi.y",
+   "to": "VSet_flow"
+  },
+  {
+   "from": "zerFlo.y",
+   "to": "add1.u1"
+  },
+  {
+   "from": "add2.y",
+   "to": "add1.u2"
+  },
+  {
+   "from": "cooMax.y",
+   "to": "add2.u1"
+  },
+  {
+   "from": "add4.y",
+   "to": "add2.u2"
+  },
+  {
+   "from": "cloDam.y",
+   "to": "add3.u1"
+  },
+  {
+   "from": "opeDam.y",
+   "to": "add3.u2"
+  },
+  {
+   "from": "minFlo.y",
+   "to": "add4.u1"
+  },
+  {
+   "from": "heaMax.y",
+   "to": "add4.u2"
+  },
+  {
+   "from": "cloDam1.y",
+   "to": "add5.u1"
+  },
+  {
+   "from": "opeDam1.y",
+   "to": "add5.u2"
+  },
+  {
+   "from": "intEqu3.y",
+   "to": "cloDam.u"
+  },
+  {
+   "from": "intEqu1.y",
+   "to": "cloDam1.u"
+  },
+  {
+   "from": "forCooMax.y",
+   "to": "cooMax.u"
+  },
+  {
+   "from": "oveFloSet",
+   "to": "forCooMax.u1"
+  },
+  {
+   "from": "conInt1.y",
+   "to": "forCooMax.u2"
+  },
+  {
+   "from": "oveFloSet",
+   "to": "forMinFlo.u1"
+  },
+  {
+   "from": "conInt2.y",
+   "to": "forMinFlo.u2"
+  },
+  {
+   "from": "oveFloSet",
+   "to": "forMinFlo1.u1"
+  },
+  {
+   "from": "conInt5.y",
+   "to": "forMinFlo1.u2"
+  },
+  {
+   "from": "oveFloSet",
+   "to": "forZerFlo.u1"
+  },
+  {
+   "from": "conInt.y",
+   "to": "forZerFlo.u2"
+  },
+  {
+   "from": "forMinFlo1.y",
+   "to": "heaMax.u"
+  },
+  {
+   "from": "oveHeaDamPos",
+   "to": "intEqu1.u1"
+  },
+  {
+   "from": "conInt6.y",
+   "to": "intEqu1.u2"
+  },
+  {
+   "from": "oveHeaDamPos",
+   "to": "intEqu2.u1"
+  },
+  {
+   "from": "conInt7.y",
+   "to": "intEqu2.u2"
+  },
+  {
+   "from": "oveCooDamPos",
+   "to": "intEqu3.u1"
+  },
+  {
+   "from": "conInt3.y",
+   "to": "intEqu3.u2"
+  },
+  {
+   "from": "oveCooDamPos",
+   "to": "intEqu4.u1"
+  },
+  {
+   "from": "conInt4.y",
+   "to": "intEqu4.u2"
+  },
+  {
+   "from": "forMinFlo.y",
+   "to": "minFlo.u"
+  },
+  {
+   "from": "intEqu4.y",
+   "to": "opeDam.u"
+  },
+  {
+   "from": "intEqu2.y",
+   "to": "opeDam1.u"
+  },
+  {
+   "from": "or5.y",
+   "to": "or1.u1"
+  },
+  {
+   "from": "forMinFlo1.y",
+   "to": "or1.u2"
+  },
+  {
+   "from": "intEqu3.y",
+   "to": "or2.u1"
+  },
+  {
+   "from": "intEqu4.y",
+   "to": "or2.u2"
+  },
+  {
+   "from": "forZerFlo.y",
+   "to": "or3.u1"
+  },
+  {
+   "from": "forCooMax.y",
+   "to": "or3.u2"
+  },
+  {
+   "from": "intEqu1.y",
+   "to": "or4.u1"
+  },
+  {
+   "from": "intEqu2.y",
+   "to": "or4.u2"
+  },
+  {
+   "from": "or3.y",
+   "to": "or5.u1"
+  },
+  {
+   "from": "forMinFlo.y",
+   "to": "or5.u2"
+  },
+  {
+   "from": "add1.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "or1.y",
+   "to": "swi.u2"
+  },
+  {
+   "from": "VActSet_flow",
+   "to": "swi.u3"
+  },
+  {
+   "from": "add3.y",
+   "to": "swi1.u1"
+  },
+  {
+   "from": "or2.y",
+   "to": "swi1.u2"
+  },
+  {
+   "from": "uCooDam",
+   "to": "swi1.u3"
+  },
+  {
+   "from": "add5.y",
+   "to": "swi2.u1"
+  },
+  {
+   "from": "or4.y",
+   "to": "swi2.u2"
+  },
+  {
+   "from": "uHeaDam",
+   "to": "swi2.u3"
+  },
+  {
+   "from": "swi1.y",
+   "to": "yCooDam"
+  },
+  {
+   "from": "swi2.y",
+   "to": "yHeaDam"
+  },
+  {
+   "from": "forZerFlo.y",
+   "to": "zerFlo.u"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctMixConDischargeSensor.Subsequences.Overrides",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.DualDuctMixConDischargeSensor.Subsequences.Validation.Overrides.ove",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

@@ -1,0 +1,363 @@
+{
+ "name": "FanCoilUnits_Subsequences_SupplyAirTemperature",
+ "inputs": [
+  {
+   "name": "u1Fan",
+   "type": "boolean"
+  },
+  {
+   "name": "uHea",
+   "type": "real"
+  },
+  {
+   "name": "uCoo",
+   "type": "real"
+  },
+  {
+   "name": "TAirSup",
+   "type": "real"
+  },
+  {
+   "name": "TZonHeaSet",
+   "type": "real"
+  },
+  {
+   "name": "TZonCooSet",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yHeaCoi",
+   "type": "real"
+  },
+  {
+   "name": "yCooCoi",
+   "type": "real"
+  },
+  {
+   "name": "TSupSet",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "swiDeaCoo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swiCooCoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "swiHeaCoi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "linTHeaSupAir",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "linTCooSupAir",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "conPIDHea",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PID",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 1,
+    "Ti": 60,
+    "Td": 0.1,
+    "r": 10,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": true,
+    "revAct": 1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "conPIDCoo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.PID",
+   "parameters": {
+    "controllerType": "SimpleController.PI",
+    "k": 1,
+    "Ti": 60,
+    "Td": 0.1,
+    "r": 10,
+    "yMax": 1,
+    "yMin": 0,
+    "Ni": 0.9,
+    "Nd": 10,
+    "xi_start": 0,
+    "yd_start": 0,
+    "reverseActing": false,
+    "revAct": -1,
+    "with_I": true,
+    "with_D": false
+   }
+  },
+  {
+   "id": "hysDeaHea",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.05,
+    "uHigh": 0.1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "swiDeaHea",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "hysDeaCoo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.05,
+    "uHigh": 0.1,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "booToRea2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "mul2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "mul3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "conTSupSet_max",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 305.15
+   }
+  },
+  {
+   "id": "conUHea_min",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "conTSupSet_min",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 285.95
+   }
+  },
+  {
+   "id": "conUCoo_min",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.1
+   }
+  },
+  {
+   "id": "conUHea_max",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "conUCoo_max",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "conZer",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "swiDeaCoo.y",
+   "to": "TSupSet"
+  },
+  {
+   "from": "u1Fan",
+   "to": "booToRea2.u"
+  },
+  {
+   "from": "TAirSup",
+   "to": "conPIDCoo.u_m"
+  },
+  {
+   "from": "swiDeaCoo.y",
+   "to": "conPIDCoo.u_s"
+  },
+  {
+   "from": "TAirSup",
+   "to": "conPIDHea.u_m"
+  },
+  {
+   "from": "swiDeaCoo.y",
+   "to": "conPIDHea.u_s"
+  },
+  {
+   "from": "uCoo",
+   "to": "hysDeaCoo.u"
+  },
+  {
+   "from": "uHea",
+   "to": "hysDeaHea.u"
+  },
+  {
+   "from": "TZonCooSet",
+   "to": "linTCooSupAir.f1"
+  },
+  {
+   "from": "conTSupSet_min.y",
+   "to": "linTCooSupAir.f2"
+  },
+  {
+   "from": "uCoo",
+   "to": "linTCooSupAir.u"
+  },
+  {
+   "from": "conUCoo_min.y",
+   "to": "linTCooSupAir.x1"
+  },
+  {
+   "from": "conUCoo_max.y",
+   "to": "linTCooSupAir.x2"
+  },
+  {
+   "from": "TZonHeaSet",
+   "to": "linTHeaSupAir.f1"
+  },
+  {
+   "from": "conTSupSet_max.y",
+   "to": "linTHeaSupAir.f2"
+  },
+  {
+   "from": "uHea",
+   "to": "linTHeaSupAir.u"
+  },
+  {
+   "from": "conUHea_min.y",
+   "to": "linTHeaSupAir.x1"
+  },
+  {
+   "from": "conUHea_max.y",
+   "to": "linTHeaSupAir.x2"
+  },
+  {
+   "from": "booToRea2.y",
+   "to": "mul2.u1"
+  },
+  {
+   "from": "swiHeaCoi.y",
+   "to": "mul2.u2"
+  },
+  {
+   "from": "booToRea2.y",
+   "to": "mul3.u1"
+  },
+  {
+   "from": "swiCooCoi.y",
+   "to": "mul3.u2"
+  },
+  {
+   "from": "conPIDCoo.y",
+   "to": "swiCooCoi.u1"
+  },
+  {
+   "from": "hysDeaCoo.y",
+   "to": "swiCooCoi.u2"
+  },
+  {
+   "from": "conZer.y",
+   "to": "swiCooCoi.u3"
+  },
+  {
+   "from": "linTCooSupAir.y",
+   "to": "swiDeaCoo.u1"
+  },
+  {
+   "from": "hysDeaCoo.y",
+   "to": "swiDeaCoo.u2"
+  },
+  {
+   "from": "swiDeaHea.y",
+   "to": "swiDeaCoo.u3"
+  },
+  {
+   "from": "linTHeaSupAir.y",
+   "to": "swiDeaHea.u1"
+  },
+  {
+   "from": "hysDeaHea.y",
+   "to": "swiDeaHea.u2"
+  },
+  {
+   "from": "TAirSup",
+   "to": "swiDeaHea.u3"
+  },
+  {
+   "from": "conPIDHea.y",
+   "to": "swiHeaCoi.u1"
+  },
+  {
+   "from": "hysDeaHea.y",
+   "to": "swiHeaCoi.u2"
+  },
+  {
+   "from": "conZer.y",
+   "to": "swiHeaCoi.u3"
+  },
+  {
+   "from": "mul3.y",
+   "to": "yCooCoi"
+  },
+  {
+   "from": "mul2.y",
+   "to": "yHeaCoi"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.FanCoilUnits.Subsequences.SupplyAirTemperature",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.FanCoilUnits.Subsequences.Validation.SupplyAirTemperature.TSupAir",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

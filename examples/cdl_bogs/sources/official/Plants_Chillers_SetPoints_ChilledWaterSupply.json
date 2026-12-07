@@ -1,0 +1,156 @@
+{
+ "name": "Plants_Chillers_SetPoints_ChilledWaterSupply",
+ "inputs": [
+  {
+   "name": "uChiWatPlaRes",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "dpChiWatSet_1",
+   "type": "real"
+  },
+  {
+   "name": "TChiWatSupSet",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "chiWatPumPre_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "zerRes_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "halRes_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.5
+   }
+  },
+  {
+   "id": "oneRes",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "minChiWatPumPre_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 60
+   }
+  },
+  {
+   "id": "maxChiWatPumPre_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 150
+   }
+  },
+  {
+   "id": "maxChiWatTem",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 291.15
+   }
+  },
+  {
+   "id": "minChiWatTem",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 280.15
+   }
+  },
+  {
+   "id": "chiWatTem",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Line",
+   "parameters": {
+    "limitBelow": true,
+    "limitAbove": true
+   }
+  },
+  {
+   "id": "reaRep",
+   "class": "Buildings.Controls.OBC.CDL.Routing.RealScalarReplicator",
+   "parameters": {
+    "nout": 1
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "chiWatTem.y",
+   "to": "TChiWatSupSet"
+  },
+  {
+   "from": "minChiWatPumPre_1.y",
+   "to": "chiWatPumPre_1.f1"
+  },
+  {
+   "from": "maxChiWatPumPre_1.y",
+   "to": "chiWatPumPre_1.f2"
+  },
+  {
+   "from": "reaRep.y1",
+   "to": "chiWatPumPre_1.u"
+  },
+  {
+   "from": "zerRes_1.y",
+   "to": "chiWatPumPre_1.x1"
+  },
+  {
+   "from": "halRes_1.y",
+   "to": "chiWatPumPre_1.x2"
+  },
+  {
+   "from": "maxChiWatTem.y",
+   "to": "chiWatTem.f1"
+  },
+  {
+   "from": "minChiWatTem.y",
+   "to": "chiWatTem.f2"
+  },
+  {
+   "from": "uChiWatPlaRes",
+   "to": "chiWatTem.u"
+  },
+  {
+   "from": "halRes_1.y",
+   "to": "chiWatTem.x1"
+  },
+  {
+   "from": "oneRes.y",
+   "to": "chiWatTem.x2"
+  },
+  {
+   "from": "chiWatPumPre_1.y",
+   "to": "dpChiWatSet_1"
+  },
+  {
+   "from": "uChiWatPlaRes",
+   "to": "reaRep.u"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.SetPoints.ChilledWaterSupply",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.SetPoints.Validation.ChilledWaterSupply.chiWatSupSet",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

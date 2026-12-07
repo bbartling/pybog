@@ -1,0 +1,369 @@
+{
+ "name": "Plants_Chillers_Staging_Processes_Subsequences_ReduceDemand",
+ "inputs": [
+  {
+   "name": "uDemLim",
+   "type": "boolean"
+  },
+  {
+   "name": "uChiLoa",
+   "type": "real"
+  },
+  {
+   "name": "yOpeParLoaRatMin",
+   "type": "real"
+  },
+  {
+   "name": "uStaDow",
+   "type": "boolean"
+  },
+  {
+   "name": "uOnOff",
+   "type": "boolean"
+  },
+  {
+   "name": "uChi_1",
+   "type": "boolean"
+  },
+  {
+   "name": "uChi_2",
+   "type": "boolean"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yChiDem",
+   "type": "real"
+  },
+  {
+   "name": "yChiDemRed",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "triSam",
+   "class": "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
+   "parameters": {
+    "y_start": 1e-06
+   }
+  },
+  {
+   "id": "swi4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.2
+   }
+  },
+  {
+   "id": "swi",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "hys",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 0.79,
+    "uHigh": 0.81,
+    "pre_y_start": false
+   }
+  },
+  {
+   "id": "div",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "not1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "edg",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Edge",
+   "parameters": {
+    "pre_u_start": false
+   }
+  },
+  {
+   "id": "finRedDem",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "and1",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "swi1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Switch",
+   "parameters": {}
+  },
+  {
+   "id": "con1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0
+   }
+  },
+  {
+   "id": "con2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.75
+   }
+  },
+  {
+   "id": "max",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "pro",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "addPar",
+   "class": "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+   "parameters": {
+    "p": 1e-06
+   }
+  },
+  {
+   "id": "tim",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+   "parameters": {
+    "t": 300
+   }
+  },
+  {
+   "id": "or2",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "lat",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Latch",
+   "parameters": {}
+  },
+  {
+   "id": "notReqRed",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "notRed",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  },
+  {
+   "id": "mulOr",
+   "class": "Buildings.Controls.OBC.CDL.Logical.MultiOr",
+   "parameters": {
+    "nin": 2
+   }
+  },
+  {
+   "id": "noEnaChi",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Not",
+   "parameters": {}
+  },
+  {
+   "id": "upFroZer",
+   "class": "Buildings.Controls.OBC.CDL.Logical.And",
+   "parameters": {}
+  },
+  {
+   "id": "endRed",
+   "class": "Buildings.Controls.OBC.CDL.Logical.Or",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "triSam.y",
+   "to": "addPar.u"
+  },
+  {
+   "from": "uStaDow",
+   "to": "and1.u1"
+  },
+  {
+   "from": "uOnOff",
+   "to": "and1.u2"
+  },
+  {
+   "from": "uChiLoa",
+   "to": "div.u1"
+  },
+  {
+   "from": "swi.y",
+   "to": "div.u2"
+  },
+  {
+   "from": "uDemLim",
+   "to": "edg.u"
+  },
+  {
+   "from": "lat.y",
+   "to": "endRed.u1"
+  },
+  {
+   "from": "upFroZer.y",
+   "to": "endRed.u2"
+  },
+  {
+   "from": "uDemLim",
+   "to": "finRedDem.u1"
+  },
+  {
+   "from": "or2.y",
+   "to": "finRedDem.u2"
+  },
+  {
+   "from": "div.y",
+   "to": "hys.u"
+  },
+  {
+   "from": "edg.y",
+   "to": "lat.clr"
+  },
+  {
+   "from": "notRed.y",
+   "to": "lat.u"
+  },
+  {
+   "from": "con2.y",
+   "to": "max.u1"
+  },
+  {
+   "from": "swi1.y",
+   "to": "max.u2"
+  },
+  {
+   "from": "uChi_1",
+   "to": "mulOr.u1"
+  },
+  {
+   "from": "uChi_2",
+   "to": "mulOr.u2"
+  },
+  {
+   "from": "mulOr.y",
+   "to": "noEnaChi.u"
+  },
+  {
+   "from": "hys.y",
+   "to": "not1.u"
+  },
+  {
+   "from": "notReqRed.y",
+   "to": "notRed.u1"
+  },
+  {
+   "from": "finRedDem.y",
+   "to": "notRed.u2"
+  },
+  {
+   "from": "uDemLim",
+   "to": "notReqRed.u"
+  },
+  {
+   "from": "tim.passed",
+   "to": "or2.u1"
+  },
+  {
+   "from": "not1.y",
+   "to": "or2.u2"
+  },
+  {
+   "from": "triSam.y",
+   "to": "pro.u1"
+  },
+  {
+   "from": "max.y",
+   "to": "pro.u2"
+  },
+  {
+   "from": "addPar.y",
+   "to": "swi.u1"
+  },
+  {
+   "from": "mulOr.y",
+   "to": "swi.u2"
+  },
+  {
+   "from": "con.y",
+   "to": "swi.u3"
+  },
+  {
+   "from": "yOpeParLoaRatMin",
+   "to": "swi1.u1"
+  },
+  {
+   "from": "and1.y",
+   "to": "swi1.u2"
+  },
+  {
+   "from": "con1.y",
+   "to": "swi1.u3"
+  },
+  {
+   "from": "pro.y",
+   "to": "swi4.u1"
+  },
+  {
+   "from": "uDemLim",
+   "to": "swi4.u2"
+  },
+  {
+   "from": "uChiLoa",
+   "to": "swi4.u3"
+  },
+  {
+   "from": "uDemLim",
+   "to": "tim.u"
+  },
+  {
+   "from": "edg.y",
+   "to": "triSam.trigger"
+  },
+  {
+   "from": "uChiLoa",
+   "to": "triSam.u"
+  },
+  {
+   "from": "uDemLim",
+   "to": "upFroZer.u1"
+  },
+  {
+   "from": "noEnaChi.y",
+   "to": "upFroZer.u2"
+  },
+  {
+   "from": "swi4.y",
+   "to": "yChiDem"
+  },
+  {
+   "from": "endRed.y",
+   "to": "yChiDemRed"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.ReduceDemand",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.Processes.Subsequences.Validation.ReduceDemand.chiDemRed",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}

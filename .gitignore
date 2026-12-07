@@ -80,6 +80,9 @@ cover/
 
 # Translations
 *.mo
+# ...but Modelica sources are .mo too
+!tests/fixtures/**/*.mo
+!examples/**/*.mo
 *.pot
 
 # Django stuff:

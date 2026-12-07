@@ -1,0 +1,730 @@
+{
+ "name": "AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_ASHRAE62_1_SumZone",
+ "inputs": [
+  {
+   "name": "uOpeMod_1",
+   "type": "real"
+  },
+  {
+   "name": "uOpeMod_2",
+   "type": "real"
+  },
+  {
+   "name": "VAdjPopBreZon_flow_1",
+   "type": "real"
+  },
+  {
+   "name": "VAdjPopBreZon_flow_2",
+   "type": "real"
+  },
+  {
+   "name": "VAdjPopBreZon_flow_3",
+   "type": "real"
+  },
+  {
+   "name": "VAdjPopBreZon_flow_4",
+   "type": "real"
+  },
+  {
+   "name": "VAdjAreBreZon_flow_1",
+   "type": "real"
+  },
+  {
+   "name": "VAdjAreBreZon_flow_2",
+   "type": "real"
+  },
+  {
+   "name": "VAdjAreBreZon_flow_3",
+   "type": "real"
+  },
+  {
+   "name": "VAdjAreBreZon_flow_4",
+   "type": "real"
+  },
+  {
+   "name": "VZonPri_flow_1",
+   "type": "real"
+  },
+  {
+   "name": "VZonPri_flow_2",
+   "type": "real"
+  },
+  {
+   "name": "VZonPri_flow_3",
+   "type": "real"
+  },
+  {
+   "name": "VZonPri_flow_4",
+   "type": "real"
+  },
+  {
+   "name": "VMinOA_flow_1",
+   "type": "real"
+  },
+  {
+   "name": "VMinOA_flow_2",
+   "type": "real"
+  },
+  {
+   "name": "VMinOA_flow_3",
+   "type": "real"
+  },
+  {
+   "name": "VMinOA_flow_4",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "VSumAdjPopBreZon_flow",
+   "type": "real"
+  },
+  {
+   "name": "VSumAdjAreBreZon_flow",
+   "type": "real"
+  },
+  {
+   "name": "VSumZonPri_flow",
+   "type": "real"
+  },
+  {
+   "name": "uOutAirFra_max",
+   "type": "real"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "groFlo",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
+   "parameters": {
+    "K": [
+     [
+      1,
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1,
+      1
+     ]
+    ],
+    "nin": 4,
+    "nout": 2
+   }
+  },
+  {
+   "id": "groFlo1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
+   "parameters": {
+    "K": [
+     [
+      1,
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1,
+      1
+     ]
+    ],
+    "nin": 4,
+    "nout": 2
+   }
+  },
+  {
+   "id": "booToRea_1",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "booToRea_2",
+   "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+   "parameters": {
+    "realTrue": 1,
+    "realFalse": 0
+   }
+  },
+  {
+   "id": "mul_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "mul_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "mul1_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "mul1_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "mulSum",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+   "parameters": {
+    "nin": 2,
+    "k": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "mulSum1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+   "parameters": {
+    "nin": 2,
+    "k": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "groFlo2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
+   "parameters": {
+    "K": [
+     [
+      1,
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1,
+      1
+     ]
+    ],
+    "nin": 4,
+    "nout": 2
+   }
+  },
+  {
+   "id": "mul2_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "mul2_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "mulSum2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+   "parameters": {
+    "nin": 2,
+    "k": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "div1_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "div1_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "div1_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "div1_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Divide",
+   "parameters": {}
+  },
+  {
+   "id": "groFlo3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
+   "parameters": {
+    "K": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "nin": 2,
+    "nout": 4
+   }
+  },
+  {
+   "id": "mul3_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "mul3_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "mul3_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "mul3_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Multiply",
+   "parameters": {}
+  },
+  {
+   "id": "mulMax",
+   "class": "Buildings.Controls.OBC.CDL.Reals.MultiMax",
+   "parameters": {
+    "nin": 4
+   }
+  },
+  {
+   "id": "occMod_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "occMod_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+   "parameters": {
+    "k": 1
+   }
+  },
+  {
+   "id": "intEqu1_1",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "intEqu1_2",
+   "class": "Buildings.Controls.OBC.CDL.Integers.Equal",
+   "parameters": {}
+  },
+  {
+   "id": "max2_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "max2_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "max2_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "max2_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Max",
+   "parameters": {}
+  },
+  {
+   "id": "neaZer_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.0001
+   }
+  },
+  {
+   "id": "neaZer_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.0001
+   }
+  },
+  {
+   "id": "neaZer_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.0001
+   }
+  },
+  {
+   "id": "neaZer_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+   "parameters": {
+    "k": 0.0001
+   }
+  },
+  {
+   "id": "min1_1",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "min1_2",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "min1_3",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  },
+  {
+   "id": "min1_4",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Min",
+   "parameters": {}
+  }
+ ],
+ "connections": [
+  {
+   "from": "mulSum1.y",
+   "to": "VSumAdjAreBreZon_flow"
+  },
+  {
+   "from": "mulSum.y",
+   "to": "VSumAdjPopBreZon_flow"
+  },
+  {
+   "from": "mulSum2.y",
+   "to": "VSumZonPri_flow"
+  },
+  {
+   "from": "intEqu1_1.y",
+   "to": "booToRea_1.u"
+  },
+  {
+   "from": "intEqu1_2.y",
+   "to": "booToRea_2.u"
+  },
+  {
+   "from": "min1_1.y",
+   "to": "div1_1.u1"
+  },
+  {
+   "from": "max2_1.y",
+   "to": "div1_1.u2"
+  },
+  {
+   "from": "min1_2.y",
+   "to": "div1_2.u1"
+  },
+  {
+   "from": "max2_2.y",
+   "to": "div1_2.u2"
+  },
+  {
+   "from": "min1_3.y",
+   "to": "div1_3.u1"
+  },
+  {
+   "from": "max2_3.y",
+   "to": "div1_3.u2"
+  },
+  {
+   "from": "min1_4.y",
+   "to": "div1_4.u1"
+  },
+  {
+   "from": "max2_4.y",
+   "to": "div1_4.u2"
+  },
+  {
+   "from": "VAdjPopBreZon_flow_1",
+   "to": "groFlo.u1"
+  },
+  {
+   "from": "VAdjPopBreZon_flow_2",
+   "to": "groFlo.u2"
+  },
+  {
+   "from": "VAdjPopBreZon_flow_3",
+   "to": "groFlo.u3"
+  },
+  {
+   "from": "VAdjPopBreZon_flow_4",
+   "to": "groFlo.u4"
+  },
+  {
+   "from": "VAdjAreBreZon_flow_1",
+   "to": "groFlo1.u1"
+  },
+  {
+   "from": "VAdjAreBreZon_flow_2",
+   "to": "groFlo1.u2"
+  },
+  {
+   "from": "VAdjAreBreZon_flow_3",
+   "to": "groFlo1.u3"
+  },
+  {
+   "from": "VAdjAreBreZon_flow_4",
+   "to": "groFlo1.u4"
+  },
+  {
+   "from": "VZonPri_flow_1",
+   "to": "groFlo2.u1"
+  },
+  {
+   "from": "VZonPri_flow_2",
+   "to": "groFlo2.u2"
+  },
+  {
+   "from": "VZonPri_flow_3",
+   "to": "groFlo2.u3"
+  },
+  {
+   "from": "VZonPri_flow_4",
+   "to": "groFlo2.u4"
+  },
+  {
+   "from": "booToRea_1.y",
+   "to": "groFlo3.u1"
+  },
+  {
+   "from": "booToRea_2.y",
+   "to": "groFlo3.u2"
+  },
+  {
+   "from": "uOpeMod_1",
+   "to": "intEqu1_1.u1"
+  },
+  {
+   "from": "occMod_1.y",
+   "to": "intEqu1_1.u2"
+  },
+  {
+   "from": "uOpeMod_2",
+   "to": "intEqu1_2.u1"
+  },
+  {
+   "from": "occMod_2.y",
+   "to": "intEqu1_2.u2"
+  },
+  {
+   "from": "VZonPri_flow_1",
+   "to": "max2_1.u1"
+  },
+  {
+   "from": "neaZer_1.y",
+   "to": "max2_1.u2"
+  },
+  {
+   "from": "VZonPri_flow_2",
+   "to": "max2_2.u1"
+  },
+  {
+   "from": "neaZer_2.y",
+   "to": "max2_2.u2"
+  },
+  {
+   "from": "VZonPri_flow_3",
+   "to": "max2_3.u1"
+  },
+  {
+   "from": "neaZer_3.y",
+   "to": "max2_3.u2"
+  },
+  {
+   "from": "VZonPri_flow_4",
+   "to": "max2_4.u1"
+  },
+  {
+   "from": "neaZer_4.y",
+   "to": "max2_4.u2"
+  },
+  {
+   "from": "VZonPri_flow_1",
+   "to": "min1_1.u1"
+  },
+  {
+   "from": "VMinOA_flow_1",
+   "to": "min1_1.u2"
+  },
+  {
+   "from": "VZonPri_flow_2",
+   "to": "min1_2.u1"
+  },
+  {
+   "from": "VMinOA_flow_2",
+   "to": "min1_2.u2"
+  },
+  {
+   "from": "VZonPri_flow_3",
+   "to": "min1_3.u1"
+  },
+  {
+   "from": "VMinOA_flow_3",
+   "to": "min1_3.u2"
+  },
+  {
+   "from": "VZonPri_flow_4",
+   "to": "min1_4.u1"
+  },
+  {
+   "from": "VMinOA_flow_4",
+   "to": "min1_4.u2"
+  },
+  {
+   "from": "booToRea_1.y",
+   "to": "mul1_1.u1"
+  },
+  {
+   "from": "groFlo1.y1",
+   "to": "mul1_1.u2"
+  },
+  {
+   "from": "booToRea_2.y",
+   "to": "mul1_2.u1"
+  },
+  {
+   "from": "groFlo1.y2",
+   "to": "mul1_2.u2"
+  },
+  {
+   "from": "booToRea_1.y",
+   "to": "mul2_1.u1"
+  },
+  {
+   "from": "groFlo2.y1",
+   "to": "mul2_1.u2"
+  },
+  {
+   "from": "booToRea_2.y",
+   "to": "mul2_2.u1"
+  },
+  {
+   "from": "groFlo2.y2",
+   "to": "mul2_2.u2"
+  },
+  {
+   "from": "groFlo3.y1",
+   "to": "mul3_1.u1"
+  },
+  {
+   "from": "div1_1.y",
+   "to": "mul3_1.u2"
+  },
+  {
+   "from": "groFlo3.y2",
+   "to": "mul3_2.u1"
+  },
+  {
+   "from": "div1_2.y",
+   "to": "mul3_2.u2"
+  },
+  {
+   "from": "groFlo3.y3",
+   "to": "mul3_3.u1"
+  },
+  {
+   "from": "div1_3.y",
+   "to": "mul3_3.u2"
+  },
+  {
+   "from": "groFlo3.y4",
+   "to": "mul3_4.u1"
+  },
+  {
+   "from": "div1_4.y",
+   "to": "mul3_4.u2"
+  },
+  {
+   "from": "mul3_1.y",
+   "to": "mulMax.u1"
+  },
+  {
+   "from": "mul3_2.y",
+   "to": "mulMax.u2"
+  },
+  {
+   "from": "mul3_3.y",
+   "to": "mulMax.u3"
+  },
+  {
+   "from": "mul3_4.y",
+   "to": "mulMax.u4"
+  },
+  {
+   "from": "mul_1.y",
+   "to": "mulSum.u1"
+  },
+  {
+   "from": "mul_2.y",
+   "to": "mulSum.u2"
+  },
+  {
+   "from": "mul1_1.y",
+   "to": "mulSum1.u1"
+  },
+  {
+   "from": "mul1_2.y",
+   "to": "mulSum1.u2"
+  },
+  {
+   "from": "mul2_1.y",
+   "to": "mulSum2.u1"
+  },
+  {
+   "from": "mul2_2.y",
+   "to": "mulSum2.u2"
+  },
+  {
+   "from": "booToRea_1.y",
+   "to": "mul_1.u1"
+  },
+  {
+   "from": "groFlo.y1",
+   "to": "mul_1.u2"
+  },
+  {
+   "from": "booToRea_2.y",
+   "to": "mul_2.u1"
+  },
+  {
+   "from": "groFlo.y2",
+   "to": "mul_2.u2"
+  },
+  {
+   "from": "mulMax.y",
+   "to": "uOutAirFra_max"
+  }
+ ],
+ "cdl_class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.OutdoorAirFlow.ASHRAE62_1.SumZone",
+ "provenance": {
+  "buildings": "v14.0.0 (ad48324b)",
+  "modelica_json": "9f6ec3d",
+  "parameters": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.SetPoints.OutdoorAirFlow.ASHRAE62_1.Validation.OutdoorAirFlow.zonToAhu",
+  "placeholders": [],
+  "dropped_asserts": [],
+  "net_problems": []
+ }
+}
