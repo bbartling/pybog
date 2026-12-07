@@ -35,6 +35,31 @@ def install_limiter(
     return min_id
 
 
+def install_extractor(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Routing.RealExtractor``/``IntegerExtractor``: ``y = u[index]``.
+
+    CDL takes the element with the nearest valid index when ``index`` is out of
+    range, so the index is clamped to ``1..nin`` (Maximum/Minimum) before the
+    NumericSelect ``select`` slot (1 selects ``inA``).
+    """
+    nin = int(parameters.get("nin", 1))
+    if not 1 <= nin <= len(NUMERIC_SELECT_INPUTS):
+        raise ValueError(
+            f"{block_id}: nin={nin} needs more than the "
+            f"{len(NUMERIC_SELECT_INPUTS)} inputs of a NumericSelect"
+        )
+    clamp = install_limiter(builder, f"{block_id}__index", {"uMin": 1.0, "uMax": float(nin)})
+    builder.add_numeric_select(block_id)
+    builder.add_link(clamp, "out", block_id, "select")
+    return block_id
+
+
+#: NumericSelect value inputs in select order (select 1 = inA).
+NUMERIC_SELECT_INPUTS = tuple(f"in{c}" for c in "ABCDEFGHIJ")
+
+
 def install_line_reset(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:

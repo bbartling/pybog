@@ -487,6 +487,12 @@ class TimedSimulationGraph:
             if isinstance(raw, bool):
                 return raw
             return float(raw)
+        if kit_type == "kitControl:NumericSelect":
+            # select 1 = inA (the importer clamps the index to 1..nin first).
+            n = int(float(props.get("numberValues", 10)))
+            idx = int(round(float(values.get(_slot(comp, "select"), 1.0))))
+            idx = min(max(idx, 1), n, 10)
+            return float(values.get(_slot(comp, "in" + "ABCDEFGHIJ"[idx - 1]), 0.0))
         if kit_type == "kitControl:OneShot":
             # CDL edge(u): true for the one step where ``in`` rises. ``pre_in``
             # seeds pre(u) (CDL ``pre_u_start``).
