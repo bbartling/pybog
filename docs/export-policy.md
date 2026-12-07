@@ -41,10 +41,10 @@ Each diagnostic records the Niagara target actually written, a fidelity level, a
 | `initial_condition` | Stock blocks, but the replay seeds an initial value the archive does not carry (for example `TriggeredSampler.y_start`, `Edge.pre_u_start`). | only when the seeded value differs from the stock default |
 | `offline_substitute` | The archive holds a stand-in; the offline result comes from a different algorithm (`TimeSuppression`, `Derivative`, psychrometrics, `LimitSlewRate`, `Greater`/`Less` with `h > 0`). | yes |
 | `simulation_only` | No stock block exists in PyBog for the class (`cdlSim:*`). `save()` refuses it. | yes |
-| `dropped_parameter` | A parameter on this instance changes behavior but is not exported (for example PID `Td` or `controllerType=PID`). | yes |
-| `undemonstrated` | Stock blocks whose runtime semantics are known to differ and have not been shown equal (`LoopPoint` for CDL PID). | yes |
+| `dropped_parameter` | A parameter on this instance changes behavior but is not exported (for example PID `Td` or `controllerType=PID`, `Logical.Pre` with `pre_u_start=true`). | yes |
+| `undemonstrated` | Stock blocks whose runtime semantics are known to differ and have not been shown equal: `LoopPoint` for CDL PID, `NumericDelay` for `Discrete.Sampler`, `ZeroOrderHold`, `UnitDelay` and `FirstOrderHold` (it is a rate limiter, and `samplePeriod` is not exported), and `Modulus` for `Reals.Modulo` (sign of the result for a negative operand). | yes |
 
-Under `commissioning`, 13 of the 89 example sequences are rejected today; the other 76 are written. Run the command above for the current list.
+Run the command above for the current list of rejected example sequences; it prints the written, rejected and skipped counts on its last line.
 
 These levels describe the export only. They are not evidence of station behavior; see [headless-validation.md](headless-validation.md#what-still-needs-a-station).
 
@@ -67,7 +67,7 @@ The official block samples the zone-to-setpoint difference when the setpoint cha
 
 ## PID
 
-`Reals.PID`, `PIDWithReset` and `LimPID` export to `kitControl:LoopPoint` with `proportionalConstant = k` and `integralConstant = k / Ti`. Derivative action (`Td`, `controllerType=PD|PID`) is not exported, and LoopPoint's gain units, anti-windup and action semantics have not been compared with the CDL PID on a station. Changing `Td` from 0 to 180 does not change `file.xml`; the diagnostic names the dropped parameter, and `commissioning` refuses the sequence.
+`Reals.PID`, `PIDWithReset` and `LimPID` export to `kitControl:LoopPoint` with `proportionalConstant = k` and `integralConstant = k / Ti`; a document that leaves `k` or `Ti` out gets the CDL defaults `k = 1` and `Ti = 0.5`. Derivative action (`Td`, `controllerType=PD|PID`) is not exported, and LoopPoint's gain units, anti-windup and action semantics have not been compared with the CDL PID on a station. Changing `Td` from 0 to 180 does not change `file.xml`; the diagnostic names the dropped parameter, and `commissioning` refuses the sequence.
 
 ## Hysteresis
 
