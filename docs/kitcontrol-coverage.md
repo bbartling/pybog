@@ -12,9 +12,9 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 | Kind | CDL classes |
 | --- | ---: |
 | exact | 39 |
-| approximate | 68 |
+| approximate | 69 |
 | offline only | 5 |
-| total | 112 |
+| total | 113 |
 
 ## By CDL class
 
@@ -88,6 +88,7 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 | `Reals.Division` | exact | `Divide` | unit tests | - | 0 |  |
 | `Reals.Equal` | exact | `Equal` | `elementary/reals_equal.bog` | - | 0 |  |
 | `Reals.Exp` | exact | `Exponential` | `elementary/reals_exp.bog` | `lbnl.reals.exp` | 0 |  |
+| `Reals.G36.TrimAndRespond` | approximate | `NumericLatch` | unit tests | - | 0 | Composed trim/respond stack (see cdl.compose.install_trim_and_respond). |
 | `Reals.Gain` | approximate | `Multiply`, `NumericConst` | `elementary/reals_gain.bog` | - | 0 | CDL Gain is single input × parameter; mapped to Multiply with a NumericConst. |
 | `Reals.Greater` | exact | `GreaterThan` | `elementary/reals_greater.bog` | `lbnl.reals.greater` | 47 |  |
 | `Reals.GreaterEqual` | exact | `GreaterThanEqual` | unit tests | - | 0 |  |
@@ -204,7 +205,7 @@ Every component in the public kitControl guide, with the CDL classes whose lower
 | `NumericBitXor` | - |
 | `NumericConst` | `Conversions.BooleanToInteger`, `Conversions.BooleanToReal`, `Conversions.IntegerToReal`, `Conversions.RealToBoolean`, `Conversions.RealToInteger`, `Integers.AddParameter`, `Integers.GreaterEqualThreshold`, `Integers.GreaterThreshold`, `Integers.LessEqualThreshold`, `Integers.LessThreshold`, `Integers.MultiSum`, `Integers.Sources.Constant`, `Reals.AddParameter`, `Reals.Gain`, `Reals.GreaterThreshold`, `Reals.Hysteresis`, `Reals.Less`, `Reals.LessThreshold`, `Reals.LimPID`, `Reals.Limiter`, `Reals.MultiSum`, `Reals.MultiplyByParameter`, `Reals.Round`, `Reals.Sources.Constant`, `Routing.IntegerExtractor`, `Routing.RealExtractor` |
 | `NumericDelay` | `Discrete.FirstOrderHold`, `Discrete.Sampler`, `Discrete.UnitDelay`, `Discrete.ZeroOrderHold`, `Reals.IntegratorWithReset`, `Reals.LimitSlewRate`, `Reals.Ramp` |
-| `NumericLatch` | `Discrete.TriggeredSampler` |
+| `NumericLatch` | `Discrete.TriggeredSampler`, `Reals.G36.TrimAndRespond` |
 | `NumericSelect` | `Routing.IntegerExtractor`, `Routing.RealExtractor` |
 | `NumericSwitch` | `Conversions.BooleanToInteger`, `Conversions.BooleanToReal`, `Conversions.RealToInteger`, `Integers.Switch`, `Reals.Round`, `Reals.Switch` |
 | `NumericToBitsDemux` | - |
