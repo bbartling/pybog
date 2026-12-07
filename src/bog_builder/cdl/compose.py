@@ -459,9 +459,20 @@ def install_limit_slew_rate(
 def install_ramp(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
-    """Ramp rate limit via NumericDelay maxStepSize (approximate)."""
-    step = float(parameters.get("step", parameters.get("raisingSlewRate", 0.01)))
-    builder.add_numeric_delay(block_id, properties={"maxStepSize": step})
+    """CDL ``Reals.Ramp``: ``y`` follows ``u`` at a limited rate while ``active``, else ``y = u``.
+
+    ``{block_id}__lim`` is a NumericDelay that moves toward ``u`` by at most
+    ``raisingSlewRate`` every second (Update Time 1 s); ``block_id`` is a
+    NumericSwitch that passes it while ``active`` is true and ``u`` otherwise.
+    The delay is not restarted from ``u`` when ``active`` rises, and
+    ``fallingSlewRate`` and ``Td`` are not written (export policy marks the
+    block undemonstrated).
+    """
+    step = abs(float(parameters.get("step", parameters.get("raisingSlewRate", 0.01))))
+    lim = f"{block_id}__lim"
+    builder.add_numeric_delay(lim, update_time="1000", max_step_size=step)
+    builder.add_numeric_switch(block_id)
+    builder.add_link(lim, "out", block_id, "inTrue")
     return block_id
 
 

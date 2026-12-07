@@ -214,7 +214,9 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Reals.Ramp",
         "kitControl:NumericDelay",
         MappingKind.APPROXIMATE,
-        "Ramp via delay-limited integration (cdl.compose.install_ramp).",
+        "NumericDelay (Update Time 1 s, Max Step Size raisingSlewRate) behind a "
+        "NumericSwitch on active. The delay keeps ramping while active is false; CDL "
+        "restarts from u when active rises. fallingSlewRate and Td are not exported.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset",

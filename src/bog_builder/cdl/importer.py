@@ -680,12 +680,17 @@ def _composite_port_map(
                 "y_reset_in": (block_id, "inC"),
             },
         )
-    if cdl_class in (
-        "Buildings.Controls.OBC.CDL.Reals.LimitSlewRate",
-        "Buildings.Controls.OBC.CDL.Reals.Ramp",
-    ):
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.LimitSlewRate":
         # Stock stand-in is kitControl:NumericDelay, whose input slot is "in".
         return _PortMap(out_id, inputs={"u": (out_id, "in")})
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Ramp":
+        return _PortMap(
+            out_id,
+            inputs={
+                "u": [(f"{block_id}__lim", "in"), (block_id, "inFalse")],
+                "active": (block_id, "inSwitch"),
+            },
+        )
     if cdl_class == "Buildings.Controls.OBC.CDL.Logical.MultiAnd":
         nin = int(parameters.get("nin", 1))
         if nin <= 0:

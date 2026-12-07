@@ -108,7 +108,7 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Reals.MultiplyByParameter` | approximate | `Multiply`, `NumericConst` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 57 | CDL MultiplyByParameter is single input x parameter; mapped to Multiply with a NumericConst. |
 | `Reals.PID` | approximate | `LoopPoint` | `elementary/reals_pid.bog` | - | 13 | k/r, 60/Ti (repeats per minute), reverseActing and yMin/yMax are written; Td is not. Anti-windup and the sampling interval differ. |
 | `Reals.PIDWithReset` | approximate | `LoopPoint` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 51 | External reset and tracking behavior is not modeled identically in LoopPoint. |
-| `Reals.Ramp` | approximate | `NumericDelay` | unit tests | - | 0 | Ramp via delay-limited integration (cdl.compose.install_ramp). |
+| `Reals.Ramp` | approximate | `NumericDelay`, `NumericSwitch` | unit tests | - | 0 | NumericDelay (Update Time 1 s, Max Step Size raisingSlewRate) behind a NumericSwitch on active. The delay keeps ramping while active is false; CDL restarts from u when active rises. fallingSlewRate and Td are not exported. |
 | `Reals.Round` | approximate | `AbsValue`, `Add`, `Divide`, `GreaterThan`, `Modulus`, `Multiply`, `NumericConst`, `NumericSwitch`, `Subtract` | `elementary/reals_round.bog` | `lbnl.reals.round` | 0 | Round half away from zero from stock Multiply/AbsValue/Add/Modulus/Subtract/GreaterThan/NumericSwitch/Divide. |
 | `Reals.Sin` | exact | `Sine` | `elementary/reals_sin.bog` | `lbnl.reals.sin` | 0 |  |
 | `Reals.Sources.CivilTime` | offline only | `cdlSim:CivilTime` | unit tests | - | 0 | Civil time equals simulation time for offline replay (cdl.compose.install_civil_time). |
@@ -256,7 +256,7 @@ Every component in the public kitControl guide, with the CDL classes and other a
 | `NumericDelay` | `Discrete.FirstOrderHold`, `Discrete.Sampler`, `Discrete.UnitDelay`, `Discrete.ZeroOrderHold`, `Reals.LimitSlewRate`, `Reals.Ramp` |
 | `NumericLatch` | `Discrete.TriggeredSampler`, `Reals.G36.TrimAndRespond` |
 | `NumericSelect` | `Routing.IntegerExtractor`, `Routing.RealExtractor` |
-| `NumericSwitch` | `Conversions.BooleanToInteger`, `Conversions.BooleanToReal`, `Conversions.RealToInteger`, `Integers.Switch`, `Reals.G36.TrimAndRespond`, `Reals.Round`, `Reals.Switch` |
+| `NumericSwitch` | `Conversions.BooleanToInteger`, `Conversions.BooleanToReal`, `Conversions.RealToInteger`, `Integers.Switch`, `Reals.G36.TrimAndRespond`, `Reals.Ramp`, `Reals.Round`, `Reals.Switch` |
 | `NumericToBitsDemux` | - |
 | `NumericUnitConverter` | - |
 | `OneShot` | `Logical.Change`, `Logical.Edge`, `Logical.FallingEdge`, `Logical.Latch`, `Logical.Sources.SampleTrigger`, `Logical.TrueFalseHold` |

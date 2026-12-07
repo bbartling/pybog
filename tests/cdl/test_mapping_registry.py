@@ -242,7 +242,57 @@ def test_boolean_extractor_with_more_than_ten_inputs_is_refused() -> None:
         import_cdl_json(_boolean_extractor_doc(nin=11), dev_note=False)
 
 
-@pytest.mark.parametrize("make", [_boolean_extractor_doc, _assert_doc])
+def _ramp_doc() -> dict:
+    return {
+        "name": "ramp",
+        "inputs": [{"name": "u", "type": "real"}, {"name": "active", "type": "boolean"}],
+        "outputs": [{"name": "y", "type": "real"}],
+        "blocks": [
+            {"id": "ram", "class": CDL + "Reals.Ramp", "parameters": {"raisingSlewRate": 0.5}}
+        ],
+        "connections": [
+            {"from": "u", "to": "ram.u"},
+            {"from": "active", "to": "ram.active"},
+            {"from": "ram.y", "to": "y"},
+        ],
+    }
+
+
+def test_ramp_has_an_active_input() -> None:
+    builder = import_cdl_json(_ramp_doc(), dev_note=False)
+    assert builder._components["ram"]["type"] == "kitControl:NumericSwitch"
+    lim = builder._components["ram__lim"]
+    assert lim["type"] == "kitControl:NumericDelay"
+    assert lim["properties"] == {"updateTime": "1000", "maxStepSize": 0.5}
+    assert {
+        ("active", "out", "ram", "inSwitch"),
+        ("u", "out", "ram", "inFalse"),
+        ("u", "out", "ram__lim", "in"),
+        ("ram__lim", "out", "ram", "inTrue"),
+    } <= _links(builder)
+
+
+def test_ramp_passes_u_when_inactive_and_limits_the_rate_when_active() -> None:
+    graph = timed_graph_from_builder(import_cdl_json(_ramp_doc(), dev_note=False))
+    graph.reset(0.0)
+    assert graph.evaluate({"u": 3.0, "active": False})["y"]["out"] == 3.0
+    seen = []
+    for _ in range(3):
+        graph.advance(1.0)
+        seen.append(graph.evaluate({"u": 3.0, "active": True})["y"]["out"])
+    # The delay ran while inactive too: 0.5 per second from its start value of 0.
+    assert seen == [0.5, 1.0, 1.5]
+
+
+def test_ramp_is_undemonstrated_so_commissioning_refuses_it() -> None:
+    with pytest.raises(CommissioningExportError) as err:
+        import_cdl_json(_ramp_doc(), policy="commissioning", dev_note=False)
+    (finding,) = err.value.diagnostics
+    assert finding.fidelity is Fidelity.UNDEMONSTRATED
+    assert "active" in finding.message
+
+
+@pytest.mark.parametrize("make", [_boolean_extractor_doc, _ramp_doc, _assert_doc])
 def test_new_lowerings_save_archives_that_pass_inspection(make, tmp_path) -> None:
     builder = import_cdl_json(make())
     path = tmp_path / "out.bog"
