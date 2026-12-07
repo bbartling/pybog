@@ -89,3 +89,5 @@ See [CONTRIBUTING.md](https://github.com/bbartling/pybog/blob/develop/CONTRIBUTI
 ## License
 
 MIT. See [LICENSE](https://github.com/bbartling/pybog/blob/develop/LICENSE).
+
+The package includes class descriptions taken from the Modelica Buildings Library (`bog_builder/cdl/cdl_class_docs.json`). They remain under that library's license, which is distributed with pybog unchanged: [LICENSE-modelica-buildings.html](https://github.com/bbartling/pybog/blob/develop/LICENSE-modelica-buildings.html).

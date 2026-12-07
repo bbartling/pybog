@@ -31,7 +31,7 @@ CASES = REPO / "validation" / "cases.json"
 DOC = REPO / "docs" / "kitcontrol-coverage.md"
 CDL = "Buildings.Controls.OBC.CDL."
 
-#: Component names from the public kitControl guide (pdf/docKitControl.pdf).
+#: Component names from the vendor's kitControl guide (Workbench Help; not kept in this repository).
 GUIDE_COMPONENTS = (
     "AbsValue Add AlarmCountToRelay And ArcCosine ArcSine ArcTangent Average BooleanConst "
     "BooleanDelay BooleanLatch BooleanSelect BooleanSwitch BooleanToStatusBoolean "

@@ -7,7 +7,9 @@ reference. The repository's example build appends the cross-engine verdict
 and source fingerprint (``validation/validation_note.py``).
 
 Class descriptions come from the Modelica Buildings Library v14.0.0
-(``cdl_class_docs.json``, extracted with modelica-json; BSD-3-Clause).
+(``cdl_class_docs.json``, extracted with modelica-json). They stay under that
+library's license, which is distributed with pybog unchanged as
+``LICENSE-modelica-buildings.html``.
 """
 
 from __future__ import annotations
