@@ -79,16 +79,33 @@ def test_enable_has_instance_parameters_and_integer_input() -> None:
     assert ufps["type"] == "integer"
 
 
-def test_conditional_components_are_refused_by_name() -> None:
-    """Both branches of an ``if`` are in the file; importing them all would be wrong."""
+def test_conditional_components_follow_the_parameter() -> None:
+    """Both branches of an ``if`` are in the file; only the one that holds is imported."""
     cxf = _load_json(FIXTURE_CXF / "enable.jsonld")
+    with_enthalpy = cxf_to_cdl_document(cxf)
+    ids = {block["id"] for block in with_enthalpy["blocks"]}
+    assert len(ids) == 20 and "hysOutEnt" in ids and "entSubst1" not in ids
+    assert {"hOut", "hOutCut"} <= {i["name"] for i in with_enthalpy["inputs"]}
+
+    without = cxf_to_cdl_document(cxf, parameters={"use_enthalpy": False})
+    ids = {block["id"] for block in without["blocks"]}
+    assert len(ids) == 19 and "entSubst1" in ids and not {"hysOutEnt", "sub2"} & ids
+    assert not {"hOut", "hOutCut"} & {i["name"] for i in without["inputs"]}
+    assert not any("hOut" in c["from"] for c in without["connections"])
+
+
+def test_conditional_components_without_a_value_are_refused_by_name() -> None:
+    cxf = _load_json(FIXTURE_CXF / "enable.jsonld")
+    use_enthalpy = next(n for n in cxf["@graph"] if n["@id"].endswith(".use_enthalpy"))
+    del use_enthalpy["S231:value"]
     with pytest.raises(CxfImportError) as info:
         cxf_to_cdl_document(cxf)
     message = str(info.value)
-    assert message.startswith("5 conditional component(s) are not evaluated from CXF")
+    assert message.startswith("5 conditional component(s) cannot be evaluated from CXF")
     for named in ("entSubst1 (if not use_enthalpy)", "hysOutEnt (if use_enthalpy)", "hOut (if"):
         assert named in message
-    assert "bog_builder.cdl.flatten" in message
+    assert "No value for: use_enthalpy." in message
+    assert "--param NAME=VALUE" in message
 
 
 def test_multisum_k_vector_regroups() -> None:
@@ -450,7 +467,7 @@ def test_import_cxf_builds_a_savable_archive(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("flag", [True, "true", {"@value": "true"}])
-def test_conditional_connector_is_refused(flag: object) -> None:
+def test_conditional_connector_on_an_undeclared_name_is_refused(flag: object) -> None:
     cxf = _modelica_json_cxf()
     root = f"{_EX}{_SEQ}"
     node = next(n for n in cxf["@graph"] if n["@id"] == f"{root}.u")

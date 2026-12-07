@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `bog_builder.cdl`, the CDL translator:
   - `import_cxf` and `cxf_to_cdl_document` read CXF (JSON-LD) as written by `modelica-json -o cxf --elementary`. Parameter values that refer to the block's own parameters, or do arithmetic on them, are evaluated; `parameters={...}` supplies a parameter that has no default.
+  - `import_cxf` takes the path of a file modelica-json wrote and reads the other files of that directory (`cxf_dir=`, `pybog convert --cxf-dir`): sequences inside the sequence are expanded, `if` conditions are evaluated from the parameters, and constants and enumeration literals are read from their packages. Array instances are refused. (#67)
+  - One reader, `cxf_importer.read_cxf`, serves `import_cxf` and the obc parity listing `cxf_graph.cxf_jsonld_to_graph`. The test job imports modelica-json output in both forms (`S231:` and `S231P:`) from `tests/fixtures/cxf_corpus/`; [docs/cxf-corpus.md](docs/cxf-corpus.md) has the result. (#66)
   - `import_cdl_json` reads a flat CDL-JSON document.
   - Of the 132 elementary block classes in the CDL package of the Modelica Buildings Library v14.0.0, 109 are mapped: 38 lower exactly to stock blocks, 65 lower with a documented difference, and 6 run in the offline simulator only and cannot be saved. The other 23 stop the import with the reason. 12 further names that are not classes of that package are still accepted. The table is in [docs/kitcontrol-coverage.md](docs/kitcontrol-coverage.md).
   - The registry has one row per v14 class (`CDL_V14_ELEMENTARY_CLASSES`), with the names that are not v14 classes apart in `CDL_ALIAS_MAPPINGS`. `coverage_summary()` reports offline-only and unmapped classes separately, and `unmapped_cdl_classes()` lists the unmapped ones.
@@ -27,7 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
     - The timed simulator models `kitControl:BooleanSwitch`, `BooleanSelect`, `NumericDelay` and `LoopPoint` (PI only) from the kitControl guide.
     - `kitControl:Modulus` with a zero divisor gives NaN, as the kitControl guide says.
   - `normalize_cdl_graph` and `python -m bog_builder.cdl` write a sorted block, parameter and connection listing for diffing against other CDL tools.
-- The `pybog` command (also `python -m bog_builder`): `pybog convert FILE` writes a `.bog` from a CXF or CDL-JSON file, with `--policy`, `--param NAME=VALUE`, `--format`, `-o` and `--no-note`.
+- The `pybog` command (also `python -m bog_builder`): `pybog convert FILE` writes a `.bog` from a CXF or CDL-JSON file, with `--policy`, `--param NAME=VALUE`, `--cxf-dir`, `--format`, `-o` and `--no-note`.
 - `bog_builder.bog_inspect`: `inspect_bog_archive`, `validate_bog_archive` and `assert_valid_bog` check a written archive for duplicate handles, unresolved link sources, unknown slots and link type mismatches.
 - `BogFolderBuilder`:
   - `add_link` checks slot names and slot types when the link is added, and refuses a second driver for the same input slot. `strict_link_validation=True` also refuses a boolean-to-numeric or numeric-to-boolean link unless a converter is named.

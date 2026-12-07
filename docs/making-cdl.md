@@ -50,7 +50,7 @@ node modelica-json/app.js -i examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustF
 pybog convert mj-out/cxf/PyBogExamples/ExhaustFanEnable.jsonld -o exhaust_fan_enable.bog --policy commissioning
 ```
 
-The CXF file this writes is committed under `examples/cdl_bogs/making_cdl/cxf/`. A sequence that contains other sequences needs the flattener; see [CXF.md](CXF.md).
+The CXF file this writes is committed under `examples/cdl_bogs/making_cdl/cxf/`. The CXF importer expands a sequence that contains other sequences from their files in the same directory; a sequence with array instances needs the flattener. See [CXF.md](CXF.md).
 
 **3. Flatten** it to a PyBog CDL-JSON document:
 

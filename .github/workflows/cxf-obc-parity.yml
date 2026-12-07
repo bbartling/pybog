@@ -6,6 +6,9 @@ on:
     paths:
       - "docs/CXF.md"
       - "src/bog_builder/cdl/cxf_graph.py"
+      - "src/bog_builder/cdl/cxf_importer.py"
+      - "tests/cdl/test_cxf_corpus.py"
+      - "tests/fixtures/cxf_corpus/**"
       - "validation/cxf_parity/**"
       - "validation/obc/**"
       - "validation/harness/cxf_parity_run.py"
@@ -17,6 +20,9 @@ on:
     paths:
       - "docs/CXF.md"
       - "src/bog_builder/cdl/cxf_graph.py"
+      - "src/bog_builder/cdl/cxf_importer.py"
+      - "tests/cdl/test_cxf_corpus.py"
+      - "tests/fixtures/cxf_corpus/**"
       - "validation/cxf_parity/**"
       - "validation/obc/**"
       - "validation/harness/cxf_parity_run.py"
@@ -66,7 +72,7 @@ jobs:
       - name: Pytest (CXF parity)
         env:
           OBC_ROOT: /tmp/obc
-        run: pytest tests/test_cxf_obc_parity.py -q
+        run: pytest tests/test_cxf_obc_parity.py tests/cdl/test_cxf_corpus.py -q
 
       - name: Corpus summary
         env:
