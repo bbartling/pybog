@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import re
+import sys
 from typing import Any
 
-from typing_extensions import Self
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:
+    from typing_extensions import Self
 
 try:
-
     from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_validator
 except ImportError as exc:
     raise ImportError(

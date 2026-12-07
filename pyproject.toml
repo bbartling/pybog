@@ -1,43 +1,43 @@
-# pyproject.toml
-
 [build-system]
-requires = ["setuptools>=61", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pybog"
 version = "0.1.6"
-description = "A Python toolkit for programmatically generating Tridium Niagara .bog files for HVAC controls."
+description = "Translate CDL (ASHRAE 231) control sequences into Niagara .bog wire sheets built from stock kitControl blocks."
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.10"
 license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["niagara", "kitControl", "bog", "CDL", "CXF", "ASHRAE 231", "Guideline 36", "HVAC", "controls"]
 authors = [
   { name = "Ben Bartling", email = "ben.bartling@gmail.com" },
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Operating System :: OS Independent",
     "Intended Audience :: Developers",
-    "Intended Audience :: End Users/Desktop",
+    "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering",
-    "Topic :: Software Development :: Build Tools",
-    "Topic :: System :: Hardware :: Universal Serial Bus (USB)",
+    "Topic :: Software Development :: Code Generators",
 ]
-
-# Core dependencies for the library to function
 dependencies = [
-    "pydantic"
+    "pydantic>=2",
+    "typing-extensions>=4.0; python_version < '3.11'",
 ]
 
 [project.optional-dependencies]
-# Dependencies for development, testing, and analysis
 dev = [
     "pytest",
     "ruff",
-    "black",
-    "matplotlib",
-    "pydantic>=2.12",
 ]
 
 [tool.setuptools.packages.find]
@@ -52,7 +52,7 @@ pythonpath = ["src", "."]
 
 [tool.ruff]
 line-length = 100
-target-version = "py314"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -62,11 +62,12 @@ ignore = ["B008", "E501"]
 "tests/**" = ["E741"]
 "src/bog_builder/analyzer.py" = ["E741", "F841"]
 "src/bog_builder/builder.py" = ["E741"]
-"src/bog_builder/models.py" = ["UP035"]
 "src/bog_builder/cdl/mapping.py" = ["UP042"]
 "validation/harness/report.py" = ["UP017"]
 
 [project.urls]
 Homepage = "https://github.com/bbartling/pybog"
 Repository = "https://github.com/bbartling/pybog"
+Issues = "https://github.com/bbartling/pybog/issues"
+Changelog = "https://github.com/bbartling/pybog/blob/develop/CHANGELOG.md"
 "YouTube Channel" = "https://www.youtube.com/@TalkShopWithBen"
