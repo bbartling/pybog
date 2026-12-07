@@ -555,41 +555,101 @@ class TimedSimulationGraph:
         deferred[f"{comp}#out"] = out
         return out
 
-    def _evaluation_order(self, kit_blocks: dict[str, str]) -> list[str]:
-        """Blocks in signal-flow order; a feedback loop is entered where it is first met.
+    @staticmethod
+    def _strongly_connected_components(
+        order: list[str], adj: dict[str, list[str]]
+    ) -> dict[str, int]:
+        """Tarjan SCC (iterative, deterministic in *order*)."""
+        index_of: dict[str, int] = {}
+        low: dict[str, int] = {}
+        on_stack: set[str] = set()
+        stack: list[str] = []
+        comp_of: dict[str, int] = {}
+        counter = 0
+        n_comp = 0
+        for root in order:
+            if root in index_of:
+                continue
+            work: list[tuple[str, int]] = [(root, 0)]
+            while work:
+                node, i = work.pop()
+                if i == 0:
+                    index_of[node] = low[node] = counter
+                    counter += 1
+                    stack.append(node)
+                    on_stack.add(node)
+                succ = adj.get(node, [])
+                recurse = False
+                while i < len(succ):
+                    w = succ[i]
+                    i += 1
+                    if w not in index_of:
+                        work.append((node, i))
+                        work.append((w, 0))
+                        recurse = True
+                        break
+                    if w in on_stack:
+                        low[node] = min(low[node], index_of[w])
+                if recurse:
+                    continue
+                if low[node] == index_of[node]:
+                    while True:
+                        w = stack.pop()
+                        on_stack.discard(w)
+                        comp_of[w] = n_comp
+                        if w == node:
+                            break
+                    n_comp += 1
+                if work:
+                    parent = work[-1][0]
+                    low[parent] = min(low[parent], low[node])
+        return comp_of
 
-        Evaluating upstream blocks first (and passing each output on at once)
-        means a block never reads an input that has not been computed this step.
-        Otherwise a transient, such as Not of a still-missing input reading true,
-        could fire a OneShot inside a self-holding loop and stick.
+    def _evaluation_order(self, kit_blocks: dict[str, str]) -> list[str]:
+        """Blocks in condensation-graph order: upstream SCCs before downstream ones.
+
+        Within each SCC, members keep builder declaration order. Evaluating
+        upstream blocks first means a downstream feedback loop does not latch
+        a transient from inputs that have not been updated this step.
         """
         if self._order is not None and len(self._order) == len(kit_blocks):
             return self._order
         names = list(kit_blocks)
-        succ: dict[str, list[str]] = {n: [] for n in names}
-        indeg = {n: 0 for n in names}
+        adj: dict[str, list[str]] = {n: [] for n in names}
         self._out_links = {n: [] for n in names}
         for src, src_slot, tgt, tgt_slot in self.links:
             if src in self._out_links:
                 self._out_links[src].append((src_slot, tgt, tgt_slot))
-            if src in succ and tgt in indeg and src != tgt:
-                succ[src].append(tgt)
-                indeg[tgt] += 1
+            if src in adj and tgt in adj:
+                adj[src].append(tgt)
+        comp_of = self._strongly_connected_components(names, adj)
+        groups: dict[int, list[str]] = {}
+        for name in names:
+            groups.setdefault(comp_of[name], []).append(name)
+        g_in = {g: 0 for g in groups}
+        g_adj: dict[int, list[int]] = {g: [] for g in groups}
+        for u in names:
+            for v in adj.get(u, []):
+                gu, gv = comp_of[u], comp_of[v]
+                if gu == gv:
+                    continue
+                g_adj[gu].append(gv)
+                g_in[gv] += 1
+        first = {g: min(names.index(m) for m in members) for g, members in groups.items()}
+        ready = sorted((g for g, d in g_in.items() if d == 0), key=first.get)
+        seen: set[int] = set()
         order: list[str] = []
-        done: set[str] = set()
-        ready = [n for n in names if indeg[n] == 0]
-        while len(order) < len(names):
-            if not ready:  # only loops left: enter the first one in declaration order
-                ready = [next(n for n in names if n not in done)]
-            node = ready.pop(0)
-            if node in done:
+        while ready:
+            g = ready.pop(0)
+            if g in seen:
                 continue
-            done.add(node)
-            order.append(node)
-            for nxt in succ[node]:
-                indeg[nxt] -= 1
-                if indeg[nxt] <= 0 and nxt not in done:
-                    ready.append(nxt)
+            seen.add(g)
+            order.extend(groups[g])
+            for gv in g_adj.get(g, ()):
+                g_in[gv] -= 1
+                if g_in[gv] == 0:
+                    ready.append(gv)
+            ready.sort(key=first.get)
         self._order = order
         return order
 
@@ -615,6 +675,7 @@ class TimedSimulationGraph:
         for _ in range(max(1, len(kit_blocks) * 4)):
             before = dict(values)
             self._propagate_all(values)
+            apply_writable_priorities(values, self.links, self.block_types)
             for comp in order:
                 if comp in pinned:
                     out = pinned[comp]

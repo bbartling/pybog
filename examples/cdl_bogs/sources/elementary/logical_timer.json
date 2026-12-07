@@ -17,7 +17,7 @@
       "id": "t",
       "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
       "parameters": {
-        "duration": "30000"
+        "t": 30
       }
     }
   ],

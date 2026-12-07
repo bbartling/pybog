@@ -282,7 +282,7 @@ def main() -> None:
             "name": "logical_timer",
             "inputs": [{"name": "u", "type": "boolean"}],
             "outputs": [{"name": "y", "type": "boolean"}],
-            "blocks": [{"id": "t", "class": f"{lo}.Timer", "parameters": {"duration": "30000"}}],
+            "blocks": [{"id": "t", "class": f"{lo}.Timer", "parameters": {"t": 30}}],
             "connections": [{"from": "u", "to": "t.u"}, {"from": "t", "to": "y"}],
         },
     )

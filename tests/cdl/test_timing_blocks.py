@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
 from bog_builder.cdl import import_cdl_json
@@ -84,6 +87,26 @@ def test_true_false_hold_holds_both_edges() -> None:
     ]
 
 
+def test_elementary_logical_timer_fixture_uses_t_seconds() -> None:
+    path = (
+        Path(__file__).resolve().parents[2]
+        / "examples/cdl_bogs/sources/elementary/logical_timer.json"
+    )
+    doc = json.loads(path.read_text())
+    params = doc["blocks"][0]["parameters"]
+    assert params == {"t": 30}
+    b = import_cdl_json(doc, dev_note=False)
+    assert str(b._components["t"]["properties"]["onDelay"]) == "30000"
+    graph = timed_graph_from_builder(b)
+    graph.reset(0.0)
+    passed = []
+    for i in range(35):
+        if i:
+            graph.advance(1.0)
+        passed.append(bool(graph.evaluate({"u": True})["t"]["out"]))
+    assert passed == [False] * 30 + [True] * 5
+
+
 def test_timer_passed_and_elapsed_output_refused() -> None:
     b = import_cdl_json(_doc("Timer", {"t": 2}, out_port="passed"), dev_note=False)
     assert _trace(b, [True, True, True, False, True]) == [False, False, True, False, False]
@@ -123,8 +146,69 @@ def test_latch_is_stock_set_clear_loop() -> None:
     assert "kitControl:BooleanLatch" not in types.values()
     links = {(lk["source_name"], lk["target_name"], lk["target_slot"]) for lk in b._links}
     assert ("clr", "lat__notClr", "in") in links
+    assert ("clr", "lat__clrRise", "in") in links
     assert ("u", "lat__edge", "in") in links
+    assert ("u", "lat__armU", "inB") in links
+    assert ("u", "lat__stickyHold", "inB") in links
+    assert ("clr", "lat__arm", "inB") in links
+    assert ("clr", "lat__blkSet", "inB") in links
     assert ("lat", "lat__hold", "inB") in links
+
+
+def test_latch_sets_after_clr_pulse_when_u_rises_from_false() -> None:
+    """A station-length clr OneShot must not block a fresh u rising edge when u was low."""
+    b = import_cdl_json(_latch_doc(), dev_note=False)
+    b._sim_properties["lat__clrRise"]["timed"] = True
+    b._components["lat__clrRise"]["properties"] = {"time": 5000}
+    graph = timed_graph_from_builder(b)
+    graph.reset(0.0)
+    trace = [
+        (False, True),
+        (False, False),
+        (True, False),
+        (True, False),
+    ]
+    expected = [False, False, True, True]
+    got = []
+    for i, (u, c) in enumerate(trace):
+        if i:
+            graph.advance(1.0)
+        got.append(bool(graph.evaluate({"u": u, "clr": c})["lat"]["out"]))
+    assert got == expected
+
+
+def test_latch_does_not_set_when_clr_falls_on_tainted_u_edge() -> None:
+    """If clr was high during a station-length u OneShot, clr falling must not set y."""
+    b = import_cdl_json(_latch_doc(), dev_note=False)
+    b._sim_properties["lat__edge"]["timed"] = True
+    b._components["lat__edge"]["properties"] = {"time": 5000}
+    graph = timed_graph_from_builder(b)
+    graph.reset(0.0)
+    trace = [(True, False), (True, True), (False, True), (True, True), (True, False)]
+    expected = [True, False, False, False, False]
+    got = []
+    for i, (u, c) in enumerate(trace):
+        if i:
+            graph.advance(1.0)
+        got.append(bool(graph.evaluate({"u": u, "clr": c})["lat"]["out"]))
+    assert got == expected
+
+
+def test_latch_does_not_reassert_during_station_length_u_edge() -> None:
+    """A OneShot(u) pulse longer than a clr pulse must not set y again when clr falls."""
+    b = import_cdl_json(_latch_doc(), dev_note=False)
+    b._sim_properties["lat__edge"]["timed"] = True
+    b._components["lat__edge"]["properties"] = {"time": 5000}
+    graph = timed_graph_from_builder(b)
+    graph.reset(0.0)
+    trace = [(True, False), (True, True), (True, False), (True, False)]
+    expected = [True, False, False, False]
+    got = []
+    for i, (u, c) in enumerate(trace):
+        if i:
+            graph.advance(1.0)
+        got.append(bool(graph.evaluate({"u": u, "clr": c})["lat"]["out"]))
+    assert got == expected
 
 
 def test_latch_matches_cdl_on_random_traces() -> None:
