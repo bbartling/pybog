@@ -111,6 +111,13 @@ def test_unreadable_input_exits_2(tmp_path: Path, capsys) -> None:
     assert "cannot read" in capsys.readouterr().err
 
 
+def test_unwritable_output_exits_2_without_a_traceback(tmp_path: Path, capsys) -> None:
+    source = SOURCES / "elementary" / "reals_subtract.json"
+    out = tmp_path / "no_such_folder" / "x.bog"
+    assert main(["convert", str(source), "-o", str(out)]) == 2
+    assert f"cannot write {out}" in capsys.readouterr().err
+
+
 def test_param_is_refused_for_cdl_json(tmp_path: Path, capsys) -> None:
     source = SOURCES / "elementary" / "reals_subtract.json"
     assert main(["convert", str(source), "-o", str(tmp_path / "x.bog"), "--param", "k=1"]) == 2

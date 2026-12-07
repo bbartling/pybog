@@ -110,6 +110,9 @@ def _convert(args: argparse.Namespace) -> int:
     except (TypeError, ValueError) as exc:
         print(f"pybog: cannot convert {args.input}: {exc}", file=sys.stderr)
         return 1
+    except OSError as exc:
+        print(f"pybog: cannot write {output}: {exc}", file=sys.stderr)
+        return 2
     findings = blocking(builder.export_diagnostics)
     for finding in findings:
         print(finding, file=sys.stderr)
