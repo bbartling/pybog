@@ -25,6 +25,8 @@ builder.save("sequence.bog")
 parity_doc = normalize_cdl_graph(cxf_to_cdl_document(cxf))
 ```
 
+For raw CXF `@graph` slices (obc parity manifest subjects), `bog_builder.cdl.cxf_graph.cxf_jsonld_to_graph` applies the same endpoint rules before diffing against obc.
+
 ## Normalized CDL graph schema (parity with obc)
 
 Tools on both sides should reduce a flat elementary CDL document to this JSON shape before diffing. Sort keys are fixed so byte-stable comparisons work.
@@ -41,12 +43,25 @@ Tools on both sides should reduce a flat elementary CDL document to this JSON sh
 | `connections[].to` | string | Target: `instance.port` for block inputs, or root output name for boundary outputs |
 | `inputs` | array | Optional. Present when the document declares inputs; sorted by `name`, includes `default` when set |
 
+Canonical normalizer: `bog_builder.cdl.normalized_graph.normalize_cdl_graph` (CDL-JSON document in → parity dict out).
+
 CLI dump:
 
 ```bash
 python -m bog_builder.cdl.graph_cli examples/cdl_bogs/sources/cxf/g36/economizer_high_limit.jsonld
 python -m bog_builder.cdl.graph_cli examples/cdl_bogs/sources/g36/economizer_high_limit.json --format cdl
 ```
+
+## obc graph parity (pinned checkout)
+
+CI compares PyBog’s `cxf_jsonld_to_graph` output to obc’s pinned normalizer on elementary CXF subjects listed in `validation/cxf_parity/manifest.json` (paths relative to `OBC_ROOT/cxf/modelica-buildings/`).
+
+| Side | Entry point |
+| --- | --- |
+| PyBog | `bog_builder.cdl.cxf_graph.cxf_jsonld_to_graph` |
+| obc (read-only) | `validation/obc/normalize_cxf_graph.mts` (uses pinned obc `parseJsonToGraph`) |
+
+Harness: `validation.harness.compare_cxf_graph.compare_cxf_graphs` and `python -m validation.harness.cxf_parity_run`. Toolchain pins: `validation/pins.json` (`obc.commit`, `modelica_json.commit`).
 
 ## G36 example corpus
 

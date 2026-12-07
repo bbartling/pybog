@@ -17,6 +17,8 @@
   },
   "modelica_json": {
     "repository": "https://github.com/lbl-srg/modelica-json",
+    "commit": "9f6ec3daa095189ba5f1b1860a07bb40ec68990a",
+    "note": "CXF export: app.js -o cxf --elementary -f <model.mo>; corpus in obc checkout matches Buildings pin",
     "license": "BSD-3-Clause (Modified 3-clause)"
   }
 }
