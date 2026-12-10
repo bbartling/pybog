@@ -393,20 +393,43 @@ def test_constant_of_the_sequence_itself_is_read() -> None:
         cxf_to_cdl_document(document, parameters={"cp": 1})
 
 
-def test_array_instance_is_refused(demo: Path) -> None:
+def test_array_instance_is_expanded_when_size_is_known(demo: Path) -> None:
+    document = json.loads(demo.read_text(encoding="utf-8"))
+    gai = next(n for n in document["@graph"] if n["@id"].endswith(".gai"))
+    gai["S231P:isArray"] = True
+    gai["S231P:label"] = "gai[lim]"
+    gai["S231P:numberDimensions"] = 1
+    gai["S231P:sizeOfDimensions"] = "(lim)"
+    doc = cxf_to_cdl_document(document, parameters={"lim": 3}, cxf_dir=demo.parents[1])
+    assert _blocks(doc) == {
+        "gai1": {"k": 2},
+        "gai2": {"k": 2},
+        "gai3": {"k": 2},
+        "inner__gre": {"t": 3, "h": 0.5},
+        "selB": {"k": 2},
+    }
+    assert {("u", "gai1.u"), ("u", "gai2.u"), ("u", "gai3.u")} <= _connections(doc)
+    assert {("gai1.y", "yGai1"), ("gai2.y", "yGai2"), ("gai3.y", "yGai3")} <= _connections(doc)
+
+
+def test_array_instance_with_unknown_size_is_refused(demo: Path) -> None:
     document = json.loads(demo.read_text(encoding="utf-8"))
     next(n for n in document["@graph"] if n["@id"].endswith(".gai"))["S231P:isArray"] = True
     with pytest.raises(CxfImportError) as info:
         cxf_to_cdl_document(document, parameters={"lim": 3}, cxf_dir=demo.parents[1])
-    assert str(info.value).startswith("1 array instance(s) are not expanded from CXF: gai. ")
+    assert "array has no S231P:sizeOfDimensions" in str(info.value)
     assert "bog_builder.cdl.flatten" in str(info.value)
 
 
-def test_array_instance_whose_condition_is_false_is_not_refused(demo: Path) -> None:
+def test_array_instance_whose_condition_is_false_is_not_expanded(demo: Path) -> None:
     document = json.loads(demo.read_text(encoding="utf-8"))
-    next(n for n in document["@graph"] if n["@id"].endswith(".optGai"))["S231P:isArray"] = True
+    opt = next(n for n in document["@graph"] if n["@id"].endswith(".optGai"))
+    opt["S231P:isArray"] = True
+    opt["S231P:label"] = "optGai[lim]"
+    opt["S231P:sizeOfDimensions"] = "(lim)"
     doc = cxf_to_cdl_document(document, parameters={"lim": 3}, cxf_dir=demo.parents[1])
     assert "optGai" not in _blocks(doc)
+    assert not any(name.startswith("optGai") for name in _blocks(doc))
 
 
 def test_two_drivers_of_one_connector_are_refused(demo: Path) -> None:
