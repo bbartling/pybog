@@ -73,7 +73,7 @@ def _values_equal(a: Any, b: Any) -> bool:
     if isinstance(a, list) and isinstance(b, list):
         if len(a) != len(b):
             return False
-        return all(_values_equal(x, y) for x, y in zip(a, b))
+        return all(_values_equal(x, y) for x, y in zip(a, b, strict=True))
     if type(a) is not type(b):
         return False
     return a == b
