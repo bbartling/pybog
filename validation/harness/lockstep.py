@@ -215,11 +215,15 @@ def run_lockstep(
                 )
 
     pybog = _pybog_trace(cassette)
-    obc: dict[float, dict[str, Any]] = {}
-    if not skip_obc:
+    obc: dict[float, dict[str, Any]] | None = None
+    if skip_obc:
+        messages.append("OBC peer skipped; cross-repo column unverified")
+    else:
         if obc_root is None:
             raise ValueError("obc_root required unless skip_obc")
         obc = _obc_trace(cassette, obc_root)
+        if not obc:
+            messages.append("OBC peer trace is empty; cross-repo result fails")
 
     seen_fail = False
     for step in _all_steps(cassette):
@@ -227,7 +231,18 @@ def run_lockstep(
         for port in sorted(oracle[t]):
             o = oracle[t][port]
             p = pybog[t][port]
-            c = obc[t][port] if obc else o
+            if obc is None:
+                c: Any = "unverified"
+            elif t not in obc or port not in obc[t]:
+                c = "missing"
+                if not seen_fail:
+                    messages.append(
+                        f"OBC peer missing t={t} port={port}; "
+                        f"oracle={o!r} pybog={p!r}"
+                    )
+                    seen_fail = True
+            else:
+                c = obc[t][port]
             rows.append(Row(t=t, port=port, oracle=o, pybog=p, obc=c))
             if not seen_fail:
                 if not _values_close(p, o):
@@ -236,7 +251,7 @@ def run_lockstep(
                         f"oracle={o!r} pybog={p!r} obc={c!r}"
                     )
                     seen_fail = True
-                elif obc and not _values_close(c, o):
+                elif obc is not None and c != "missing" and not _values_close(c, o):
                     messages.append(
                         f"first divergence t={t} port={port}: "
                         f"oracle={o!r} pybog={p!r} obc={c!r}"
@@ -268,7 +283,10 @@ def run_lockstep(
     for m in messages:
         if not dedup or dedup[-1] != m:
             dedup.append(m)
-    return not dedup, dedup, rows
+    # Explicit --skip-obc is unverified, not a hard failure, when that is the
+    # only notice. An empty peer trace or missing ports still fail.
+    hard = [m for m in dedup if m != "OBC peer skipped; cross-repo column unverified"]
+    return not hard, dedup, rows
 
 
 def format_report(rows: list[Row], messages: list[str]) -> str:

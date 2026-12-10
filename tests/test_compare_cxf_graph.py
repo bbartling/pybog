@@ -107,6 +107,16 @@ def test_integer_and_float_one_are_equal() -> None:
     assert result.match, result.format_report()
 
 
+def test_large_integers_beyond_float_mantissa_stay_distinct() -> None:
+    left = _base_graph()
+    right = copy.deepcopy(left)
+    left["blocks"][0]["parameters"]["k1"] = 2**53
+    right["blocks"][0]["parameters"]["k1"] = 2**53 + 1
+    result = compare_cxf_graphs(left, right)
+    assert not result.match
+    assert any(m.kind == "parameter_mismatch" for m in result.mismatches)
+
+
 def test_string_one_does_not_match_numeric_one() -> None:
     left = _base_graph()
     right = copy.deepcopy(left)

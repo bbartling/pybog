@@ -1,0 +1,120 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:pybog:validation#lockstep_add.root",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "urn:pybog:validation#lockstep_add.add"
+        }
+      ],
+      "S231:label": "lockstep_add",
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#lockstep_add.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#lockstep_add.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:pybog:validation#lockstep_add.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#lockstep_add.add.k1",
+      "S231:value": {
+        "@value": "1.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#lockstep_add.add.k2",
+      "S231:value": {
+        "@value": "1.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#lockstep_add.add.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#lockstep_add.y"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#lockstep_add.add.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#lockstep_add.u1"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#lockstep_add.add.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": {
+        "@id": "urn:pybog:validation#lockstep_add.u2"
+      }
+    },
+    {
+      "@id": "urn:pybog:validation#lockstep_add.add",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Add",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:pybog:validation#lockstep_add.add.k1"
+        },
+        {
+          "@id": "urn:pybog:validation#lockstep_add.add.k2"
+        }
+      ],
+      "S231:hasOutput": {
+        "@id": "urn:pybog:validation#lockstep_add.add.y"
+      },
+      "S231:hasInput": [
+        {
+          "@id": "urn:pybog:validation#lockstep_add.add.u1"
+        },
+        {
+          "@id": "urn:pybog:validation#lockstep_add.add.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:pybog:validation#lockstep_add.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:defaultValue": 0.0
+    },
+    {
+      "@id": "urn:pybog:validation#lockstep_add.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:defaultValue": 0.0
+    },
+    {
+      "@id": "urn:pybog:validation#lockstep_add.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    }
+  ]
+}

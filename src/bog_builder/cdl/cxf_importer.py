@@ -1297,13 +1297,22 @@ def _expand_connection_pairs(
     # Scalar source fans out onto every array sink (``connect(u, gai.u)``).
     if len(ea) == 1:
         return [(ea[0], y) for y in eb]
-    # Array sources onto a bare interface name: invent ``yGai1``..``yGaiN``
-    # (Modelica requires that connector to be an array of the same size).
+    # Array → bare interface: only when that connector is a declared array of
+    # the same extent. Inventing ``yGai1`` for a scalar ``yGai`` breaks export.
     if len(eb) == 1 and "." not in eb[0]:
         base = _local_name(eb[0])
-        return [(x, _array_element_name(base, i)) for i, x in enumerate(ea, 1)]
+        if arr_sizes.get(base) == len(ea):
+            return [(x, _array_element_name(base, i)) for i, x in enumerate(ea, 1)]
+        raise CxfImportError(
+            f"array connection size mismatch from CXF: {a} ({len(ea)} endpoint(s)) "
+            f"to scalar connector {b!r} (declare {b} as an array of size {len(ea)}, "
+            f"or connect element-wise). {_FLATTEN_HINT}"
+        )
     if len(eb) == 1:
-        return [(x, eb[0]) for x in ea]
+        raise CxfImportError(
+            f"array connection size mismatch from CXF: {a} ({len(ea)} endpoint(s)) "
+            f"to scalar endpoint {b!r}."
+        )
     raise CxfImportError(
         f"array connection size mismatch from CXF: {a} ({len(ea)} endpoint(s)) "
         f"to {b} ({len(eb)} endpoint(s))."
