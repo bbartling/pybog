@@ -7,9 +7,9 @@
   },
   "obc": {
     "repository": "https://github.com/normalframework/obc",
-    "commit": "4c84b2b6f1e04b464417751c3cddfe83cf1a620d",
+    "commit": "bca84276cd8eca2cc19b9f09185a571e465528ed",
     "license": "ISC (package.json); translated CXF corpus from Modelica Buildings Library",
-    "note": "Updated from e9f382d→c858a92 (mj3/loops) then to 4c84b2b (deadband lockstep cassette on main)."
+    "note": "Updated through 4c84b2b (deadband) then bca8427 (Validation.Add fresh translate + shared lockstep_add fixture)."
   },
   "modelica_buildings_reference": {
     "repository": "https://github.com/lbl-srg/modelica-buildings",
