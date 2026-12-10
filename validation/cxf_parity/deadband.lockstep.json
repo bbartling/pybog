@@ -1,0 +1,155 @@
+{
+  "schema": "cxf-lockstep/1",
+  "id": "deadband.hysteresis.hold_then_cross",
+  "description": "Enter deadband with opposite initial states, hold for several steps, cross high (sentinel 2.5), hold true, then cross low. Reals.Add on the same clock.",
+  "t0": 0.0,
+  "dt": 1.0,
+  "instants": [0, 1, 2, 3, 4, 5, 6],
+  "uLow": 1.0,
+  "uHigh": 2.0,
+  "add_k1": 1.0,
+  "add_k2": 1.0,
+  "cxf_relative": "Buildings/Controls/OBC/CDL/Reals/Hysteresis.jsonld",
+  "cxf_tree": "cxf",
+  "instances": {
+    "hys_false": { "pre_y_start": false },
+    "hys_true": { "pre_y_start": true }
+  },
+  "steps": [
+    {
+      "t": 0,
+      "inputs": { "u": 1.5, "u1": 1.0, "u2": 2.0 },
+      "expected": {
+        "hys_false.pre_y": false,
+        "hys_false.y": false,
+        "hys_true.pre_y": true,
+        "hys_true.y": true,
+        "add.y": 3.0
+      },
+      "note": "inside band: opposite held states"
+    },
+    {
+      "t": 1,
+      "inputs": { "u": 1.7, "u1": 1.0, "u2": 2.0 },
+      "expected": {
+        "hys_false.pre_y": false,
+        "hys_false.y": false,
+        "hys_true.pre_y": true,
+        "hys_true.y": true,
+        "add.y": 3.0
+      },
+      "note": "hold span; u may move inside the band"
+    },
+    {
+      "t": 2,
+      "inputs": { "u": 1.2, "u1": 1.5, "u2": 1.5 },
+      "expected": {
+        "hys_false.pre_y": false,
+        "hys_false.y": false,
+        "hys_true.pre_y": true,
+        "hys_true.y": true,
+        "add.y": 3.0
+      },
+      "note": "hold span continues"
+    },
+    {
+      "t": 3,
+      "inputs": { "u": 2.5, "u1": 2.0, "u2": 2.0 },
+      "expected": {
+        "hys_false.pre_y": false,
+        "hys_false.y": true,
+        "hys_true.pre_y": true,
+        "hys_true.y": true,
+        "add.y": 4.0
+      },
+      "note": "sentinel crossing 2.5: false instance sets; both y converge to true"
+    },
+    {
+      "t": 4,
+      "inputs": { "u": 1.5, "u1": 0.5, "u2": 0.5 },
+      "expected": {
+        "hys_false.pre_y": true,
+        "hys_false.y": true,
+        "hys_true.pre_y": true,
+        "hys_true.y": true,
+        "add.y": 1.0
+      },
+      "note": "inside band after set; hold true"
+    },
+    {
+      "t": 5,
+      "inputs": { "u": 1.8, "u1": 1.0, "u2": 1.0 },
+      "expected": {
+        "hys_false.pre_y": true,
+        "hys_false.y": true,
+        "hys_true.pre_y": true,
+        "hys_true.y": true,
+        "add.y": 2.0
+      },
+      "note": "hold span"
+    },
+    {
+      "t": 6,
+      "inputs": { "u": 0.5, "u1": 3.0, "u2": 4.0 },
+      "expected": {
+        "hys_false.pre_y": true,
+        "hys_false.y": false,
+        "hys_true.pre_y": true,
+        "hys_true.y": false,
+        "add.y": 7.0
+      },
+      "note": "cross below uLow; both clear"
+    }
+  ],
+  "second_cycle": {
+    "description": "Repeat set-and-reset after both are false; y and memory must match the first cycle from the set crossing onward.",
+    "steps": [
+      {
+        "t": 7,
+        "inputs": { "u": 1.5, "u1": 1.0, "u2": 2.0 },
+        "expected": {
+          "hys_false.pre_y": false,
+          "hys_false.y": false,
+          "hys_true.pre_y": false,
+          "hys_true.y": false,
+          "add.y": 3.0
+        }
+      },
+      {
+        "t": 8,
+        "inputs": { "u": 2.5, "u1": 2.0, "u2": 2.0 },
+        "expected": {
+          "hys_false.pre_y": false,
+          "hys_false.y": true,
+          "hys_true.pre_y": false,
+          "hys_true.y": true,
+          "add.y": 4.0
+        }
+      },
+      {
+        "t": 9,
+        "inputs": { "u": 1.5, "u1": 0.5, "u2": 0.5 },
+        "expected": {
+          "hys_false.pre_y": true,
+          "hys_false.y": true,
+          "hys_true.pre_y": true,
+          "hys_true.y": true,
+          "add.y": 1.0
+        }
+      },
+      {
+        "t": 10,
+        "inputs": { "u": 0.5, "u1": 3.0, "u2": 4.0 },
+        "expected": {
+          "hys_false.pre_y": true,
+          "hys_false.y": false,
+          "hys_true.pre_y": true,
+          "hys_true.y": false,
+          "add.y": 7.0
+        }
+      }
+    ]
+  },
+  "pybog_commit_checked": null,
+  "obc_commit_checked": "c858a92352c3bd8c5b3294e243a2e9773897c296"
+}

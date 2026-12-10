@@ -16,6 +16,29 @@ ROOT = Path(__file__).resolve().parents[1]
 OBC_NORMALIZER = ROOT / "validation" / "obc" / "normalize_cxf_graph.mts"
 
 
+def test_manifest_sha256_pins() -> None:
+    """Entries that declare sha256 must match the file bytes under OBC_ROOT."""
+    import hashlib
+
+    obc_root = os.environ.get("OBC_ROOT")
+    if not obc_root:
+        pytest.skip("OBC_ROOT not set")
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    from validation.harness.cxf_parity_run import _cxf_jsonld
+
+    checked = 0
+    for entry in manifest["sequences"]:
+        expected = entry.get("sha256")
+        if not expected:
+            continue
+        path = _cxf_jsonld(Path(obc_root), entry)
+        assert path.is_file(), f"missing {path}"
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        assert digest == expected.lower(), f"{entry['id']}: {digest} != {expected}"
+        checked += 1
+    assert checked >= 1
+
+
 def test_compare_cxf_graphs_classifies_mismatches() -> None:
     left = {
         "blocks": [{"path": "a", "class": "Buildings.Controls.OBC.CDL.Reals.Add", "parameters": {}}],
@@ -60,8 +83,11 @@ def test_obc_normalizer_available_with_obc_root() -> None:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     rel = manifest["sequences"][0]["cxf"]
     jsonld = Path(obc_root) / "cxf" / "modelica-buildings" / rel
+    from shutil import which
+
+    npx = which("npx.cmd") or which("npx") or "npx"
     proc = subprocess.run(
-        ["npx", "tsx", str(OBC_NORMALIZER), "--input", str(jsonld)],
+        [npx, "tsx", str(OBC_NORMALIZER), "--input", str(jsonld)],
         cwd=ROOT / "validation" / "obc",
         env={**os.environ, "OBC_ROOT": obc_root},
         capture_output=True,

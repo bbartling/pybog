@@ -7,8 +7,9 @@
   },
   "obc": {
     "repository": "https://github.com/normalframework/obc",
-    "commit": "e9f382df52b6add229f8119274ad0269cb3052c0",
-    "license": "ISC (package.json); translated CXF corpus from Modelica Buildings Library"
+    "commit": "c858a92352c3bd8c5b3294e243a2e9773897c296",
+    "license": "ISC (package.json); translated CXF corpus from Modelica Buildings Library",
+    "note": "Updated from e9f382d after seven-sequence parity matched both revisions; c858a92 adds cxf-mj3 and feedback-loop translation."
   },
   "modelica_buildings_reference": {
     "repository": "https://github.com/lbl-srg/modelica-buildings",

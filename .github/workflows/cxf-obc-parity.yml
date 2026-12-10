@@ -13,7 +13,10 @@ on:
       - "validation/obc/**"
       - "validation/harness/cxf_parity_run.py"
       - "validation/harness/compare_cxf_graph.py"
+      - "validation/harness/lockstep.py"
       - "tests/test_cxf_obc_parity.py"
+      - "tests/test_compare_cxf_graph.py"
+      - "tests/test_lockstep.py"
       - "validation/pins.json"
       - ".github/workflows/cxf-obc-parity.yml"
   pull_request:
@@ -27,14 +30,72 @@ on:
       - "validation/obc/**"
       - "validation/harness/cxf_parity_run.py"
       - "validation/harness/compare_cxf_graph.py"
+      - "validation/harness/lockstep.py"
       - "tests/test_cxf_obc_parity.py"
+      - "tests/test_compare_cxf_graph.py"
+      - "tests/test_lockstep.py"
       - "validation/pins.json"
       - ".github/workflows/cxf-obc-parity.yml"
   workflow_dispatch:
 
 jobs:
   cxf-graph-parity:
-    name: CXF CDL graph parity (pybog vs obc)
+    name: Required CXF graph parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Install PyBog (dev)
+        run: pip install -e ".[dev]"
+
+      - name: Pin obc compiler (read-only)
+        run: |
+          OBC_REV=$(python3 -c "import json; print(json.load(open('validation/pins.json'))['obc']['commit'])")
+          git init /tmp/obc
+          cd /tmp/obc
+          git remote add origin https://github.com/normalframework/obc.git
+          git fetch --depth 1 origin "$OBC_REV"
+          git checkout FETCH_HEAD
+
+      - name: Set up Node.js 20 (obc normalizer only)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install obc normalizer deps and link into obc checkout
+        run: |
+          cd validation/obc
+          npm ci
+          ln -sfn "$(pwd)/node_modules" /tmp/obc/node_modules
+
+      - name: Comparator unit tests
+        run: pytest tests/test_compare_cxf_graph.py -q
+
+      - name: Manifest graph parity (required)
+        env:
+          OBC_ROOT: /tmp/obc
+        run: pytest tests/test_cxf_obc_parity.py -q -k "not corpus"
+
+      - name: Lockstep deadband cassette
+        env:
+          OBC_ROOT: /tmp/obc
+        run: |
+          # OBC pin must include test/lockstep.mjs (landed with the deadband PR).
+          if [ -f /tmp/obc/test/lockstep.mjs ]; then
+            python -m validation.harness.lockstep --cassette validation/cxf_parity/deadband.lockstep.json --obc-root /tmp/obc
+          else
+            pytest tests/test_lockstep.py -q -k "not with_obc"
+            echo "OBC pin lacks test/lockstep.mjs; ran pybog-only lockstep tests"
+          fi
+
+  cxf-corpus-exploratory:
+    name: Exploratory CXF corpus sweep
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 20
@@ -69,10 +130,10 @@ jobs:
           npm ci
           ln -sfn "$(pwd)/node_modules" /tmp/obc/node_modules
 
-      - name: Pytest (CXF parity)
+      - name: Corpus pytest
         env:
           OBC_ROOT: /tmp/obc
-        run: pytest tests/test_cxf_obc_parity.py tests/cdl/test_cxf_corpus.py -q
+        run: pytest tests/cdl/test_cxf_corpus.py -q
 
       - name: Corpus summary
         env:
@@ -84,3 +145,4 @@ jobs:
         with:
           name: cxf-obc-parity-summary
           path: validation/cxf_parity/SUMMARY.md
+          if-no-files-found: ignore
