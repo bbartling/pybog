@@ -4,28 +4,20 @@ All notable changes to pybog are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.3.0] - 2026-12-10
+## [0.2.1] - 2026-12-10
 
-Workbench-qualified CXF parity fixes after the 2026-12-10 station cross-check. Niagara 4.15 activation, Add/hysteresis behavior, multi-bog paste with disjoint handles, copy isolation and restart were confirmed on a throwaway station before this tag.
-
-### Added
-
-- `import_cdl_json(..., handle_base=)` so multi-archive packs can use disjoint Niagara `h:` namespaces (`index * 0x1000`), matching `BogFolderBuilder` / `examples/station_checks`. (#86)
-- Hashed CXF Add fixture (`validation/cxf_parity/lockstep_add.cxf.jsonld`) and offline end-to-end Add samples `(1,2)→3`, `(1,4)→5`, `(-1,4)→3`. (#84)
-- Python emitter PoC: public sequence outputs, unit-gain `Reals.Add` only (non-unit `k1`/`k2` refused), shared `make_block` validation. (#83 / #84)
-- Genuine CXF vector-output array expansion path that imports, exports and decodes. (#82 / #84)
+Patch release after the 2026-12-10 Niagara 4.15 Workbench cross-check: activation, Add/hysteresis behavior, multi-bog paste with disjoint handles, copy isolation and restart confirmed on a throwaway station.
 
 ### Fixed
 
-- CXF array→scalar connections no longer invent `yGai1..N` targets the exporter cannot write; the mismatch is refused with the connector path. (#82 / #84)
+- CXF array→scalar connections no longer invent `yGai1..N` targets the exporter cannot write; the mismatch is refused with the connector path. Matching vector outputs of the same extent still expand, import and decode. (#82 / #84)
 - Lockstep harness: empty OBC peer traces fail; `--skip-obc` stays unverified rather than a false pass. (#81 / #84)
+- Python emitter PoC: public sequence outputs; unit-gain `Reals.Add` only (non-unit `k1`/`k2` refused); shared `make_block` validation. (#83 / #84)
 - CXF graph comparator keeps integers beyond the float mantissa distinct (`2**53` vs `2**53+1`). (#84)
 - Required CXF/OBC parity job hard-fails when the pinned OBC lockstep runner is missing; path filters cover emitter and array tests. (#84)
+- Multi-archive Workbench paste: `import_cdl_json(..., handle_base=)` (and packs using `index * 0x1000`) avoid `h:` remapping collisions that wired Numeric onto Boolean `inB`. (#86). See [docs/station-parse-check.md](docs/station-parse-check.md).
 - OBC pin bumped to `bca8427` (Validation.Add fresh translate + shared lockstep_add fixture). (#85)
-
-### Changed
-
-- Documented Workbench finding: solo paste of a valid Add archive can succeed while multi-paste of archives that reuse `h:1..N` remaps links across sheets (`StatusNumeric` onto Boolean `inB`). Use disjoint `handle_base` or a combined pack. See [docs/station-parse-check.md](docs/station-parse-check.md).
+- Hashed CXF Add fixture for offline `(1,2)→3` / `(1,4)→5` / `(-1,4)→3` checks. (#84)
 
 ## [0.2.0] - 2026-12-07
 
@@ -89,6 +81,6 @@ Workbench-qualified CXF parity fixes after the 2026-12-10 station cross-check. N
 - `bog_builder.generate_llm_docs` is no longer in the wheel. It builds the repository's `context/` files and is now `tools/generate_llm_docs.py`; the repository's evidence, validation-note and output-folder helpers moved out of the package with it. (#70)
 - The vendor's kitControl guide PDF is no longer in the repository; the docs point to the vendor's copy. (#73)
 
-[0.3.0]: https://github.com/bbartling/pybog/blob/develop/CHANGELOG.md#030---2026-12-10
+[0.2.1]: https://github.com/bbartling/pybog/blob/develop/CHANGELOG.md#021---2026-12-10
 [0.2.0]: https://github.com/bbartling/pybog/blob/develop/CHANGELOG.md#020---2026-12-07
 [0.1.6]: https://pypi.org/project/pybog/0.1.6/
