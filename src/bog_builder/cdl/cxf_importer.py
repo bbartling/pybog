@@ -1160,25 +1160,154 @@ def _conditional_components(sequence: CxfSequence, scope: _Scope, path: str) -> 
     return absent
 
 
-def _reject_array_instances(sequence: CxfSequence, absent: set[str], path: str) -> None:
-    """Refuse a block whose instances or connectors are arrays.
+def _array_element_name(base: str, index: int) -> str:
+    """CDL-JSON name for one element of an array (``gai[1]`` → ``gai1``)."""
+    return _local_name(f"{base}[{index}]")
 
-    CXF describes ``blk[n]`` once and does not say which elements a connection
-    joins, so importing it would write one block where the sequence has ``n``.
-    """
-    arrays: list[str] = []
+
+def _evaluate_array_extent(
+    node: dict[str, Any],
+    scope: dict[str, Any],
+    *,
+    path: str,
+    link_id: str,
+) -> int:
+    """Positive length of a one-dimensional array from CXF ``sizeOfDimensions``."""
+    label = str(_prop(node, "label") or _parse_identifier(link_id))
+    raw = _prop(node, "sizeOfDimensions")
+    if raw is None:
+        bracket = re.search(r"\[([^\]]+)\]", label)
+        if not bracket:
+            raise CxfImportError(
+                f"{path}{label}: array has no S231P:sizeOfDimensions and no bound in the label."
+            )
+        raw = f"({bracket.group(1)})"
+    text = str(raw).strip()
+    if text.startswith("(") and text.endswith(")"):
+        text = text[1:-1].strip()
+    parts = [part.strip() for part in text.split(",") if part.strip()]
+    if len(parts) != 1:
+        raise CxfImportError(
+            f"{path}{_local_name(label)}: only one-dimensional arrays are expanded from CXF "
+            f"(sizeOfDimensions={raw!r})."
+        )
+    size = _resolve_value(parts[0], scope)
+    if isinstance(size, str):
+        try:
+            size = _number(ast.parse(size, mode="eval").body, scope)
+        except (SyntaxError, ValueError, _NotArithmetic, KeyError):
+            raise CxfImportError(
+                f"{path}{_local_name(label)}: array size {parts[0]!r} is not a known positive integer."
+            ) from None
+    if not isinstance(size, int) or isinstance(size, bool) or size < 1:
+        raise CxfImportError(
+            f"{path}{_local_name(label)}: array size must be a positive integer, not {size!r}."
+        )
+    return size
+
+
+def _array_sizes(
+    sequence: CxfSequence, absent: set[str], scope: _Scope, path: str
+) -> dict[str, int]:
+    """Map each array component's base name to its expanded element count."""
+    sizes: dict[str, int] = {}
+    root_id = sequence.root_id
     for key in ("containsBlock", "hasInput", "hasOutput"):
         for link_id in _ref_ids(_prop(sequence.root, key)):
             node = sequence.by_id.get(link_id)
             if node is None or link_id in absent or _is_assert(node):
                 continue
-            if _flag(node, "isArray"):
-                arrays.append(path + str(_prop(node, "label") or _parse_identifier(link_id)))
-    if arrays:
-        raise CxfImportError(
-            f"{len(arrays)} array instance(s) are not expanded from CXF: {_shown(arrays)}. "
-            + _FLATTEN_HINT
-        )
+            if not _flag(node, "isArray"):
+                continue
+            rel = _relative_path(link_id, root_id) or _parse_identifier(link_id)
+            base = _local_name(str(_prop(node, "label") or rel))
+            try:
+                size = _evaluate_array_extent(node, scope, path=path, link_id=link_id)
+            except CxfImportError as exc:
+                raise CxfImportError(f"{exc} {_FLATTEN_HINT}") from None
+            if base in sizes and sizes[base] != size:
+                raise CxfImportError(
+                    f"{path}{base}: conflicting array sizes in CXF ({sizes[base]} and {size})."
+                )
+            sizes[base] = size
+    return sizes
+
+
+def _block_parameters_for_element(
+    node: dict[str, Any],
+    by_id: dict[str, dict[str, Any]],
+    scope: dict[str, Any],
+    element: int | None,
+    *,
+    regroup: bool,
+) -> dict[str, Any]:
+    params = _block_parameters(node, by_id, scope, regroup=regroup)
+    if element is None:
+        return params
+    out: dict[str, Any] = {}
+    for key, val in params.items():
+        if isinstance(val, list):
+            if len(val) == 1:
+                out[key] = val[0]
+            elif len(val) >= element:
+                out[key] = val[element - 1]
+            else:
+                raise CxfImportError(
+                    f"array element {element} needs a value for {key!r}, "
+                    f"but CXF gives {len(val)} value(s)."
+                )
+        else:
+            out[key] = val
+    return out
+
+
+def _expand_endpoint(endpoint: str, arr_sizes: dict[str, int], known: set[str]) -> list[str]:
+    """Scalar endpoints of ``endpoint``, mirroring :mod:`flatten` array expansion."""
+    segs = endpoint.split(".")
+    cands = [""]
+    for j, seg in enumerate(segs):
+        nxt: list[str] = []
+        for prefix in cands:
+            full = prefix + seg
+            head = seg.split("[", 1)[0]
+            base = _local_name(head)
+            if j < len(segs) - 1 and "[" not in seg and full not in known and arr_sizes.get(base):
+                nxt.extend(_array_element_name(base, i) for i in range(1, arr_sizes[base] + 1))
+            else:
+                nxt.append(full)
+        cands = [c + "." for c in nxt] if j < len(segs) - 1 else nxt
+    out: list[str] = []
+    for cand in cands:
+        leaf = cand.rsplit(".", 1)[-1]
+        leaf_base = _local_name(leaf.split("[", 1)[0])
+        if "[" not in leaf and leaf_base in arr_sizes and "." not in cand:
+            out.extend(_array_element_name(leaf_base, i) for i in range(1, arr_sizes[leaf_base] + 1))
+        else:
+            out.append(cand)
+    return out or [endpoint]
+
+
+def _expand_connection_pairs(
+    a: str, b: str, arr_sizes: dict[str, int], known: set[str]
+) -> list[tuple[str, str]]:
+    ea = _expand_endpoint(a, arr_sizes, known)
+    eb = _expand_endpoint(b, arr_sizes, known)
+    if len(ea) == len(eb):
+        return list(zip(ea, eb, strict=True))
+    # Scalar source fans out onto every array sink (``connect(u, gai.u)``).
+    if len(ea) == 1:
+        return [(ea[0], y) for y in eb]
+    # Array sources onto a bare interface name: invent ``yGai1``..``yGaiN``
+    # (Modelica requires that connector to be an array of the same size).
+    if len(eb) == 1 and "." not in eb[0]:
+        base = _local_name(eb[0])
+        return [(x, _array_element_name(base, i)) for i, x in enumerate(ea, 1)]
+    if len(eb) == 1:
+        return [(x, eb[0]) for x in ea]
+    raise CxfImportError(
+        f"array connection size mismatch from CXF: {a} ({len(ea)} endpoint(s)) "
+        f"to {b} ({len(eb)} endpoint(s))."
+    )
 
 
 def _port_role(
@@ -1224,13 +1353,13 @@ def _sequence_document(
     )
     scope.path = path
     absent = _conditional_components(sequence, scope, path)
-    _reject_array_instances(sequence, absent, path)
+    arr_sizes = _array_sizes(sequence, absent, scope, path)
 
     connection_role: dict[str, str] = {}
     connector_labels: dict[str, str] = {}
     dropped_connectors: set[str] = set()
     dropped_blocks: list[str] = []
-    block_nodes: list[tuple[str, dict[str, Any], str]] = []
+    block_nodes: list[tuple[str, dict[str, Any], str, str, int | None]] = []
 
     def _collect_dropped_connectors(node: dict[str, Any], block_link_id: str) -> None:
         dropped_connectors.add(block_link_id)
@@ -1246,8 +1375,8 @@ def _sequence_document(
         if _is_assert(node) or link_id in absent:
             _collect_dropped_connectors(node, link_id)
             return
-        block_nodes.append((link_id, node, cdl_class))
-        block_id = _relative_path(link_id, root_id) or _parse_identifier(link_id)
+        rel = _relative_path(link_id, root_id) or _parse_identifier(link_id)
+        exported_id = _local_name(str(_prop(node, "label") or rel))
         interface = directory.interface(cdl_class) if directory else None
 
         schema_inputs = {_parse_identifier(pid) for pid in _ref_ids(_prop(node, "hasInput"))}
@@ -1258,7 +1387,7 @@ def _sequence_document(
             ident = _parse_identifier(inst_id)
             label = _prop(by_id.get(inst_id, {}), "label")
             _register_connector_endpoint(
-                inst_id, root_id, connector_labels, block_id=block_id, port_label=str(label or ident)
+                inst_id, root_id, connector_labels, block_id=exported_id, port_label=str(label or ident)
             )
             if ident in schema_inputs:
                 connection_role[inst_id] = "input"
@@ -1276,54 +1405,82 @@ def _sequence_document(
             ident = _parse_identifier(inst_id)
             label = str(_prop(by_id.get(inst_id, {}), "label") or ident)
             _register_connector_endpoint(
-                inst_id, root_id, connector_labels, block_id=block_id, port_label=label
+                inst_id, root_id, connector_labels, block_id=exported_id, port_label=label
             )
         for inst_id in _ref_ids(_prop(node, "hasOutput")):
             connection_role[inst_id] = "output"
             ident = _parse_identifier(inst_id)
             label = str(_prop(by_id.get(inst_id, {}), "label") or ident)
             _register_connector_endpoint(
-                inst_id, root_id, connector_labels, block_id=block_id, port_label=label
+                inst_id, root_id, connector_labels, block_id=exported_id, port_label=label
             )
         for inst_id in _ref_ids(_prop(node, "hasParameter")):
             connection_role[inst_id] = "parameter"
 
     for block in sequence.blocks:
+        rel = _relative_path(block.node_id, root_id) or block.name
+        base = _local_name(str(_prop(block.node, "label") or rel))
         register_block(block.node_id, block.node, block.cdl_class)
+        if _flag(block.node, "isArray") and block.node_id not in absent:
+            for index in range(1, arr_sizes[base] + 1):
+                block_nodes.append(
+                    (block.node_id, block.node, block.cdl_class, _array_element_name(base, index), index)
+                )
+        elif block.node_id not in absent and not _is_assert(block.node):
+            block_nodes.append((block.node_id, block.node, block.cdl_class, base, None))
 
     inputs: list[dict[str, Any]] = []
     outputs: list[dict[str, Any]] = []
     absent_connectors: set[str] = set()
     for link_id in _ref_ids(_prop(root, "hasInput")):
         node = by_id.get(link_id, {})
-        iname = _port_name(str(_prop(node, "label") or ""), link_id)
+        label = str(_prop(node, "label") or "")
+        iname = _port_name(label, link_id)
         if link_id in absent:
             dropped_connectors.add(link_id)
             absent_connectors.add(iname)
             continue
         kind = _io_kind(node)
         connection_role[link_id] = "interface_in"
-        connector_labels[link_id] = iname
-        entry: dict[str, Any] = {"name": iname, "type": kind}
-        default = _default_value(node, kind=kind)
-        if default is not None:
-            entry["default"] = default
-        inputs.append(entry)
+        base = _local_name(iname)
+        if _flag(node, "isArray"):
+            names = [_array_element_name(base, i) for i in range(1, arr_sizes[base] + 1)]
+            connector_labels[link_id] = names[0] if len(names) == 1 else base
+            for element_name in names:
+                entry: dict[str, Any] = {"name": element_name, "type": kind}
+                default = _default_value(node, kind=kind)
+                if default is not None:
+                    entry["default"] = default
+                inputs.append(entry)
+        else:
+            connector_labels[link_id] = iname
+            entry = {"name": iname, "type": kind}
+            default = _default_value(node, kind=kind)
+            if default is not None:
+                entry["default"] = default
+            inputs.append(entry)
     for link_id in _ref_ids(_prop(root, "hasOutput")):
         node = by_id.get(link_id, {})
-        oname = _port_name(str(_prop(node, "label") or ""), link_id)
+        label = str(_prop(node, "label") or "")
+        oname = _port_name(label, link_id)
         if link_id in absent:
             dropped_connectors.add(link_id)
             absent_connectors.add(oname)
             continue
         connection_role[link_id] = "interface_out"
-        connector_labels[link_id] = oname
-        outputs.append({"name": oname, "type": _io_kind(node)})
+        base = _local_name(oname)
+        if _flag(node, "isArray"):
+            names = [_array_element_name(base, i) for i in range(1, arr_sizes[base] + 1)]
+            connector_labels[link_id] = names[0] if len(names) == 1 else base
+            for element_name in names:
+                outputs.append({"name": element_name, "type": _io_kind(node)})
+        else:
+            connector_labels[link_id] = oname
+            outputs.append({"name": oname, "type": _io_kind(node)})
 
     blocks_out: list[dict[str, Any]] = []
     composites: dict[str, CxfSequence] = {}
-    for link_id, node, cdl_class in block_nodes:
-        block_id = _relative_path(link_id, root_id) or _parse_identifier(link_id)
+    for _link_id, node, cdl_class, block_id, element in block_nodes:
         composite = None
         # As in the flattener, every class outside the CDL package is a sequence to expand.
         if directory is not None and not cdl_class.startswith(_CDL_PACKAGE):
@@ -1348,7 +1505,9 @@ def _sequence_document(
                 "class": cdl_class,
                 # ``k_1``, ``k_2`` are one vector for an elementary block, but
                 # separate parameters of a sequence.
-                "parameters": _block_parameters(node, by_id, scope, regroup=composite is None),
+                "parameters": _block_parameters_for_element(
+                    node, by_id, scope, element, regroup=composite is None
+                ),
             }
         )
 
@@ -1372,6 +1531,8 @@ def _sequence_document(
         seen.add(key)
         connections.append({"from": src, "to": dst})
 
+    known_endpoints = {inst_id for _, _, _, inst_id, _ in block_nodes}
+
     for node_id_str, tgt_id in sequence.connections():
         if is_dropped(node_id_str) or is_dropped(tgt_id):
             continue
@@ -1379,13 +1540,21 @@ def _sequence_document(
         tgt_role = connection_role.get(tgt_id)
         if src_role == "parameter" or tgt_role == "parameter":
             continue
-        _orient_and_connect(
-            src_role=src_role,
-            src_ep=_endpoint_path(node_id_str, root_id, connector_labels),
-            tgt_role=tgt_role,
-            tgt_ep=_endpoint_path(tgt_id, root_id, connector_labels),
-            add_connection=add_connection,
+        src_ep = _endpoint_path(node_id_str, root_id, connector_labels)
+        tgt_ep = _endpoint_path(tgt_id, root_id, connector_labels)
+        pairs = (
+            _expand_connection_pairs(src_ep, tgt_ep, arr_sizes, known_endpoints)
+            if arr_sizes
+            else [(src_ep, tgt_ep)]
         )
+        for left, right in pairs:
+            _orient_and_connect(
+                src_role=src_role,
+                src_ep=left,
+                tgt_role=tgt_role,
+                tgt_ep=right,
+                add_connection=add_connection,
+            )
 
     if composites:
         blocks_out, connections = _expand_composites(
