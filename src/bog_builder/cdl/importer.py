@@ -314,6 +314,7 @@ def import_cdl_json(
     allow_approximate: bool = True,
     policy: ExportPolicy | str = ExportPolicy.EXPLORATORY,
     dev_note: bool = True,
+    handle_base: int = 0,
 ) -> BogFolderBuilder:
     """Build a :class:`BogFolderBuilder` from a CDL-JSON document.
 
@@ -330,11 +331,15 @@ def import_cdl_json(
     ``dev_note`` (default ``True``) adds a wire-sheet text note describing the
     sequence, its inputs and outputs, and any stand-in blocks
     (see :mod:`bog_builder.cdl.dev_note`).
+
+    ``handle_base`` offsets Niagara ``h:`` ords. When several archives will be
+    pasted into one station folder, give each a disjoint base (for example
+    ``index * 0x1000``) so links do not remapped onto the wrong sheet.
     """
     policy = ExportPolicy(policy)
     document = _fold_routing(document)
     name = document.get("name", "CDL_Sequence")
-    builder = BogFolderBuilder(name, debug=False)
+    builder = BogFolderBuilder(name, debug=False, handle_base=handle_base)
     diagnostics: list[ExportDiagnostic] = []
 
     for entry in document.get("inputs", []):
