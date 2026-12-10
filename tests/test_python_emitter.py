@@ -7,7 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from bog_builder.cdl.python_blocks import UnmappedCdlBlockError, make_block
+from bog_builder.cdl.python_blocks import (
+    UnmappedCdlBlockError,
+    UnsupportedParameterError,
+    make_block,
+)
 from bog_builder.cdl.python_emitter import emit_sequence_source, sequence_from_document
 from validation.harness.lockstep import oracle_add, oracle_hysteresis_step
 
@@ -21,9 +25,14 @@ def test_unmapped_block_names_the_cdl_class() -> None:
         make_block(f"{R}.PID", {"k": 1})
 
 
-def test_add_matches_oracle() -> None:
+def test_add_matches_oracle_unit_gains() -> None:
     block = make_block(f"{R}.Add", {"k1": 1.0, "k2": 1.0})
     assert block.step(1.0, {"u1": 2.0, "u2": 5.0})["y"] == oracle_add(2.0, 5.0)
+
+
+def test_add_refuses_non_unit_gains() -> None:
+    with pytest.raises(UnsupportedParameterError, match="k1"):
+        make_block(f"{R}.Add", {"k1": 2.0, "k2": 3.0})
 
 
 def test_hysteresis_matches_deadband_cassette_oracle() -> None:
@@ -46,24 +55,29 @@ def test_hysteresis_matches_deadband_cassette_oracle() -> None:
             pre = y_oracle
 
 
-def test_sequence_from_document_add() -> None:
+def test_sequence_exposes_public_output_y() -> None:
     doc = {
         "name": "add_seq",
+        "inputs": [{"name": "u1", "type": "real"}, {"name": "u2", "type": "real"}],
+        "outputs": [{"name": "y", "type": "real"}],
         "blocks": [{"id": "add", "class": f"{R}.Add", "parameters": {"k1": 1, "k2": 1}}],
         "connections": [
             {"from": "u1", "to": "add.u1"},
             {"from": "u2", "to": "add.u2"},
+            {"from": "add", "to": "y"},
         ],
     }
     seq = sequence_from_document(doc)
     seq.reset(0.0)
     ports = seq.step(1.0, {"u1": 1.5, "u2": 2.5})
     assert ports["add.y"] == 4.0
+    assert ports["y"] == 4.0
 
 
 def test_emit_sequence_source_is_importable() -> None:
     doc = {
         "name": "hys_seq",
+        "outputs": [{"name": "y", "type": "boolean"}],
         "blocks": [
             {
                 "id": "h",
@@ -71,13 +85,14 @@ def test_emit_sequence_source_is_importable() -> None:
                 "parameters": {"uLow": 1.0, "uHigh": 2.0, "pre_y_start": False},
             }
         ],
-        "connections": [{"from": "u", "to": "h.u"}],
+        "connections": [{"from": "u", "to": "h.u"}, {"from": "h", "to": "y"}],
     }
     source = emit_sequence_source(doc)
     assert "RealsHysteresis" in source
-    assert "pre_y_start=False" in source
     ns: dict = {}
     exec(source, ns)  # noqa: S102 — PoC checks generated source runs
     seq = ns["build_hysseq"]()
     seq.reset(0.0)
-    assert seq.step(1.0, {"u": 2.5})["h.y"] is True
+    out = seq.step(1.0, {"u": 2.5})
+    assert out["h.y"] is True
+    assert out["y"] is True

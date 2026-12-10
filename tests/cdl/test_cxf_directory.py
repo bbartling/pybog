@@ -393,13 +393,34 @@ def test_constant_of_the_sequence_itself_is_read() -> None:
         cxf_to_cdl_document(document, parameters={"cp": 1})
 
 
-def test_array_instance_is_expanded_when_size_is_known(demo: Path) -> None:
+def test_array_instance_to_scalar_output_is_refused(demo: Path) -> None:
+    """gai[lim] → scalar yGai must not invent yGai1..N (those targets do not export)."""
     document = json.loads(demo.read_text(encoding="utf-8"))
     gai = next(n for n in document["@graph"] if n["@id"].endswith(".gai"))
     gai["S231P:isArray"] = True
     gai["S231P:label"] = "gai[lim]"
     gai["S231P:numberDimensions"] = 1
     gai["S231P:sizeOfDimensions"] = "(lim)"
+    with pytest.raises(CxfImportError, match=r"scalar connector 'yGai'|to scalar connector"):
+        cxf_to_cdl_document(document, parameters={"lim": 3}, cxf_dir=demo.parents[1])
+
+
+def test_array_instance_with_matching_vector_output_exports(demo: Path, tmp_path: Path) -> None:
+    """Declared array output of the same extent expands, imports, and saves."""
+    from bog_builder.bog_inspect import inspect_bog_archive
+    from bog_builder.cdl.cxf_importer import import_cxf
+
+    document = json.loads(demo.read_text(encoding="utf-8"))
+    gai = next(n for n in document["@graph"] if n["@id"].endswith(".gai"))
+    gai["S231P:isArray"] = True
+    gai["S231P:label"] = "gai[lim]"
+    gai["S231P:numberDimensions"] = 1
+    gai["S231P:sizeOfDimensions"] = "(lim)"
+    ygai = next(n for n in document["@graph"] if n["@id"].endswith(".yGai"))
+    ygai["S231P:isArray"] = True
+    ygai["S231P:label"] = "yGai[lim]"
+    ygai["S231P:numberDimensions"] = 1
+    ygai["S231P:sizeOfDimensions"] = "(lim)"
     doc = cxf_to_cdl_document(document, parameters={"lim": 3}, cxf_dir=demo.parents[1])
     assert _blocks(doc) == {
         "gai1": {"k": 2},
@@ -410,6 +431,11 @@ def test_array_instance_is_expanded_when_size_is_known(demo: Path) -> None:
     }
     assert {("u", "gai1.u"), ("u", "gai2.u"), ("u", "gai3.u")} <= _connections(doc)
     assert {("gai1.y", "yGai1"), ("gai2.y", "yGai2"), ("gai3.y", "yGai3")} <= _connections(doc)
+    assert {"yGai1", "yGai2", "yGai3"} <= {o["name"] for o in doc["outputs"]}
+    builder = import_cxf(document, parameters={"lim": 3}, cxf_dir=demo.parents[1], dev_note=False)
+    path = tmp_path / "array_vector.bog"
+    builder.save(str(path))
+    assert inspect_bog_archive(path).errors == []
 
 
 def test_array_instance_with_unknown_size_is_refused(demo: Path) -> None:

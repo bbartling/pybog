@@ -65,6 +65,13 @@ def _values_equal(a: Any, b: Any) -> bool:
     if isinstance(a, bool) or isinstance(b, bool):
         return isinstance(a, bool) and isinstance(b, bool) and a is b
     if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        # Keep exact int equality for large integers; float(2**53) loses +1.
+        if isinstance(a, int) and isinstance(b, int) and not isinstance(a, bool) and not isinstance(b, bool):
+            return a == b
+        if isinstance(a, int) and not isinstance(a, bool) and abs(a) > 2**53:
+            return False
+        if isinstance(b, int) and not isinstance(b, bool) and abs(b) > 2**53:
+            return False
         return float(a) == float(b)
     if isinstance(a, dict) and isinstance(b, dict):
         if set(a) != set(b):

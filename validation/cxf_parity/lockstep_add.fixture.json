@@ -1,0 +1,28 @@
+{
+  "id": "lockstep_add",
+  "sha256": "d35cdd0799681bc7f9578688598b5f65e124db821f1a891f6ddda990f7d76cec",
+  "source": "validation.harness.lockstep._add_doc(k1=1,k2=1) via cdl_document_to_cxf",
+  "public_ports": [
+    "u1",
+    "u2",
+    "y"
+  ],
+  "expected": [
+    [
+      1.0,
+      2.0,
+      3.0
+    ],
+    [
+      1.0,
+      4.0,
+      5.0
+    ],
+    [
+      -1.0,
+      4.0,
+      3.0
+    ]
+  ],
+  "note": "CXF bytes for PyBog import path; OBC translation peer covered separately when pin supports it"
+}

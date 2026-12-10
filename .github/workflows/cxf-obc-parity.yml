@@ -7,16 +7,21 @@ on:
       - "docs/CXF.md"
       - "src/bog_builder/cdl/cxf_graph.py"
       - "src/bog_builder/cdl/cxf_importer.py"
+      - "src/bog_builder/cdl/python_blocks.py"
+      - "src/bog_builder/cdl/python_emitter.py"
       - "tests/cdl/test_cxf_corpus.py"
+      - "tests/cdl/test_cxf_directory.py"
       - "tests/fixtures/cxf_corpus/**"
       - "validation/cxf_parity/**"
       - "validation/obc/**"
       - "validation/harness/cxf_parity_run.py"
       - "validation/harness/compare_cxf_graph.py"
       - "validation/harness/lockstep.py"
+      - "validation/harness/cdl_to_cxf.py"
       - "tests/test_cxf_obc_parity.py"
       - "tests/test_compare_cxf_graph.py"
       - "tests/test_lockstep.py"
+      - "tests/test_python_emitter.py"
       - "validation/pins.json"
       - ".github/workflows/cxf-obc-parity.yml"
   pull_request:
@@ -24,16 +29,21 @@ on:
       - "docs/CXF.md"
       - "src/bog_builder/cdl/cxf_graph.py"
       - "src/bog_builder/cdl/cxf_importer.py"
+      - "src/bog_builder/cdl/python_blocks.py"
+      - "src/bog_builder/cdl/python_emitter.py"
       - "tests/cdl/test_cxf_corpus.py"
+      - "tests/cdl/test_cxf_directory.py"
       - "tests/fixtures/cxf_corpus/**"
       - "validation/cxf_parity/**"
       - "validation/obc/**"
       - "validation/harness/cxf_parity_run.py"
       - "validation/harness/compare_cxf_graph.py"
       - "validation/harness/lockstep.py"
+      - "validation/harness/cdl_to_cxf.py"
       - "tests/test_cxf_obc_parity.py"
       - "tests/test_compare_cxf_graph.py"
       - "tests/test_lockstep.py"
+      - "tests/test_python_emitter.py"
       - "validation/pins.json"
       - ".github/workflows/cxf-obc-parity.yml"
   workflow_dispatch:
@@ -86,13 +96,10 @@ jobs:
         env:
           OBC_ROOT: /tmp/obc
         run: |
-          # OBC pin must include test/lockstep.mjs (landed with the deadband PR).
-          if [ -f /tmp/obc/test/lockstep.mjs ]; then
-            python -m validation.harness.lockstep --cassette validation/cxf_parity/deadband.lockstep.json --obc-root /tmp/obc
-          else
-            pytest tests/test_lockstep.py -q -k "not with_obc"
-            echo "OBC pin lacks test/lockstep.mjs; ran pybog-only lockstep tests"
-          fi
+          # Missing peer runner must fail the cross-repo job (no soft fallback).
+          test -f /tmp/obc/test/lockstep.mjs
+          python -m validation.harness.lockstep --cassette validation/cxf_parity/deadband.lockstep.json --obc-root /tmp/obc
+          pytest tests/test_lockstep.py -q -k "not with_obc"
 
   cxf-corpus-exploratory:
     name: Exploratory CXF corpus sweep
