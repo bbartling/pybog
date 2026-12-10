@@ -407,8 +407,8 @@ def test_array_instance_to_scalar_output_is_refused(demo: Path) -> None:
 
 def test_array_instance_with_matching_vector_output_exports(demo: Path, tmp_path: Path) -> None:
     """Declared array output of the same extent expands, imports, and saves."""
-    from bog_builder.cdl.cxf_importer import import_cxf
     from bog_builder.bog_inspect import inspect_bog_archive
+    from bog_builder.cdl.cxf_importer import import_cxf
 
     document = json.loads(demo.read_text(encoding="utf-8"))
     gai = next(n for n in document["@graph"] if n["@id"].endswith(".gai"))
