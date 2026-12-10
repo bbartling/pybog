@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from bog_builder.bog_inspect import assert_valid_bog, read_bog_xml
+from validation.validation_note import pin_labels
 
 REPO = Path(__file__).resolve().parents[2]
 CDL_BOGS = REPO / "examples" / "cdl_bogs"
@@ -55,5 +56,6 @@ def test_build_cdl_bogs_script() -> None:
         assert "Validation (cross-engine)" in text, bog
         assert "Validation (cross-engine)" in text, bog
         assert "PyBog:" in text, bog
-        assert "obc (e9f382d):" in text, bog
+        _, obc_label = pin_labels()
+        assert f"obc ({obc_label}):" in text, bog
         assert "OCE (v0.7.0 75386ae):" in text, bog

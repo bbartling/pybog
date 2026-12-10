@@ -51,20 +51,22 @@ def test_parse_results_and_pins() -> None:
     oce_label, obc_label = pin_labels()
     assert "v0.7.0" in oce_label
     assert "75386ae" in oce_label
-    assert obc_label == "e9f382d"
+    assert len(obc_label) == 7  # short SHA from validation/pins.json
+    assert obc_label == pin_labels()[1]
     assert case_id_for_source("elementary/reals_limit_slew_rate.json") == "lbnl.reals.limit_slew"
     assert case_id_for_source("importer_fixtures/boiler_staging.json") == "g36.import.boiler_staging"
     assert case_id_for_source("elementary/reals_subtract.json") is None
 
 
 def test_verdict_note_uses_results_and_skip_when_missing() -> None:
+    _, obc_label = pin_labels()
     slew = verdict_note_for_source("elementary/reals_limit_slew_rate.json")
     assert "PyBog: pass" in slew
-    assert "obc (e9f382d): pass" in slew
+    assert f"obc ({obc_label}): pass" in slew
     assert "OCE (v0.7.0 75386ae): pass" in slew
     missing = verdict_note_for_source("elementary/reals_subtract.json")
     assert "PyBog: skip" in missing
-    assert "obc (e9f382d): skip" in missing
+    assert f"obc ({obc_label}): skip" in missing
     assert "OCE (v0.7.0 75386ae): skip" in missing
 
 

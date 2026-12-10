@@ -1,5 +1,5 @@
 {
-  "description": "Elementary CDL CXF fixtures for pybog vs obc graph parity. Paths are relative to OBC_ROOT/cxf/modelica-buildings/. Sequences with nested G36 composites require full flattening (feat/cxf-importer); excluded until then.",
+  "description": "Elementary CDL CXF fixtures for pybog vs obc graph parity. Paths are relative to OBC_ROOT/<tree>/modelica-buildings/. Default tree is cxf. Sequences with nested G36 composites require full flattening; excluded until then.",
   "sequences": [
     {
       "id": "cdl.reals.validation.add",
@@ -35,6 +35,16 @@
       "id": "g36.zone_groups.operation_mode",
       "label": "ASHRAE.G36.ZoneGroups.OperationMode",
       "cxf": "Buildings/Controls/OBC/ASHRAE/G36/ZoneGroups/OperationMode.jsonld"
+    },
+    {
+      "id": "utilities.optimal_start.mj3",
+      "label": "Utilities.OptimalStart (modelica-json 3.x)",
+      "tree": "cxf-mj3",
+      "cxf": "Buildings/Controls/OBC/Utilities/OptimalStart.jsonld",
+      "sha256": "11fd8d33007fd8afd148ecd535aec3e765e0a5a24279209d95c37eab29244550",
+      "modelica_json_commit": "9f6ec3daa095189ba5f1b1860a07bb40ec68990a",
+      "obc_commit_introduced": "c858a92352c3bd8c5b3294e243a2e9773897c296",
+      "note": "Requires OBC at or after c858a92 (translator-loops-vectors-mj3). Not present under e9f382d."
     }
   ]
 }

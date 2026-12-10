@@ -1,0 +1,31 @@
+{
+  "description": "Shared must-agree / must-reject mutations applied to the same CXF-normalized graph before both readers see them.",
+  "mutations": [
+    {
+      "id": "permute-order",
+      "label": "must-agree",
+      "action": "permute_blocks_and_connections"
+    },
+    {
+      "id": "bool-true-vs-numeric-one",
+      "label": "must-reject",
+      "action": "set_parameter",
+      "path": "hys",
+      "parameter": "pre_y_start",
+      "from": true,
+      "to": 1
+    },
+    {
+      "id": "missing-destination",
+      "label": "must-reject",
+      "action": "connection_missing_to",
+      "from": "src.y"
+    },
+    {
+      "id": "duplicate-path",
+      "label": "must-reject",
+      "action": "duplicate_instance_path",
+      "path": "hys"
+    }
+  ]
+}

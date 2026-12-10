@@ -28,10 +28,17 @@ class SequenceResult:
     notes: list[str] = field(default_factory=list)
 
 
+def _npx_cmd() -> str:
+    """Return an npx executable CreateProcess can find on Windows and POSIX."""
+    from shutil import which
+
+    return which("npx.cmd") or which("npx") or "npx"
+
+
 def _obc_graph(obc_root: Path, jsonld: Path) -> dict:
     env = {**os.environ, "OBC_ROOT": str(obc_root)}
     raw = subprocess.check_output(
-        ["npx", "tsx", str(OBC_NORMALIZER), "--input", str(jsonld)],
+        [_npx_cmd(), "tsx", str(OBC_NORMALIZER), "--input", str(jsonld)],
         cwd=ROOT / "validation" / "obc",
         env=env,
         text=False,
@@ -39,17 +46,33 @@ def _obc_graph(obc_root: Path, jsonld: Path) -> dict:
     return json.loads(raw)
 
 
+def _cxf_jsonld(obc_root: Path, entry: dict) -> Path:
+    """Resolve a manifest entry to a JSON-LD path under the obc checkout.
+
+    Default tree is ``cxf/modelica-buildings``. Entries may set ``tree`` to
+    ``cxf-mj3`` (modelica-json 3.x export) or another top-level CXF directory.
+    """
+    tree = entry.get("tree", "cxf")
+    return obc_root / tree / "modelica-buildings" / entry["cxf"]
+
+
 def run_corpus(
     obc_root: Path,
     *,
-  manifest_path: Path | None = None,
+    manifest_path: Path | None = None,
 ) -> list[SequenceResult]:
     manifest = json.loads((manifest_path or MANIFEST).read_text(encoding="utf-8"))
-    cxf_base = obc_root / "cxf" / "modelica-buildings"
     results: list[SequenceResult] = []
     for entry in manifest["sequences"]:
         rel = entry["cxf"]
-        jsonld = cxf_base / rel
+        jsonld = _cxf_jsonld(obc_root, entry)
+        notes: list[str] = []
+        if entry.get("tree"):
+            notes.append(f"tree={entry['tree']}")
+        if entry.get("sha256"):
+            notes.append(f"sha256={entry['sha256']}")
+        if entry.get("modelica_json_commit"):
+            notes.append(f"modelica_json={entry['modelica_json_commit'][:12]}")
         pybog = cxf_jsonld_to_graph(jsonld)
         obc = _obc_graph(obc_root, jsonld)
         compare = compare_cxf_graphs(pybog, obc)
@@ -61,6 +84,7 @@ def run_corpus(
                 compare=compare,
                 pybog_block_count=len(pybog.get("blocks") or []),
                 obc_block_count=len(obc.get("blocks") or []),
+                notes=notes,
             )
         )
     return results

@@ -12,6 +12,9 @@ MismatchKind = Literal[
     "parameter_mismatch",
     "missing_connection",
     "extra_connection",
+    "malformed_connection",
+    "duplicate_path",
+    "duplicate_connection",
 ]
 
 
@@ -44,18 +47,6 @@ class GraphCompareResult:
         return "\n".join(lines)
 
 
-def _block_map(doc: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    return {b["path"]: b for b in doc.get("blocks") or []}
-
-
-def _conn_set(doc: dict[str, Any]) -> set[tuple[str, str]]:
-    return {
-        (c["from"], c["to"])
-        for c in (doc.get("connections") or [])
-        if c.get("from") and c.get("to")
-    }
-
-
 def _norm_scalar(value: Any) -> Any:
     if isinstance(value, str) and len(value) >= 2 and value[0] == value[-1] == '"':
         return value[1:-1]
@@ -63,15 +54,151 @@ def _norm_scalar(value: Any) -> Any:
 
 
 def _values_equal(a: Any, b: Any) -> bool:
+    """Compare parameter values with explicit type rules.
+
+    Booleans match only booleans. Integers and floats match when numerically
+    equal (``1`` and ``1.0``). Strings never match numbers or booleans.
+    Dicts and lists compare recursively with the same rules; list order is
+    significant (vector elements).
+    """
     a, b = _norm_scalar(a), _norm_scalar(b)
+    if isinstance(a, bool) or isinstance(b, bool):
+        return isinstance(a, bool) and isinstance(b, bool) and a is b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return float(a) == float(b)
+    if isinstance(a, dict) and isinstance(b, dict):
+        if set(a) != set(b):
+            return False
+        return all(_values_equal(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            return False
+        return all(_values_equal(x, y) for x, y in zip(a, b, strict=True))
+    if type(a) is not type(b):
+        return False
     return a == b
+
+
+def _param_diff_path(a: Any, b: Any, prefix: str = "") -> str | None:
+    """Return a dotted path to the first typed mismatch, or None if equal."""
+    a, b = _norm_scalar(a), _norm_scalar(b)
+    if _values_equal(a, b):
+        return None
+    if isinstance(a, dict) and isinstance(b, dict):
+        for key in sorted(set(a) | set(b)):
+            sub = f"{prefix}.{key}" if prefix else key
+            if key not in a or key not in b:
+                return sub
+            found = _param_diff_path(a[key], b[key], sub)
+            if found is not None:
+                return found
+        return prefix or None
+    if isinstance(a, list) and isinstance(b, list):
+        n = max(len(a), len(b))
+        for i in range(n):
+            sub = f"{prefix}[{i}]"
+            if i >= len(a) or i >= len(b):
+                return sub
+            found = _param_diff_path(a[i], b[i], sub)
+            if found is not None:
+                return found
+        return prefix or None
+    return prefix or None
+
+
+def _collect_blocks(
+    doc: dict[str, Any], side: str, mismatches: list[GraphMismatch]
+) -> dict[str, dict[str, Any]] | None:
+    """Map path -> block. Emit duplicate_path mismatches; return None if any."""
+    blocks = doc.get("blocks") or []
+    seen: dict[str, dict[str, Any]] = {}
+    dup = False
+    for b in blocks:
+        path = b.get("path")
+        if not isinstance(path, str) or not path:
+            mismatches.append(
+                GraphMismatch(
+                    kind="duplicate_path",
+                    message=f"{side}: block missing nonempty path {b!r}",
+                )
+            )
+            dup = True
+            continue
+        if path in seen:
+            mismatches.append(
+                GraphMismatch(
+                    kind="duplicate_path",
+                    message=(
+                        f"{side}: duplicate instance path {path!r} "
+                        f"({seen[path].get('class')!r} and {b.get('class')!r})"
+                    ),
+                )
+            )
+            dup = True
+            continue
+        seen[path] = b
+    if dup:
+        return None
+    return seen
+
+
+def _collect_connections(
+    doc: dict[str, Any], side: str, mismatches: list[GraphMismatch]
+) -> set[tuple[str, str]] | None:
+    """Return unique (from, to) edges. Malformed and duplicate edges are mismatches."""
+    edges: set[tuple[str, str]] = set()
+    ok = True
+    for i, c in enumerate(doc.get("connections") or []):
+        fr = c.get("from")
+        to = c.get("to")
+        if not isinstance(fr, str) or not fr.strip():
+            mismatches.append(
+                GraphMismatch(
+                    kind="malformed_connection",
+                    message=(
+                        f"{side}: connection[{i}] missing nonempty 'from' "
+                        f"(to={to!r})"
+                    ),
+                )
+            )
+            ok = False
+            continue
+        if not isinstance(to, str) or not to.strip():
+            mismatches.append(
+                GraphMismatch(
+                    kind="malformed_connection",
+                    message=(
+                        f"{side}: connection[{i}] missing nonempty destination 'to' "
+                        f"(from={fr!r})"
+                    ),
+                )
+            )
+            ok = False
+            continue
+        edge = (fr, to)
+        if edge in edges:
+            mismatches.append(
+                GraphMismatch(
+                    kind="duplicate_connection",
+                    message=f"{side}: duplicate connection {fr} -> {to}",
+                )
+            )
+            ok = False
+            continue
+        edges.add(edge)
+    if not ok:
+        return None
+    return edges
 
 
 def compare_cxf_graphs(left: dict[str, Any], right: dict[str, Any]) -> GraphCompareResult:
     """Classify differences between two normalized graphs."""
     mismatches: list[GraphMismatch] = []
-    left_blocks = _block_map(left)
-    right_blocks = _block_map(right)
+
+    left_blocks = _collect_blocks(left, "left", mismatches)
+    right_blocks = _collect_blocks(right, "right", mismatches)
+    if left_blocks is None or right_blocks is None:
+        return GraphCompareResult(match=False, mismatches=mismatches)
 
     for path in sorted(set(left_blocks) - set(right_blocks)):
         mismatches.append(
@@ -117,30 +244,32 @@ def compare_cxf_graphs(left: dict[str, Any], right: dict[str, Any]) -> GraphComp
                     )
                 )
             elif not _values_equal(lparams[key], rparams[key]):
+                sub = _param_diff_path(lparams[key], rparams[key], key) or key
                 mismatches.append(
                     GraphMismatch(
                         kind="parameter_mismatch",
                         message=(
-                            f"block {path!r}: {key}={lparams[key]!r} vs {rparams[key]!r}"
+                            f"block {path!r}: {sub}={lparams[key]!r} vs {rparams[key]!r}"
                         ),
                     )
                 )
 
-    left_c = _conn_set(left)
-    right_c = _conn_set(right)
-    for fr, to in sorted(left_c - right_c):
-        mismatches.append(
-            GraphMismatch(
-                kind="missing_connection",
-                message=f"right missing connection {fr} -> {to}",
+    left_c = _collect_connections(left, "left", mismatches)
+    right_c = _collect_connections(right, "right", mismatches)
+    if left_c is not None and right_c is not None:
+        for fr, to in sorted(left_c - right_c):
+            mismatches.append(
+                GraphMismatch(
+                    kind="missing_connection",
+                    message=f"right missing connection {fr} -> {to}",
+                )
             )
-        )
-    for fr, to in sorted(right_c - left_c):
-        mismatches.append(
-            GraphMismatch(
-                kind="extra_connection",
-                message=f"right has extra connection {fr} -> {to}",
+        for fr, to in sorted(right_c - left_c):
+            mismatches.append(
+                GraphMismatch(
+                    kind="extra_connection",
+                    message=f"right has extra connection {fr} -> {to}",
+                )
             )
-        )
 
     return GraphCompareResult(match=not mismatches, mismatches=mismatches)
