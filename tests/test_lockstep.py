@@ -72,15 +72,16 @@ def test_lockstep_sentinel_meta_detects_one_step_slip() -> None:
 def test_lockstep_cxf_add_sequence(tmp_path: Path) -> None:
     """Same CXF bytes → CDL document → offline Add → oracle (1,2)->3, (1,4)->5."""
     assert CXF_ADD.is_file(), "commit lockstep_add.cxf.jsonld with the fixture"
-    raw = CXF_ADD.read_bytes()
-    digest = hashlib.sha256(raw).hexdigest()
+    # Normalize newlines so Windows CRLF checkouts match the LF pin.
+    text = CXF_ADD.read_text(encoding="utf-8").replace("\r\n", "\n")
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
     meta = json.loads(
         (ROOT / "validation" / "cxf_parity" / "lockstep_add.fixture.json").read_text(
             encoding="utf-8"
         )
     )
     assert digest == meta["sha256"], f"fixture drift: {digest}"
-    cxf = json.loads(raw.decode("utf-8"))
+    cxf = json.loads(text)
     doc = cxf_to_cdl_document(cxf)
     assert {b["id"] for b in doc["blocks"]} == {"add"}
     assert {o["name"] for o in doc["outputs"]} == {"y"}
