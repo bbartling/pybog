@@ -239,11 +239,7 @@ def _sun_init_state(sta_tim: float, lat: float, lon: float, tim_zon: float) -> d
     """Initial ``nextSunRise`` / ``nextSunSet`` matching Modelica ``SunRiseSet``."""
     tim_dif = lon * 43200.0 / math.pi - tim_zon
     next_rise = _sun_compute_rise(sta_tim - 86400.0, sta_tim, tim_dif, lat)
-    bt = math.pi * ((sta_tim + 86400.0) / 86400.0 - 81.0) / 182.0
-    eqn_tim = 60.0 * (
-        9.87 * math.sin(2.0 * bt) - 7.53 * math.cos(bt) - 1.5 * math.sin(bt)
-    )
-    tim_cor = eqn_tim + tim_dif
+    # Continuous cosHou at init (Modelica) — polar night/day adjusts nextSunSet.
     dec_ang = math.asin(-_SUN_K1 * math.cos((sta_tim / 86400.0 + 10.0) * _SUN_K2))
     cos_hou = -math.tan(lat) * math.tan(dec_ang)
     next_set = _sun_compute_set(sta_tim - 86400.0, sta_tim, tim_dif, lat)
