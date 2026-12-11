@@ -36,6 +36,7 @@ from .compose import (
     install_limit_slew_rate,
     install_limiter,
     install_line_reset,
+    install_matrix_gain,
     install_moving_average,
     install_multi_and,
     install_multi_max,
@@ -147,6 +148,7 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse": install_pulse_source,
     "Buildings.Controls.OBC.CDL.Integers.Change": install_integer_change,
     "Buildings.Controls.OBC.CDL.Reals.MovingAverage": install_moving_average,
+    "Buildings.Controls.OBC.CDL.Reals.MatrixGain": install_matrix_gain,
     "Buildings.Controls.OBC.CDL.Reals.MultiSum": install_multisum,
     "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset": install_integrator_with_reset,
     "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal": install_boolean_to_real,
@@ -692,6 +694,33 @@ def _composite_port_map(
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.MovingAverage":
         return _PortMap(out_id, inputs={"u": (out_id, "in")})
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.MatrixGain":
+        from .compose import _matrix_k
+
+        k = _matrix_k(parameters, block_id)
+        nout = len(k)
+        nin = len(k[0])
+
+        def row_out(r: int) -> str:
+            row_id = f"{block_id}__r{r}"
+            if nin == 1:
+                return f"{row_id}__mul0"
+            return f"{row_id}__add{nin - 1}"
+
+        inputs: InputMap = {
+            f"u{c + 1}": [(f"{block_id}__r{r}__mul{c}", "inA") for r in range(nout)]
+            for c in range(nin)
+        }
+        if nin == 1:
+            inputs["u"] = inputs["u1"]
+        outputs = {f"y{i + 1}": (row_out(i), "out") for i in range(nout)}
+        outputs["y"] = outputs["y1"]
+        return _PortMap(
+            row_out(0),
+            inputs=inputs,
+            output_names=tuple(["y", "out", *outputs]),
+            outputs=outputs,
+        )
     if cdl_class == "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler":
         return _PortMap(
             out_id, inputs={"u": (block_id, "in"), "trigger": (block_id, "clock")}

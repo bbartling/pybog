@@ -8,9 +8,9 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | --- | ---: |
 | G36 block classes | 187 |
 | Flattened to CDL-JSON | 180 |
-| Exploratory import passes | 150 |
-| Exploratory archive saved (stock types only) | 142 |
-| Commissioning import passes | 56 |
+| Exploratory import passes | 154 |
+| Exploratory archive saved (stock types only) | 144 |
+| Commissioning import passes | 58 |
 
 `exploratory` writes an archive with stock stand-ins named in the wire-sheet note; `commissioning` refuses any sequence with a known difference from the CDL reference (see [export-policy.md](export-policy.md)). A passing import is an archive-level result only: it does not show station behavior.
 
@@ -18,19 +18,20 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 
 | CDL class | Sequences blocked | Only blocker |
 | --- | ---: | ---: |
-| `CDL.Logical.TrueDelay` | 42 | 24 |
+| `CDL.Logical.TrueDelay` | 44 | 24 |
 | `CDL.Reals.PIDWithReset` | 37 | 18 |
 | `CDL.Logical.TrueFalseHold` | 16 | 2 |
 | `CDL.Discrete.Sampler` | 15 | 0 |
-| `CDL.Reals.PID` | 11 | 3 |
+| `CDL.Reals.PID` | 13 | 3 |
 | `CDL.Logical.FallingEdge` | 9 | 1 |
+| `CDL.Reals.MovingAverage` | 7 | 0 |
 | `CDL.Discrete.UnitDelay` | 6 | 0 |
 | `CDL.Logical.Sources.SampleTrigger` | 6 | 0 |
-| `CDL.Reals.MovingAverage` | 5 | 0 |
 | `CDL.Reals.Hysteresis` | 4 | 0 |
 | `CDL.Integers.Change` | 3 | 1 |
 | `CDL.Reals.Line` | 3 | 1 |
 | `CDL.Discrete.FirstOrderHold` | 2 | 0 |
+| `CDL.Logical.Pre` | 2 | 0 |
 | `CDL.Reals.LimitSlewRate` | 2 | 1 |
 | `CDL.Discrete.TriggeredSampler` | 1 | 1 |
 | `CDL.Logical.Change` | 1 | 0 |
@@ -42,7 +43,6 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | --- | ---: |
 | timSup__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 6 |
 | tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 5 |
-| No mapping for CDL class 'Buildings.Controls.OBC.CDL.Reals.MatrixGain' | 4 |
 | timSupCoo__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 4 |
 | No mapping for CDL class 'Buildings.Controls.OBC.CDL.Logical.TimerAccumulating' | 2 |
 | disChiIsoVal__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 2 |
@@ -57,7 +57,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 
 | Reason | Sequences |
 | --- | ---: |
-| simulation-only stand-in cdlSim:MovingAverage | 5 |
+| simulation-only stand-in cdlSim:MovingAverage | 7 |
 | simulation-only stand-in cdlSim:IntegerChange | 3 |
 
 ## Not flattened
@@ -86,13 +86,13 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `AHUs_MultiZone_VAV_Economizers_Subsequences_Modulations_ReturnFan` | 4 | pass | yes | pass |
 | `AHUs_MultiZone_VAV_SetPoints_FreezeProtection` | 59 | pass | yes | reject: CDL.Logical.TrueFalseHold, CDL.Reals.PID |
 | `AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_ASHRAE62_1_AHU` | 15 | pass | yes | pass |
-| `AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_ASHRAE62_1_SumZone` | 40 | unsupported | - | unsupported |
+| `AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_ASHRAE62_1_SumZone` | 40 | pass | yes | pass |
 | `AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_Title24_AHU` | 14 | pass | yes | reject: CDL.Reals.Line |
-| `AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_Title24_SumZone` | 15 | unsupported | - | unsupported |
+| `AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_Title24_SumZone` | 15 | pass | yes | pass |
 | `AHUs_MultiZone_VAV_SetPoints_PlantRequests` | 32 | pass | yes | reject: CDL.Logical.TrueDelay |
 | `AHUs_MultiZone_VAV_SetPoints_ReliefDamper` | 6 | pass | yes | reject: CDL.Reals.PID |
 | `AHUs_MultiZone_VAV_SetPoints_ReliefFan` | 19 | pass | no | reject: CDL.Reals.MovingAverage, CDL.Reals.PID |
-| `AHUs_MultiZone_VAV_SetPoints_ReliefFanGroup` | 226 | unsupported | - | unsupported |
+| `AHUs_MultiZone_VAV_SetPoints_ReliefFanGroup` | 226 | pass | no | reject: CDL.Logical.Pre, CDL.Logical.TrueDelay, CDL.Reals.MovingAverage, CDL.Reals.PID |
 | `AHUs_MultiZone_VAV_SetPoints_ReturnFanAirflowTracking` | 5 | pass | yes | reject: CDL.Reals.PID |
 | `AHUs_MultiZone_VAV_SetPoints_ReturnFanDirectPressure` | 21 | pass | no | reject: CDL.Reals.MovingAverage, CDL.Reals.PID |
 | `AHUs_MultiZone_VAV_SetPoints_SupplyFan` | 63 | pass | yes | reject: CDL.Discrete.FirstOrderHold, CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger, CDL.Reals.PIDWithReset |
@@ -109,7 +109,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `AHUs_SingleZone_VAV_SetPoints_PlantRequests` | 32 | pass | yes | reject: CDL.Logical.TrueDelay |
 | `AHUs_SingleZone_VAV_SetPoints_ReliefDamper` | 8 | pass | yes | pass |
 | `AHUs_SingleZone_VAV_SetPoints_ReliefFan` | 20 | pass | no | reject: CDL.Reals.MovingAverage, CDL.Reals.PID |
-| `AHUs_SingleZone_VAV_SetPoints_ReliefFanGroup` | 226 | unsupported | - | unsupported |
+| `AHUs_SingleZone_VAV_SetPoints_ReliefFanGroup` | 226 | pass | no | reject: CDL.Logical.Pre, CDL.Logical.TrueDelay, CDL.Reals.MovingAverage, CDL.Reals.PID |
 | `AHUs_SingleZone_VAV_SetPoints_ReturnFan` | 3 | pass | yes | pass |
 | `AHUs_SingleZone_VAV_SetPoints_Supply` | 43 | pass | yes | reject: CDL.Reals.LimitSlewRate |
 | `AHUs_SingleZone_VAV_SetPoints_SupplyFan` | 21 | pass | yes | pass |
