@@ -66,6 +66,7 @@ COMPONENT_OUTPUT_TYPE = {
     "cdlSim:Stage": "StatusNumeric",
     "cdlSim:SunRiseSet": "StatusNumeric",
     "cdlSim:Sort": "StatusNumeric",
+    "cdlSim:VariablePulse": "StatusBoolean",
     "cdlSim:IntegerChange": "StatusBoolean",
     "cdlSim:MovingAverage": "StatusNumeric",
     "cdlSim:TimerAccumulating": "StatusNumeric",
@@ -193,6 +194,7 @@ SLOT_TYPE_MAPPING = {
     ("cdlSim:TimerAccumulating", "passed"): "StatusBoolean",
     ("cdlSim:Timer", "passed"): "StatusBoolean",
     ("cdlSim:SunRiseSet", "sunUp"): "StatusBoolean",
+    ("cdlSim:VariablePulse", "in"): "StatusNumeric",
 }
 
 # Maps a (source_type, target_type) tuple to the required converter.
@@ -298,6 +300,7 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
             + [f"yIdx{i}" for i in range(1, 11)]
         ),
     },
+    "cdlSim:VariablePulse": {"inputs": ["in"], "outputs": ["out"]},
     "cdlSim:TriggeredMax": {
         "inputs": ["in", "trigger"],
         "outputs": ["out"],
@@ -642,6 +645,8 @@ def expected_slot_type(component_type: str, slot_name: str) -> str | None:
             return "StatusBoolean"
         if component_type == "cdlSim:Toggle":
             return "StatusBoolean"
+        if component_type == "cdlSim:VariablePulse":
+            return "StatusNumeric" if slot_name == "in" else "StatusBoolean"
         if component_type == "cdlSim:SunRiseSet":
             return "StatusBoolean" if slot_name == "sunUp" else "StatusNumeric"
         if component_type in ("cdlSim:TriggeredMax", "cdlSim:TriggeredMovingMean"):

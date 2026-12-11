@@ -792,6 +792,23 @@ def install_sort(
     return block_id
 
 
+def install_variable_pulse(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Logical.VariablePulse``: offline ``cdlSim:VariablePulse``."""
+    period = float(parameters.get("period", 1.0))
+    if period <= 0:
+        raise ValueError(f"{block_id}: VariablePulse period must be > 0, got {period}")
+    min_hold = float(parameters.get("minTruFalHol", 0.01 * period))
+    builder.add_cdl_variable_pulse(
+        block_id,
+        period=period,
+        delta_u=float(parameters.get("deltaU", 0.01)),
+        min_tru_fal_hol=min_hold,
+    )
+    return block_id
+
+
 def install_wetbulb_tdrybul_phi(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:

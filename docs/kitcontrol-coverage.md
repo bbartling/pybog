@@ -14,8 +14,8 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 | --- | ---: |
 | exact | 39 |
 | approximate | 65 |
-| offline only | 21 |
-| not mapped | 7 |
+| offline only | 22 |
+| not mapped | 6 |
 | total | 132 |
 
 The importer also accepts 12 names that are not classes of that package; they are listed under [Other accepted names](#other-accepted-names) and are not counted above.
@@ -81,6 +81,7 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Logical.Toggle` | offline only | `cdlSim:Toggle` | unit tests | - | 0 | Offline toggle on rising u with level clear. kitControl has no toggle block, so the archive cannot be saved. |
 | `Logical.TrueDelay` | approximate | `BooleanDelay` | `official/AHUs_MultiZone_VAV_Controller.bog` | `lbnl.logical.true_delay` | 76 | BooleanDelay(On Delay delayTime, Off Delay 0); delayOnInit=false start-up pass-through is not carried by the archive. |
 | `Logical.TrueFalseHold` | approximate | `And`, `Not`, `OneShot`, `Or` | `official/AHUs_MultiZone_VAV_Controller.bog` | `lbnl.logical.true_false_hold` | 21 | OneShot true/false hold windows on y with And/Or/Not; the start-up hold window (pre(y) = u) has not been demonstrated on a station. |
+| `Logical.VariablePulse` | offline only | `cdlSim:VariablePulse` | unit tests | - | 0 | Offline boolean pulse whose width follows u (period / deltaU / minTruFalHol). kitControl has no equivalent, so the archive cannot be saved. |
 | `Logical.Xor` | exact | `Xor` | `elementary/logical_xor.bog` | `lbnl.logical.xor` | 10 |  |
 | `Psychrometrics.DewPoint_TDryBulPhi` | approximate | `Psychrometric` | `elementary/psychrometrics_dewpoint.bog` | - | 0 | Stock Psychrometric is the wire-sheet stand-in; CDL dew-point algorithm is used offline. |
 | `Psychrometrics.SpecificEnthalpy_TDryBulPhi` | approximate | `Psychrometric` | `elementary/psychrometrics_enthalpy.bog` | - | 0 | Stock Psychrometric is the wire-sheet stand-in; CDL enthalpy algorithm is used offline. |
@@ -157,7 +158,6 @@ CDL elementary block classes the importer does not lower. A document that uses o
 | CDL class | G36 | Reason |
 | --- | ---: | --- |
 | `Logical.Proof` | 0 | Debounced comparison of a command with its feedback (two outputs). No lowering has been written. |
-| `Logical.VariablePulse` | 0 | Pulse whose width follows an input. The kitControl guide has no equivalent. |
 | `Reals.MatrixMax` | 0 | Matrix input u[nRow, nCol]; the importer has no two-dimensional ports. |
 | `Reals.MatrixMin` | 0 | Matrix input u[nRow, nCol]; the importer has no two-dimensional ports. |
 | `Routing.BooleanVectorReplicator` | 0 | Matrix output y[nout, nin]; the importer has no two-dimensional ports. |
