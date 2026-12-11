@@ -61,6 +61,7 @@ from .compose import (
     install_timer,
     install_timer_accumulating,
     install_timer_passed,
+    install_toggle,
     install_triggered_sampler,
     install_trim_and_respond,
     install_true_delay,
@@ -153,6 +154,7 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Reals.MovingAverage": install_moving_average,
     "Buildings.Controls.OBC.CDL.Logical.TimerAccumulating": install_timer_accumulating,
     "Buildings.Controls.OBC.CDL.Integers.OnCounter": install_on_counter,
+    "Buildings.Controls.OBC.CDL.Logical.Toggle": install_toggle,
     "Buildings.Controls.OBC.CDL.Reals.MatrixGain": install_matrix_gain,
     "Buildings.Controls.OBC.CDL.Reals.MultiSum": install_multisum,
     "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset": install_integrator_with_reset,
@@ -754,6 +756,11 @@ def _composite_port_map(
         return _PortMap(
             out_id,
             inputs={"trigger": (out_id, "in"), "reset": (out_id, "reset")},
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.Toggle":
+        return _PortMap(
+            out_id,
+            inputs={"u": (out_id, "in"), "clr": (out_id, "clr")},
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.MatrixGain":
         from .compose import _matrix_k

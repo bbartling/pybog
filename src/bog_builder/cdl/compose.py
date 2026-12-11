@@ -718,6 +718,15 @@ def install_on_counter(
     return block_id
 
 
+def install_toggle(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Logical.Toggle``: offline ``cdlSim:Toggle``."""
+    del parameters  # no parameters
+    builder.add_cdl_toggle(block_id)
+    return block_id
+
+
 def install_wetbulb_tdrybul_phi(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:

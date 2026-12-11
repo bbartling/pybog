@@ -1091,6 +1091,14 @@ class BogFolderBuilder:
             properties={"t": float(t)},
         )
 
+    def add_cdl_toggle(self, name: str) -> None:
+        """CDL ``Logical.Toggle`` for offline replay. Not stock-saveable.
+
+        Rising ``u`` toggles ``y``; level ``clr`` forces false, matching
+        Buildings OBC ``Toggle.js``.
+        """
+        self._add_component("cdlSim:Toggle", name)
+
     def add_cdl_sample_trigger(
         self,
         name: str,
