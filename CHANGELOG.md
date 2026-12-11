@@ -26,6 +26,7 @@ Patch release after the 2026-12-10 Niagara 4.15 Workbench cross-check: activatio
 - `Reals.MovingAverage` offline lowering (`cdlSim:MovingAverage`) over `delta` (integral window; archive not stock-saveable).
 - `Reals.MatrixGain` stock multiply-add rows for `y = K u` (exact; archive saveable).
 - `Logical.TimerAccumulating` offline lowering (`cdlSim:TimerAccumulating`) with accumulated on-time `y` / threshold `passed` (archive not stock-saveable).
+- `Integers.OnCounter` offline lowering (`cdlSim:OnCounter`) with rising-edge count and `y_start` reset (archive not stock-saveable).
 
 ## [0.2.0] - 2026-12-07
 

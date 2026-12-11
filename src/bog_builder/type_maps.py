@@ -60,6 +60,7 @@ COMPONENT_OUTPUT_TYPE = {
     "cdlSim:IntegerChange": "StatusBoolean",
     "cdlSim:MovingAverage": "StatusNumeric",
     "cdlSim:TimerAccumulating": "StatusNumeric",
+    "cdlSim:OnCounter": "StatusNumeric",
     "cdlSim:SampleTrigger": "StatusBoolean",
     "cdlSim:IntegratorWithReset": "StatusNumeric",
     "cdlSim:LimitSlewRate": "StatusNumeric",
@@ -272,6 +273,10 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
     "cdlSim:TimerAccumulating": {
         "inputs": ["in", "reset"],
         "outputs": ["out", "y", "passed"],
+    },
+    "cdlSim:OnCounter": {
+        "inputs": ["in", "reset"],
+        "outputs": ["out"],
     },
     "cdlSim:SampleTrigger": {"inputs": [], "outputs": ["out"]},
     "cdlSim:IntegratorWithReset": {
@@ -581,6 +586,8 @@ def expected_slot_type(component_type: str, slot_name: str) -> str | None:
         if component_type == "cdlSim:IntegerChange":
             return "StatusNumeric" if slot_name == "in" else "StatusBoolean"
         if component_type == "cdlSim:TimerAccumulating":
+            return "StatusBoolean"
+        if component_type == "cdlSim:OnCounter":
             return "StatusBoolean"
         return "StatusNumeric"
 

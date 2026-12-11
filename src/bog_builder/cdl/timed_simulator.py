@@ -90,6 +90,7 @@ MODELED_INPUTS: dict[str, frozenset[str]] = {
     "cdlSim:IntegerChange": frozenset(("in",)),
     "cdlSim:MovingAverage": frozenset(("in", "inA")),
     "cdlSim:TimerAccumulating": frozenset(("in", "reset")),
+    "cdlSim:OnCounter": frozenset(("in", "reset")),
     "cdlSim:TimeTable": _NONE,
     "cdlSim:CivilTime": _NONE,
     # The stock stand-in is a MultiVibrator feeding a OneShot; both carry this type.
@@ -467,6 +468,30 @@ class TimedSimulationGraph:
                 "prev_reset": reset,
             }
             return y
+        if kit_type == "cdlSim:OnCounter":
+            # Buildings OBC OnCounter.js: rising trigger increments; rising reset → y_start.
+            trigger = bool(values.get(_slot(comp, "in"), False))
+            reset = bool(values.get(_slot(comp, "reset"), False))
+            y_start = int(round(float(props.get("y_start", 0))))
+            state = self.state.get(comp)
+            if not isinstance(state, dict):
+                y = y_start
+                prev_trigger = False
+                prev_reset = False
+            else:
+                y = int(state["y"])
+                prev_trigger = bool(state["prev_trigger"])
+                prev_reset = bool(state["prev_reset"])
+            if reset and not prev_reset:
+                y = y_start
+            elif trigger and not prev_trigger:
+                y = y + 1
+            deferred[comp] = {
+                "y": y,
+                "prev_trigger": trigger,
+                "prev_reset": reset,
+            }
+            return float(y)
         if kit_type == "cdlSim:TimeTable":
             return time_table_value(props, self.time)
         if kit_type == "cdlSim:SampleTrigger":

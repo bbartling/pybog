@@ -699,6 +699,17 @@ def install_timer_accumulating(
     return block_id
 
 
+def install_on_counter(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Integers.OnCounter``: offline ``cdlSim:OnCounter``."""
+    builder.add_cdl_on_counter(
+        block_id,
+        y_start=int(round(float(parameters.get("y_start", 0)))),
+    )
+    return block_id
+
+
 def install_wetbulb_tdrybul_phi(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:

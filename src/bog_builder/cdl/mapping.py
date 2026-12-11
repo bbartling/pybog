@@ -569,6 +569,13 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "time output block, so the archive cannot be saved.",
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.OnCounter",
+        "cdlSim:OnCounter",
+        MappingKind.EXACT,
+        "Offline rising-edge counter with y_start reset. kitControl Counter Clear "
+        "always sets 0 (not y_start), so the archive cannot be saved.",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
         "kitControl:Multiply",
         MappingKind.EXACT,
@@ -779,10 +786,6 @@ _NOT_MAPPED: dict[str, str] = {
     "Discrete.TriggeredMovingMean": (
         "Mean of the last n triggered samples. The kitControl guide has no block that "
         "keeps a sample history."
-    ),
-    "Integers.OnCounter": (
-        "kitControl Counter counts rising edges, but its Clear In sets 0, not y_start, "
-        "and the lowering has not been written."
     ),
     "Integers.Sources.Pulse": _NO_SOURCE,
     "Integers.Sources.TimeTable": _NO_SOURCE,
