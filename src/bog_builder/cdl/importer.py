@@ -75,6 +75,7 @@ from .compose import (
     install_trim_and_respond,
     install_true_delay,
     install_true_false_hold,
+    install_variable_pulse,
     install_wetbulb_tdrybul_phi,
     round_scale,
     truthy_param,
@@ -174,6 +175,7 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Integers.Stage": install_stage,
     "Buildings.Controls.OBC.CDL.Utilities.SunRiseSet": install_sun_rise_set,
     "Buildings.Controls.OBC.CDL.Reals.Sort": install_sort,
+    "Buildings.Controls.OBC.CDL.Logical.VariablePulse": install_variable_pulse,
     "Buildings.Controls.OBC.CDL.Reals.MatrixGain": install_matrix_gain,
     "Buildings.Controls.OBC.CDL.Reals.MultiSum": install_multisum,
     "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset": install_integrator_with_reset,
@@ -810,6 +812,8 @@ def _composite_port_map(
             output_names=tuple(["y", "yIdx", "out", *outputs]),
             outputs=outputs,
         )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.VariablePulse":
+        return _PortMap(out_id, inputs={"u": (out_id, "in")})
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.MatrixGain":
         from .compose import _matrix_k
 

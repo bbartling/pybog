@@ -1175,6 +1175,27 @@ class BogFolderBuilder:
             properties={"nin": max(1, int(nin)), "ascending": bool(ascending)},
         )
 
+    def add_cdl_variable_pulse(
+        self,
+        name: str,
+        *,
+        period: float,
+        delta_u: float = 0.01,
+        min_tru_fal_hol: float | None = None,
+    ) -> None:
+        """CDL ``Logical.VariablePulse`` for offline replay. Not stock-saveable."""
+        per = float(period)
+        hold = float(min_tru_fal_hol) if min_tru_fal_hol is not None else 0.01 * per
+        self._add_component(
+            "cdlSim:VariablePulse",
+            name,
+            properties={
+                "period": per,
+                "deltaU": float(delta_u),
+                "minTruFalHol": hold,
+            },
+        )
+
     def add_cdl_sample_trigger(
         self,
         name: str,

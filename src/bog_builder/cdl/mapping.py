@@ -654,6 +654,13 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "sort block, so the archive cannot be saved.",
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.VariablePulse",
+        "cdlSim:VariablePulse",
+        MappingKind.EXACT,
+        "Offline boolean pulse whose width follows u (period / deltaU / minTruFalHol). "
+        "kitControl has no equivalent, so the archive cannot be saved.",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
         "kitControl:Multiply",
         MappingKind.EXACT,
@@ -860,9 +867,6 @@ _NOT_MAPPED: dict[str, str] = {
     "Logical.Proof": (
         "Debounced comparison of a command with its feedback (two outputs). No lowering "
         "has been written."
-    ),
-    "Logical.VariablePulse": (
-        "Pulse whose width follows an input. The kitControl guide has no equivalent."
     ),
     "Reals.MatrixMax": "Matrix input u[nRow, nCol]; " + _MATRIX_PORTS,
     "Reals.MatrixMin": "Matrix input u[nRow, nCol]; " + _MATRIX_PORTS,

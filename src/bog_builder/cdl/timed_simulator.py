@@ -98,6 +98,7 @@ MODELED_INPUTS: dict[str, frozenset[str]] = {
     "cdlSim:Stage": frozenset(("in",)),
     "cdlSim:SunRiseSet": _NONE,
     "cdlSim:Sort": frozenset(f"in{i}" for i in range(1, 11)),
+    "cdlSim:VariablePulse": frozenset(("in",)),
     "cdlSim:TimeTable": _NONE,
     "cdlSim:PeriodicTimeTable": _NONE,
     "cdlSim:PeriodicBooleanTimeTable": _NONE,
@@ -707,6 +708,75 @@ class TimedSimulationGraph:
                 values[_slot(comp, f"y{pos}")] = val
                 values[_slot(comp, f"yIdx{pos}")] = float(orig_idx)
             return ordered[0][1] if ordered else 0.0
+        if kit_type == "cdlSim:VariablePulse":
+            # Buildings OBC VariablePulse.js: width = u*period, with min hold.
+            u = float(values.get(_slot(comp, "in"), 0.0))
+            period = float(props.get("period", 1.0))
+            delta_u = float(props.get("deltaU", 0.01))
+            min_hold = float(props.get("minTruFalHol", 0.01 * period))
+            adj = max(period, min_hold * 2.02)
+            now = float(self.time)
+            state = self.state.get(comp)
+            if not isinstance(state, dict):
+                sampled = u
+                t0 = now
+                y = False
+                entry_true = float("-inf")
+                entry_false = float("-inf")
+                prev_change = False
+                initial = True
+            else:
+                sampled = float(state["sampled"])
+                t0 = float(state["t0"])
+                y = bool(state["y"])
+                entry_true = float(state["entryTimeTrue"])
+                entry_false = float(state["entryTimeFalse"])
+                prev_change = bool(state["prevChange"])
+                initial = False
+            change = abs(u - sampled) > delta_u
+            if change and not prev_change:
+                t0 = now
+            if change:
+                sampled = u
+            if u <= 0.0:
+                cycle = False
+            elif u >= 1.0:
+                cycle = True
+            else:
+                # Round period index like Modelica Utilities.Math.Functions.round n=6.
+                phase0 = round(math.floor((now - t0) / adj) * adj, 6)
+                t_sta = t0 + phase0
+                t_end = t_sta + u * adj
+                cycle = t_sta <= now < t_end
+            if initial:
+                y = cycle
+                if y:
+                    entry_true = now
+                else:
+                    entry_false = now
+            else:
+                can_update = (
+                    now >= entry_true + min_hold - _TIME_EPS
+                    and now >= entry_false + min_hold - _TIME_EPS
+                )
+                if cycle != bool(state.get("prevCycle", y)) or can_update:
+                    new_y = cycle if can_update else y
+                    if new_y != y:
+                        if new_y:
+                            entry_true = now
+                        else:
+                            entry_false = now
+                    y = new_y
+            deferred[comp] = {
+                "sampled": sampled,
+                "t0": t0,
+                "y": y,
+                "entryTimeTrue": entry_true,
+                "entryTimeFalse": entry_false,
+                "prevChange": change,
+                "prevCycle": cycle,
+            }
+            return y
         if kit_type == "cdlSim:OnCounter":
             # Buildings OBC OnCounter.js: rising trigger increments; rising reset → y_start.
             trigger = bool(values.get(_slot(comp, "in"), False))
