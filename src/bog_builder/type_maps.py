@@ -67,6 +67,7 @@ COMPONENT_OUTPUT_TYPE = {
     "cdlSim:SunRiseSet": "StatusNumeric",
     "cdlSim:Sort": "StatusNumeric",
     "cdlSim:VariablePulse": "StatusBoolean",
+    "cdlSim:Proof": "StatusBoolean",
     "cdlSim:IntegerChange": "StatusBoolean",
     "cdlSim:MovingAverage": "StatusNumeric",
     "cdlSim:TimerAccumulating": "StatusNumeric",
@@ -301,6 +302,10 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
         ),
     },
     "cdlSim:VariablePulse": {"inputs": ["in"], "outputs": ["out"]},
+    "cdlSim:Proof": {
+        "inputs": ["u_s", "u_m"],
+        "outputs": ["out", "yLocFal", "yLocTru"],
+    },
     "cdlSim:TriggeredMax": {
         "inputs": ["in", "trigger"],
         "outputs": ["out"],

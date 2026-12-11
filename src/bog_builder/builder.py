@@ -1196,6 +1196,23 @@ class BogFolderBuilder:
             },
         )
 
+    def add_cdl_proof(
+        self,
+        name: str,
+        *,
+        debounce: float = 0.0,
+        feedback_delay: float = 0.0,
+    ) -> None:
+        """CDL ``Logical.Proof`` for offline replay. Not stock-saveable."""
+        self._add_component(
+            "cdlSim:Proof",
+            name,
+            properties={
+                "debounce": float(debounce),
+                "feedbackDelay": float(feedback_delay),
+            },
+        )
+
     def add_cdl_sample_trigger(
         self,
         name: str,

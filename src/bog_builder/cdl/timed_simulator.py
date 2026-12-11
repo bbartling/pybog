@@ -99,6 +99,7 @@ MODELED_INPUTS: dict[str, frozenset[str]] = {
     "cdlSim:SunRiseSet": _NONE,
     "cdlSim:Sort": frozenset(f"in{i}" for i in range(1, 11)),
     "cdlSim:VariablePulse": frozenset(("in",)),
+    "cdlSim:Proof": frozenset(("u_s", "u_m")),
     "cdlSim:TimeTable": _NONE,
     "cdlSim:PeriodicTimeTable": _NONE,
     "cdlSim:PeriodicBooleanTimeTable": _NONE,
@@ -777,6 +778,60 @@ class TimedSimulationGraph:
                 "prevCycle": cycle,
             }
             return y
+        if kit_type == "cdlSim:Proof":
+            # Modelica Logical.Proof documentation: lock-on / lock-off alarms.
+            u_s = bool(values.get(_slot(comp, "u_s"), False))
+            u_m = bool(values.get(_slot(comp, "u_m"), False))
+            debounce = float(props.get("debounce", 0.0))
+            feedback = float(props.get("feedbackDelay", 0.0))
+            now = float(self.time)
+            state = self.state.get(comp)
+            if not isinstance(state, dict):
+                prev_s = u_s
+                prev_m = u_m
+                t_s = now
+                t_m = now
+                y_fal = False
+                y_tru = False
+            else:
+                prev_s = bool(state["prev_s"])
+                prev_m = bool(state["prev_m"])
+                t_s = float(state["t_s"])
+                t_m = float(state["t_m"])
+                y_fal = bool(state["yLocFal"])
+                y_tru = bool(state["yLocTru"])
+            if u_s != prev_s:
+                t_s = now
+            if u_m != prev_m:
+                t_m = now
+            # Verify once either the feedback+debounce or debounce timer lapsed.
+            fb_done = now >= t_s + feedback + debounce - _TIME_EPS
+            deb_done = now >= t_m + debounce - _TIME_EPS
+            if fb_done or deb_done:
+                stable = now >= t_m + debounce - _TIME_EPS
+                if not stable:
+                    y_fal = True
+                    y_tru = True
+                elif u_s == u_m:
+                    y_fal = False
+                    y_tru = False
+                elif u_s:
+                    y_fal = True
+                    y_tru = False
+                else:
+                    y_fal = False
+                    y_tru = True
+            values[_slot(comp, "yLocFal")] = y_fal
+            values[_slot(comp, "yLocTru")] = y_tru
+            deferred[comp] = {
+                "prev_s": u_s,
+                "prev_m": u_m,
+                "t_s": t_s,
+                "t_m": t_m,
+                "yLocFal": y_fal,
+                "yLocTru": y_tru,
+            }
+            return y_fal
         if kit_type == "cdlSim:OnCounter":
             # Buildings OBC OnCounter.js: rising trigger increments; rising reset → y_start.
             trigger = bool(values.get(_slot(comp, "in"), False))

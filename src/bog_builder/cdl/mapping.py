@@ -661,6 +661,13 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "kitControl has no equivalent, so the archive cannot be saved.",
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.Proof",
+        "cdlSim:Proof",
+        MappingKind.EXACT,
+        "Offline command/feedback proof (yLocFal / yLocTru) with debounce and "
+        "feedbackDelay. kitControl has no equivalent, so the archive cannot be saved.",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
         "kitControl:Multiply",
         MappingKind.EXACT,
@@ -864,10 +871,6 @@ _NO_SOURCE = "Source block. Neither a stock lowering nor an offline model has be
 # v14 classes the importer does not lower, with what is missing. Every v14
 # class must be either in ``_MAPPED`` or here (tests/cdl/test_mapping_registry.py).
 _NOT_MAPPED: dict[str, str] = {
-    "Logical.Proof": (
-        "Debounced comparison of a command with its feedback (two outputs). No lowering "
-        "has been written."
-    ),
     "Reals.MatrixMax": "Matrix input u[nRow, nCol]; " + _MATRIX_PORTS,
     "Reals.MatrixMin": "Matrix input u[nRow, nCol]; " + _MATRIX_PORTS,
     "Routing.BooleanVectorReplicator": "Matrix output y[nout, nin]; " + _MATRIX_PORTS,
