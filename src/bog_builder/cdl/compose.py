@@ -262,10 +262,18 @@ def install_timer_passed(
 
     ``passed`` turns true once ``u`` has been true for ``t`` seconds (counted
     from the start when ``u`` starts true) and false as soon as ``u`` falls:
-    BooleanDelay with ``On Delay = t`` and ``Off Delay = 0``. The elapsed-time
-    output ``y`` has no stock kitControl block; the importer refuses links from it.
+    BooleanDelay with ``On Delay = t`` and ``Off Delay = 0``. Sequences that
+    also need the elapsed-time output ``y`` use :func:`install_timer` instead.
     """
     builder.add_boolean_delay(block_id, on_delay=_ms(parameters.get("t", 0.0)), off_delay=0)
+    return block_id
+
+
+def install_timer(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Logical.Timer`` offline ``cdlSim:Timer`` (``y`` + ``passed``)."""
+    builder.add_cdl_timer(block_id, t=float(parameters.get("t", 0.0)))
     return block_id
 
 

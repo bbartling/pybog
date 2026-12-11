@@ -58,6 +58,7 @@ from .compose import (
     install_specific_enthalpy_tdrybul_phi,
     install_time_suppression,
     install_time_table,
+    install_timer,
     install_timer_accumulating,
     install_timer_passed,
     install_triggered_sampler,
@@ -128,7 +129,7 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Logical.TrueDelay": install_true_delay,
     "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold": install_true_false_hold,
     "Buildings.Controls.OBC.CDL.Logical.Latch": install_latch,
-    "Buildings.Controls.OBC.CDL.Logical.Timer": install_timer_passed,
+    # Logical.Timer: install_timer_passed (stock) or install_timer (offline) chosen in _lower_block.
     "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter": install_gain,
     "Buildings.Controls.OBC.CDL.Reals.Derivative": install_derivative,
     "Buildings.Controls.OBC.CDL.Reals.Sources.CivilTime": install_civil_time,
@@ -267,6 +268,24 @@ def _lowering_error(block_id: str, cdl_class: str, exc: Exception) -> ValueError
     return ValueError(f"Block {block_id!r} ({cdl_class}): {text}.{hint}")
 
 
+def _timer_blocks_wiring_y(document: dict[str, Any]) -> frozenset[str]:
+    """Block ids whose ``Logical.Timer.y`` is linked (need offline ``cdlSim:Timer``)."""
+    timer_ids = {
+        b["id"]
+        for b in document.get("blocks", [])
+        if b.get("class") == "Buildings.Controls.OBC.CDL.Logical.Timer"
+    }
+    needed: set[str] = set()
+    for conn in document.get("connections", []):
+        src = conn.get("from", "")
+        if "." not in src:
+            continue
+        block_id, port = src.split(".", 1)
+        if block_id in timer_ids and port == "y":
+            needed.add(block_id)
+    return frozenset(needed)
+
+
 def _lower_block(
     builder: BogFolderBuilder,
     block_id: str,
@@ -274,6 +293,8 @@ def _lower_block(
     kit_type: str | None,
     params: dict[str, Any],
     const_ids: set[str],
+    *,
+    timer_needs_y: frozenset[str] = frozenset(),
 ) -> _PortMap:
     """Add the stock blocks for one CDL block and return how its ports map."""
     if (
@@ -284,6 +305,29 @@ def _lower_block(
         op = "greater" if cdl_class.endswith("Greater") else "less"
         out_id = install_compare_hysteresis(builder, block_id, params, op)
         return _compare_hysteresis_port_map(block_id, out_id, ("u1", "u2"))
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.Timer":
+        if block_id in timer_needs_y:
+            out_id = install_timer(builder, block_id, params)
+            return _PortMap(
+                out_id,
+                inputs={"u": (out_id, "in")},
+                output_names=("y", "out", "passed"),
+                outputs={
+                    "y": (out_id, "out"),
+                    "out": (out_id, "out"),
+                    "passed": (out_id, "passed"),
+                },
+            )
+        out_id = install_timer_passed(builder, block_id, params)
+        return _PortMap(
+            out_id,
+            inputs={"u": (block_id, "in")},
+            output_names=("passed",),
+            unsupported_outputs={
+                "y": "Timer elapsed-time output y requires offline cdlSim:Timer "
+                "(passed-only sequences use BooleanDelay)",
+            },
+        )
     if cdl_class in _COMPOSITE_BY_CLASS:
         out_id = _COMPOSITE_BY_CLASS[cdl_class](builder, block_id, params)
         return _composite_port_map(cdl_class, block_id, out_id, params)
@@ -362,6 +406,7 @@ def import_cdl_json(
     const_ids: set[str] = set()
     port_maps: dict[str, _PortMap] = {}
     not_exported: set[str] = set()
+    timer_needs_y = _timer_blocks_wiring_y(document)
 
     for block in document.get("blocks", []):
         block_id = block["id"]
@@ -401,7 +446,13 @@ def import_cdl_json(
         n_before = len(builder._components)
         try:
             port_maps[block_id] = _lower_block(
-                builder, block_id, cdl_class, mapping.kitcontrol_type, params, const_ids
+                builder,
+                block_id,
+                cdl_class,
+                mapping.kitcontrol_type,
+                params,
+                const_ids,
+                timer_needs_y=timer_needs_y,
             )
         except (TypeError, ValueError) as exc:
             raise _lowering_error(block_id, cdl_class, exc) from exc
@@ -590,16 +641,6 @@ def _composite_port_map(
                     (f"{block_id}__arm", "inB"),
                     (f"{block_id}__blkSet", "inB"),
                 ],
-            },
-        )
-    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.Timer":
-        return _PortMap(
-            out_id,
-            inputs={"u": (block_id, "in")},
-            output_names=("passed",),
-            unsupported_outputs={
-                "y": "Timer elapsed-time output y has no stock kitControl block "
-                "(only passed is exported, as a BooleanDelay)",
             },
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Limiter":
