@@ -633,6 +633,20 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "be saved.",
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.Stage",
+        "cdlSim:Stage",
+        MappingKind.EXACT,
+        "Offline staged enable count with hysteresis and holdDuration. kitControl has "
+        "no stage block, so the archive cannot be saved.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Utilities.SunRiseSet",
+        "cdlSim:SunRiseSet",
+        MappingKind.EXACT,
+        "Offline next sunrise/sunset and sunUp from lat/lon/timZon. kitControl has no "
+        "solar block, so the archive cannot be saved.",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
         "kitControl:Multiply",
         MappingKind.EXACT,
@@ -836,10 +850,6 @@ _NO_SOURCE = "Source block. Neither a stock lowering nor an offline model has be
 # v14 classes the importer does not lower, with what is missing. Every v14
 # class must be either in ``_MAPPED`` or here (tests/cdl/test_mapping_registry.py).
 _NOT_MAPPED: dict[str, str] = {
-    "Integers.Stage": (
-        "Number of stages to enable, with hysteresis and a hold time. No lowering has "
-        "been written."
-    ),
     "Logical.Proof": (
         "Debounced comparison of a command with its feedback (two outputs). No lowering "
         "has been written."
@@ -856,10 +866,6 @@ _NOT_MAPPED: dict[str, str] = {
     "Routing.BooleanVectorReplicator": "Matrix output y[nout, nin]; " + _MATRIX_PORTS,
     "Routing.IntegerVectorReplicator": "Matrix output y[nout, nin]; " + _MATRIX_PORTS,
     "Routing.RealVectorReplicator": "Matrix output y[nout, nin]; " + _MATRIX_PORTS,
-    "Utilities.SunRiseSet": (
-        "Next sunrise and sunset from latitude, longitude and time zone. The kitControl "
-        "guide has no equivalent."
-    ),
 }
 
 #: One row per v14 CDL elementary block class: lowered (``exact`` or
