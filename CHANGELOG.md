@@ -28,6 +28,7 @@ Patch release after the 2026-12-10 Niagara 4.15 Workbench cross-check: activatio
 - `Logical.TimerAccumulating` offline lowering (`cdlSim:TimerAccumulating`) with accumulated on-time `y` / threshold `passed` (archive not stock-saveable).
 - `Integers.OnCounter` offline lowering (`cdlSim:OnCounter`) with rising-edge count and `y_start` reset (archive not stock-saveable).
 - `Logical.Timer` elapsed-time output `y`: sequences that wire `y` use offline `cdlSim:Timer` (passed-only still stock `BooleanDelay`).
+- `Logical.Toggle` offline lowering (`cdlSim:Toggle`) with rising-`u` toggle and level `clr` (archive not stock-saveable).
 
 ## [0.2.0] - 2026-12-07
 

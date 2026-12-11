@@ -92,6 +92,7 @@ MODELED_INPUTS: dict[str, frozenset[str]] = {
     "cdlSim:TimerAccumulating": frozenset(("in", "reset")),
     "cdlSim:OnCounter": frozenset(("in", "reset")),
     "cdlSim:Timer": frozenset(("in",)),
+    "cdlSim:Toggle": frozenset(("in", "clr")),
     "cdlSim:TimeTable": _NONE,
     "cdlSim:CivilTime": _NONE,
     # The stock stand-in is a MultiVibrator feeding a OneShot; both carry this type.
@@ -498,6 +499,23 @@ class TimedSimulationGraph:
                 "passed": passed,
                 "prev_u": u,
             }
+            return y
+        if kit_type == "cdlSim:Toggle":
+            # Buildings OBC Toggle.js: rising u toggles; level clr forces false.
+            u = bool(values.get(_slot(comp, "in"), False))
+            clr = bool(values.get(_slot(comp, "clr"), False))
+            state = self.state.get(comp)
+            if not isinstance(state, dict):
+                y = False if clr else u
+                prev_u = u
+            else:
+                y = bool(state["y"])
+                prev_u = bool(state["prev_u"])
+                if clr:
+                    y = False
+                elif u and not prev_u:
+                    y = not y
+            deferred[comp] = {"y": y, "prev_u": u}
             return y
         if kit_type == "cdlSim:OnCounter":
             # Buildings OBC OnCounter.js: rising trigger increments; rising reset → y_start.

@@ -576,6 +576,13 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "always sets 0 (not y_start), so the archive cannot be saved.",
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.Toggle",
+        "cdlSim:Toggle",
+        MappingKind.EXACT,
+        "Offline toggle on rising u with level clear. kitControl has no toggle block, "
+        "so the archive cannot be saved.",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
         "kitControl:Multiply",
         MappingKind.EXACT,
@@ -798,10 +805,6 @@ _NOT_MAPPED: dict[str, str] = {
         "has been written."
     ),
     "Logical.Sources.TimeTable": _NO_SOURCE,
-    "Logical.Toggle": (
-        "Toggle with clear. The kitControl guide has no toggle block, and a feedback "
-        "lowering has not been written."
-    ),
     "Logical.VariablePulse": (
         "Pulse whose width follows an input. The kitControl guide has no equivalent."
     ),
