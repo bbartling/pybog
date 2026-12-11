@@ -20,6 +20,10 @@ Patch release after the 2026-12-10 Niagara 4.15 Workbench cross-check: activatio
 - OBC pin bumped to `28d8338` (Workbench Add/hysteresis parity receipt on `normalframework/obc` main).
 - Hashed CXF Add fixture for offline `(1,2)→3` / `(1,4)→5` / `(-1,4)→3` checks. (#84)
 
+### Added
+
+- `Integers.Change` offline lowering (`cdlSim:IntegerChange`) with `y` / `up` / `down` and `pre_u_start` (0.3.0 coverage; archive still not stock-saveable).
+
 ## [0.2.0] - 2026-12-07
 
 0.1.6 was a Python builder for kitControl wire sheets. 0.2.0 adds a CDL (ASHRAE Standard 231) front end on top of it: pybog reads a control sequence as CXF or CDL-JSON and writes the `.bog` from stock kitControl blocks.
