@@ -17,6 +17,7 @@ Patch release after the 2026-12-10 Niagara 4.15 Workbench cross-check: activatio
 - Required CXF/OBC parity job hard-fails when the pinned OBC lockstep runner is missing; path filters cover emitter and array tests. (#84)
 - Multi-archive Workbench paste: `import_cdl_json(..., handle_base=)` (and packs using `index * 0x1000`) avoid `h:` remapping collisions that wired Numeric onto Boolean `inB`. (#86). See [docs/station-parse-check.md](docs/station-parse-check.md).
 - OBC pin bumped to `bca8427` (Validation.Add fresh translate + shared lockstep_add fixture). (#85)
+- OBC pin bumped to `28d8338` (Workbench Add/hysteresis parity receipt on `normalframework/obc` main).
 - Hashed CXF Add fixture for offline `(1,2)→3` / `(1,4)→5` / `(-1,4)→3` checks. (#84)
 
 ## [0.2.0] - 2026-12-07
