@@ -4,6 +4,12 @@ All notable changes to pybog are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- OBC pin bumped to `28d8338` (Workbench Add/hysteresis parity receipt on `normalframework/obc` main).
+
 ## [0.2.1] - 2026-12-10
 
 Patch release after the 2026-12-10 Niagara 4.15 Workbench cross-check: activation, Add/hysteresis behavior, multi-bog paste with disjoint handles, copy isolation and restart confirmed on a throwaway station.

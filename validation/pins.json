@@ -7,9 +7,9 @@
   },
   "obc": {
     "repository": "https://github.com/normalframework/obc",
-    "commit": "bca84276cd8eca2cc19b9f09185a571e465528ed",
+    "commit": "28d8338d781806f4205e3566825f2d6a33e71dfb",
     "license": "ISC (package.json); translated CXF corpus from Modelica Buildings Library",
-    "note": "Updated through 4c84b2b (deadband) then bca8427 (Validation.Add fresh translate + shared lockstep_add fixture)."
+    "note": "Updated through bca8427 (Validation.Add lockstep) then 28d8338 (Workbench Add/hysteresis parity receipt, normalframework/obc#7)."
   },
   "modelica_buildings_reference": {
     "repository": "https://github.com/lbl-srg/modelica-buildings",
