@@ -58,6 +58,7 @@ COMPONENT_OUTPUT_TYPE = {
     "cdlSim:SinSource": "StatusNumeric",
     "cdlSim:PulseSource": "StatusBoolean",
     "cdlSim:IntegerChange": "StatusBoolean",
+    "cdlSim:MovingAverage": "StatusNumeric",
     "cdlSim:SampleTrigger": "StatusBoolean",
     "cdlSim:IntegratorWithReset": "StatusNumeric",
     "cdlSim:LimitSlewRate": "StatusNumeric",
@@ -265,6 +266,7 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
         "inputs": ["in"],
         "outputs": ["out", "y", "up", "down"],
     },
+    "cdlSim:MovingAverage": {"inputs": ["in"], "outputs": ["out"]},
     "cdlSim:SampleTrigger": {"inputs": [], "outputs": ["out"]},
     "cdlSim:IntegratorWithReset": {
         "inputs": ["inA", "inB", "inC"],

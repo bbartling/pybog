@@ -88,6 +88,7 @@ MODELED_INPUTS: dict[str, frozenset[str]] = {
     "cdlSim:SinSource": _NONE,
     "cdlSim:PulseSource": _NONE,
     "cdlSim:IntegerChange": frozenset(("in",)),
+    "cdlSim:MovingAverage": frozenset(("in", "inA")),
     "cdlSim:TimeTable": _NONE,
     "cdlSim:CivilTime": _NONE,
     # The stock stand-in is a MultiVibrator feeding a OneShot; both carry this type.
@@ -369,6 +370,60 @@ class TimedSimulationGraph:
             values[_slot(comp, "up")] = up
             values[_slot(comp, "down")] = down
             deferred[comp] = u
+            return y
+        if kit_type == "cdlSim:MovingAverage":
+            # Buildings OBC MovingAverage.js: (μ(t)−μ(t−δ))/δ after startup.
+            u = float(
+                values.get(
+                    _slot(comp, "in"),
+                    values.get(_slot(comp, "inA"), 0.0),
+                )
+            )
+            delta = float(props.get("delta", 0.0))
+            dt = max(float(dt_step), 1e-15)
+            state = self.state.get(comp)
+            if not isinstance(state, dict):
+                state = {
+                    "mu": 0.0,
+                    "history": [],  # list of (t, mu)
+                    "t_start": float(self.t0),
+                    "mode": False,
+                }
+            mu = float(state["mu"]) + u * dt
+            t = float(self.time)
+            history: list[tuple[float, float]] = list(state["history"])
+            history.append((t, mu))
+            keep_from = t - delta - dt
+            while len(history) > 2 and history[1][0] < keep_from:
+                history.pop(0)
+
+            def mu_at(target: float) -> float:
+                if not history or target <= history[0][0]:
+                    return history[0][1] if history else 0.0
+                i = len(history) - 1
+                while i > 0 and history[i][0] > target:
+                    i -= 1
+                a_t, a_mu = history[i]
+                if i + 1 >= len(history):
+                    return a_mu
+                b_t, b_mu = history[i + 1]
+                if b_t <= a_t:
+                    return a_mu
+                f = (target - a_t) / (b_t - a_t)
+                return a_mu + f * (b_mu - a_mu)
+
+            mu_del = mu_at(t - delta) if delta > 0 else 0.0
+            mode = bool(state["mode"]) or (t >= float(state["t_start"]) + delta)
+            if mode and delta > 0:
+                y = (mu - mu_del) / delta
+            else:
+                y = (mu - mu_del) / (t - float(state["t_start"]) + 1e-3)
+            deferred[comp] = {
+                "mu": mu,
+                "history": history,
+                "t_start": float(state["t_start"]),
+                "mode": mode,
+            }
             return y
         if kit_type == "cdlSim:TimeTable":
             return time_table_value(props, self.time)

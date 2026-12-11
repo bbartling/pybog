@@ -677,6 +677,17 @@ def install_integer_change(
     return block_id
 
 
+def install_moving_average(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Reals.MovingAverage``: offline ``cdlSim:MovingAverage``."""
+    builder.add_cdl_moving_average(
+        block_id,
+        delta=float(parameters.get("delta", 0.0)),
+    )
+    return block_id
+
+
 def install_wetbulb_tdrybul_phi(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:

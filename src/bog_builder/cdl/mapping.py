@@ -555,6 +555,13 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "previous integer, so the archive cannot be saved.",
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.MovingAverage",
+        "cdlSim:MovingAverage",
+        MappingKind.EXACT,
+        "Offline moving average over delta (integral window). kitControl has no signal "
+        "history block, so the archive cannot be saved.",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.Sources.SampleTrigger",
         "kitControl:MultiVibrator",
         MappingKind.APPROXIMATE,
@@ -792,10 +799,6 @@ _NOT_MAPPED: dict[str, str] = {
     ),
     "Reals.MatrixMax": "Matrix input u[nRow, nCol]; " + _MATRIX_PORTS,
     "Reals.MatrixMin": "Matrix input u[nRow, nCol]; " + _MATRIX_PORTS,
-    "Reals.MovingAverage": (
-        "Average over a time window. The kitControl guide has no block that keeps a "
-        "signal history."
-    ),
     "Reals.Sort": (
         "Sorted vector and its indices. The kitControl guide has no sort block, and a "
         "comparator network has not been written."

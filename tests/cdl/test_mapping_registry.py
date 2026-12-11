@@ -80,8 +80,11 @@ def test_coverage_summary_separates_offline_only_and_unsupported() -> None:
 
 
 def test_importing_an_unmapped_class_gives_the_registry_reason() -> None:
-    cls = CDL + "Reals.MovingAverage"
-    doc = {"name": "avg", "blocks": [{"id": "avg", "class": cls, "parameters": {"delta": 60}}]}
+    cls = CDL + "Reals.MatrixGain"
+    doc = {
+        "name": "mg",
+        "blocks": [{"id": "mg", "class": cls, "parameters": {"K": [[1.0, 0.0], [0.0, 1.0]]}}],
+    }
     with pytest.raises(ValueError) as err:
         import_cdl_json(doc, dev_note=False)
     first, reason = str(err.value).splitlines()

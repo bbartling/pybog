@@ -14,8 +14,8 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 | --- | ---: |
 | exact | 38 |
 | approximate | 65 |
-| offline only | 7 |
-| not mapped | 22 |
+| offline only | 8 |
+| not mapped | 21 |
 | total | 132 |
 
 The importer also accepts 12 names that are not classes of that package; they are listed under [Other accepted names](#other-accepted-names) and are not counted above.
@@ -102,6 +102,7 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Reals.Max` | exact | `Maximum` | `elementary/reals_max.bog` | - | 47 |  |
 | `Reals.Min` | exact | `Minimum` | `elementary/reals_min.bog` | - | 34 |  |
 | `Reals.Modulo` | approximate | `Modulus` | `elementary/reals_modulo.bog` | `lbnl.reals.modulo` | 0 | Equal for positive operands; the sign of the stock result for a negative operand is not documented. |
+| `Reals.MovingAverage` | offline only | `cdlSim:MovingAverage` | unit tests | - | 8 | Offline moving average over delta (integral window). kitControl has no signal history block, so the archive cannot be saved. |
 | `Reals.MultiMax` | approximate | `Maximum` | `elementary/reals_multi_max.bog` | `lbnl.reals.multi_max` | 16 | Chained Maximum for u1..uN (cdl.compose.install_multi_max). |
 | `Reals.MultiMin` | approximate | `Minimum` | `elementary/reals_multi_min.bog` | `lbnl.reals.multi_min` | 10 | Chained Minimum for u1..uN (cdl.compose.install_multi_min). |
 | `Reals.MultiSum` | exact | `Add`, `Multiply`, `NumericConst` | `official/Plants_Chillers_Economizers_Subsequences_PredictedOutletTemperature.bog` | `lbnl.reals.multisum` | 18 | Weighted sum via multiply-add chain (cdl.compose.install_multisum). |
@@ -155,7 +156,6 @@ CDL elementary block classes the importer does not lower. A document that uses o
 | `Reals.MatrixGain` | 4 | y = K u needs one weighted sum per output. The multiply-add lowering has not been written. |
 | `Reals.MatrixMax` | 0 | Matrix input u[nRow, nCol]; the importer has no two-dimensional ports. |
 | `Reals.MatrixMin` | 0 | Matrix input u[nRow, nCol]; the importer has no two-dimensional ports. |
-| `Reals.MovingAverage` | 8 | Average over a time window. The kitControl guide has no block that keeps a signal history. |
 | `Reals.Sort` | 0 | Sorted vector and its indices. The kitControl guide has no sort block, and a comparator network has not been written. |
 | `Reals.Sources.CalendarTime` | 0 | Year, month, day, hour, minute and week day as numbers. kitControl CurrentTime outputs an AbsTime instead. |
 | `Reals.Sources.Pulse` | 0 | Source block. Neither a stock lowering nor an offline model has been written. |
