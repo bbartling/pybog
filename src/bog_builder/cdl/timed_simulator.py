@@ -87,6 +87,7 @@ MODELED_INPUTS: dict[str, frozenset[str]] = {
     "cdlSim:RampSource": _NONE,
     "cdlSim:SinSource": _NONE,
     "cdlSim:PulseSource": _NONE,
+    "cdlSim:NumericPulseSource": _NONE,
     "cdlSim:IntegerChange": frozenset(("in",)),
     "cdlSim:MovingAverage": frozenset(("in", "inA")),
     "cdlSim:TimerAccumulating": frozenset(("in", "reset")),
@@ -359,6 +360,18 @@ class TimedSimulationGraph:
                 return False
             phase = ((self.time - shift) % period + period) % period
             return phase < width * period
+        if kit_type == "cdlSim:NumericPulseSource":
+            # Buildings OBC Reals/Integers.Sources.Pulse.js
+            width = float(props.get("width", 0.5))
+            period = float(props.get("period", 1.0))
+            shift = float(props.get("shift", 0.0))
+            amplitude = float(props.get("amplitude", 1.0))
+            offset = float(props.get("offset", 0.0))
+            if period <= 0 or width <= 0 or width > 1:
+                return offset
+            phase = ((self.time - shift) % period + period) % period
+            pulse = amplitude if phase < width * period else 0.0
+            return pulse + offset
         if kit_type == "cdlSim:IntegerChange":
             # Buildings OBC Change.js: compare u to previous (pre_u_start), then store u.
             u = int(round(float(values.get(_slot(comp, "in"), 0.0))))

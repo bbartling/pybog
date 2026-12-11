@@ -45,6 +45,7 @@ from .compose import (
     install_multisum,
     install_nand,
     install_nor,
+    install_numeric_pulse_source,
     install_on_counter,
     install_pid_loop,
     install_pulse_source,
@@ -150,6 +151,8 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp": install_ramp_source,
     "Buildings.Controls.OBC.CDL.Reals.Sources.Sin": install_sin_source,
     "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse": install_pulse_source,
+    "Buildings.Controls.OBC.CDL.Reals.Sources.Pulse": install_numeric_pulse_source,
+    "Buildings.Controls.OBC.CDL.Integers.Sources.Pulse": install_numeric_pulse_source,
     "Buildings.Controls.OBC.CDL.Integers.Change": install_integer_change,
     "Buildings.Controls.OBC.CDL.Reals.MovingAverage": install_moving_average,
     "Buildings.Controls.OBC.CDL.Logical.TimerAccumulating": install_timer_accumulating,
@@ -858,7 +861,12 @@ def _composite_port_map(
         )
     if cdl_class in ("Buildings.Controls.OBC.CDL.Reals.Sources.CivilTime", "cdlSim:CivilTime"):
         return _PortMap(out_id)
-    if cdl_class in ("cdlSim:RampSource", "cdlSim:SinSource", "cdlSim:PulseSource"):
+    if cdl_class in (
+        "cdlSim:RampSource",
+        "cdlSim:SinSource",
+        "cdlSim:PulseSource",
+        "cdlSim:NumericPulseSource",
+    ):
         return _PortMap(out_id)
     if cdl_class in (
         "Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
