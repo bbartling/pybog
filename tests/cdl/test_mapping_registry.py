@@ -80,8 +80,8 @@ def test_coverage_summary_separates_offline_only_and_unsupported() -> None:
 
 
 def test_importing_an_unmapped_class_gives_the_registry_reason() -> None:
-    cls = CDL + "Logical.Proof"
-    doc = {"name": "prf", "blocks": [{"id": "prf", "class": cls, "parameters": {}}]}
+    cls = CDL + "Reals.MatrixMax"
+    doc = {"name": "mm", "blocks": [{"id": "mm", "class": cls, "parameters": {}}]}
     with pytest.raises(ValueError) as err:
         import_cdl_json(doc, dev_note=False)
     first, reason = str(err.value).splitlines()

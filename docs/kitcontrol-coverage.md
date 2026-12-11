@@ -14,8 +14,8 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 | --- | ---: |
 | exact | 39 |
 | approximate | 65 |
-| offline only | 22 |
-| not mapped | 6 |
+| offline only | 23 |
+| not mapped | 5 |
 | total | 132 |
 
 The importer also accepts 12 names that are not classes of that package; they are listed under [Other accepted names](#other-accepted-names) and are not counted above.
@@ -71,6 +71,7 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Logical.Not` | exact | `Not` | `elementary/logical_not.bog` | - | 97 |  |
 | `Logical.Or` | exact | `Or` | `elementary/logical_or.bog` | - | 97 |  |
 | `Logical.Pre` | approximate | `BooleanDelay` | `official/AHUs_SingleZone_VAV_Controller.bog` | - | 34 | BooleanDelay with no On or Off Delay; pre_u_start is not exported. |
+| `Logical.Proof` | offline only | `cdlSim:Proof` | unit tests | - | 0 | Offline command/feedback proof (yLocFal / yLocTru) with debounce and feedbackDelay. kitControl has no equivalent, so the archive cannot be saved. |
 | `Logical.Sources.Constant` | exact | `BooleanConst` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 55 |  |
 | `Logical.Sources.Pulse` | offline only | `cdlSim:PulseSource` | unit tests | - | 0 | Boolean pulse source for offline replay (cdl.compose.install_pulse_source). |
 | `Logical.Sources.SampleTrigger` | approximate | `MultiVibrator`, `OneShot` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 6 | MultiVibrator(period) clocks a OneShot: one pulse per period. The pulse lasts the OneShot time and ignores shift; offline replay keeps the CDL sample event. |
@@ -157,7 +158,6 @@ CDL elementary block classes the importer does not lower. A document that uses o
 
 | CDL class | G36 | Reason |
 | --- | ---: | --- |
-| `Logical.Proof` | 0 | Debounced comparison of a command with its feedback (two outputs). No lowering has been written. |
 | `Reals.MatrixMax` | 0 | Matrix input u[nRow, nCol]; the importer has no two-dimensional ports. |
 | `Reals.MatrixMin` | 0 | Matrix input u[nRow, nCol]; the importer has no two-dimensional ports. |
 | `Routing.BooleanVectorReplicator` | 0 | Matrix output y[nout, nin]; the importer has no two-dimensional ports. |

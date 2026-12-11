@@ -51,6 +51,7 @@ from .compose import (
     install_numeric_pulse_source,
     install_on_counter,
     install_pid_loop,
+    install_proof,
     install_pulse_source,
     install_ramp,
     install_ramp_source,
@@ -176,6 +177,7 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Utilities.SunRiseSet": install_sun_rise_set,
     "Buildings.Controls.OBC.CDL.Reals.Sort": install_sort,
     "Buildings.Controls.OBC.CDL.Logical.VariablePulse": install_variable_pulse,
+    "Buildings.Controls.OBC.CDL.Logical.Proof": install_proof,
     "Buildings.Controls.OBC.CDL.Reals.MatrixGain": install_matrix_gain,
     "Buildings.Controls.OBC.CDL.Reals.MultiSum": install_multisum,
     "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset": install_integrator_with_reset,
@@ -814,6 +816,17 @@ def _composite_port_map(
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Logical.VariablePulse":
         return _PortMap(out_id, inputs={"u": (out_id, "in")})
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.Proof":
+        return _PortMap(
+            out_id,
+            inputs={"u_s": (out_id, "u_s"), "u_m": (out_id, "u_m")},
+            output_names=("out", "yLocFal", "yLocTru"),
+            outputs={
+                "yLocFal": (out_id, "yLocFal"),
+                "yLocTru": (out_id, "yLocTru"),
+                "out": (out_id, "yLocFal"),
+            },
+        )
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.MatrixGain":
         from .compose import _matrix_k
 

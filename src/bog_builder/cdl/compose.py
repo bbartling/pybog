@@ -809,6 +809,18 @@ def install_variable_pulse(
     return block_id
 
 
+def install_proof(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Logical.Proof``: offline ``cdlSim:Proof``."""
+    builder.add_cdl_proof(
+        block_id,
+        debounce=float(parameters.get("debounce", 0.0)),
+        feedback_delay=float(parameters.get("feedbackDelay", 0.0)),
+    )
+    return block_id
+
+
 def install_wetbulb_tdrybul_phi(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
