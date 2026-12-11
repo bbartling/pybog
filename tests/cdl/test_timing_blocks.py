@@ -107,11 +107,53 @@ def test_elementary_logical_timer_fixture_uses_t_seconds() -> None:
     assert passed == [False] * 30 + [True] * 5
 
 
-def test_timer_passed_and_elapsed_output_refused() -> None:
+def test_timer_passed_stays_stock_boolean_delay() -> None:
     b = import_cdl_json(_doc("Timer", {"t": 2}, out_port="passed"), dev_note=False)
+    assert b._components["b"]["type"] == "kitControl:BooleanDelay"
     assert _trace(b, [True, True, True, False, True]) == [False, False, True, False, False]
-    with pytest.raises(ValueError, match="elapsed-time output y"):
-        import_cdl_json(_doc("Timer", {"t": 2}, out_port="y"), dev_note=False)
+
+
+def test_timer_y_uses_offline_elapsed(tmp_path) -> None:
+    doc = {
+        "name": "timer_y",
+        "inputs": [{"name": "u", "type": "boolean"}],
+        "outputs": [
+            {"name": "y", "type": "real"},
+            {"name": "passed", "type": "boolean"},
+        ],
+        "blocks": [{"id": "b", "class": f"{L}.Timer", "parameters": {"t": 2}}],
+        "connections": [
+            {"from": "u", "to": "b.u"},
+            {"from": "b.y", "to": "y"},
+            {"from": "b.passed", "to": "passed"},
+        ],
+    }
+    b = import_cdl_json(doc, dev_note=False)
+    assert b._components["b"]["type"] == "cdlSim:Timer"
+    graph = timed_graph_from_builder(b)
+    graph.reset(0.0)
+
+    out = graph.evaluate({"u": True})
+    assert out["b"]["y"] == pytest.approx(0.0)
+    assert out["b"]["passed"] is False
+    graph.advance(1.0)
+
+    out = graph.evaluate({"u": True})
+    assert out["b"]["y"] == pytest.approx(1.0)
+    assert out["b"]["passed"] is False
+    graph.advance(1.0)
+
+    out = graph.evaluate({"u": True})
+    assert out["b"]["y"] == pytest.approx(2.0)
+    assert out["b"]["passed"] is True
+    graph.advance(1.0)
+
+    out = graph.evaluate({"u": False})
+    assert out["b"]["y"] == pytest.approx(0.0)
+    assert out["b"]["passed"] is False
+
+    with pytest.raises(ValueError, match="cdlSim"):
+        b.save(str(tmp_path / "timer_y.bog"))
 
 
 def _latch_doc() -> dict:

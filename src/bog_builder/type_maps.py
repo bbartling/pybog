@@ -61,6 +61,7 @@ COMPONENT_OUTPUT_TYPE = {
     "cdlSim:MovingAverage": "StatusNumeric",
     "cdlSim:TimerAccumulating": "StatusNumeric",
     "cdlSim:OnCounter": "StatusNumeric",
+    "cdlSim:Timer": "StatusNumeric",
     "cdlSim:SampleTrigger": "StatusBoolean",
     "cdlSim:IntegratorWithReset": "StatusNumeric",
     "cdlSim:LimitSlewRate": "StatusNumeric",
@@ -180,6 +181,7 @@ SLOT_TYPE_MAPPING = {
     ("kitControl:Psychrometric", "outVaporPress"): "StatusNumeric",
     ("kitControl:Psychrometric", "outWetBulbTemp"): "StatusNumeric",
     ("cdlSim:TimerAccumulating", "passed"): "StatusBoolean",
+    ("cdlSim:Timer", "passed"): "StatusBoolean",
 }
 
 # Maps a (source_type, target_type) tuple to the required converter.
@@ -277,6 +279,10 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
     "cdlSim:OnCounter": {
         "inputs": ["in", "reset"],
         "outputs": ["out"],
+    },
+    "cdlSim:Timer": {
+        "inputs": ["in"],
+        "outputs": ["out", "y", "passed"],
     },
     "cdlSim:SampleTrigger": {"inputs": [], "outputs": ["out"]},
     "cdlSim:IntegratorWithReset": {
@@ -588,6 +594,8 @@ def expected_slot_type(component_type: str, slot_name: str) -> str | None:
         if component_type == "cdlSim:TimerAccumulating":
             return "StatusBoolean"
         if component_type == "cdlSim:OnCounter":
+            return "StatusBoolean"
+        if component_type == "cdlSim:Timer":
             return "StatusBoolean"
         return "StatusNumeric"
 

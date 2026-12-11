@@ -1078,6 +1078,19 @@ class BogFolderBuilder:
             properties={"y_start": int(y_start)},
         )
 
+    def add_cdl_timer(self, name: str, *, t: float = 0.0) -> None:
+        """CDL ``Logical.Timer`` for offline replay when ``y`` is needed.
+
+        Elapsed-time ``y`` and threshold ``passed``, matching Buildings OBC
+        ``Timer.js``. Not stock-saveable (``passed``-only sequences still use
+        ``BooleanDelay``).
+        """
+        self._add_component(
+            "cdlSim:Timer",
+            name,
+            properties={"t": float(t)},
+        )
+
     def add_cdl_sample_trigger(
         self,
         name: str,

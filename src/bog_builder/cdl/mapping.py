@@ -667,8 +667,8 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Logical.Timer",
         "kitControl:BooleanDelay",
         MappingKind.APPROXIMATE,
-        "passed = BooleanDelay(On Delay t, Off Delay 0); the elapsed-time output y "
-        "has no stock block and links from it are refused.",
+        "passed = BooleanDelay(On Delay t, Off Delay 0) when only passed is used; "
+        "sequences that wire y use offline cdlSim:Timer (archive not stock-saveable).",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.TrueDelay",

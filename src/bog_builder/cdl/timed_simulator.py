@@ -91,6 +91,7 @@ MODELED_INPUTS: dict[str, frozenset[str]] = {
     "cdlSim:MovingAverage": frozenset(("in", "inA")),
     "cdlSim:TimerAccumulating": frozenset(("in", "reset")),
     "cdlSim:OnCounter": frozenset(("in", "reset")),
+    "cdlSim:Timer": frozenset(("in",)),
     "cdlSim:TimeTable": _NONE,
     "cdlSim:CivilTime": _NONE,
     # The stock stand-in is a MultiVibrator feeding a OneShot; both carry this type.
@@ -466,6 +467,36 @@ class TimedSimulationGraph:
                 "passed": passed,
                 "prev_u": u,
                 "prev_reset": reset,
+            }
+            return y
+        if kit_type == "cdlSim:Timer":
+            # Buildings OBC Timer.js: elapsed since u rose; passed when elapsed ≥ t.
+            u = bool(values.get(_slot(comp, "in"), False))
+            thr = float(props.get("t", 0.0))
+            now = float(self.time)
+            state = self.state.get(comp)
+            if not isinstance(state, dict):
+                entry_time = now
+                passed = thr <= 0.0
+                prev_u = u
+            else:
+                entry_time = float(state["entry_time"])
+                passed = bool(state["passed"])
+                prev_u = bool(state["prev_u"])
+                if u and not prev_u:
+                    entry_time = now
+                    passed = thr <= 0.0
+                elif u and now >= thr + entry_time:
+                    passed = True
+                elif not u and prev_u:
+                    passed = False
+            y = (now - entry_time) if u else 0.0
+            values[_slot(comp, "y")] = y
+            values[_slot(comp, "passed")] = passed
+            deferred[comp] = {
+                "entry_time": entry_time,
+                "passed": passed,
+                "prev_u": u,
             }
             return y
         if kit_type == "cdlSim:OnCounter":
