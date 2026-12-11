@@ -14,8 +14,8 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 | --- | ---: |
 | exact | 39 |
 | approximate | 65 |
-| offline only | 18 |
-| not mapped | 10 |
+| offline only | 20 |
+| not mapped | 8 |
 | total | 132 |
 
 The importer also accepts 12 names that are not classes of that package; they are listed under [Other accepted names](#other-accepted-names) and are not counted above.
@@ -56,6 +56,7 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Integers.Sources.Constant` | approximate | `NumericConst` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 112 |  |
 | `Integers.Sources.Pulse` | offline only | `cdlSim:NumericPulseSource` | unit tests | - | 0 | Offline integer pulse source (same phase as Reals.Sources.Pulse). No stock source, so the archive cannot be saved. |
 | `Integers.Sources.TimeTable` | offline only | `cdlSim:PeriodicTimeTable` | unit tests | - | 0 | Offline periodic integer timetable (constant segments). No stock source, so the archive cannot be saved. |
+| `Integers.Stage` | offline only | `cdlSim:Stage` | unit tests | - | 0 | Offline staged enable count with hysteresis and holdDuration. kitControl has no stage block, so the archive cannot be saved. |
 | `Integers.Subtract` | approximate | `Subtract` | unit tests | - | 0 |  |
 | `Integers.Switch` | approximate | `NumericSwitch` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 56 |  |
 | `Logical.And` | exact | `And` | `elementary/logical_and.bog` | `lbnl.logical.and` | 111 |  |
@@ -146,6 +147,7 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Routing.RealScalarReplicator` | exact | no block | `official/Plants_Chillers_Pumps_ChilledWater_Subsequences_LocalDp_setpoint.bog` | - | 17 | Folded into links: every y[i] is wired from the block that drives u. |
 | `Routing.RealVectorFilter` | exact | no block | unit tests | - | 0 | Folded into links: y[i] is wired from the block that drives the i-th u whose msk element is true. |
 | `Utilities.Assert` | approximate | no block | unit tests | - | 0 | Not exported. The block has no outputs; the archive carries no check and raises no warning when u is false. |
+| `Utilities.SunRiseSet` | offline only | `cdlSim:SunRiseSet` | unit tests | - | 0 | Offline next sunrise/sunset and sunUp from lat/lon/timZon. kitControl has no solar block, so the archive cannot be saved. |
 
 ## Not mapped
 
@@ -153,7 +155,6 @@ CDL elementary block classes the importer does not lower. A document that uses o
 
 | CDL class | G36 | Reason |
 | --- | ---: | --- |
-| `Integers.Stage` | 0 | Number of stages to enable, with hysteresis and a hold time. No lowering has been written. |
 | `Logical.Proof` | 0 | Debounced comparison of a command with its feedback (two outputs). No lowering has been written. |
 | `Logical.VariablePulse` | 0 | Pulse whose width follows an input. The kitControl guide has no equivalent. |
 | `Reals.MatrixMax` | 0 | Matrix input u[nRow, nCol]; the importer has no two-dimensional ports. |
@@ -162,7 +163,6 @@ CDL elementary block classes the importer does not lower. A document that uses o
 | `Routing.BooleanVectorReplicator` | 0 | Matrix output y[nout, nin]; the importer has no two-dimensional ports. |
 | `Routing.IntegerVectorReplicator` | 0 | Matrix output y[nout, nin]; the importer has no two-dimensional ports. |
 | `Routing.RealVectorReplicator` | 0 | Matrix output y[nout, nin]; the importer has no two-dimensional ports. |
-| `Utilities.SunRiseSet` | 0 | Next sunrise and sunset from latitude, longitude and time zone. The kitControl guide has no equivalent. |
 
 ## Other accepted names
 

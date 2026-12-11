@@ -742,6 +742,37 @@ def install_toggle(
     return block_id
 
 
+def install_stage(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Integers.Stage``: offline ``cdlSim:Stage``."""
+    n = int(round(float(parameters.get("n", 1))))
+    if n < 1:
+        raise ValueError(f"{block_id}: Integers.Stage needs n >= 1, got {n}")
+    h_default = 0.02 / n
+    builder.add_cdl_stage(
+        block_id,
+        n=n,
+        hold_duration=float(parameters.get("holdDuration", 0.0)),
+        h=float(parameters.get("h", h_default)),
+        pre_y_start=int(round(float(parameters.get("pre_y_start", 0)))),
+    )
+    return block_id
+
+
+def install_sun_rise_set(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Utilities.SunRiseSet``: offline ``cdlSim:SunRiseSet``."""
+    builder.add_cdl_sun_rise_set(
+        block_id,
+        lat=float(parameters.get("lat", 0.0)),
+        lon=float(parameters.get("lon", 0.0)),
+        tim_zon=float(parameters.get("timZon", 0.0)),
+    )
+    return block_id
+
+
 def install_wetbulb_tdrybul_phi(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:

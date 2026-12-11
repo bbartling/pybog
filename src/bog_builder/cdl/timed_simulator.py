@@ -95,6 +95,8 @@ MODELED_INPUTS: dict[str, frozenset[str]] = {
     "cdlSim:OnCounter": frozenset(("in", "reset")),
     "cdlSim:Timer": frozenset(("in",)),
     "cdlSim:Toggle": frozenset(("in", "clr")),
+    "cdlSim:Stage": frozenset(("in",)),
+    "cdlSim:SunRiseSet": _NONE,
     "cdlSim:TimeTable": _NONE,
     "cdlSim:PeriodicTimeTable": _NONE,
     "cdlSim:PeriodicBooleanTimeTable": _NONE,
@@ -168,6 +170,91 @@ def _number(raw: Any, default: float) -> float:
     if isinstance(raw, dict):
         raw = raw.get("value")
     return default if raw is None else float(raw)
+
+
+def _stage_from_u(u: float, n: int, sta_thr: list[float]) -> int:
+    """Stage index for ``u`` given Modelica ``staThr[1..n] = (0..n-1)/n``."""
+    if u >= sta_thr[n - 1]:
+        return n
+    for i in range(1, n):
+        # Modelica 1-based: for i in 2:n, match staThr[i-1] <= u < staThr[i] → y = i-1
+        if u < sta_thr[i] and u >= sta_thr[i - 1]:
+            return i
+    return 0
+
+
+def _hysteresis_flag(prev: bool, u: float, threshold: float, h: float) -> bool:
+    """Modelica CDL stage checkUpper/checkLower hysteresis."""
+    if not prev:
+        return u > threshold + h
+    return u >= threshold - h
+
+
+_SUN_K1 = math.sin(23.45 * 2 * math.pi / 360)
+_SUN_K2 = 2 * math.pi / 365.25
+
+
+def _sun_next_hour_angle(
+    t: float, tim_dif_loc_civ: float, lat: float
+) -> tuple[float, float, float]:
+    """Modelica ``SunRiseSet.nextHourAngle`` → (houAng, tNext, timCor)."""
+    i_day = 1
+    while True:
+        t_next = t + i_day * 86400.0
+        bt = math.pi * ((t_next + 86400.0) / 86400.0 - 81.0) / 182.0
+        eqn_tim = 60.0 * (
+            9.87 * math.sin(2.0 * bt) - 7.53 * math.cos(bt) - 1.5 * math.sin(bt)
+        )
+        tim_cor = eqn_tim + tim_dif_loc_civ
+        dec_ang = math.asin(-_SUN_K1 * math.cos((t_next / 86400.0 + 10.0) * _SUN_K2))
+        cos_hou = -math.tan(lat) * math.tan(dec_ang)
+        if abs(cos_hou) <= 1.0:
+            return math.acos(cos_hou), t_next, tim_cor
+        i_day += 1
+
+
+def _sun_compute_rise(
+    t: float, sta_tim: float, tim_dif_loc_civ: float, lat: float
+) -> float:
+    hou_ang, t_next, tim_cor = _sun_next_hour_angle(t, tim_dif_loc_civ, lat)
+    sun_ris = (
+        (12.0 - hou_ang * 24.0 / (2.0 * math.pi) - tim_cor / 3600.0) * 3600.0
+        + math.floor(t_next / 86400.0) * 86400.0
+    )
+    return sun_ris + 86400.0 if sta_tim > sun_ris else sun_ris
+
+
+def _sun_compute_set(
+    t: float, sta_tim: float, tim_dif_loc_civ: float, lat: float
+) -> float:
+    hou_ang, t_next, tim_cor = _sun_next_hour_angle(t, tim_dif_loc_civ, lat)
+    sun_set = (
+        (12.0 + hou_ang * 24.0 / (2.0 * math.pi) - tim_cor / 3600.0) * 3600.0
+        + math.floor(t_next / 86400.0) * 86400.0
+    )
+    return sun_set + 86400.0 if sta_tim > sun_set else sun_set
+
+
+def _sun_init_state(sta_tim: float, lat: float, lon: float, tim_zon: float) -> dict[str, Any]:
+    """Initial ``nextSunRise`` / ``nextSunSet`` matching Modelica ``SunRiseSet``."""
+    tim_dif = lon * 43200.0 / math.pi - tim_zon
+    next_rise = _sun_compute_rise(sta_tim - 86400.0, sta_tim, tim_dif, lat)
+    bt = math.pi * ((sta_tim + 86400.0) / 86400.0 - 81.0) / 182.0
+    eqn_tim = 60.0 * (
+        9.87 * math.sin(2.0 * bt) - 7.53 * math.cos(bt) - 1.5 * math.sin(bt)
+    )
+    tim_cor = eqn_tim + tim_dif
+    dec_ang = math.asin(-_SUN_K1 * math.cos((sta_tim / 86400.0 + 10.0) * _SUN_K2))
+    cos_hou = -math.tan(lat) * math.tan(dec_ang)
+    next_set = _sun_compute_set(sta_tim - 86400.0, sta_tim, tim_dif, lat)
+    if cos_hou < -1.0:
+        next_set -= 86400.0
+    return {
+        "staTim": sta_tim,
+        "timDifLocCiv": tim_dif,
+        "nextSunRise": next_rise,
+        "nextSunSet": next_set,
+    }
 
 
 # Blocks advanced once per evaluate by a ``_capture_*`` pass.
@@ -536,6 +623,77 @@ class TimedSimulationGraph:
                     y = not y
             deferred[comp] = {"y": y, "prev_u": u}
             return y
+        if kit_type == "cdlSim:Stage":
+            # Buildings OBC / Modelica Integers.Stage: hysteretic thresholds + hold.
+            u = float(values.get(_slot(comp, "in"), 0.0))
+            n = max(1, int(round(float(props.get("n", 1)))))
+            hold = float(props.get("holdDuration", 0.0))
+            h = float(props.get("h", 0.02 / n))
+            pre_y_start = int(round(float(props.get("pre_y_start", 0))))
+            sta_thr = [(i / n) for i in range(n)]
+            state = self.state.get(comp)
+            if not isinstance(state, dict):
+                y = pre_y_start
+                upper = 0.0
+                lower = 0.0
+                prev_check_upper = False
+                prev_check_lower = True
+                t_next = float(self.time) + hold
+            else:
+                y = int(state["y"])
+                upper = float(state["upperThreshold"])
+                lower = float(state["lowerThreshold"])
+                prev_check_upper = bool(state["checkUpper"])
+                prev_check_lower = bool(state["checkLower"])
+                t_next = float(state["tNext"])
+            check_upper = _hysteresis_flag(prev_check_upper, u, upper, h)
+            check_lower = _hysteresis_flag(prev_check_lower, u, lower, h)
+            now = float(self.time)
+            if now >= t_next - _TIME_EPS and (check_upper or not check_lower):
+                t_next = now + hold
+                y = _stage_from_u(u, n, sta_thr)
+                upper = sta_thr[n - 1] if y == n else sta_thr[y]
+                # Modelica: lowerThreshold = if y==0 then pre(lower) else staThr[y]
+                # staThr is 1-based; staThr[y] for y>=1 is (y-1)/n = sta_thr[y-1]
+                if y != 0:
+                    lower = sta_thr[y - 1]
+            deferred[comp] = {
+                "y": y,
+                "upperThreshold": upper,
+                "lowerThreshold": lower,
+                "checkUpper": check_upper,
+                "checkLower": check_lower,
+                "tNext": t_next,
+            }
+            return float(y)
+        if kit_type == "cdlSim:SunRiseSet":
+            # Buildings Modelica Utilities.SunRiseSet (sim time, not wall clock).
+            lat = float(props.get("lat", 0.0))
+            lon = float(props.get("lon", 0.0))
+            tim_zon = float(props.get("timZon", 0.0))
+            state = self.state.get(comp)
+            if not isinstance(state, dict):
+                state = _sun_init_state(float(self.time), lat, lon, tim_zon)
+            next_rise = float(state["nextSunRise"])
+            next_set = float(state["nextSunSet"])
+            sta_tim = float(state["staTim"])
+            tim_dif = float(state["timDifLocCiv"])
+            now = float(self.time)
+            if now >= next_rise - _TIME_EPS:
+                next_rise = _sun_compute_rise(now, sta_tim, tim_dif, lat)
+            if now >= next_set - _TIME_EPS:
+                next_set = _sun_compute_set(now, sta_tim, tim_dif, lat)
+            sun_up = next_set < next_rise
+            values[_slot(comp, "nextSunRise")] = next_rise
+            values[_slot(comp, "nextSunSet")] = next_set
+            values[_slot(comp, "sunUp")] = sun_up
+            deferred[comp] = {
+                "staTim": sta_tim,
+                "timDifLocCiv": tim_dif,
+                "nextSunRise": next_rise,
+                "nextSunSet": next_set,
+            }
+            return next_rise
         if kit_type == "cdlSim:OnCounter":
             # Buildings OBC OnCounter.js: rising trigger increments; rising reset → y_start.
             trigger = bool(values.get(_slot(comp, "in"), False))

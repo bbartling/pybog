@@ -1122,6 +1122,48 @@ class BogFolderBuilder:
         """
         self._add_component("cdlSim:Toggle", name)
 
+    def add_cdl_stage(
+        self,
+        name: str,
+        *,
+        n: int,
+        hold_duration: float = 0.0,
+        h: float | None = None,
+        pre_y_start: int = 0,
+    ) -> None:
+        """CDL ``Integers.Stage`` for offline replay. Not stock-saveable."""
+        stages = max(1, int(n))
+        hyst = float(h) if h is not None else 0.02 / stages
+        self._add_component(
+            "cdlSim:Stage",
+            name,
+            properties={
+                "n": stages,
+                "holdDuration": float(hold_duration),
+                "h": hyst,
+                "pre_y_start": int(pre_y_start),
+            },
+        )
+
+    def add_cdl_sun_rise_set(
+        self,
+        name: str,
+        *,
+        lat: float,
+        lon: float,
+        tim_zon: float,
+    ) -> None:
+        """CDL ``Utilities.SunRiseSet`` for offline replay. Not stock-saveable."""
+        self._add_component(
+            "cdlSim:SunRiseSet",
+            name,
+            properties={
+                "lat": float(lat),
+                "lon": float(lon),
+                "timZon": float(tim_zon),
+            },
+        )
+
     def add_cdl_sample_trigger(
         self,
         name: str,

@@ -60,6 +60,8 @@ from .compose import (
     install_sample_trigger,
     install_sin_source,
     install_specific_enthalpy_tdrybul_phi,
+    install_stage,
+    install_sun_rise_set,
     install_time_suppression,
     install_time_table,
     install_timer,
@@ -168,6 +170,8 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Logical.TimerAccumulating": install_timer_accumulating,
     "Buildings.Controls.OBC.CDL.Integers.OnCounter": install_on_counter,
     "Buildings.Controls.OBC.CDL.Logical.Toggle": install_toggle,
+    "Buildings.Controls.OBC.CDL.Integers.Stage": install_stage,
+    "Buildings.Controls.OBC.CDL.Utilities.SunRiseSet": install_sun_rise_set,
     "Buildings.Controls.OBC.CDL.Reals.MatrixGain": install_matrix_gain,
     "Buildings.Controls.OBC.CDL.Reals.MultiSum": install_multisum,
     "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset": install_integrator_with_reset,
@@ -774,6 +778,20 @@ def _composite_port_map(
         return _PortMap(
             out_id,
             inputs={"u": (out_id, "in"), "clr": (out_id, "clr")},
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Integers.Stage":
+        return _PortMap(out_id, inputs={"u": (out_id, "in")})
+    if cdl_class == "Buildings.Controls.OBC.CDL.Utilities.SunRiseSet":
+        fields = ("nextSunRise", "nextSunSet", "sunUp")
+        return _PortMap(
+            out_id,
+            output_names=("out", *fields),
+            outputs={
+                "nextSunRise": (out_id, "nextSunRise"),
+                "nextSunSet": (out_id, "nextSunSet"),
+                "sunUp": (out_id, "sunUp"),
+                "out": (out_id, "nextSunRise"),
+            },
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.MatrixGain":
         from .compose import _matrix_k

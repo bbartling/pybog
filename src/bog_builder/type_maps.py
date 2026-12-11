@@ -63,6 +63,8 @@ COMPONENT_OUTPUT_TYPE = {
     "cdlSim:PeriodicTimeTable": "StatusNumeric",
     "cdlSim:PeriodicBooleanTimeTable": "StatusBoolean",
     "cdlSim:CalendarTime": "StatusNumeric",
+    "cdlSim:Stage": "StatusNumeric",
+    "cdlSim:SunRiseSet": "StatusNumeric",
     "cdlSim:IntegerChange": "StatusBoolean",
     "cdlSim:MovingAverage": "StatusNumeric",
     "cdlSim:TimerAccumulating": "StatusNumeric",
@@ -189,6 +191,7 @@ SLOT_TYPE_MAPPING = {
     ("kitControl:Psychrometric", "outWetBulbTemp"): "StatusNumeric",
     ("cdlSim:TimerAccumulating", "passed"): "StatusBoolean",
     ("cdlSim:Timer", "passed"): "StatusBoolean",
+    ("cdlSim:SunRiseSet", "sunUp"): "StatusBoolean",
 }
 
 # Maps a (source_type, target_type) tuple to the required converter.
@@ -280,6 +283,11 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
     "cdlSim:CalendarTime": {
         "inputs": [],
         "outputs": ["out", "year", "month", "day", "hour", "minute", "weekDay"],
+    },
+    "cdlSim:Stage": {"inputs": ["in"], "outputs": ["out"]},
+    "cdlSim:SunRiseSet": {
+        "inputs": [],
+        "outputs": ["out", "nextSunRise", "nextSunSet", "sunUp"],
     },
     "cdlSim:TriggeredMax": {
         "inputs": ["in", "trigger"],
@@ -625,6 +633,8 @@ def expected_slot_type(component_type: str, slot_name: str) -> str | None:
             return "StatusBoolean"
         if component_type == "cdlSim:Toggle":
             return "StatusBoolean"
+        if component_type == "cdlSim:SunRiseSet":
+            return "StatusBoolean" if slot_name == "sunUp" else "StatusNumeric"
         if component_type in ("cdlSim:TriggeredMax", "cdlSim:TriggeredMovingMean"):
             return "StatusBoolean" if slot_name == "trigger" else "StatusNumeric"
         return "StatusNumeric"
