@@ -597,6 +597,34 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "source, so the archive cannot be saved.",
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Discrete.TriggeredMax",
+        "cdlSim:TriggeredMax",
+        MappingKind.EXACT,
+        "Offline max |u| sampled on rising trigger. No stock hold-max block, so the "
+        "archive cannot be saved.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Discrete.TriggeredMovingMean",
+        "cdlSim:TriggeredMovingMean",
+        MappingKind.EXACT,
+        "Offline mean of last n trigger samples. No stock sample-history block, so "
+        "the archive cannot be saved.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.Sources.TimeTable",
+        "cdlSim:PeriodicTimeTable",
+        MappingKind.EXACT,
+        "Offline periodic integer timetable (constant segments). No stock source, so "
+        "the archive cannot be saved.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.Sources.TimeTable",
+        "cdlSim:PeriodicBooleanTimeTable",
+        MappingKind.EXACT,
+        "Offline periodic boolean timetable (constant segments). No stock source, so "
+        "the archive cannot be saved.",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
         "kitControl:Multiply",
         MappingKind.EXACT,
@@ -800,15 +828,6 @@ _NO_SOURCE = "Source block. Neither a stock lowering nor an offline model has be
 # v14 classes the importer does not lower, with what is missing. Every v14
 # class must be either in ``_MAPPED`` or here (tests/cdl/test_mapping_registry.py).
 _NOT_MAPPED: dict[str, str] = {
-    "Discrete.TriggeredMax": (
-        "Largest absolute value seen at trigger instants. The kitControl guide has no "
-        "block that holds it, and a NumericLatch loop has not been written."
-    ),
-    "Discrete.TriggeredMovingMean": (
-        "Mean of the last n triggered samples. The kitControl guide has no block that "
-        "keeps a sample history."
-    ),
-    "Integers.Sources.TimeTable": _NO_SOURCE,
     "Integers.Stage": (
         "Number of stages to enable, with hysteresis and a hold time. No lowering has "
         "been written."
@@ -817,7 +836,6 @@ _NOT_MAPPED: dict[str, str] = {
         "Debounced comparison of a command with its feedback (two outputs). No lowering "
         "has been written."
     ),
-    "Logical.Sources.TimeTable": _NO_SOURCE,
     "Logical.VariablePulse": (
         "Pulse whose width follows an input. The kitControl guide has no equivalent."
     ),

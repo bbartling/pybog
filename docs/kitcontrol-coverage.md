@@ -14,8 +14,8 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 | --- | ---: |
 | exact | 39 |
 | approximate | 65 |
-| offline only | 13 |
-| not mapped | 15 |
+| offline only | 17 |
+| not mapped | 11 |
 | total | 132 |
 
 The importer also accepts 12 names that are not classes of that package; they are listed under [Other accepted names](#other-accepted-names) and are not counted above.
@@ -30,6 +30,8 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Conversions.RealToInteger` | approximate | `AbsValue`, `Add`, `GreaterThan`, `Modulus`, `Multiply`, `NumericConst`, `NumericSwitch`, `Subtract` | `elementary/conversion_real_to_integer.bog` | `lbnl.conversions.real_to_integer` | 10 | Round half away from zero composed from stock math (same as Reals.Round with n=0). |
 | `Discrete.FirstOrderHold` | approximate | `NumericDelay` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 2 | Placeholder only: samplePeriod is not exported. |
 | `Discrete.Sampler` | approximate | `NumericDelay` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 27 | Placeholder only: samplePeriod is not exported. |
+| `Discrete.TriggeredMax` | offline only | `cdlSim:TriggeredMax` | unit tests | - | 0 | Offline max /u/ sampled on rising trigger. No stock hold-max block, so the archive cannot be saved. |
+| `Discrete.TriggeredMovingMean` | offline only | `cdlSim:TriggeredMovingMean` | unit tests | - | 0 | Offline mean of last n trigger samples. No stock sample-history block, so the archive cannot be saved. |
 | `Discrete.TriggeredSampler` | approximate | `NumericLatch` | `elementary/discrete_triggered_sampler.bog` | `lbnl.discrete.triggered_sampler` | 30 | Stock latch samples u on the trigger rising edge; y_start and the no-sample-at-initialization rule are offline only. |
 | `Discrete.UnitDelay` | approximate | `NumericDelay` | `elementary/discrete_unit_delay.bog` | - | 17 | Placeholder only: samplePeriod and y_start are not exported. |
 | `Discrete.ZeroOrderHold` | approximate | `NumericDelay` | `elementary/discrete_zero_order_hold.bog` | - | 0 | Placeholder only: samplePeriod is not exported. |
@@ -53,6 +55,7 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Integers.OnCounter` | offline only | `cdlSim:OnCounter` | unit tests | - | 2 | Offline rising-edge counter with y_start reset. kitControl Counter Clear always sets 0 (not y_start), so the archive cannot be saved. |
 | `Integers.Sources.Constant` | approximate | `NumericConst` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 112 |  |
 | `Integers.Sources.Pulse` | offline only | `cdlSim:NumericPulseSource` | unit tests | - | 0 | Offline integer pulse source (same phase as Reals.Sources.Pulse). No stock source, so the archive cannot be saved. |
+| `Integers.Sources.TimeTable` | offline only | `cdlSim:PeriodicTimeTable` | unit tests | - | 0 | Offline periodic integer timetable (constant segments). No stock source, so the archive cannot be saved. |
 | `Integers.Subtract` | approximate | `Subtract` | unit tests | - | 0 |  |
 | `Integers.Switch` | approximate | `NumericSwitch` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 56 |  |
 | `Logical.And` | exact | `And` | `elementary/logical_and.bog` | `lbnl.logical.and` | 111 |  |
@@ -70,6 +73,7 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Logical.Sources.Constant` | exact | `BooleanConst` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 55 |  |
 | `Logical.Sources.Pulse` | offline only | `cdlSim:PulseSource` | unit tests | - | 0 | Boolean pulse source for offline replay (cdl.compose.install_pulse_source). |
 | `Logical.Sources.SampleTrigger` | approximate | `MultiVibrator`, `OneShot` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 6 | MultiVibrator(period) clocks a OneShot: one pulse per period. The pulse lasts the OneShot time and ignores shift; offline replay keeps the CDL sample event. |
+| `Logical.Sources.TimeTable` | offline only | `cdlSim:PeriodicBooleanTimeTable` | unit tests | - | 0 | Offline periodic boolean timetable (constant segments). No stock source, so the archive cannot be saved. |
 | `Logical.Switch` | exact | `BooleanSwitch` | `elementary/logical_switch.bog` | - | 42 |  |
 | `Logical.Timer` | approximate | `BooleanDelay` | `elementary/logical_timer.bog` | - | 48 | passed = BooleanDelay(On Delay t, Off Delay 0) when only passed is used; sequences that wire y use offline cdlSim:Timer (archive not stock-saveable). |
 | `Logical.TimerAccumulating` | offline only | `cdlSim:TimerAccumulating` | unit tests | - | 2 | Offline accumulated on-time with reset (y / passed). kitControl has no elapsed-time output block, so the archive cannot be saved. |
@@ -148,12 +152,8 @@ CDL elementary block classes the importer does not lower. A document that uses o
 
 | CDL class | G36 | Reason |
 | --- | ---: | --- |
-| `Discrete.TriggeredMax` | 0 | Largest absolute value seen at trigger instants. The kitControl guide has no block that holds it, and a NumericLatch loop has not been written. |
-| `Discrete.TriggeredMovingMean` | 0 | Mean of the last n triggered samples. The kitControl guide has no block that keeps a sample history. |
-| `Integers.Sources.TimeTable` | 0 | Source block. Neither a stock lowering nor an offline model has been written. |
 | `Integers.Stage` | 0 | Number of stages to enable, with hysteresis and a hold time. No lowering has been written. |
 | `Logical.Proof` | 0 | Debounced comparison of a command with its feedback (two outputs). No lowering has been written. |
-| `Logical.Sources.TimeTable` | 0 | Source block. Neither a stock lowering nor an offline model has been written. |
 | `Logical.VariablePulse` | 0 | Pulse whose width follows an input. The kitControl guide has no equivalent. |
 | `Reals.MatrixMax` | 0 | Matrix input u[nRow, nCol]; the importer has no two-dimensional ports. |
 | `Reals.MatrixMin` | 0 | Matrix input u[nRow, nCol]; the importer has no two-dimensional ports. |
