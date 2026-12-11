@@ -562,6 +562,13 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "history block, so the archive cannot be saved.",
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Logical.TimerAccumulating",
+        "cdlSim:TimerAccumulating",
+        MappingKind.EXACT,
+        "Offline accumulated on-time with reset (y / passed). kitControl has no elapsed-"
+        "time output block, so the archive cannot be saved.",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
         "kitControl:Multiply",
         MappingKind.EXACT,
@@ -788,10 +795,6 @@ _NOT_MAPPED: dict[str, str] = {
         "has been written."
     ),
     "Logical.Sources.TimeTable": _NO_SOURCE,
-    "Logical.TimerAccumulating": (
-        "Accumulated on-time with reset. The kitControl guide has no block that outputs "
-        "elapsed time."
-    ),
     "Logical.Toggle": (
         "Toggle with clear. The kitControl guide has no toggle block, and a feedback "
         "lowering has not been written."

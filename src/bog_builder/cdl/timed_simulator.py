@@ -89,6 +89,7 @@ MODELED_INPUTS: dict[str, frozenset[str]] = {
     "cdlSim:PulseSource": _NONE,
     "cdlSim:IntegerChange": frozenset(("in",)),
     "cdlSim:MovingAverage": frozenset(("in", "inA")),
+    "cdlSim:TimerAccumulating": frozenset(("in", "reset")),
     "cdlSim:TimeTable": _NONE,
     "cdlSim:CivilTime": _NONE,
     # The stock stand-in is a MultiVibrator feeding a OneShot; both carry this type.
@@ -423,6 +424,47 @@ class TimedSimulationGraph:
                 "history": history,
                 "t_start": float(state["t_start"]),
                 "mode": mode,
+            }
+            return y
+        if kit_type == "cdlSim:TimerAccumulating":
+            # Buildings OBC TimerAccumulating.js: accumulate on-time across u pulses.
+            u = bool(values.get(_slot(comp, "in"), False))
+            reset = bool(values.get(_slot(comp, "reset"), False))
+            thr = float(props.get("t", 0.0))
+            now = float(self.time)
+            state = self.state.get(comp)
+            if not isinstance(state, dict):
+                entry_time = now
+                y_acc = 0.0
+                passed = thr <= 0.0
+                prev_u = False
+                prev_reset = False
+            else:
+                entry_time = float(state["entry_time"])
+                y_acc = float(state["y_acc"])
+                passed = bool(state["passed"])
+                prev_u = bool(state["prev_u"])
+                prev_reset = bool(state["prev_reset"])
+                if reset and not prev_reset:
+                    entry_time = now
+                    passed = thr <= 0.0
+                    y_acc = 0.0
+                elif u and not prev_u:
+                    entry_time = now
+                    passed = thr <= y_acc
+                elif u and now >= thr + entry_time - y_acc:
+                    passed = True
+                elif not u and prev_u:
+                    y_acc = y_acc + (now - entry_time)
+            y = y_acc + (now - entry_time) if u else y_acc
+            values[_slot(comp, "y")] = y
+            values[_slot(comp, "passed")] = passed
+            deferred[comp] = {
+                "entry_time": entry_time,
+                "y_acc": y_acc,
+                "passed": passed,
+                "prev_u": u,
+                "prev_reset": reset,
             }
             return y
         if kit_type == "cdlSim:TimeTable":

@@ -44,7 +44,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | timSup__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 6 |
 | tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 5 |
 | timSupCoo__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 4 |
-| No mapping for CDL class 'Buildings.Controls.OBC.CDL.Logical.TimerAccumulating' | 2 |
+| No mapping for CDL class 'Buildings.Controls.OBC.CDL.Integers.OnCounter' | 2 |
 | disChiIsoVal__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 2 |
 | enaChiIsoVal__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 2 |
 | chaTim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |

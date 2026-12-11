@@ -1054,6 +1054,18 @@ class BogFolderBuilder:
             properties={"delta": float(delta)},
         )
 
+    def add_cdl_timer_accumulating(self, name: str, *, t: float = 0.0) -> None:
+        """CDL ``Logical.TimerAccumulating`` for offline replay. Not stock-saveable.
+
+        Accumulated on-time ``y`` and threshold ``passed`` (parameter ``t``),
+        matching Buildings OBC ``TimerAccumulating.js``.
+        """
+        self._add_component(
+            "cdlSim:TimerAccumulating",
+            name,
+            properties={"t": float(t)},
+        )
+
     def add_cdl_sample_trigger(
         self,
         name: str,

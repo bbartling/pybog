@@ -80,8 +80,8 @@ def test_coverage_summary_separates_offline_only_and_unsupported() -> None:
 
 
 def test_importing_an_unmapped_class_gives_the_registry_reason() -> None:
-    cls = CDL + "Logical.TimerAccumulating"
-    doc = {"name": "ta", "blocks": [{"id": "ta", "class": cls, "parameters": {}}]}
+    cls = CDL + "Logical.Toggle"
+    doc = {"name": "tog", "blocks": [{"id": "tog", "class": cls, "parameters": {}}]}
     with pytest.raises(ValueError) as err:
         import_cdl_json(doc, dev_note=False)
     first, reason = str(err.value).splitlines()

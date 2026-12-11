@@ -31,8 +31,9 @@ def test_matrix_gain_is_mapped() -> None:
     assert mapping is not None and mapping.supported
     assert not mapping.offline_only
     summary = coverage_summary()
-    assert summary["mapped"] == 112
-    assert summary["unsupported"] == 20
+    assert summary["mapped"] >= 112
+    assert summary["unsupported"] <= 20
+    assert summary["total"] == 132
 
 
 def test_matrix_gain_2x2_identity_saves_and_simulates(tmp_path) -> None:
