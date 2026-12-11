@@ -8,7 +8,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | --- | ---: |
 | G36 block classes | 187 |
 | Flattened to CDL-JSON | 180 |
-| Exploratory import passes | 142 |
+| Exploratory import passes | 145 |
 | Exploratory archive saved (stock types only) | 142 |
 | Commissioning import passes | 56 |
 
@@ -19,14 +19,15 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | CDL class | Sequences blocked | Only blocker |
 | --- | ---: | ---: |
 | `CDL.Logical.TrueDelay` | 42 | 24 |
-| `CDL.Reals.PIDWithReset` | 35 | 18 |
+| `CDL.Reals.PIDWithReset` | 36 | 18 |
 | `CDL.Logical.TrueFalseHold` | 15 | 2 |
 | `CDL.Discrete.Sampler` | 14 | 0 |
-| `CDL.Logical.FallingEdge` | 8 | 1 |
+| `CDL.Logical.FallingEdge` | 9 | 1 |
 | `CDL.Reals.PID` | 8 | 3 |
 | `CDL.Discrete.UnitDelay` | 6 | 0 |
 | `CDL.Logical.Sources.SampleTrigger` | 6 | 0 |
 | `CDL.Reals.Hysteresis` | 4 | 0 |
+| `CDL.Integers.Change` | 3 | 1 |
 | `CDL.Reals.Line` | 3 | 1 |
 | `CDL.Discrete.FirstOrderHold` | 2 | 0 |
 | `CDL.Reals.LimitSlewRate` | 2 | 1 |
@@ -38,19 +39,24 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 
 | Reason | Sequences |
 | --- | ---: |
-| No mapping for CDL class 'Buildings.Controls.OBC.CDL.Integers.Change' | 6 |
 | No mapping for CDL class 'Buildings.Controls.OBC.CDL.Reals.MovingAverage' | 6 |
 | timSup__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 6 |
+| tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 5 |
 | No mapping for CDL class 'Buildings.Controls.OBC.CDL.Reals.MatrixGain' | 4 |
-| tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 4 |
 | timSupCoo__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 4 |
 | No mapping for CDL class 'Buildings.Controls.OBC.CDL.Logical.TimerAccumulating' | 2 |
+| disChiIsoVal__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 2 |
+| enaChiIsoVal__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 2 |
 | chaTim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
 | conWatRetSet__chaTim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
-| disChiIsoVal__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
-| enaChiIsoVal__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
 | fanSpeRetTem__conWatRetSet__chaTim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
 | tim1.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
+
+## Imported but not saveable
+
+| Reason | Sequences |
+| --- | ---: |
+| simulation-only stand-in cdlSim:IntegerChange | 3 |
 
 ## Not flattened
 
@@ -129,8 +135,8 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `Plants_Chillers_HeadPressure_Subsequences_MappingWithoutWSE` | 13 | pass | yes | pass |
 | `Plants_Chillers_MinimumFlowBypass_Controller` | 12 | pass | yes | reject: CDL.Reals.PIDWithReset |
 | `Plants_Chillers_MinimumFlowBypass_FlowSetpoint` | 108 | unsupported | - | unsupported |
-| `Plants_Chillers_Pumps_ChilledWater_Controller` | 135 | unsupported | - | unsupported |
-| `Plants_Chillers_Pumps_ChilledWater_Subsequences_EnableLag_primary_dP` | 26 | unsupported | - | unsupported |
+| `Plants_Chillers_Pumps_ChilledWater_Controller` | 135 | pass | no | reject: CDL.Integers.Change, CDL.Reals.PIDWithReset |
+| `Plants_Chillers_Pumps_ChilledWater_Subsequences_EnableLag_primary_dP` | 26 | pass | no | reject: CDL.Integers.Change |
 | `Plants_Chillers_Pumps_ChilledWater_Subsequences_EnableLead_dedicated` | 8 | pass | yes | pass |
 | `Plants_Chillers_Pumps_ChilledWater_Subsequences_EnableLead_headered` | 5 | pass | yes | pass |
 | `Plants_Chillers_Pumps_ChilledWater_Subsequences_LocalDp_setpoint` | 19 | pass | yes | reject: CDL.Reals.PIDWithReset |
@@ -149,7 +155,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `Plants_Chillers_Staging_Processes_Subsequences_EnableCWPump` | 7 | pass | yes | pass |
 | `Plants_Chillers_Staging_Processes_Subsequences_EnableChiller` | 55 | pass | yes | pass |
 | `Plants_Chillers_Staging_Processes_Subsequences_HeadControl` | 38 | unsupported | - | unsupported |
-| `Plants_Chillers_Staging_Processes_Subsequences_NextChiller` | 51 | unsupported | - | unsupported |
+| `Plants_Chillers_Staging_Processes_Subsequences_NextChiller` | 51 | pass | no | reject: CDL.Integers.Change, CDL.Logical.FallingEdge |
 | `Plants_Chillers_Staging_Processes_Subsequences_ReduceDemand` | 25 | pass | yes | reject: CDL.Discrete.TriggeredSampler |
 | `Plants_Chillers_Staging_Processes_Subsequences_ResetMinBypass` | 19 | pass | yes | reject: CDL.Logical.TrueDelay |
 | `Plants_Chillers_Staging_Processes_Subsequences_UpEnd` | 275 | unsupported | - | unsupported |
