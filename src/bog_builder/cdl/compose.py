@@ -688,6 +688,17 @@ def install_moving_average(
     return block_id
 
 
+def install_timer_accumulating(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Logical.TimerAccumulating``: offline ``cdlSim:TimerAccumulating``."""
+    builder.add_cdl_timer_accumulating(
+        block_id,
+        t=float(parameters.get("t", 0.0)),
+    )
+    return block_id
+
+
 def install_wetbulb_tdrybul_phi(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:

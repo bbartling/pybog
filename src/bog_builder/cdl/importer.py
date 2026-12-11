@@ -57,6 +57,7 @@ from .compose import (
     install_specific_enthalpy_tdrybul_phi,
     install_time_suppression,
     install_time_table,
+    install_timer_accumulating,
     install_timer_passed,
     install_triggered_sampler,
     install_trim_and_respond,
@@ -148,6 +149,7 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse": install_pulse_source,
     "Buildings.Controls.OBC.CDL.Integers.Change": install_integer_change,
     "Buildings.Controls.OBC.CDL.Reals.MovingAverage": install_moving_average,
+    "Buildings.Controls.OBC.CDL.Logical.TimerAccumulating": install_timer_accumulating,
     "Buildings.Controls.OBC.CDL.Reals.MatrixGain": install_matrix_gain,
     "Buildings.Controls.OBC.CDL.Reals.MultiSum": install_multisum,
     "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset": install_integrator_with_reset,
@@ -694,6 +696,17 @@ def _composite_port_map(
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.MovingAverage":
         return _PortMap(out_id, inputs={"u": (out_id, "in")})
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.TimerAccumulating":
+        return _PortMap(
+            out_id,
+            inputs={"u": (out_id, "in"), "reset": (out_id, "reset")},
+            output_names=("y", "out", "passed"),
+            outputs={
+                "y": (out_id, "out"),
+                "out": (out_id, "out"),
+                "passed": (out_id, "passed"),
+            },
+        )
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.MatrixGain":
         from .compose import _matrix_k
 
