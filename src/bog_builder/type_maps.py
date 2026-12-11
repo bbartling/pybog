@@ -62,6 +62,7 @@ COMPONENT_OUTPUT_TYPE = {
     "cdlSim:TriggeredMovingMean": "StatusNumeric",
     "cdlSim:PeriodicTimeTable": "StatusNumeric",
     "cdlSim:PeriodicBooleanTimeTable": "StatusBoolean",
+    "cdlSim:CalendarTime": "StatusNumeric",
     "cdlSim:IntegerChange": "StatusBoolean",
     "cdlSim:MovingAverage": "StatusNumeric",
     "cdlSim:TimerAccumulating": "StatusNumeric",
@@ -276,6 +277,10 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
     "cdlSim:NumericPulseSource": {"inputs": [], "outputs": ["out"]},
     "cdlSim:PeriodicTimeTable": {"inputs": [], "outputs": ["out"]},
     "cdlSim:PeriodicBooleanTimeTable": {"inputs": [], "outputs": ["out"]},
+    "cdlSim:CalendarTime": {
+        "inputs": [],
+        "outputs": ["out", "year", "month", "day", "hour", "minute", "weekDay"],
+    },
     "cdlSim:TriggeredMax": {
         "inputs": ["in", "trigger"],
         "outputs": ["out"],

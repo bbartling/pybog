@@ -31,6 +31,7 @@ Patch release after the 2026-12-10 Niagara 4.15 Workbench cross-check: activatio
 - `Logical.Toggle` offline lowering (`cdlSim:Toggle`) with rising-`u` toggle and level `clr` (archive not stock-saveable).
 - `Reals.Sources.Pulse` and `Integers.Sources.Pulse` offline lowering (`cdlSim:NumericPulseSource`).
 - `Discrete.TriggeredMax`, `Discrete.TriggeredMovingMean`, `Integers.Sources.TimeTable`, and `Logical.Sources.TimeTable` offline lowerings.
+- `Reals.Sources.CalendarTime` offline multi-output calendar fields.
 
 ## [0.2.0] - 2026-12-07
 
