@@ -97,6 +97,7 @@ MODELED_INPUTS: dict[str, frozenset[str]] = {
     "cdlSim:Toggle": frozenset(("in", "clr")),
     "cdlSim:Stage": frozenset(("in",)),
     "cdlSim:SunRiseSet": _NONE,
+    "cdlSim:Sort": frozenset(f"in{i}" for i in range(1, 11)),
     "cdlSim:TimeTable": _NONE,
     "cdlSim:PeriodicTimeTable": _NONE,
     "cdlSim:PeriodicBooleanTimeTable": _NONE,
@@ -690,6 +691,22 @@ class TimedSimulationGraph:
                 "nextSunSet": next_set,
             }
             return next_rise
+        if kit_type == "cdlSim:Sort":
+            # Buildings OBC Sort.js: sorted values + 1-based original indices.
+            nin = max(1, int(round(float(props.get("nin", 1)))))
+            ascending = bool(props.get("ascending", True))
+            raw = [
+                float(values.get(_slot(comp, f"in{i}"), 0.0)) for i in range(1, nin + 1)
+            ]
+            ordered = sorted(
+                enumerate(raw, start=1),
+                key=lambda item: item[1],
+                reverse=not ascending,
+            )
+            for pos, (orig_idx, val) in enumerate(ordered, start=1):
+                values[_slot(comp, f"y{pos}")] = val
+                values[_slot(comp, f"yIdx{pos}")] = float(orig_idx)
+            return ordered[0][1] if ordered else 0.0
         if kit_type == "cdlSim:OnCounter":
             # Buildings OBC OnCounter.js: rising trigger increments; rising reset → y_start.
             trigger = bool(values.get(_slot(comp, "in"), False))

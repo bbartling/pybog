@@ -1164,6 +1164,17 @@ class BogFolderBuilder:
             },
         )
 
+    def add_cdl_sort(self, name: str, *, nin: int, ascending: bool = True) -> None:
+        """CDL ``Reals.Sort`` for offline replay. Not stock-saveable.
+
+        Inputs ``in1..inN``, outputs ``y1..yN`` and ``yIdx1..yIdxN`` (1-based).
+        """
+        self._add_component(
+            "cdlSim:Sort",
+            name,
+            properties={"nin": max(1, int(nin)), "ascending": bool(ascending)},
+        )
+
     def add_cdl_sample_trigger(
         self,
         name: str,

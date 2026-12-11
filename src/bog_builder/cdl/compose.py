@@ -773,6 +773,25 @@ def install_sun_rise_set(
     return block_id
 
 
+def install_sort(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Reals.Sort``: offline ``cdlSim:Sort`` (nin ≤ 10)."""
+    nin = int(round(float(parameters.get("nin", 1))))
+    if not 1 <= nin <= len(NUMERIC_SELECT_INPUTS):
+        raise ValueError(
+            f"{block_id}: Reals.Sort nin={nin} exceeds the "
+            f"{len(NUMERIC_SELECT_INPUTS)}-input offline cap"
+        )
+    ascending = parameters.get("ascending", True)
+    if hasattr(ascending, "name"):
+        ascending = ascending.name
+    if isinstance(ascending, str):
+        ascending = ascending.rsplit(".", 1)[-1].lower() not in ("false", "0")
+    builder.add_cdl_sort(block_id, nin=nin, ascending=bool(ascending))
+    return block_id
+
+
 def install_wetbulb_tdrybul_phi(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:

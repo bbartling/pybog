@@ -65,6 +65,7 @@ COMPONENT_OUTPUT_TYPE = {
     "cdlSim:CalendarTime": "StatusNumeric",
     "cdlSim:Stage": "StatusNumeric",
     "cdlSim:SunRiseSet": "StatusNumeric",
+    "cdlSim:Sort": "StatusNumeric",
     "cdlSim:IntegerChange": "StatusBoolean",
     "cdlSim:MovingAverage": "StatusNumeric",
     "cdlSim:TimerAccumulating": "StatusNumeric",
@@ -288,6 +289,14 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
     "cdlSim:SunRiseSet": {
         "inputs": [],
         "outputs": ["out", "nextSunRise", "nextSunSet", "sunUp"],
+    },
+    "cdlSim:Sort": {
+        "inputs": [f"in{i}" for i in range(1, 11)],
+        "outputs": (
+            ["out"]
+            + [f"y{i}" for i in range(1, 11)]
+            + [f"yIdx{i}" for i in range(1, 11)]
+        ),
     },
     "cdlSim:TriggeredMax": {
         "inputs": ["in", "trigger"],
