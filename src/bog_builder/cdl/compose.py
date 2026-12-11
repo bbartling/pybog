@@ -674,6 +674,21 @@ def install_pulse_source(
     return block_id
 
 
+def install_numeric_pulse_source(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Reals.Sources.Pulse`` / ``Integers.Sources.Pulse`` offline."""
+    builder.add_cdl_numeric_pulse_source(
+        block_id,
+        amplitude=float(parameters.get("amplitude", 1.0)),
+        width=float(parameters.get("width", 0.5)),
+        period=float(parameters.get("period", 1.0)),
+        shift=float(parameters.get("shift", 0.0)),
+        offset=float(parameters.get("offset", 0.0)),
+    )
+    return block_id
+
+
 def install_integer_change(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:

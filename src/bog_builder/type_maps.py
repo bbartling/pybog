@@ -57,6 +57,7 @@ COMPONENT_OUTPUT_TYPE = {
     "cdlSim:RampSource": "StatusNumeric",
     "cdlSim:SinSource": "StatusNumeric",
     "cdlSim:PulseSource": "StatusBoolean",
+    "cdlSim:NumericPulseSource": "StatusNumeric",
     "cdlSim:IntegerChange": "StatusBoolean",
     "cdlSim:MovingAverage": "StatusNumeric",
     "cdlSim:TimerAccumulating": "StatusNumeric",
@@ -268,6 +269,7 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
     "cdlSim:RampSource": {"inputs": [], "outputs": ["out"]},
     "cdlSim:SinSource": {"inputs": [], "outputs": ["out"]},
     "cdlSim:PulseSource": {"inputs": [], "outputs": ["out"]},
+    "cdlSim:NumericPulseSource": {"inputs": [], "outputs": ["out"]},
     "cdlSim:IntegerChange": {
         "inputs": ["in"],
         "outputs": ["out", "y", "up", "down"],

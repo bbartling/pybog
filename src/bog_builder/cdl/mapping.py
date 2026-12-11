@@ -583,6 +583,20 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "so the archive cannot be saved.",
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Sources.Pulse",
+        "cdlSim:NumericPulseSource",
+        MappingKind.EXACT,
+        "Offline real pulse source (amplitude/width/period/shift/offset). No stock "
+        "table/pulse source, so the archive cannot be saved.",
+    ),
+    CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.Sources.Pulse",
+        "cdlSim:NumericPulseSource",
+        MappingKind.EXACT,
+        "Offline integer pulse source (same phase as Reals.Sources.Pulse). No stock "
+        "source, so the archive cannot be saved.",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
         "kitControl:Multiply",
         MappingKind.EXACT,
@@ -794,7 +808,6 @@ _NOT_MAPPED: dict[str, str] = {
         "Mean of the last n triggered samples. The kitControl guide has no block that "
         "keeps a sample history."
     ),
-    "Integers.Sources.Pulse": _NO_SOURCE,
     "Integers.Sources.TimeTable": _NO_SOURCE,
     "Integers.Stage": (
         "Number of stages to enable, with hysteresis and a hold time. No lowering has "
@@ -818,7 +831,6 @@ _NOT_MAPPED: dict[str, str] = {
         "Year, month, day, hour, minute and week day as numbers. kitControl CurrentTime "
         "outputs an AbsTime instead."
     ),
-    "Reals.Sources.Pulse": _NO_SOURCE,
     "Routing.BooleanVectorReplicator": "Matrix output y[nout, nin]; " + _MATRIX_PORTS,
     "Routing.IntegerVectorReplicator": "Matrix output y[nout, nin]; " + _MATRIX_PORTS,
     "Routing.RealVectorReplicator": "Matrix output y[nout, nin]; " + _MATRIX_PORTS,

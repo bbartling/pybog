@@ -1030,6 +1030,29 @@ class BogFolderBuilder:
             properties={"width": width, "period": period, "shift": shift},
         )
 
+    def add_cdl_numeric_pulse_source(
+        self,
+        name: str,
+        *,
+        amplitude: float = 1.0,
+        width: float = 0.5,
+        period: float = 1.0,
+        shift: float = 0.0,
+        offset: float = 0.0,
+    ) -> None:
+        """CDL ``Reals/Integers.Sources.Pulse`` for offline replay. Not stock-saveable."""
+        self._add_component(
+            "cdlSim:NumericPulseSource",
+            name,
+            properties={
+                "amplitude": float(amplitude),
+                "width": float(width),
+                "period": float(period),
+                "shift": float(shift),
+                "offset": float(offset),
+            },
+        )
+
     def add_cdl_integer_change(self, name: str, *, pre_u_start: int = 0) -> None:
         """CDL ``Integers.Change`` for offline replay. Not stock-saveable.
 

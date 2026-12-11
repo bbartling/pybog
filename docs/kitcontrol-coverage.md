@@ -14,8 +14,8 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 | --- | ---: |
 | exact | 39 |
 | approximate | 65 |
-| offline only | 11 |
-| not mapped | 17 |
+| offline only | 13 |
+| not mapped | 15 |
 | total | 132 |
 
 The importer also accepts 12 names that are not classes of that package; they are listed under [Other accepted names](#other-accepted-names) and are not counted above.
@@ -52,6 +52,7 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Integers.Multiply` | approximate | `Multiply` | `elementary/integers_multiply.bog` | `lbnl.integers.multiply` | 33 |  |
 | `Integers.OnCounter` | offline only | `cdlSim:OnCounter` | unit tests | - | 2 | Offline rising-edge counter with y_start reset. kitControl Counter Clear always sets 0 (not y_start), so the archive cannot be saved. |
 | `Integers.Sources.Constant` | approximate | `NumericConst` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 112 |  |
+| `Integers.Sources.Pulse` | offline only | `cdlSim:NumericPulseSource` | unit tests | - | 0 | Offline integer pulse source (same phase as Reals.Sources.Pulse). No stock source, so the archive cannot be saved. |
 | `Integers.Subtract` | approximate | `Subtract` | unit tests | - | 0 |  |
 | `Integers.Switch` | approximate | `NumericSwitch` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 56 |  |
 | `Logical.And` | exact | `And` | `elementary/logical_and.bog` | `lbnl.logical.and` | 111 |  |
@@ -119,6 +120,7 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Reals.Sin` | exact | `Sine` | `elementary/reals_sin.bog` | `lbnl.reals.sin` | 0 |  |
 | `Reals.Sources.CivilTime` | offline only | `cdlSim:CivilTime` | unit tests | - | 0 | Civil time equals simulation time for offline replay (cdl.compose.install_civil_time). |
 | `Reals.Sources.Constant` | exact | `NumericConst` | `elementary/reals_greater.bog` | - | 123 |  |
+| `Reals.Sources.Pulse` | offline only | `cdlSim:NumericPulseSource` | unit tests | - | 0 | Offline real pulse source (amplitude/width/period/shift/offset). No stock table/pulse source, so the archive cannot be saved. |
 | `Reals.Sources.Ramp` | offline only | `cdlSim:RampSource` | unit tests | `lbnl.reals.sources.ramp` | 0 | Time-based ramp source for offline replay (cdl.compose.install_ramp_source). |
 | `Reals.Sources.Sin` | offline only | `cdlSim:SinSource` | unit tests | - | 0 | Sine wave source for offline replay (cdl.compose.install_sin_source). |
 | `Reals.Sources.TimeTable` | offline only | `cdlSim:TimeTable` | unit tests | - | 0 | Offline replay source only (single output); no stock table source, so it cannot be saved to a .bog. |
@@ -148,7 +150,6 @@ CDL elementary block classes the importer does not lower. A document that uses o
 | --- | ---: | --- |
 | `Discrete.TriggeredMax` | 0 | Largest absolute value seen at trigger instants. The kitControl guide has no block that holds it, and a NumericLatch loop has not been written. |
 | `Discrete.TriggeredMovingMean` | 0 | Mean of the last n triggered samples. The kitControl guide has no block that keeps a sample history. |
-| `Integers.Sources.Pulse` | 0 | Source block. Neither a stock lowering nor an offline model has been written. |
 | `Integers.Sources.TimeTable` | 0 | Source block. Neither a stock lowering nor an offline model has been written. |
 | `Integers.Stage` | 0 | Number of stages to enable, with hysteresis and a hold time. No lowering has been written. |
 | `Logical.Proof` | 0 | Debounced comparison of a command with its feedback (two outputs). No lowering has been written. |
@@ -158,7 +159,6 @@ CDL elementary block classes the importer does not lower. A document that uses o
 | `Reals.MatrixMin` | 0 | Matrix input u[nRow, nCol]; the importer has no two-dimensional ports. |
 | `Reals.Sort` | 0 | Sorted vector and its indices. The kitControl guide has no sort block, and a comparator network has not been written. |
 | `Reals.Sources.CalendarTime` | 0 | Year, month, day, hour, minute and week day as numbers. kitControl CurrentTime outputs an AbsTime instead. |
-| `Reals.Sources.Pulse` | 0 | Source block. Neither a stock lowering nor an offline model has been written. |
 | `Routing.BooleanVectorReplicator` | 0 | Matrix output y[nout, nin]; the importer has no two-dimensional ports. |
 | `Routing.IntegerVectorReplicator` | 0 | Matrix output y[nout, nin]; the importer has no two-dimensional ports. |
 | `Routing.RealVectorReplicator` | 0 | Matrix output y[nout, nin]; the importer has no two-dimensional ports. |
