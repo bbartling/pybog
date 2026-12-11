@@ -58,6 +58,10 @@ COMPONENT_OUTPUT_TYPE = {
     "cdlSim:SinSource": "StatusNumeric",
     "cdlSim:PulseSource": "StatusBoolean",
     "cdlSim:NumericPulseSource": "StatusNumeric",
+    "cdlSim:TriggeredMax": "StatusNumeric",
+    "cdlSim:TriggeredMovingMean": "StatusNumeric",
+    "cdlSim:PeriodicTimeTable": "StatusNumeric",
+    "cdlSim:PeriodicBooleanTimeTable": "StatusBoolean",
     "cdlSim:IntegerChange": "StatusBoolean",
     "cdlSim:MovingAverage": "StatusNumeric",
     "cdlSim:TimerAccumulating": "StatusNumeric",
@@ -270,6 +274,16 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
     "cdlSim:SinSource": {"inputs": [], "outputs": ["out"]},
     "cdlSim:PulseSource": {"inputs": [], "outputs": ["out"]},
     "cdlSim:NumericPulseSource": {"inputs": [], "outputs": ["out"]},
+    "cdlSim:PeriodicTimeTable": {"inputs": [], "outputs": ["out"]},
+    "cdlSim:PeriodicBooleanTimeTable": {"inputs": [], "outputs": ["out"]},
+    "cdlSim:TriggeredMax": {
+        "inputs": ["in", "trigger"],
+        "outputs": ["out"],
+    },
+    "cdlSim:TriggeredMovingMean": {
+        "inputs": ["in", "trigger"],
+        "outputs": ["out"],
+    },
     "cdlSim:IntegerChange": {
         "inputs": ["in"],
         "outputs": ["out", "y", "up", "down"],
@@ -606,6 +620,8 @@ def expected_slot_type(component_type: str, slot_name: str) -> str | None:
             return "StatusBoolean"
         if component_type == "cdlSim:Toggle":
             return "StatusBoolean"
+        if component_type in ("cdlSim:TriggeredMax", "cdlSim:TriggeredMovingMean"):
+            return "StatusBoolean" if slot_name == "trigger" else "StatusNumeric"
         return "StatusNumeric"
 
     return None

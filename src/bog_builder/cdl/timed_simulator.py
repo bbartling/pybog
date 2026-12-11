@@ -95,6 +95,10 @@ MODELED_INPUTS: dict[str, frozenset[str]] = {
     "cdlSim:Timer": frozenset(("in",)),
     "cdlSim:Toggle": frozenset(("in", "clr")),
     "cdlSim:TimeTable": _NONE,
+    "cdlSim:PeriodicTimeTable": _NONE,
+    "cdlSim:PeriodicBooleanTimeTable": _NONE,
+    "cdlSim:TriggeredMax": frozenset(("in", "trigger")),
+    "cdlSim:TriggeredMovingMean": frozenset(("in", "trigger")),
     "cdlSim:CivilTime": _NONE,
     # The stock stand-in is a MultiVibrator feeding a OneShot; both carry this type.
     "cdlSim:SampleTrigger": frozenset(("in",)),
@@ -556,6 +560,67 @@ class TimedSimulationGraph:
             return float(y)
         if kit_type == "cdlSim:TimeTable":
             return time_table_value(props, self.time)
+        if kit_type in ("cdlSim:PeriodicTimeTable", "cdlSim:PeriodicBooleanTimeTable"):
+            # Buildings OBC Integers/Logical.Sources.TimeTable.js (period wrap).
+            rows = props.get("table", "[[0, 0]]")
+            if isinstance(rows, str):
+                rows = json.loads(rows)
+            period = float(props.get("period", 1.0))
+            scale = float(props.get("timeScale", 1.0))
+            as_bool = kit_type == "cdlSim:PeriodicBooleanTimeTable" or bool(
+                props.get("asBoolean", False)
+            )
+            if period <= 0 or not rows:
+                return False if as_bool else 0.0
+            stamps = [float(r[0]) * scale for r in rows]
+            vals = [float(r[1]) for r in rows]
+            if stamps and stamps[-1] >= period:
+                stamps[-1] = period - 1e-6
+            t_s = ((float(self.time) % period) + period) % period
+            idx = 0
+            for i, ti in enumerate(stamps):
+                if t_s >= ti - 1e-6:
+                    idx = i
+            y = vals[idx]
+            return bool(y > 0) if as_bool else float(round(y))
+        if kit_type == "cdlSim:TriggeredMax":
+            u = float(values.get(_slot(comp, "in"), 0.0))
+            trigger = bool(values.get(_slot(comp, "trigger"), False))
+            state = self.state.get(comp)
+            if not isinstance(state, dict):
+                y = u
+                prev_trigger = False
+            else:
+                y = float(state["y"])
+                prev_trigger = bool(state["prev_trigger"])
+                if trigger and not prev_trigger:
+                    y = max(y, abs(u))
+            deferred[comp] = {"y": y, "prev_trigger": trigger}
+            return y
+        if kit_type == "cdlSim:TriggeredMovingMean":
+            u = float(values.get(_slot(comp, "in"), 0.0))
+            trigger = bool(values.get(_slot(comp, "trigger"), False))
+            n = max(1, int(round(float(props.get("n", 1)))))
+            state = self.state.get(comp)
+            if not isinstance(state, dict):
+                samples = [u]
+                prev_trigger = False
+                y = u
+            else:
+                samples = list(state["samples"])
+                prev_trigger = bool(state["prev_trigger"])
+                y = float(state["y"])
+                if trigger and not prev_trigger:
+                    samples.append(u)
+                    if len(samples) > n:
+                        samples = samples[-n:]
+                    y = sum(samples) / len(samples)
+            deferred[comp] = {
+                "samples": samples,
+                "prev_trigger": trigger,
+                "y": y,
+            }
+            return y
         if kit_type == "cdlSim:SampleTrigger":
             period = float(props.get("period", 1.0))
             if period <= 0:

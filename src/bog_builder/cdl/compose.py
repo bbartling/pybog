@@ -1138,3 +1138,48 @@ def install_time_table(
     )
     return block_id
 
+
+def install_triggered_max(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    del parameters
+    builder.add_cdl_triggered_max(block_id)
+    return block_id
+
+
+def install_triggered_moving_mean(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    builder.add_cdl_triggered_moving_mean(
+        block_id, n=int(round(float(parameters.get("n", 1))))
+    )
+    return block_id
+
+
+def install_periodic_time_table(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL Integers/Logical ``Sources.TimeTable`` (periodic constant segments)."""
+    import json
+
+    builder.add_cdl_periodic_time_table(
+        block_id,
+        table=json.dumps(_parse_table(parameters.get("table", [[0.0, 0.0]]))),
+        period=float(parameters.get("period", 1.0)),
+        time_scale=float(parameters.get("timeScale", 1.0)),
+        as_boolean=bool(parameters.get("_as_boolean", False)),
+    )
+    return block_id
+
+
+def install_integer_time_table(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    return install_periodic_time_table(builder, block_id, {**parameters, "_as_boolean": False})
+
+
+def install_logical_time_table(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    return install_periodic_time_table(builder, block_id, {**parameters, "_as_boolean": True})
+

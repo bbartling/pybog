@@ -27,6 +27,7 @@ from .compose import (
     install_greater_threshold,
     install_hysteresis,
     install_integer_change,
+    install_integer_time_table,
     install_integer_to_real,
     install_integrator_with_reset,
     install_latch,
@@ -36,6 +37,7 @@ from .compose import (
     install_limit_slew_rate,
     install_limiter,
     install_line_reset,
+    install_logical_time_table,
     install_matrix_gain,
     install_moving_average,
     install_multi_and,
@@ -63,6 +65,8 @@ from .compose import (
     install_timer_accumulating,
     install_timer_passed,
     install_toggle,
+    install_triggered_max,
+    install_triggered_moving_mean,
     install_triggered_sampler,
     install_trim_and_respond,
     install_true_delay,
@@ -153,6 +157,10 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse": install_pulse_source,
     "Buildings.Controls.OBC.CDL.Reals.Sources.Pulse": install_numeric_pulse_source,
     "Buildings.Controls.OBC.CDL.Integers.Sources.Pulse": install_numeric_pulse_source,
+    "Buildings.Controls.OBC.CDL.Integers.Sources.TimeTable": install_integer_time_table,
+    "Buildings.Controls.OBC.CDL.Logical.Sources.TimeTable": install_logical_time_table,
+    "Buildings.Controls.OBC.CDL.Discrete.TriggeredMax": install_triggered_max,
+    "Buildings.Controls.OBC.CDL.Discrete.TriggeredMovingMean": install_triggered_moving_mean,
     "Buildings.Controls.OBC.CDL.Integers.Change": install_integer_change,
     "Buildings.Controls.OBC.CDL.Reals.MovingAverage": install_moving_average,
     "Buildings.Controls.OBC.CDL.Logical.TimerAccumulating": install_timer_accumulating,
@@ -795,6 +803,14 @@ def _composite_port_map(
     if cdl_class == "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler":
         return _PortMap(
             out_id, inputs={"u": (block_id, "in"), "trigger": (block_id, "clock")}
+        )
+    if cdl_class in (
+        "Buildings.Controls.OBC.CDL.Discrete.TriggeredMax",
+        "Buildings.Controls.OBC.CDL.Discrete.TriggeredMovingMean",
+    ):
+        return _PortMap(
+            out_id,
+            inputs={"u": (out_id, "in"), "trigger": (out_id, "trigger")},
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset":
         return _PortMap(

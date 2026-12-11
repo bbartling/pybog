@@ -1280,6 +1280,44 @@ class BogFolderBuilder:
         """Civil time source for offline replay (simulation time). Not stock-saveable."""
         self._add_component("cdlSim:CivilTime", name)
 
+    def add_cdl_triggered_max(self, name: str) -> None:
+        """CDL ``Discrete.TriggeredMax`` for offline replay. Not stock-saveable."""
+        self._add_component("cdlSim:TriggeredMax", name)
+
+    def add_cdl_triggered_moving_mean(self, name: str, *, n: int = 1) -> None:
+        """CDL ``Discrete.TriggeredMovingMean`` for offline replay. Not stock-saveable."""
+        self._add_component(
+            "cdlSim:TriggeredMovingMean",
+            name,
+            properties={"n": max(1, int(n))},
+        )
+
+    def add_cdl_periodic_time_table(
+        self,
+        name: str,
+        *,
+        table: str,
+        period: float,
+        time_scale: float = 1.0,
+        as_boolean: bool = False,
+    ) -> None:
+        """CDL Integers/Logical ``Sources.TimeTable`` for offline replay."""
+        sim_type = (
+            "cdlSim:PeriodicBooleanTimeTable"
+            if as_boolean
+            else "cdlSim:PeriodicTimeTable"
+        )
+        self._add_component(
+            sim_type,
+            name,
+            properties={
+                "table": table,
+                "period": float(period),
+                "timeScale": float(time_scale),
+                "asBoolean": bool(as_boolean),
+            },
+        )
+
     def add_not(
         self, name: str, properties: dict | None = None, actions: dict | None = None
     ) -> None:
