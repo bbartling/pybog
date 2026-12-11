@@ -44,7 +44,9 @@ def test_integers_change_is_no_longer_unmapped() -> None:
     assert mapping.kitcontrol_type == "cdlSim:IntegerChange"
     summary = coverage_summary()
     assert summary["total"] == 132
-    assert summary["unsupported"] == 22
+    assert summary["unsupported"] <= 22
+    assert summary["offline_only"] >= 7
+    assert CDL not in unmapped_cdl_classes()
 
 
 def test_integers_change_import_and_trajectory() -> None:

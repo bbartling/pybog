@@ -23,6 +23,7 @@ Patch release after the 2026-12-10 Niagara 4.15 Workbench cross-check: activatio
 ### Added
 
 - `Integers.Change` offline lowering (`cdlSim:IntegerChange`) with `y` / `up` / `down` and `pre_u_start` (0.3.0 coverage; archive still not stock-saveable).
+- `Reals.MovingAverage` offline lowering (`cdlSim:MovingAverage`) over `delta` (integral window; archive not stock-saveable).
 
 ## [0.2.0] - 2026-12-07
 

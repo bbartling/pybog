@@ -8,7 +8,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | --- | ---: |
 | G36 block classes | 187 |
 | Flattened to CDL-JSON | 180 |
-| Exploratory import passes | 145 |
+| Exploratory import passes | 150 |
 | Exploratory archive saved (stock types only) | 142 |
 | Commissioning import passes | 56 |
 
@@ -19,13 +19,14 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | CDL class | Sequences blocked | Only blocker |
 | --- | ---: | ---: |
 | `CDL.Logical.TrueDelay` | 42 | 24 |
-| `CDL.Reals.PIDWithReset` | 36 | 18 |
-| `CDL.Logical.TrueFalseHold` | 15 | 2 |
-| `CDL.Discrete.Sampler` | 14 | 0 |
+| `CDL.Reals.PIDWithReset` | 37 | 18 |
+| `CDL.Logical.TrueFalseHold` | 16 | 2 |
+| `CDL.Discrete.Sampler` | 15 | 0 |
+| `CDL.Reals.PID` | 11 | 3 |
 | `CDL.Logical.FallingEdge` | 9 | 1 |
-| `CDL.Reals.PID` | 8 | 3 |
 | `CDL.Discrete.UnitDelay` | 6 | 0 |
 | `CDL.Logical.Sources.SampleTrigger` | 6 | 0 |
+| `CDL.Reals.MovingAverage` | 5 | 0 |
 | `CDL.Reals.Hysteresis` | 4 | 0 |
 | `CDL.Integers.Change` | 3 | 1 |
 | `CDL.Reals.Line` | 3 | 1 |
@@ -39,7 +40,6 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 
 | Reason | Sequences |
 | --- | ---: |
-| No mapping for CDL class 'Buildings.Controls.OBC.CDL.Reals.MovingAverage' | 6 |
 | timSup__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 6 |
 | tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 5 |
 | No mapping for CDL class 'Buildings.Controls.OBC.CDL.Reals.MatrixGain' | 4 |
@@ -51,11 +51,13 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | conWatRetSet__chaTim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
 | fanSpeRetTem__conWatRetSet__chaTim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
 | tim1.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
+| towFanSpe__fanSpeRetTem__conWatRetSet__chaTim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
 
 ## Imported but not saveable
 
 | Reason | Sequences |
 | --- | ---: |
+| simulation-only stand-in cdlSim:MovingAverage | 5 |
 | simulation-only stand-in cdlSim:IntegerChange | 3 |
 
 ## Not flattened
@@ -89,10 +91,10 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_Title24_SumZone` | 15 | unsupported | - | unsupported |
 | `AHUs_MultiZone_VAV_SetPoints_PlantRequests` | 32 | pass | yes | reject: CDL.Logical.TrueDelay |
 | `AHUs_MultiZone_VAV_SetPoints_ReliefDamper` | 6 | pass | yes | reject: CDL.Reals.PID |
-| `AHUs_MultiZone_VAV_SetPoints_ReliefFan` | 19 | unsupported | - | unsupported |
+| `AHUs_MultiZone_VAV_SetPoints_ReliefFan` | 19 | pass | no | reject: CDL.Reals.MovingAverage, CDL.Reals.PID |
 | `AHUs_MultiZone_VAV_SetPoints_ReliefFanGroup` | 226 | unsupported | - | unsupported |
 | `AHUs_MultiZone_VAV_SetPoints_ReturnFanAirflowTracking` | 5 | pass | yes | reject: CDL.Reals.PID |
-| `AHUs_MultiZone_VAV_SetPoints_ReturnFanDirectPressure` | 21 | unsupported | - | unsupported |
+| `AHUs_MultiZone_VAV_SetPoints_ReturnFanDirectPressure` | 21 | pass | no | reject: CDL.Reals.MovingAverage, CDL.Reals.PID |
 | `AHUs_MultiZone_VAV_SetPoints_SupplyFan` | 63 | pass | yes | reject: CDL.Discrete.FirstOrderHold, CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger, CDL.Reals.PIDWithReset |
 | `AHUs_MultiZone_VAV_SetPoints_SupplySignals` | 9 | pass | yes | reject: CDL.Reals.Line, CDL.Reals.PIDWithReset |
 | `AHUs_MultiZone_VAV_SetPoints_SupplyTemperature` | 60 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger |
@@ -106,7 +108,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `AHUs_SingleZone_VAV_SetPoints_ModeAndSetPoints` | 222 | pass | yes | reject: CDL.Logical.TrueFalseHold, CDL.Reals.Hysteresis |
 | `AHUs_SingleZone_VAV_SetPoints_PlantRequests` | 32 | pass | yes | reject: CDL.Logical.TrueDelay |
 | `AHUs_SingleZone_VAV_SetPoints_ReliefDamper` | 8 | pass | yes | pass |
-| `AHUs_SingleZone_VAV_SetPoints_ReliefFan` | 20 | unsupported | - | unsupported |
+| `AHUs_SingleZone_VAV_SetPoints_ReliefFan` | 20 | pass | no | reject: CDL.Reals.MovingAverage, CDL.Reals.PID |
 | `AHUs_SingleZone_VAV_SetPoints_ReliefFanGroup` | 226 | unsupported | - | unsupported |
 | `AHUs_SingleZone_VAV_SetPoints_ReturnFan` | 3 | pass | yes | pass |
 | `AHUs_SingleZone_VAV_SetPoints_Supply` | 43 | pass | yes | reject: CDL.Reals.LimitSlewRate |
@@ -161,7 +163,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `Plants_Chillers_Staging_Processes_Subsequences_UpEnd` | 275 | unsupported | - | unsupported |
 | `Plants_Chillers_Staging_Processes_Up` | 641 | unsupported | - | unsupported |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_Capacities` | 32 | pass | yes | pass |
-| `Plants_Chillers_Staging_SetPoints_Subsequences_CapacityRequirement` | 12 | unsupported | - | unsupported |
+| `Plants_Chillers_Staging_SetPoints_Subsequences_CapacityRequirement` | 12 | pass | no | reject: CDL.Logical.TrueFalseHold, CDL.Reals.MovingAverage |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_Change` | 47 | unsupported | - | unsupported |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_Down` | 20 | pass | yes | reject: CDL.Logical.TrueDelay |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_EfficiencyCondition` | 3 | pass | yes | pass |
@@ -178,7 +180,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `Plants_Chillers_Towers_FanSpeed_ReturnWaterTemperature_Controller` | 107 | unsupported | - | unsupported |
 | `Plants_Chillers_Towers_FanSpeed_ReturnWaterTemperature_Subsequences_Coupled` | 16 | pass | yes | reject: CDL.Reals.PIDWithReset |
 | `Plants_Chillers_Towers_FanSpeed_ReturnWaterTemperature_Subsequences_Enable` | 43 | pass | yes | pass |
-| `Plants_Chillers_Towers_FanSpeed_ReturnWaterTemperature_Subsequences_LessCoupled` | 34 | unsupported | - | unsupported |
+| `Plants_Chillers_Towers_FanSpeed_ReturnWaterTemperature_Subsequences_LessCoupled` | 34 | pass | no | reject: CDL.Discrete.Sampler, CDL.Reals.MovingAverage, CDL.Reals.PIDWithReset |
 | `Plants_Chillers_Towers_FanSpeed_ReturnWaterTemperature_Subsequences_Setpoint` | 33 | unsupported | - | unsupported |
 | `Plants_Chillers_Towers_Staging_Controller` | 123 | pass | yes | reject: CDL.Logical.FallingEdge, CDL.Logical.TrueDelay |
 | `Plants_Chillers_Towers_Staging_Subsequences_CellsNumber` | 54 | pass | yes | pass |

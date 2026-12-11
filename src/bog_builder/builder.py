@@ -1042,6 +1042,18 @@ class BogFolderBuilder:
             properties={"pre_u_start": int(pre_u_start)},
         )
 
+    def add_cdl_moving_average(self, name: str, *, delta: float = 0.0) -> None:
+        """CDL ``Reals.MovingAverage`` for offline replay. Not stock-saveable.
+
+        Windowed mean of ``u`` over ``delta`` seconds via the integral form used
+        by Buildings OBC ``MovingAverage.js``.
+        """
+        self._add_component(
+            "cdlSim:MovingAverage",
+            name,
+            properties={"delta": float(delta)},
+        )
+
     def add_cdl_sample_trigger(
         self,
         name: str,

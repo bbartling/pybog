@@ -36,6 +36,7 @@ from .compose import (
     install_limit_slew_rate,
     install_limiter,
     install_line_reset,
+    install_moving_average,
     install_multi_and,
     install_multi_max,
     install_multi_min,
@@ -145,6 +146,7 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Reals.Sources.Sin": install_sin_source,
     "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse": install_pulse_source,
     "Buildings.Controls.OBC.CDL.Integers.Change": install_integer_change,
+    "Buildings.Controls.OBC.CDL.Reals.MovingAverage": install_moving_average,
     "Buildings.Controls.OBC.CDL.Reals.MultiSum": install_multisum,
     "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset": install_integrator_with_reset,
     "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal": install_boolean_to_real,
@@ -688,6 +690,8 @@ def _composite_port_map(
                 "down": (out_id, "down"),
             },
         )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.MovingAverage":
+        return _PortMap(out_id, inputs={"u": (out_id, "in")})
     if cdl_class == "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler":
         return _PortMap(
             out_id, inputs={"u": (block_id, "in"), "trigger": (block_id, "clock")}
