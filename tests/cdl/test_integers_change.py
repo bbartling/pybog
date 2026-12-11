@@ -8,7 +8,6 @@ from bog_builder.cdl import import_cdl_json
 from bog_builder.cdl.mapping import coverage_summary, lookup_cdl_mapping, unmapped_cdl_classes
 from bog_builder.cdl.timed_simulator import timed_graph_from_builder
 
-
 CDL = "Buildings.Controls.OBC.CDL.Integers.Change"
 
 
