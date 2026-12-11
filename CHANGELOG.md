@@ -34,6 +34,7 @@ Patch release after the 2026-12-10 Niagara 4.15 Workbench cross-check: activatio
 - `Reals.Sources.CalendarTime` offline multi-output calendar fields.
 - `Integers.Stage` offline hysteretic stage count with holdDuration.
 - `Utilities.SunRiseSet` offline next sunrise/sunset and sunUp.
+- `Reals.Sort` offline sorted vector `y` and 1-based indices `yIdx` (nin ≤ 10).
 
 ## [0.2.0] - 2026-12-07
 

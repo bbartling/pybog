@@ -647,6 +647,13 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "solar block, so the archive cannot be saved.",
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Sort",
+        "cdlSim:Sort",
+        MappingKind.EXACT,
+        "Offline sorted vector y and 1-based indices yIdx (nin ≤ 10). kitControl has no "
+        "sort block, so the archive cannot be saved.",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
         "kitControl:Multiply",
         MappingKind.EXACT,
@@ -859,10 +866,6 @@ _NOT_MAPPED: dict[str, str] = {
     ),
     "Reals.MatrixMax": "Matrix input u[nRow, nCol]; " + _MATRIX_PORTS,
     "Reals.MatrixMin": "Matrix input u[nRow, nCol]; " + _MATRIX_PORTS,
-    "Reals.Sort": (
-        "Sorted vector and its indices. The kitControl guide has no sort block, and a "
-        "comparator network has not been written."
-    ),
     "Routing.BooleanVectorReplicator": "Matrix output y[nout, nin]; " + _MATRIX_PORTS,
     "Routing.IntegerVectorReplicator": "Matrix output y[nout, nin]; " + _MATRIX_PORTS,
     "Routing.RealVectorReplicator": "Matrix output y[nout, nin]; " + _MATRIX_PORTS,
