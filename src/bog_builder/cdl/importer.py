@@ -26,6 +26,7 @@ from .compose import (
     install_greater_equal_threshold,
     install_greater_threshold,
     install_hysteresis,
+    install_integer_change,
     install_integer_to_real,
     install_integrator_with_reset,
     install_latch,
@@ -143,6 +144,7 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Reals.Sources.Ramp": install_ramp_source,
     "Buildings.Controls.OBC.CDL.Reals.Sources.Sin": install_sin_source,
     "Buildings.Controls.OBC.CDL.Logical.Sources.Pulse": install_pulse_source,
+    "Buildings.Controls.OBC.CDL.Integers.Change": install_integer_change,
     "Buildings.Controls.OBC.CDL.Reals.MultiSum": install_multisum,
     "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset": install_integrator_with_reset,
     "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal": install_boolean_to_real,
@@ -187,6 +189,8 @@ class _PortMap:
     output_slot: str = "out"
     inputs: InputMap | None = None
     output_names: tuple[str, ...] = ("y", "out")
+    #: Named CDL outputs that resolve to a specific component/slot (multi-out blocks).
+    outputs: dict[str, SlotRef] | None = None
     #: CDL outputs with no stock equivalent, mapped to the reason links fail.
     unsupported_outputs: dict[str, str] | None = None
 
@@ -672,6 +676,18 @@ def _composite_port_map(
         return _PortMap(
             out_id, inputs={"u": [(f"{block_id}__r", "in"), (f"{block_id}__n", "in")]}
         )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Integers.Change":
+        return _PortMap(
+            out_id,
+            inputs={"u": (out_id, "in")},
+            output_names=("y", "out", "up", "down"),
+            outputs={
+                "y": (out_id, "out"),
+                "out": (out_id, "out"),
+                "up": (out_id, "up"),
+                "down": (out_id, "down"),
+            },
+        )
     if cdl_class == "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler":
         return _PortMap(
             out_id, inputs={"u": (block_id, "in"), "trigger": (block_id, "clock")}
@@ -953,6 +969,8 @@ def _parse_endpoint(
             pm = port_maps.get(comp)
             if pm and pm.unsupported_outputs and slot in pm.unsupported_outputs:
                 raise ValueError(f"{endpoint}: {pm.unsupported_outputs[slot]}")
+            if pm and pm.outputs and slot in pm.outputs:
+                return pm.outputs[slot]
             if pm and slot in pm.output_names:
                 return pm.output_component, pm.output_slot
             if comp in const_ids:

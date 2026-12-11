@@ -666,6 +666,17 @@ def install_pulse_source(
     return block_id
 
 
+def install_integer_change(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Integers.Change``: offline ``cdlSim:IntegerChange`` (y / up / down)."""
+    builder.add_cdl_integer_change(
+        block_id,
+        pre_u_start=int(round(float(parameters.get("pre_u_start", 0)))),
+    )
+    return block_id
+
+
 def install_wetbulb_tdrybul_phi(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:

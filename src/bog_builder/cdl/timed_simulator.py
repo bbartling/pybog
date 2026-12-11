@@ -87,6 +87,7 @@ MODELED_INPUTS: dict[str, frozenset[str]] = {
     "cdlSim:RampSource": _NONE,
     "cdlSim:SinSource": _NONE,
     "cdlSim:PulseSource": _NONE,
+    "cdlSim:IntegerChange": frozenset(("in",)),
     "cdlSim:TimeTable": _NONE,
     "cdlSim:CivilTime": _NONE,
     # The stock stand-in is a MultiVibrator feeding a OneShot; both carry this type.
@@ -353,6 +354,22 @@ class TimedSimulationGraph:
                 return False
             phase = ((self.time - shift) % period + period) % period
             return phase < width * period
+        if kit_type == "cdlSim:IntegerChange":
+            # Buildings OBC Change.js: compare u to previous (pre_u_start), then store u.
+            u = int(round(float(values.get(_slot(comp, "in"), 0.0))))
+            prev = self.state.get(comp)
+            if prev is None:
+                prev = int(round(float(props.get("pre_u_start", 0))))
+            else:
+                prev = int(prev)
+            y = u != prev
+            up = u > prev
+            down = u < prev
+            values[_slot(comp, "y")] = y
+            values[_slot(comp, "up")] = up
+            values[_slot(comp, "down")] = down
+            deferred[comp] = u
+            return y
         if kit_type == "cdlSim:TimeTable":
             return time_table_value(props, self.time)
         if kit_type == "cdlSim:SampleTrigger":

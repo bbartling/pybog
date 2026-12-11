@@ -14,8 +14,8 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 | --- | ---: |
 | exact | 38 |
 | approximate | 65 |
-| offline only | 6 |
-| not mapped | 23 |
+| offline only | 7 |
+| not mapped | 22 |
 | total | 132 |
 
 The importer also accepts 12 names that are not classes of that package; they are listed under [Other accepted names](#other-accepted-names) and are not counted above.
@@ -36,6 +36,7 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Integers.Abs` | approximate | `AbsValue` | `elementary/integers_abs.bog` | `lbnl.integers.abs` | 0 | Numeric wire-sheet block; integer overflow rules differ. |
 | `Integers.Add` | approximate | `Add` | `elementary/integers_add.bog` | - | 10 | Uses numeric wiresheet blocks; integer overflow rules differ. |
 | `Integers.AddParameter` | approximate | `Add`, `NumericConst` | `elementary/integers_add_parameter.bog` | `lbnl.integers.add_parameter` | 0 | Add with a NumericConst parameter. |
+| `Integers.Change` | offline only | `cdlSim:IntegerChange` | unit tests | - | 6 | Offline IntegerChange (y/up/down vs pre_u_start). No stock block holds the previous integer, so the archive cannot be saved. |
 | `Integers.Equal` | approximate | `Equal` | `elementary/integers_equal.bog` | `lbnl.integers.equal` | 92 |  |
 | `Integers.Greater` | approximate | `GreaterThan` | unit tests | - | 1 |  |
 | `Integers.GreaterEqual` | approximate | `GreaterThanEqual` | `elementary/integers_greater_equal.bog` | `lbnl.integers.greater_equal` | 0 |  |
@@ -142,7 +143,6 @@ CDL elementary block classes the importer does not lower. A document that uses o
 | --- | ---: | --- |
 | `Discrete.TriggeredMax` | 0 | Largest absolute value seen at trigger instants. The kitControl guide has no block that holds it, and a NumericLatch loop has not been written. |
 | `Discrete.TriggeredMovingMean` | 0 | Mean of the last n triggered samples. The kitControl guide has no block that keeps a sample history. |
-| `Integers.Change` | 6 | Compares an integer with its previous value (outputs y, up and down). No stock block has been shown to hold the previous value. |
 | `Integers.OnCounter` | 2 | kitControl Counter counts rising edges, but its Clear In sets 0, not y_start, and the lowering has not been written. |
 | `Integers.Sources.Pulse` | 0 | Source block. Neither a stock lowering nor an offline model has been written. |
 | `Integers.Sources.TimeTable` | 0 | Source block. Neither a stock lowering nor an offline model has been written. |

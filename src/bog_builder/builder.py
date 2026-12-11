@@ -1030,6 +1030,18 @@ class BogFolderBuilder:
             properties={"width": width, "period": period, "shift": shift},
         )
 
+    def add_cdl_integer_change(self, name: str, *, pre_u_start: int = 0) -> None:
+        """CDL ``Integers.Change`` for offline replay. Not stock-saveable.
+
+        Outputs ``y`` / ``up`` / ``down`` compare ``u`` to the previous sample
+        (seeded by ``pre_u_start``), matching Buildings OBC ``Change.js``.
+        """
+        self._add_component(
+            "cdlSim:IntegerChange",
+            name,
+            properties={"pre_u_start": int(pre_u_start)},
+        )
+
     def add_cdl_sample_trigger(
         self,
         name: str,

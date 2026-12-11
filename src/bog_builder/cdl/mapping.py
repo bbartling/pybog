@@ -548,6 +548,13 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "Boolean pulse source for offline replay (cdl.compose.install_pulse_source).",
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Integers.Change",
+        "cdlSim:IntegerChange",
+        MappingKind.EXACT,
+        "Offline IntegerChange (y/up/down vs pre_u_start). No stock block holds the "
+        "previous integer, so the archive cannot be saved.",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.Sources.SampleTrigger",
         "kitControl:MultiVibrator",
         MappingKind.APPROXIMATE,
@@ -752,10 +759,6 @@ _NOT_MAPPED: dict[str, str] = {
     "Discrete.TriggeredMovingMean": (
         "Mean of the last n triggered samples. The kitControl guide has no block that "
         "keeps a sample history."
-    ),
-    "Integers.Change": (
-        "Compares an integer with its previous value (outputs y, up and down). No stock "
-        "block has been shown to hold the previous value."
     ),
     "Integers.OnCounter": (
         "kitControl Counter counts rising edges, but its Clear In sets 0, not y_start, "
