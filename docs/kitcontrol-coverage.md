@@ -12,10 +12,10 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 
 | Kind | CDL classes |
 | --- | ---: |
-| exact | 38 |
+| exact | 39 |
 | approximate | 65 |
 | offline only | 8 |
-| not mapped | 21 |
+| not mapped | 20 |
 | total | 132 |
 
 The importer also accepts 12 names that are not classes of that package; they are listed under [Other accepted names](#other-accepted-names) and are not counted above.
@@ -99,13 +99,14 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Reals.Line` | approximate | `Reset` | `elementary/reals_line.bog` | - | 66 | CDL Line inputs x1/f1/x2/f2 map to Reset inputLowLimit/outputLowLimit/inputHighLimit/outputHighLimit; Reset needs x1 < x2 and always clamps (limitBelow/limitAbove=true). |
 | `Reals.Log` | exact | `LogNatural` | `elementary/reals_log.bog` | `lbnl.reals.log` | 0 |  |
 | `Reals.Log10` | exact | `LogBase10` | `elementary/reals_log10.bog` | `lbnl.reals.log10` | 0 |  |
+| `Reals.MatrixGain` | exact | `Add`, `Multiply`, `NumericConst` | `official/AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_ASHRAE62_1_SumZone.bog` | - | 4 | One weighted multiply-add chain per output row (cdl.compose.install_matrix_gain). |
 | `Reals.Max` | exact | `Maximum` | `elementary/reals_max.bog` | - | 47 |  |
 | `Reals.Min` | exact | `Minimum` | `elementary/reals_min.bog` | - | 34 |  |
 | `Reals.Modulo` | approximate | `Modulus` | `elementary/reals_modulo.bog` | `lbnl.reals.modulo` | 0 | Equal for positive operands; the sign of the stock result for a negative operand is not documented. |
 | `Reals.MovingAverage` | offline only | `cdlSim:MovingAverage` | unit tests | - | 8 | Offline moving average over delta (integral window). kitControl has no signal history block, so the archive cannot be saved. |
 | `Reals.MultiMax` | approximate | `Maximum` | `elementary/reals_multi_max.bog` | `lbnl.reals.multi_max` | 16 | Chained Maximum for u1..uN (cdl.compose.install_multi_max). |
 | `Reals.MultiMin` | approximate | `Minimum` | `elementary/reals_multi_min.bog` | `lbnl.reals.multi_min` | 10 | Chained Minimum for u1..uN (cdl.compose.install_multi_min). |
-| `Reals.MultiSum` | exact | `Add`, `Multiply`, `NumericConst` | `official/Plants_Chillers_Economizers_Subsequences_PredictedOutletTemperature.bog` | `lbnl.reals.multisum` | 18 | Weighted sum via multiply-add chain (cdl.compose.install_multisum). |
+| `Reals.MultiSum` | exact | `Add`, `Multiply`, `NumericConst` | `official/AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_ASHRAE62_1_SumZone.bog` | `lbnl.reals.multisum` | 18 | Weighted sum via multiply-add chain (cdl.compose.install_multisum). |
 | `Reals.Multiply` | exact | `Multiply` | `elementary/reals_multiply.bog` | `lbnl.reals.multiply` | 69 |  |
 | `Reals.MultiplyByParameter` | approximate | `Multiply`, `NumericConst` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 57 | CDL MultiplyByParameter is single input x parameter; mapped to Multiply with a NumericConst. |
 | `Reals.PID` | approximate | `LoopPoint` | `elementary/reals_pid.bog` | - | 13 | k/r, 60/Ti (repeats per minute), reverseActing and yMin/yMax are written; Td is not. Anti-windup and the sampling interval differ. |
@@ -153,7 +154,6 @@ CDL elementary block classes the importer does not lower. A document that uses o
 | `Logical.TimerAccumulating` | 2 | Accumulated on-time with reset. The kitControl guide has no block that outputs elapsed time. |
 | `Logical.Toggle` | 0 | Toggle with clear. The kitControl guide has no toggle block, and a feedback lowering has not been written. |
 | `Logical.VariablePulse` | 0 | Pulse whose width follows an input. The kitControl guide has no equivalent. |
-| `Reals.MatrixGain` | 4 | y = K u needs one weighted sum per output. The multiply-add lowering has not been written. |
 | `Reals.MatrixMax` | 0 | Matrix input u[nRow, nCol]; the importer has no two-dimensional ports. |
 | `Reals.MatrixMin` | 0 | Matrix input u[nRow, nCol]; the importer has no two-dimensional ports. |
 | `Reals.Sort` | 0 | Sorted vector and its indices. The kitControl guide has no sort block, and a comparator network has not been written. |
@@ -190,7 +190,7 @@ Every component in the public kitControl guide, with the CDL classes and other a
 | kitControl component | Emitted for |
 | --- | --- |
 | `AbsValue` | `Conversions.RealToInteger`, `Integers.Abs`, `Reals.Abs`, `Reals.Round` |
-| `Add` | `Conversions.RealToInteger`, `Integers.Add`, `Integers.AddParameter`, `Integers.MultiSum`, `Reals.Add`, `Reals.AddParameter`, `Reals.G36.TrimAndRespond`, `Reals.Less`, `Reals.MultiSum`, `Reals.Round` |
+| `Add` | `Conversions.RealToInteger`, `Integers.Add`, `Integers.AddParameter`, `Integers.MultiSum`, `Reals.Add`, `Reals.AddParameter`, `Reals.G36.TrimAndRespond`, `Reals.Less`, `Reals.MatrixGain`, `Reals.MultiSum`, `Reals.Round` |
 | `AlarmCountToRelay` | - |
 | `And` | `Logical.And`, `Logical.Latch`, `Logical.MultiAnd`, `Logical.Nand`, `Logical.TrueFalseHold`, `Reals.GreaterThreshold`, `Reals.Hysteresis`, `Reals.Less`, `Reals.LessThreshold` |
 | `ArcCosine` | `Reals.Acos` |
@@ -244,7 +244,7 @@ Every component in the public kitControl guide, with the CDL classes and other a
 | `Minimum` | `Integers.Min`, `Reals.G36.TrimAndRespond`, `Reals.LimPID`, `Reals.Limiter`, `Reals.Min`, `Reals.MultiMin`, `Routing.BooleanExtractor`, `Routing.IntegerExtractor`, `Routing.RealExtractor` |
 | `Modulus` | `Conversions.RealToInteger`, `Reals.Modulo`, `Reals.Round` |
 | `MultiVibrator` | `Logical.Sources.SampleTrigger` |
-| `Multiply` | `Conversions.IntegerToReal`, `Conversions.RealToInteger`, `Integers.MultiSum`, `Integers.Multiply`, `Integers.Product`, `Reals.G36.TrimAndRespond`, `Reals.Gain`, `Reals.MultiSum`, `Reals.Multiply`, `Reals.MultiplyByParameter`, `Reals.Product`, `Reals.Round` |
+| `Multiply` | `Conversions.IntegerToReal`, `Conversions.RealToInteger`, `Integers.MultiSum`, `Integers.Multiply`, `Integers.Product`, `Reals.G36.TrimAndRespond`, `Reals.Gain`, `Reals.MatrixGain`, `Reals.MultiSum`, `Reals.Multiply`, `Reals.MultiplyByParameter`, `Reals.Product`, `Reals.Round` |
 | `Negative` | - |
 | `NightPurge` | - |
 | `Not` | `Logical.Change`, `Logical.FallingEdge`, `Logical.Latch`, `Logical.Nand`, `Logical.Nor`, `Logical.Not`, `Logical.TrueFalseHold`, `Reals.Hysteresis` |
@@ -252,7 +252,7 @@ Every component in the public kitControl guide, with the CDL classes and other a
 | `NumericBitAnd` | - |
 | `NumericBitOr` | - |
 | `NumericBitXor` | - |
-| `NumericConst` | `Conversions.BooleanToInteger`, `Conversions.BooleanToReal`, `Conversions.IntegerToReal`, `Conversions.RealToBoolean`, `Conversions.RealToInteger`, `Integers.AddParameter`, `Integers.GreaterEqualThreshold`, `Integers.GreaterThreshold`, `Integers.LessEqualThreshold`, `Integers.LessThreshold`, `Integers.MultiSum`, `Integers.Sources.Constant`, `Reals.AddParameter`, `Reals.G36.TrimAndRespond`, `Reals.Gain`, `Reals.GreaterThreshold`, `Reals.Hysteresis`, `Reals.Less`, `Reals.LessThreshold`, `Reals.LimPID`, `Reals.Limiter`, `Reals.MultiSum`, `Reals.MultiplyByParameter`, `Reals.Round`, `Reals.Sources.Constant`, `Routing.BooleanExtractor`, `Routing.IntegerExtractor`, `Routing.RealExtractor` |
+| `NumericConst` | `Conversions.BooleanToInteger`, `Conversions.BooleanToReal`, `Conversions.IntegerToReal`, `Conversions.RealToBoolean`, `Conversions.RealToInteger`, `Integers.AddParameter`, `Integers.GreaterEqualThreshold`, `Integers.GreaterThreshold`, `Integers.LessEqualThreshold`, `Integers.LessThreshold`, `Integers.MultiSum`, `Integers.Sources.Constant`, `Reals.AddParameter`, `Reals.G36.TrimAndRespond`, `Reals.Gain`, `Reals.GreaterThreshold`, `Reals.Hysteresis`, `Reals.Less`, `Reals.LessThreshold`, `Reals.LimPID`, `Reals.Limiter`, `Reals.MatrixGain`, `Reals.MultiSum`, `Reals.MultiplyByParameter`, `Reals.Round`, `Reals.Sources.Constant`, `Routing.BooleanExtractor`, `Routing.IntegerExtractor`, `Routing.RealExtractor` |
 | `NumericDelay` | `Discrete.FirstOrderHold`, `Discrete.Sampler`, `Discrete.UnitDelay`, `Discrete.ZeroOrderHold`, `Reals.LimitSlewRate`, `Reals.Ramp` |
 | `NumericLatch` | `Discrete.TriggeredSampler`, `Reals.G36.TrimAndRespond` |
 | `NumericSelect` | `Routing.IntegerExtractor`, `Routing.RealExtractor` |

@@ -766,6 +766,63 @@ def install_multisum(
     return acc
 
 
+def _matrix_k(parameters: dict[str, Any], block_id: str) -> list[list[float]]:
+    raw = parameters.get("K", parameters.get("k", [[1.0]]))
+    if not isinstance(raw, (list, tuple)) or not raw:
+        raise ValueError(f"{block_id}: K must be a non-empty matrix")
+    rows: list[list[float]] = []
+    width: int | None = None
+    for i, row in enumerate(raw):
+        if not isinstance(row, (list, tuple)) or not row:
+            raise ValueError(f"{block_id}: K[{i}] must be a non-empty row")
+        vals = [float(x) for x in row]
+        if width is None:
+            width = len(vals)
+        elif len(vals) != width:
+            raise ValueError(
+                f"{block_id}: K rows must share length {width}, row {i} has {len(vals)}"
+            )
+        rows.append(vals)
+    return rows
+
+
+def install_matrix_gain(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Reals.MatrixGain``: one MultiSum-style row per output ``y[i] = K[i]·u``."""
+    k = _matrix_k(parameters, block_id)
+    nout = len(k)
+    nin = len(k[0])
+    row_outs: list[str] = []
+    for r in range(nout):
+        row_id = f"{block_id}__r{r}"
+        if nin == 1:
+            k_id = f"{row_id}__k0"
+            mul_id = f"{row_id}__mul0"
+            builder.add_numeric_const(k_id, value=k[r][0])
+            builder.add_multiply(mul_id)
+            builder.add_link(k_id, "out", mul_id, "inB")
+            row_outs.append(mul_id)
+            continue
+        terms: list[str] = []
+        for c in range(nin):
+            mul_id = f"{row_id}__mul{c}"
+            k_id = f"{row_id}__k{c}"
+            builder.add_numeric_const(k_id, value=k[r][c])
+            builder.add_multiply(mul_id)
+            builder.add_link(k_id, "out", mul_id, "inB")
+            terms.append(mul_id)
+        acc = terms[0]
+        for i in range(1, len(terms)):
+            add_id = f"{row_id}__add{i}"
+            builder.add_add(add_id)
+            builder.add_link(acc, "out", add_id, "inA")
+            builder.add_link(terms[i], "out", add_id, "inB")
+            acc = add_id
+        row_outs.append(acc)
+    return row_outs[0]
+
+
 def install_add_parameter(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:

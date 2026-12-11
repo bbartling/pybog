@@ -562,6 +562,12 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "history block, so the archive cannot be saved.",
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
+        "kitControl:Multiply",
+        MappingKind.EXACT,
+        "One weighted multiply-add chain per output row (cdl.compose.install_matrix_gain).",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.Sources.SampleTrigger",
         "kitControl:MultiVibrator",
         MappingKind.APPROXIMATE,
@@ -792,10 +798,6 @@ _NOT_MAPPED: dict[str, str] = {
     ),
     "Logical.VariablePulse": (
         "Pulse whose width follows an input. The kitControl guide has no equivalent."
-    ),
-    "Reals.MatrixGain": (
-        "y = K u needs one weighted sum per output. The multiply-add lowering has not "
-        "been written."
     ),
     "Reals.MatrixMax": "Matrix input u[nRow, nCol]; " + _MATRIX_PORTS,
     "Reals.MatrixMin": "Matrix input u[nRow, nCol]; " + _MATRIX_PORTS,
