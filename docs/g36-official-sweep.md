@@ -8,7 +8,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | --- | ---: |
 | G36 block classes | 187 |
 | Flattened to CDL-JSON | 180 |
-| Exploratory import passes | 154 |
+| Exploratory import passes | 156 |
 | Exploratory archive saved (stock types only) | 144 |
 | Commissioning import passes | 58 |
 
@@ -18,9 +18,9 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 
 | CDL class | Sequences blocked | Only blocker |
 | --- | ---: | ---: |
-| `CDL.Logical.TrueDelay` | 44 | 24 |
-| `CDL.Reals.PIDWithReset` | 37 | 18 |
-| `CDL.Logical.TrueFalseHold` | 16 | 2 |
+| `CDL.Logical.TrueDelay` | 46 | 24 |
+| `CDL.Reals.PIDWithReset` | 38 | 18 |
+| `CDL.Logical.TrueFalseHold` | 17 | 2 |
 | `CDL.Discrete.Sampler` | 15 | 0 |
 | `CDL.Reals.PID` | 13 | 3 |
 | `CDL.Logical.FallingEdge` | 9 | 1 |
@@ -31,7 +31,10 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `CDL.Integers.Change` | 3 | 1 |
 | `CDL.Reals.Line` | 3 | 1 |
 | `CDL.Discrete.FirstOrderHold` | 2 | 0 |
+| `CDL.Integers.OnCounter` | 2 | 0 |
 | `CDL.Logical.Pre` | 2 | 0 |
+| `CDL.Logical.TimerAccumulating` | 2 | 0 |
+| `CDL.Reals.IntegratorWithReset` | 2 | 0 |
 | `CDL.Reals.LimitSlewRate` | 2 | 1 |
 | `CDL.Discrete.TriggeredSampler` | 1 | 1 |
 | `CDL.Logical.Change` | 1 | 0 |
@@ -44,7 +47,6 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | timSup__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 6 |
 | tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 5 |
 | timSupCoo__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 4 |
-| No mapping for CDL class 'Buildings.Controls.OBC.CDL.Integers.OnCounter' | 2 |
 | disChiIsoVal__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 2 |
 | enaChiIsoVal__tim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 2 |
 | chaTim.y: Timer elapsed-time output y has no stock kitControl block (only passed is exported, as a BooleanDelay) | 1 |
@@ -59,6 +61,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | --- | ---: |
 | simulation-only stand-in cdlSim:MovingAverage | 7 |
 | simulation-only stand-in cdlSim:IntegerChange | 3 |
+| simulation-only stand-in cdlSim:IntegratorWithReset, cdlSim:OnCounter, cdlSim:TimerAccumulating | 2 |
 
 ## Not flattened
 
@@ -121,11 +124,11 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `Generic_AirEconomizerHighLimits` | 78 | pass | yes | pass |
 | `Generic_TimeSuppression` | 24 | unsupported | - | unsupported |
 | `Generic_TrimAndRespond` | 42 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger |
-| `Plants_Chillers_Economizers_Controller` | 79 | unsupported | - | unsupported |
+| `Plants_Chillers_Economizers_Controller` | 79 | pass | no | reject: CDL.Integers.OnCounter, CDL.Logical.TimerAccumulating, CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold, CDL.Reals.IntegratorWithReset, CDL.Reals.PIDWithReset |
 | `Plants_Chillers_Economizers_Subsequences_BypassValve` | 12 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
 | `Plants_Chillers_Economizers_Subsequences_HeatExchangerPump` | 53 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger, CDL.Logical.TrueFalseHold |
 | `Plants_Chillers_Economizers_Subsequences_PredictedOutletTemperature` | 11 | pass | yes | pass |
-| `Plants_Chillers_Economizers_Subsequences_Tuning` | 26 | unsupported | - | unsupported |
+| `Plants_Chillers_Economizers_Subsequences_Tuning` | 26 | pass | no | reject: CDL.Integers.OnCounter, CDL.Logical.TimerAccumulating, CDL.Logical.TrueDelay, CDL.Reals.IntegratorWithReset |
 | `Plants_Chillers_Generic_ChillerLifts` | 34 | pass | yes | pass |
 | `Plants_Chillers_Generic_PlantEnable_DisableChillers` | 55 | pass | yes | reject: CDL.Logical.Change, CDL.Logical.TrueDelay |
 | `Plants_Chillers_Generic_PlantEnable_Enable` | 17 | pass | yes | reject: CDL.Logical.TrueDelay |

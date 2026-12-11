@@ -14,8 +14,8 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 | --- | ---: |
 | exact | 39 |
 | approximate | 65 |
-| offline only | 9 |
-| not mapped | 19 |
+| offline only | 10 |
+| not mapped | 18 |
 | total | 132 |
 
 The importer also accepts 12 names that are not classes of that package; they are listed under [Other accepted names](#other-accepted-names) and are not counted above.
@@ -50,6 +50,7 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Integers.Min` | approximate | `Minimum` | `elementary/integers_min.bog` | `lbnl.integers.min` | 0 |  |
 | `Integers.MultiSum` | approximate | `Add`, `Multiply`, `NumericConst` | `elementary/integers_multi_sum.bog` | `lbnl.integers.multi_sum` | 12 | Weighted multiply-add chain (cdl.compose.install_multisum). |
 | `Integers.Multiply` | approximate | `Multiply` | `elementary/integers_multiply.bog` | `lbnl.integers.multiply` | 33 |  |
+| `Integers.OnCounter` | offline only | `cdlSim:OnCounter` | unit tests | - | 2 | Offline rising-edge counter with y_start reset. kitControl Counter Clear always sets 0 (not y_start), so the archive cannot be saved. |
 | `Integers.Sources.Constant` | approximate | `NumericConst` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 112 |  |
 | `Integers.Subtract` | approximate | `Subtract` | unit tests | - | 0 |  |
 | `Integers.Switch` | approximate | `NumericSwitch` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 56 |  |
@@ -146,7 +147,6 @@ CDL elementary block classes the importer does not lower. A document that uses o
 | --- | ---: | --- |
 | `Discrete.TriggeredMax` | 0 | Largest absolute value seen at trigger instants. The kitControl guide has no block that holds it, and a NumericLatch loop has not been written. |
 | `Discrete.TriggeredMovingMean` | 0 | Mean of the last n triggered samples. The kitControl guide has no block that keeps a sample history. |
-| `Integers.OnCounter` | 2 | kitControl Counter counts rising edges, but its Clear In sets 0, not y_start, and the lowering has not been written. |
 | `Integers.Sources.Pulse` | 0 | Source block. Neither a stock lowering nor an offline model has been written. |
 | `Integers.Sources.TimeTable` | 0 | Source block. Neither a stock lowering nor an offline model has been written. |
 | `Integers.Stage` | 0 | Number of stages to enable, with hysteresis and a hold time. No lowering has been written. |

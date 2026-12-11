@@ -45,6 +45,7 @@ from .compose import (
     install_multisum,
     install_nand,
     install_nor,
+    install_on_counter,
     install_pid_loop,
     install_pulse_source,
     install_ramp,
@@ -150,6 +151,7 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Integers.Change": install_integer_change,
     "Buildings.Controls.OBC.CDL.Reals.MovingAverage": install_moving_average,
     "Buildings.Controls.OBC.CDL.Logical.TimerAccumulating": install_timer_accumulating,
+    "Buildings.Controls.OBC.CDL.Integers.OnCounter": install_on_counter,
     "Buildings.Controls.OBC.CDL.Reals.MatrixGain": install_matrix_gain,
     "Buildings.Controls.OBC.CDL.Reals.MultiSum": install_multisum,
     "Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset": install_integrator_with_reset,
@@ -706,6 +708,11 @@ def _composite_port_map(
                 "out": (out_id, "out"),
                 "passed": (out_id, "passed"),
             },
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Integers.OnCounter":
+        return _PortMap(
+            out_id,
+            inputs={"trigger": (out_id, "in"), "reset": (out_id, "reset")},
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.MatrixGain":
         from .compose import _matrix_k

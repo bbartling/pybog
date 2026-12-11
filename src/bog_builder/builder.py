@@ -1066,6 +1066,18 @@ class BogFolderBuilder:
             properties={"t": float(t)},
         )
 
+    def add_cdl_on_counter(self, name: str, *, y_start: int = 0) -> None:
+        """CDL ``Integers.OnCounter`` for offline replay. Not stock-saveable.
+
+        Rising ``trigger`` increments ``y``; rising ``reset`` reloads ``y_start``,
+        matching Buildings OBC ``OnCounter.js``.
+        """
+        self._add_component(
+            "cdlSim:OnCounter",
+            name,
+            properties={"y_start": int(y_start)},
+        )
+
     def add_cdl_sample_trigger(
         self,
         name: str,
