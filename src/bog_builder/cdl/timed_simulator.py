@@ -6,6 +6,7 @@ import json
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Any
 
 from bog_builder.cdl.derivative import DerivativeState
@@ -100,6 +101,7 @@ MODELED_INPUTS: dict[str, frozenset[str]] = {
     "cdlSim:TriggeredMax": frozenset(("in", "trigger")),
     "cdlSim:TriggeredMovingMean": frozenset(("in", "trigger")),
     "cdlSim:CivilTime": _NONE,
+    "cdlSim:CalendarTime": _NONE,
     # The stock stand-in is a MultiVibrator feeding a OneShot; both carry this type.
     "cdlSim:SampleTrigger": frozenset(("in",)),
     "cdlSim:IntegratorWithReset": frozenset(("inA", "inB", "inC")),
@@ -795,6 +797,35 @@ class TimedSimulationGraph:
             return math.atan2(u1, u2)
         if kit_type == "cdlSim:CivilTime":
             return float(self.time)
+        if kit_type == "cdlSim:CalendarTime":
+            # Buildings OBC CalendarTime.js — UTC fields from sim time + zerTim offset.
+            zer = str(props.get("zerTim", "UnixTimeStamp")).rsplit(".", 1)[-1]
+            year_ref = int(round(float(props.get("yearRef", 2016))))
+            offset = float(props.get("offset", 0.0))
+            if zer in ("UnixTimeStamp", "UnixTimeStampGMT"):
+                tim_off = 0.0
+            elif zer == "Custom":
+                tim_off = datetime(year_ref, 1, 1, tzinfo=timezone.utc).timestamp()
+            elif zer.startswith("NY") and zer[2:].isdigit():
+                tim_off = datetime(int(zer[2:]), 1, 1, tzinfo=timezone.utc).timestamp()
+            else:
+                # Ordinal NY2010.. style leftovers: treat unknown as unix.
+                tim_off = 0.0
+            date = datetime.fromtimestamp(
+                float(self.time) + offset + tim_off, tz=timezone.utc
+            )
+            week_day = date.isoweekday()  # Mon=1 .. Sun=7 (matches OBC remap of getUTCDay)
+            values[_slot(comp, "year")] = float(date.year)
+            values[_slot(comp, "month")] = float(date.month)
+            values[_slot(comp, "day")] = float(date.day)
+            values[_slot(comp, "hour")] = float(date.hour)
+            values[_slot(comp, "minute")] = (
+                float(date.minute)
+                + float(date.second) / 60.0
+                + float(date.microsecond) / 60_000_000.0
+            )
+            values[_slot(comp, "weekDay")] = float(week_day)
+            return float(date.year)
         if kit_type == "cdlSim:Derivative":
             state = self.state.get(comp)
             y = float(state.y) if isinstance(state, DerivativeState) else 0.0

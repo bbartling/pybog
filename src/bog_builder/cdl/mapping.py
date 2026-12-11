@@ -625,6 +625,14 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "the archive cannot be saved.",
     ),
     CdlKitMapping(
+        "Buildings.Controls.OBC.CDL.Reals.Sources.CalendarTime",
+        "cdlSim:CalendarTime",
+        MappingKind.EXACT,
+        "Offline calendar fields (year/month/day/hour/minute/weekDay) from simulation "
+        "time. kitControl CurrentTime outputs AbsTime instead, so the archive cannot "
+        "be saved.",
+    ),
+    CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.MatrixGain",
         "kitControl:Multiply",
         MappingKind.EXACT,
@@ -844,10 +852,6 @@ _NOT_MAPPED: dict[str, str] = {
     "Reals.Sort": (
         "Sorted vector and its indices. The kitControl guide has no sort block, and a "
         "comparator network has not been written."
-    ),
-    "Reals.Sources.CalendarTime": (
-        "Year, month, day, hour, minute and week day as numbers. kitControl CurrentTime "
-        "outputs an AbsTime instead."
     ),
     "Routing.BooleanVectorReplicator": "Matrix output y[nout, nin]; " + _MATRIX_PORTS,
     "Routing.IntegerVectorReplicator": "Matrix output y[nout, nin]; " + _MATRIX_PORTS,

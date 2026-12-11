@@ -1280,6 +1280,25 @@ class BogFolderBuilder:
         """Civil time source for offline replay (simulation time). Not stock-saveable."""
         self._add_component("cdlSim:CivilTime", name)
 
+    def add_cdl_calendar_time(
+        self,
+        name: str,
+        *,
+        zer_tim: str | int = "UnixTimeStamp",
+        year_ref: int = 2016,
+        offset: float = 0.0,
+    ) -> None:
+        """CDL ``Reals.Sources.CalendarTime`` for offline replay. Not stock-saveable."""
+        self._add_component(
+            "cdlSim:CalendarTime",
+            name,
+            properties={
+                "zerTim": zer_tim,
+                "yearRef": int(year_ref),
+                "offset": float(offset),
+            },
+        )
+
     def add_cdl_triggered_max(self, name: str) -> None:
         """CDL ``Discrete.TriggeredMax`` for offline replay. Not stock-saveable."""
         self._add_component("cdlSim:TriggeredMax", name)

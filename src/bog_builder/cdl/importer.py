@@ -14,6 +14,7 @@ from .compose import (
     install_boolean_extractor,
     install_boolean_to_integer,
     install_boolean_to_real,
+    install_calendar_time,
     install_change,
     install_civil_time,
     install_compare_hysteresis,
@@ -139,6 +140,7 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter": install_gain,
     "Buildings.Controls.OBC.CDL.Reals.Derivative": install_derivative,
     "Buildings.Controls.OBC.CDL.Reals.Sources.CivilTime": install_civil_time,
+    "Buildings.Controls.OBC.CDL.Reals.Sources.CalendarTime": install_calendar_time,
     "Buildings.Controls.OBC.CDL.Logical.MultiOr": install_multi_or,
     "Buildings.Controls.OBC.CDL.Reals.Limiter": install_limiter,
     "Buildings.Controls.OBC.CDL.Reals.Line": install_line_reset,
@@ -877,6 +879,14 @@ def _composite_port_map(
         )
     if cdl_class in ("Buildings.Controls.OBC.CDL.Reals.Sources.CivilTime", "cdlSim:CivilTime"):
         return _PortMap(out_id)
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Sources.CalendarTime":
+        fields = ("year", "month", "day", "hour", "minute", "weekDay")
+        return _PortMap(
+            out_id,
+            output_names=("out", *fields),
+            outputs={name: (out_id, name) for name in fields}
+            | {"out": (out_id, "year")},
+        )
     if cdl_class in (
         "cdlSim:RampSource",
         "cdlSim:SinSource",

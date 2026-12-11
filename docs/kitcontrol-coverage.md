@@ -14,8 +14,8 @@ Which stock Niagara `kitControl` blocks the CDL importer emits for each CDL elem
 | --- | ---: |
 | exact | 39 |
 | approximate | 65 |
-| offline only | 17 |
-| not mapped | 11 |
+| offline only | 18 |
+| not mapped | 10 |
 | total | 132 |
 
 The importer also accepts 12 names that are not classes of that package; they are listed under [Other accepted names](#other-accepted-names) and are not counted above.
@@ -122,6 +122,7 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Reals.Ramp` | approximate | `NumericDelay`, `NumericSwitch` | unit tests | - | 0 | NumericDelay (Update Time 1 s, Max Step Size raisingSlewRate) behind a NumericSwitch on active. The delay keeps ramping while active is false; CDL restarts from u when active rises. fallingSlewRate and Td are not exported. |
 | `Reals.Round` | approximate | `AbsValue`, `Add`, `Divide`, `GreaterThan`, `Modulus`, `Multiply`, `NumericConst`, `NumericSwitch`, `Subtract` | `elementary/reals_round.bog` | `lbnl.reals.round` | 0 | Round half away from zero from stock Multiply/AbsValue/Add/Modulus/Subtract/GreaterThan/NumericSwitch/Divide. |
 | `Reals.Sin` | exact | `Sine` | `elementary/reals_sin.bog` | `lbnl.reals.sin` | 0 |  |
+| `Reals.Sources.CalendarTime` | offline only | `cdlSim:CalendarTime` | unit tests | - | 0 | Offline calendar fields (year/month/day/hour/minute/weekDay) from simulation time. kitControl CurrentTime outputs AbsTime instead, so the archive cannot be saved. |
 | `Reals.Sources.CivilTime` | offline only | `cdlSim:CivilTime` | unit tests | - | 0 | Civil time equals simulation time for offline replay (cdl.compose.install_civil_time). |
 | `Reals.Sources.Constant` | exact | `NumericConst` | `elementary/reals_greater.bog` | - | 123 |  |
 | `Reals.Sources.Pulse` | offline only | `cdlSim:NumericPulseSource` | unit tests | - | 0 | Offline real pulse source (amplitude/width/period/shift/offset). No stock table/pulse source, so the archive cannot be saved. |
@@ -158,7 +159,6 @@ CDL elementary block classes the importer does not lower. A document that uses o
 | `Reals.MatrixMax` | 0 | Matrix input u[nRow, nCol]; the importer has no two-dimensional ports. |
 | `Reals.MatrixMin` | 0 | Matrix input u[nRow, nCol]; the importer has no two-dimensional ports. |
 | `Reals.Sort` | 0 | Sorted vector and its indices. The kitControl guide has no sort block, and a comparator network has not been written. |
-| `Reals.Sources.CalendarTime` | 0 | Year, month, day, hour, minute and week day as numbers. kitControl CurrentTime outputs an AbsTime instead. |
 | `Routing.BooleanVectorReplicator` | 0 | Matrix output y[nout, nin]; the importer has no two-dimensional ports. |
 | `Routing.IntegerVectorReplicator` | 0 | Matrix output y[nout, nin]; the importer has no two-dimensional ports. |
 | `Routing.RealVectorReplicator` | 0 | Matrix output y[nout, nin]; the importer has no two-dimensional ports. |

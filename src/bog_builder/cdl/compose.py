@@ -1119,6 +1119,23 @@ def _enum_tail(value: Any, default: str) -> str:
     return str(value if value is not None else default).rsplit(".", 1)[-1]
 
 
+def install_calendar_time(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Reals.Sources.CalendarTime``: offline multi-output calendar fields."""
+    zer = parameters.get("zerTim", "UnixTimeStamp")
+    if hasattr(zer, "name"):
+        zer = zer.name
+    zer = str(zer).rsplit(".", 1)[-1]
+    builder.add_cdl_calendar_time(
+        block_id,
+        zer_tim=zer,
+        year_ref=int(round(float(parameters.get("yearRef", 2016)))),
+        offset=float(parameters.get("offset", 0.0)),
+    )
+    return block_id
+
+
 def install_time_table(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
