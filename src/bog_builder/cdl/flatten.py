@@ -61,7 +61,9 @@ IO_OUT = {
     CDL + "Interfaces.BooleanOutput": "boolean",
     CDL + "Interfaces.IntegerOutput": "integer",
 }
-_DOTTED = re.compile(r"(?<![\w.'\"])((?:[A-Za-z_]\w*\.)+[A-Za-z_]\w*)(?![\w(])")
+# Include ``:`` so a second pass does not rematch inside ``'ENUM:Type.Value'``
+# (array-instance modifiers re-render bindings; see GitHub #89).
+_DOTTED = re.compile(r"(?<![\w.:'\"])((?:[A-Za-z_]\w*\.)+[A-Za-z_]\w*)(?![\w(])")
 _SAFE_BUILTINS = {"range": range, "int": int, "len": len}
 
 

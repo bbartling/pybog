@@ -191,6 +191,16 @@ def test_array_arithmetic_is_element_wise(cases: Flattener) -> None:
         cases.evaluate("{1,2}+{3,4,5}", {})
 
 
+def test_enum_literal_text_is_idempotent_after_array_mod_rerender(cases: Flattener) -> None:
+    """Bindings re-rendered as array-instance modifiers must not re-wrap ENUM (#89)."""
+    once = cases._text("fill(freSta <> FreezeStat.No_freeze_stat, n)")
+    assert once == "fill(freSta != 'ENUM:FreezeStat.No_freeze_stat', n)"
+    assert cases._text(once) == once
+    # Already-wrapped form from a prior render must stay intact.
+    wrapped = "fill(freSta <> 'ENUM:FreezeStat.No_freeze_stat', n)"
+    assert cases._text(wrapped) == once
+
+
 def test_exported_id_collision_is_refused(cases: Flattener) -> None:
     with pytest.raises(Unresolved, match="both be exported as gai_1"):
         flatten_class(cases, "FlattenCases.Collision", use_validation_parameters=False)
