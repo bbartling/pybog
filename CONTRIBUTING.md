@@ -40,6 +40,8 @@ The example archives are not committed. `python examples/cdl_bogs/build_cdl_bogs
 
 Do not start a station or save into one from a script or an automated agent; the live check is done by a person on a disposable station.
 
+The old kitControl guide PDF was removed from the tree; it remains in git history. Rewriting that path would need a force-push, so leave it there.
+
 ## Adding a CDL block
 
 1. In `src/bog_builder/cdl/mapping.py`, move the class from `_NOT_MAPPED` to `_MAPPED` with its kind (`exact` or `approximate`) and a note that states the difference. Every class of the v14 CDL package has exactly one row; a name that is not in that package goes in `CDL_ALIAS_MAPPINGS`.

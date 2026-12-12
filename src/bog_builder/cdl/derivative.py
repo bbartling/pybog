@@ -3,7 +3,8 @@
 T * dx/dt = u - x
 y = (k / T_nonZero) * (u - x)
 
-Ported from the official obc JS implementation. State is advanced once per
+Ported from normalframework/obc (ISC per that package's package.json),
+Buildings/Controls/OBC/CDL/Reals/Derivative.js. State is advanced once per
 settled time step, not inside the combinational relaxer.
 """
 

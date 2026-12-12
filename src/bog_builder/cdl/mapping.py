@@ -735,7 +735,8 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "kitControl:NumericLatch",
         MappingKind.APPROXIMATE,
         "SampleTrigger (MultiVibrator+OneShot) clocks NumericLatch; samplePeriod "
-        "drives the vibrator. Station pulse width and scan order need a WB check (#88).",
+        "drives the vibrator. Station AD-quiet and latch hold verified 2026-12-12; "
+        "commissioning still blocked (SampleTrigger offline_substitute: shift/pulse).",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
