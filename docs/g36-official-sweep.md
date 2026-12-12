@@ -10,7 +10,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | Flattened to CDL-JSON | 180 |
 | Exploratory import passes | 180 |
 | Exploratory archive saved (stock types only) | 144 |
-| Commissioning import passes | 58 |
+| Commissioning import passes | 59 |
 
 `exploratory` writes an archive with stock stand-ins named in the wire-sheet note; `commissioning` refuses any sequence with a known difference from the CDL reference (see [export-policy.md](export-policy.md)). A passing import is an archive-level result only: it does not show station behavior.
 
@@ -33,7 +33,6 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `CDL.Discrete.TriggeredSampler` | 4 | 1 |
 | `CDL.Reals.Hysteresis` | 4 | 0 |
 | `CDL.Reals.Line` | 3 | 1 |
-| `CDL.Routing.BooleanExtractor` | 3 | 1 |
 | `CDL.Discrete.FirstOrderHold` | 2 | 0 |
 | `CDL.Integers.OnCounter` | 2 | 0 |
 | `CDL.Logical.Pre` | 2 | 0 |
@@ -152,8 +151,8 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `Plants_Chillers_Staging_Processes_Subsequences_NextChiller` | 51 | pass | no | reject: CDL.Integers.Change, CDL.Logical.FallingEdge |
 | `Plants_Chillers_Staging_Processes_Subsequences_ReduceDemand` | 25 | pass | yes | reject: CDL.Discrete.TriggeredSampler |
 | `Plants_Chillers_Staging_Processes_Subsequences_ResetMinBypass` | 19 | pass | yes | reject: CDL.Logical.TrueDelay |
-| `Plants_Chillers_Staging_Processes_Subsequences_UpEnd` | 275 | pass | no | reject: CDL.Logical.Change, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold, CDL.Routing.BooleanExtractor |
-| `Plants_Chillers_Staging_Processes_Up` | 641 | pass | no | reject: CDL.Discrete.TriggeredSampler, CDL.Integers.Change, CDL.Logical.Change, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold, CDL.Routing.BooleanExtractor |
+| `Plants_Chillers_Staging_Processes_Subsequences_UpEnd` | 275 | pass | no | reject: CDL.Logical.Change, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold |
+| `Plants_Chillers_Staging_Processes_Up` | 641 | pass | no | reject: CDL.Discrete.TriggeredSampler, CDL.Integers.Change, CDL.Logical.Change, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_Capacities` | 32 | pass | yes | pass |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_CapacityRequirement` | 12 | pass | no | reject: CDL.Logical.TrueFalseHold, CDL.Reals.MovingAverage |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_Change` | 47 | pass | no | reject: CDL.Integers.Change, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueFalseHold |
@@ -162,7 +161,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `Plants_Chillers_Staging_SetPoints_Subsequences_FailsafeCondition` | 7 | pass | yes | reject: CDL.Logical.TrueDelay |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_Initial` | 20 | pass | yes | pass |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_PartLoadRatios` | 53 | pass | yes | pass |
-| `Plants_Chillers_Staging_SetPoints_Subsequences_Status` | 66 | pass | yes | reject: CDL.Routing.BooleanExtractor |
+| `Plants_Chillers_Staging_SetPoints_Subsequences_Status` | 66 | pass | yes | pass |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_Up` | 24 | pass | yes | reject: CDL.Logical.TrueDelay |
 | `Plants_Chillers_Towers_Controller` | 320 | pass | no | reject: CDL.Discrete.Sampler, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.MovingAverage, CDL.Reals.PIDWithReset |
 | `Plants_Chillers_Towers_FanSpeed_Controller` | 170 | pass | no | reject: CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
