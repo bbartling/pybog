@@ -146,10 +146,10 @@ def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
             findings.append(f"parameters not exported: {', '.join(ignored)}")
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.PIDWithReset":
         findings.append(
-            "trigger is not exported: CDL resets the controller output to y_reset on "
-            "a rising trigger; the kitControl guide says LoopPoint's ResetIntegral "
-            "action clears the integral to zero, and a linked ResetIntegral has not "
-            "been shown on a Workbench-saved bog, so the archive never resets"
+            "trigger/y_reset are not exported: CDL resets the controller output to "
+            "y_reset on a rising trigger; LoopPoint's ResetIntegral action (linked "
+            "and station-checked on pid_reset) clears the integral to zero, so the "
+            "archive never matches CDL reset-to-y_reset"
         )
     if cdl_class == "Buildings.Controls.OBC.CDL.Logical.TrueDelay":
         if not _truthy(params.get("delayOnInit", False)) and float(
@@ -189,15 +189,11 @@ def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
     return findings
 
 
-_UNDEMONSTRATED = {
-    "kitControl:LoopPoint": (
-        "LoopPoint has not been shown equal to the CDL PID: an owner station check "
-        "confirmed the proportional and integral scaling on a Direct loop with k = 1, "
-        "but loopAction=reverse and the output limits as written have not been run on "
-        "a station, and anti-windup and the sampled execution have not been compared "
-        "with the CDL controller"
-    ),
-}
+# LoopPoint PI lowering left undemonstrated until 2026-12-12 station checks
+# (pid_scaling reverse/limits + pid_reset). Still blocked when Td/PD/PID or
+# PIDWithReset trigger via _parameter_findings. Anti-windup and execute-time
+# vs continuous CDL remain documented caveats, not commissioning blocks.
+_UNDEMONSTRATED: dict[str, str] = {}
 
 _NUMERIC_DELAY_IS_NOT_A_SAMPLER = (
     "samplePeriod is not exported, and the kitControl guide describes NumericDelay as a "

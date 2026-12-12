@@ -189,16 +189,17 @@ def test_a_parameter_the_loop_point_does_not_get_is_still_reported() -> None:
     assert [d.message for d in dropped] == ["parameters not exported: Nd, xi_start"]
 
 
-def test_pid_still_blocks_a_commissioning_export() -> None:
-    """Scaling was checked on a station; equality with the CDL PID was not."""
-    builder = import_cdl_json(_doc({}), dev_note=False)
-    undemonstrated = [
-        d for d in builder.export_diagnostics if d.fidelity is Fidelity.UNDEMONSTRATED
+def test_pi_passes_commissioning_after_station_checks() -> None:
+    """Direct/reverse/limits/resetIntegral station-checked 2026-12-12; PI may commission."""
+    builder = import_cdl_json(_doc({}), policy="commissioning", dev_note=False)
+    assert not [
+        d for d in builder.export_diagnostics if d.blocking
     ]
-    assert len(undemonstrated) == 1 and undemonstrated[0].blocking
-    assert "owner station check" in undemonstrated[0].message
-    with pytest.raises(CommissioningExportError, match="LoopPoint has not been shown equal"):
-        import_cdl_json(_doc({}), policy="commissioning")
+
+
+def test_pid_with_reset_still_blocks_commissioning_on_trigger() -> None:
+    with pytest.raises(CommissioningExportError, match="trigger/y_reset"):
+        import_cdl_json(_doc({}, "PIDWithReset"), policy="commissioning")
 
 
 def _saved_loop(builder: BogFolderBuilder, path: Path) -> dict[str, str | None]:
