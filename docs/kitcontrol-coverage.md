@@ -29,12 +29,12 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Conversions.IntegerToReal` | approximate | `Multiply`, `NumericConst` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 21 | Pass-through multiply by 1. |
 | `Conversions.RealToInteger` | approximate | `AbsValue`, `Add`, `GreaterThan`, `Modulus`, `Multiply`, `NumericConst`, `NumericSwitch`, `Subtract` | `elementary/conversion_real_to_integer.bog` | `lbnl.conversions.real_to_integer` | 10 | Round half away from zero composed from stock math (same as Reals.Round with n=0). |
 | `Discrete.FirstOrderHold` | approximate | `NumericDelay` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 2 | Placeholder only: samplePeriod is not exported. |
-| `Discrete.Sampler` | approximate | `NumericDelay` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 27 | Placeholder only: samplePeriod is not exported. |
+| `Discrete.Sampler` | approximate | `MultiVibrator`, `NumericLatch`, `OneShot` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 27 | SampleTrigger (MultiVibrator+OneShot) clocks NumericLatch; samplePeriod drives the vibrator. Station pulse width and scan order need a WB check (#88). |
 | `Discrete.TriggeredMax` | offline only | `cdlSim:TriggeredMax` | unit tests | - | 0 | Offline max /u/ sampled on rising trigger. No stock hold-max block, so the archive cannot be saved. |
 | `Discrete.TriggeredMovingMean` | offline only | `cdlSim:TriggeredMovingMean` | unit tests | - | 0 | Offline mean of last n trigger samples. No stock sample-history block, so the archive cannot be saved. |
 | `Discrete.TriggeredSampler` | approximate | `NumericLatch` | `elementary/discrete_triggered_sampler.bog` | `lbnl.discrete.triggered_sampler` | 30 | Stock latch samples u on the trigger rising edge; y_start and the no-sample-at-initialization rule are offline only. |
 | `Discrete.UnitDelay` | approximate | `NumericDelay` | `elementary/discrete_unit_delay.bog` | - | 17 | Placeholder only: samplePeriod and y_start are not exported. |
-| `Discrete.ZeroOrderHold` | approximate | `NumericDelay` | `elementary/discrete_zero_order_hold.bog` | - | 0 | Placeholder only: samplePeriod is not exported. |
+| `Discrete.ZeroOrderHold` | approximate | `MultiVibrator`, `NumericLatch`, `OneShot` | `elementary/discrete_zero_order_hold.bog` | - | 0 | Same SampleTrigger + NumericLatch composition as Discrete.Sampler (#88). |
 | `Integers.Abs` | approximate | `AbsValue` | `elementary/integers_abs.bog` | `lbnl.integers.abs` | 0 | Numeric wire-sheet block; integer overflow rules differ. |
 | `Integers.Add` | approximate | `Add` | `elementary/integers_add.bog` | - | 10 | Uses numeric wiresheet blocks; integer overflow rules differ. |
 | `Integers.AddParameter` | approximate | `Add`, `NumericConst` | `elementary/integers_add_parameter.bog` | `lbnl.integers.add_parameter` | 0 | Add with a NumericConst parameter. |
@@ -243,7 +243,7 @@ Every component in the public kitControl guide, with the CDL classes and other a
 | `MinMaxAvg` | - |
 | `Minimum` | `Integers.Min`, `Reals.G36.TrimAndRespond`, `Reals.LimPID`, `Reals.Limiter`, `Reals.Min`, `Reals.MultiMin`, `Routing.BooleanExtractor`, `Routing.IntegerExtractor`, `Routing.RealExtractor` |
 | `Modulus` | `Conversions.RealToInteger`, `Reals.Modulo`, `Reals.Round` |
-| `MultiVibrator` | `Logical.Sources.SampleTrigger` |
+| `MultiVibrator` | `Discrete.Sampler`, `Discrete.ZeroOrderHold`, `Logical.Sources.SampleTrigger` |
 | `Multiply` | `Conversions.IntegerToReal`, `Conversions.RealToInteger`, `Integers.MultiSum`, `Integers.Multiply`, `Integers.Product`, `Reals.G36.TrimAndRespond`, `Reals.Gain`, `Reals.MatrixGain`, `Reals.MultiSum`, `Reals.Multiply`, `Reals.MultiplyByParameter`, `Reals.Product`, `Reals.Round` |
 | `Negative` | - |
 | `NightPurge` | - |
@@ -253,13 +253,13 @@ Every component in the public kitControl guide, with the CDL classes and other a
 | `NumericBitOr` | - |
 | `NumericBitXor` | - |
 | `NumericConst` | `Conversions.BooleanToInteger`, `Conversions.BooleanToReal`, `Conversions.IntegerToReal`, `Conversions.RealToBoolean`, `Conversions.RealToInteger`, `Integers.AddParameter`, `Integers.GreaterEqualThreshold`, `Integers.GreaterThreshold`, `Integers.LessEqualThreshold`, `Integers.LessThreshold`, `Integers.MultiSum`, `Integers.Sources.Constant`, `Reals.AddParameter`, `Reals.G36.TrimAndRespond`, `Reals.Gain`, `Reals.GreaterThreshold`, `Reals.Hysteresis`, `Reals.Less`, `Reals.LessThreshold`, `Reals.LimPID`, `Reals.Limiter`, `Reals.MatrixGain`, `Reals.MultiSum`, `Reals.MultiplyByParameter`, `Reals.Round`, `Reals.Sources.Constant`, `Routing.BooleanExtractor`, `Routing.IntegerExtractor`, `Routing.RealExtractor` |
-| `NumericDelay` | `Discrete.FirstOrderHold`, `Discrete.Sampler`, `Discrete.UnitDelay`, `Discrete.ZeroOrderHold`, `Reals.LimitSlewRate`, `Reals.Ramp` |
-| `NumericLatch` | `Discrete.TriggeredSampler`, `Reals.G36.TrimAndRespond` |
+| `NumericDelay` | `Discrete.FirstOrderHold`, `Discrete.UnitDelay`, `Reals.LimitSlewRate`, `Reals.Ramp` |
+| `NumericLatch` | `Discrete.Sampler`, `Discrete.TriggeredSampler`, `Discrete.ZeroOrderHold`, `Reals.G36.TrimAndRespond` |
 | `NumericSelect` | `Routing.IntegerExtractor`, `Routing.RealExtractor` |
 | `NumericSwitch` | `Conversions.BooleanToInteger`, `Conversions.BooleanToReal`, `Conversions.RealToInteger`, `Integers.Switch`, `Reals.G36.TrimAndRespond`, `Reals.Ramp`, `Reals.Round`, `Reals.Switch` |
 | `NumericToBitsDemux` | - |
 | `NumericUnitConverter` | - |
-| `OneShot` | `Logical.Change`, `Logical.Edge`, `Logical.FallingEdge`, `Logical.Latch`, `Logical.Sources.SampleTrigger`, `Logical.TrueFalseHold` |
+| `OneShot` | `Discrete.Sampler`, `Discrete.ZeroOrderHold`, `Logical.Change`, `Logical.Edge`, `Logical.FallingEdge`, `Logical.Latch`, `Logical.Sources.SampleTrigger`, `Logical.TrueFalseHold` |
 | `OptimizedStartStop` | - |
 | `Or` | `Logical.Change`, `Logical.Latch`, `Logical.MultiOr`, `Logical.Nor`, `Logical.Or`, `Logical.TrueFalseHold`, `Reals.GreaterThreshold`, `Reals.Hysteresis`, `Reals.Less`, `Reals.LessThreshold` |
 | `OutsideAirOptimization` | - |

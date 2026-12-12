@@ -59,6 +59,7 @@ from .compose import (
     install_real_to_integer,
     install_round,
     install_sample_trigger,
+    install_sampler,
     install_sin_source,
     install_sort,
     install_specific_enthalpy_tdrybul_phi,
@@ -188,6 +189,8 @@ _COMPOSITE_BY_CLASS: dict[str, Callable[..., str]] = {
     "Buildings.Controls.OBC.CDL.Logical.FallingEdge": install_falling_edge,
     "Buildings.Controls.OBC.CDL.Logical.Change": install_change,
     "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler": install_triggered_sampler,
+    "Buildings.Controls.OBC.CDL.Discrete.Sampler": install_sampler,
+    "Buildings.Controls.OBC.CDL.Discrete.ZeroOrderHold": install_sampler,
     "Buildings.Controls.OBC.CDL.Logical.Nand": install_nand,
     "Buildings.Controls.OBC.CDL.Logical.Nor": install_nor,
     "Buildings.Controls.OBC.CDL.Logical.MultiAnd": install_multi_and,
@@ -858,6 +861,12 @@ def _composite_port_map(
         return _PortMap(
             out_id, inputs={"u": (block_id, "in"), "trigger": (block_id, "clock")}
         )
+    if cdl_class in (
+        "Buildings.Controls.OBC.CDL.Discrete.Sampler",
+        "Buildings.Controls.OBC.CDL.Discrete.ZeroOrderHold",
+    ):
+        # Clock is internal (SampleTrigger helper); only u is a document port.
+        return _PortMap(out_id, inputs={"u": (block_id, "in")})
     if cdl_class in (
         "Buildings.Controls.OBC.CDL.Discrete.TriggeredMax",
         "Buildings.Controls.OBC.CDL.Discrete.TriggeredMovingMean",

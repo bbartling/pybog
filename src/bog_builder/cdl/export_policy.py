@@ -207,8 +207,6 @@ _NUMERIC_DELAY_IS_NOT_A_SAMPLER = (
 # CDL classes whose stock stand-in is known not to be the same operation, or
 # (Modulo) has not been verified to be.
 _UNDEMONSTRATED_CLASSES = {
-    "Buildings.Controls.OBC.CDL.Discrete.Sampler": _NUMERIC_DELAY_IS_NOT_A_SAMPLER,
-    "Buildings.Controls.OBC.CDL.Discrete.ZeroOrderHold": _NUMERIC_DELAY_IS_NOT_A_SAMPLER,
     "Buildings.Controls.OBC.CDL.Discrete.UnitDelay": _NUMERIC_DELAY_IS_NOT_A_SAMPLER,
     "Buildings.Controls.OBC.CDL.Discrete.FirstOrderHold": _NUMERIC_DELAY_IS_NOT_A_SAMPLER,
     "Buildings.Controls.OBC.CDL.Reals.Modulo": (

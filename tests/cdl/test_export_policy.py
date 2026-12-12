@@ -171,14 +171,24 @@ def _single_block_doc(cdl_class: str, parameters: dict | None = None) -> dict:
     }
 
 
-@pytest.mark.parametrize("name", ["Sampler", "ZeroOrderHold", "UnitDelay", "FirstOrderHold"])
-def test_discrete_blocks_are_rejected_for_commissioning(name: str) -> None:
+@pytest.mark.parametrize("name", ["UnitDelay", "FirstOrderHold"])
+def test_discrete_delay_placeholders_are_rejected_for_commissioning(name: str) -> None:
     doc = _single_block_doc(f"Buildings.Controls.OBC.CDL.Discrete.{name}", {"samplePeriod": 120.0})
     (diag,) = import_cdl_json(doc, dev_note=False).export_diagnostics
     assert diag.fidelity is Fidelity.UNDEMONSTRATED
     assert diag.blocking
     assert "samplePeriod is not exported" in diag.message
     with pytest.raises(CommissioningExportError, match="NumericDelay"):
+        import_cdl_json(doc, policy="commissioning")
+
+
+@pytest.mark.parametrize("name", ["Sampler", "ZeroOrderHold"])
+def test_sampler_family_refuses_commissioning_via_sample_trigger(name: str) -> None:
+    doc = _single_block_doc(f"Buildings.Controls.OBC.CDL.Discrete.{name}", {"samplePeriod": 120.0})
+    diags = import_cdl_json(doc, dev_note=False).export_diagnostics
+    assert any(d.fidelity is Fidelity.OFFLINE_SUBSTITUTE and d.blocking for d in diags)
+    assert not any(d.fidelity is Fidelity.UNDEMONSTRATED for d in diags)
+    with pytest.raises(CommissioningExportError, match="SampleTrigger|offline"):
         import_cdl_json(doc, policy="commissioning")
 
 

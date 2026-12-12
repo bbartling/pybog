@@ -447,6 +447,32 @@ def install_triggered_sampler(
     return block_id
 
 
+def install_sampler(
+    builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
+) -> str:
+    """CDL ``Discrete.Sampler`` / ``ZeroOrderHold`` as SampleTrigger + NumericLatch.
+
+    Stock archive: MultiVibrator → OneShot clocking a NumericLatch (same shape as
+    rewriting Sampler to TriggeredSampler driven by SampleTrigger; see #88).
+    Offline replay uses ``cdlSim:SampleTrigger`` timing. Unlike TriggeredSampler,
+    CDL Sampler samples at initialization, so ``skip_initial_edge`` is false.
+    """
+    period = float(parameters.get("samplePeriod", 0.1))
+    if period <= 0:
+        raise ValueError(f"{block_id}: samplePeriod must be positive, got {period}")
+    shift = float(parameters.get("shift", 0.0))
+    y_start = float(parameters.get("y_start", 0.0))
+    trig = f"{block_id}__trig"
+    builder.add_cdl_sample_trigger(trig, period=period, shift=shift)
+    builder.add_numeric_latch(block_id)
+    builder._sim_properties[block_id] = {
+        "out": y_start,
+        "skip_initial_edge": False,
+    }
+    builder.add_link(trig, "out", block_id, "clock")
+    return block_id
+
+
 def install_limit_slew_rate(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
