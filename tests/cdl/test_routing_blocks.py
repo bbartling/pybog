@@ -113,9 +113,9 @@ def test_pid_with_reset_trigger_is_not_wired_and_is_reported() -> None:
     b = import_cdl_json(_pid_reset_doc(), dev_note=False)
     assert not [link for link in b._links if link["source_name"] == "trg"]
     messages = [d.message for d in b.export_diagnostics if d.block_id == "pid"]
-    assert any("trigger is not exported" in m for m in messages)
+    assert any("trigger/y_reset are not exported" in m for m in messages)
 
 
 def test_pid_with_reset_is_refused_in_commissioning() -> None:
-    with pytest.raises(CommissioningExportError, match="trigger is not exported"):
+    with pytest.raises(CommissioningExportError, match="trigger/y_reset are not exported"):
         import_cdl_json(_pid_reset_doc(), policy="commissioning", dev_note=False)

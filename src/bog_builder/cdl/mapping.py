@@ -141,14 +141,15 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Reals.PID",
         "kitControl:LoopPoint",
         MappingKind.APPROXIMATE,
-        "k/r, 60/Ti (repeats per minute), reverseActing and yMin/yMax are written; "
-        "Td is not. Anti-windup and the sampling interval differ.",
+        "k/r, 60/Ti, reverseActing and yMin/yMax written; Td is not. Station-checked "
+        "2026-12-12 (Direct track, Reverse floor, limits). PI may commission; Td/PD/PID block.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
         "kitControl:LoopPoint",
         MappingKind.APPROXIMATE,
-        "External reset and tracking behavior is not modeled identically in LoopPoint.",
+        "ResetIntegral link station-checked; CDL trigger→y_reset is not the same, so "
+        "commissioning still refuses PIDWithReset.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Reals.Abs",
