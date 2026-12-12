@@ -302,9 +302,9 @@ Defaults: `Input_A=false`, `Input_B=true`, `Input_C=false`. Toggle **`select_val
 
 | `select_value` | `selected_out` | Expected if 1=inA |
 |----------------|----------------|---------------------|
-| 1 | | false (A) |
-| 2 | | true (B) |
-| 3 | | false (C) |
+| 1 | false (PASS 2026-12-12) | false (A) |
+| 2 | true (PASS 2026-12-12) | true (B) |
+| 3 | false (PASS 2026-12-12) | false (C) |
 
 ### Interpretation for PyBog
 
@@ -320,8 +320,8 @@ Defaults: `Input_A=false`, `Input_B=true`, `Input_C=false`. Toggle **`select_val
 
 | Component / slot | Status |
 |------------------|--------|
-| `BooleanSelect` / `inA`–`inC` letter order | Assumed same as `NumericSelect`; confirm on station |
-| `BooleanSelect` / `select` enum ordinals | Auto-converted from `select_value`; confirm display ordinals match index 1 = inA |
+| `BooleanSelect` / `inA`–`inC` letter order | Station-checked 2026-12-12 (`wb-punchlist-w-booleanselect`): select 1→inA, 2→inB, 3→inC |
+| `BooleanSelect` / `select` enum ordinals | Station-checked 2026-12-12 with NumericWritable → StatusNumericToStatusEnum |
 | `LoopPoint` / `loopAction = reverse` | Station-checked 2026-12-12 (section A / wb-punchlist-w-pid): Reverse floored with CV above SP |
 | `LoopPoint` / `minimumOutput`, `maximumOutput` | Station-checked 2026-12-12: limited loop held at 1.0 |
 | `LoopPoint` / `derivativeConstant` | Not exercised in these bogs; PyBog does not write it for a CDL PID |

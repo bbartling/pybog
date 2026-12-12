@@ -229,12 +229,12 @@ def test_boolean_extractor_lowers_to_boolean_select_with_a_clamped_index() -> No
     assert got == [True, True, False, True, True]
 
 
-def test_boolean_extractor_is_undemonstrated_so_commissioning_refuses_it() -> None:
-    with pytest.raises(CommissioningExportError) as err:
-        import_cdl_json(_boolean_extractor_doc(), policy="commissioning", dev_note=False)
-    (finding,) = err.value.diagnostics
-    assert finding.fidelity is Fidelity.UNDEMONSTRATED
-    assert "has not been run on a station" in finding.message
+def test_boolean_extractor_passes_commissioning_after_station_check() -> None:
+    """BooleanSelect 1→inA station-checked 2026-12-12 (wb-punchlist-w-booleanselect)."""
+    builder = import_cdl_json(
+        _boolean_extractor_doc(), policy="commissioning", dev_note=False
+    )
+    assert not [d for d in builder.export_diagnostics if d.blocking]
 
 
 def test_boolean_extractor_with_more_than_ten_inputs_is_refused() -> None:

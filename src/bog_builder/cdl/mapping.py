@@ -769,15 +769,17 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
         "kitControl:BooleanDelay",
         MappingKind.APPROXIMATE,
-        "BooleanDelay(On Delay delayTime, Off Delay 0); delayOnInit=false start-up "
-        "pass-through is not carried by the archive.",
+        "BooleanDelay(On Delay delayTime, Off Delay 0); station AD-quiet and rising/"
+        "falling edges checked 2026-12-12. delayOnInit=false start-up pass-through is "
+        "not carried (both delayOnInit variants delay on station cold-start).",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
         "kitControl:Or",
         MappingKind.APPROXIMATE,
-        "OneShot true/false hold windows on y with And/Or/Not; the start-up hold "
-        "window (pre(y) = u) has not been demonstrated on a station.",
+        "OneShot true/false hold windows on y with And/Or/Not; station AD-quiet "
+        "2026-12-12 on startup_oneshot_delay.bog; start-up hold (pre(y) = u) still "
+        "blocks commissioning until cold-start edge is recorded explicitly.",
     ),
     # Routing
     CdlKitMapping(
@@ -819,8 +821,8 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "kitControl:BooleanSelect",
         MappingKind.APPROXIMATE,
         "index clamped to 1..nin with Maximum/Minimum, then BooleanSelect select; at "
-        "most 10 inputs. Select numbering (1 = inA) is assumed from NumericSelect and "
-        "has not been checked on a station.",
+        "most 10 inputs. Select numbering (1 = inA) station-checked 2026-12-12 "
+        "(wb-punchlist-w-booleanselect).",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Routing.BooleanExtractSignal",

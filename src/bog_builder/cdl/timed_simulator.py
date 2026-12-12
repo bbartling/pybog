@@ -1193,7 +1193,7 @@ class TimedSimulationGraph:
             return bool(values.get(_slot(comp, "inTrue" if flag else "inFalse"), False))
         if kit_type in ("kitControl:NumericSelect", "kitControl:BooleanSelect"):
             # select 1 = inA (the importer clamps the index to 1..nin first).
-            # Checked on a station for NumericSelect; assumed for BooleanSelect,
+            # Station-checked for NumericSelect and BooleanSelect (1 = inA).
             # which the kitControl guide says differs only in its input type.
             n = int(float(props.get("numberValues", 10)))
             idx = int(round(float(values.get(_slot(comp, "select"), 1.0))))
