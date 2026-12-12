@@ -29,12 +29,12 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Conversions.IntegerToReal` | approximate | `Multiply`, `NumericConst` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 21 | Pass-through multiply by 1. |
 | `Conversions.RealToInteger` | approximate | `AbsValue`, `Add`, `GreaterThan`, `Modulus`, `Multiply`, `NumericConst`, `NumericSwitch`, `Subtract` | `elementary/conversion_real_to_integer.bog` | `lbnl.conversions.real_to_integer` | 10 | Round half away from zero composed from stock math (same as Reals.Round with n=0). |
 | `Discrete.FirstOrderHold` | approximate | `NumericDelay` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 2 | Placeholder only: samplePeriod is not exported. |
-| `Discrete.Sampler` | approximate | `NumericDelay` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 27 | Placeholder only: samplePeriod is not exported. |
+| `Discrete.Sampler` | approximate | `MultiVibrator`, `NumericLatch`, `OneShot` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 27 | SampleTrigger clocks NumericLatch (#88); commissioning still blocked as SampleTrigger offline substitute. |
 | `Discrete.TriggeredMax` | offline only | `cdlSim:TriggeredMax` | unit tests | - | 0 | Offline max /u/ sampled on rising trigger. No stock hold-max block, so the archive cannot be saved. |
 | `Discrete.TriggeredMovingMean` | offline only | `cdlSim:TriggeredMovingMean` | unit tests | - | 0 | Offline mean of last n trigger samples. No stock sample-history block, so the archive cannot be saved. |
 | `Discrete.TriggeredSampler` | approximate | `NumericLatch` | `elementary/discrete_triggered_sampler.bog` | `lbnl.discrete.triggered_sampler` | 30 | Stock latch samples u on the trigger rising edge; y_start and the no-sample-at-initialization rule are offline only. |
 | `Discrete.UnitDelay` | approximate | `NumericDelay` | `elementary/discrete_unit_delay.bog` | - | 17 | Placeholder only: samplePeriod and y_start are not exported. |
-| `Discrete.ZeroOrderHold` | approximate | `NumericDelay` | `elementary/discrete_zero_order_hold.bog` | - | 0 | Placeholder only: samplePeriod is not exported. |
+| `Discrete.ZeroOrderHold` | approximate | `MultiVibrator`, `NumericLatch`, `OneShot` | `elementary/discrete_zero_order_hold.bog` | - | 0 | Same SampleTrigger + NumericLatch composition as Sampler (#88). |
 | `Integers.Abs` | approximate | `AbsValue` | `elementary/integers_abs.bog` | `lbnl.integers.abs` | 0 | Numeric wire-sheet block; integer overflow rules differ. |
 | `Integers.Add` | approximate | `Add` | `elementary/integers_add.bog` | - | 10 | Uses numeric wiresheet blocks; integer overflow rules differ. |
 | `Integers.AddParameter` | approximate | `Add`, `NumericConst` | `elementary/integers_add_parameter.bog` | `lbnl.integers.add_parameter` | 0 | Add with a NumericConst parameter. |

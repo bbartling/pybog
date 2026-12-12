@@ -342,9 +342,9 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Discrete.ZeroOrderHold",
-        "kitControl:NumericDelay",
+        "kitControl:NumericLatch",
         MappingKind.APPROXIMATE,
-        "Placeholder only: samplePeriod is not exported.",
+        "Same SampleTrigger + NumericLatch composition as Discrete.Sampler (#88).",
     ),
     # Added: current CDL names, thresholds, rounding, integer math
     CdlKitMapping(
@@ -731,9 +731,10 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Discrete.Sampler",
-        "kitControl:NumericDelay",
+        "kitControl:NumericLatch",
         MappingKind.APPROXIMATE,
-        "Placeholder only: samplePeriod is not exported.",
+        "SampleTrigger (MultiVibrator+OneShot) clocks NumericLatch; samplePeriod "
+        "drives the vibrator. Station pulse width and scan order need a WB check (#88).",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Discrete.TriggeredSampler",
