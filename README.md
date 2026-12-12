@@ -21,7 +21,7 @@ node modelica-json/app.js -i MyPackage/MySequence.mo -o cxf --elementary -d out
 pybog convert out/cxf/MyPackage/MySequence.jsonld -o my_sequence.bog
 ```
 
-Open `my_sequence.bog` in Niagara Workbench. The sequence is one folder of linked blocks, with a text note on the wire sheet that lists its inputs, outputs and every block that differs from the CDL.
+Open `my_sequence.bog` in Niagara Workbench. The sequence is one folder of linked blocks, with a text note on the wire sheet that lists its inputs, outputs and every block that differs from the CDL. Before importing a generated `.bog` onto a live station or JACE in production, run your own Application Director check for errors.
 
 The same step from Python:
 

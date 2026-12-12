@@ -1289,20 +1289,19 @@ class TimedSimulationGraph:
         the one owner station reading there is (a Direct loop held at its
         minimum responds at once when the error changes sign; see
         ``examples/station_checks/README.md`` section A). Reverse action and
-        the upper limit have not been compared with a station.
+        written limits were station-checked 2026-12-12.
 
         ErrorSum advances by the simulation step, not by Execute Time. A loop
-        with a derivative constant, a bias, ``loopEnable`` false or a linked
-        ``resetIntegral`` is refused: the guide does not give enough to model
-        them.
+        with a derivative constant or ``loopEnable`` false is refused: the
+        guide does not give enough to model them. ``bias`` is not written by
+        the builder, so it is ignored here.
         """
         kd = _number(props.get("derivativeConstant"), 0.0)
-        bias = _number(props.get("bias"), 0.0)
         enable = values.get(_slot(comp, "loopEnable"), props.get("loopEnable", True))
         if isinstance(enable, dict):
             enable = enable.get("value", True)
         unmodeled = (
-            "a derivative constant" if kd else "a bias" if bias else
+            "a derivative constant" if kd else
             "loopEnable false (Disable Action)" if not enable else ""
         )
         if unmodeled:

@@ -322,7 +322,7 @@ Defaults: `Input_A=false`, `Input_B=true`, `Input_C=false`. Toggle **`select_val
 |------------------|--------|
 | `BooleanSelect` / `inA`–`inC` letter order | Assumed same as `NumericSelect`; confirm on station |
 | `BooleanSelect` / `select` enum ordinals | Auto-converted from `select_value`; confirm display ordinals match index 1 = inA |
-| `LoopPoint` / `loopAction = reverse` | Written by PyBog for CDL `reverseActing = true`; section A, not run yet |
-| `LoopPoint` / `minimumOutput`, `maximumOutput` | Written by PyBog from CDL `yMin`, `yMax`; section A (`LoopPoint_Pybog_Limit`), not run yet |
+| `LoopPoint` / `loopAction = reverse` | Station-checked 2026-12-12 (section A / wb-punchlist-w-pid): Reverse floored with CV above SP |
+| `LoopPoint` / `minimumOutput`, `maximumOutput` | Station-checked 2026-12-12: limited loop held at 1.0 |
 | `LoopPoint` / `derivativeConstant` | Not exercised in these bogs; PyBog does not write it for a CDL PID |
 | `cdlSim:SampleTrigger` | No stock wire-sheet equivalent in PyBog yet |

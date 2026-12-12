@@ -1,4 +1,8 @@
-"""Official ASHRAE G36 Generic.TimeSuppression algorithm (obc JS port)."""
+"""Official ASHRAE G36 Generic.TimeSuppression algorithm.
+
+Ported from normalframework/obc (ISC per that package's package.json),
+the TimeSuppression JS factory under Buildings/Controls/OBC/ASHRAE/G36.
+"""
 
 from __future__ import annotations
 
