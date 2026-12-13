@@ -187,16 +187,18 @@ def _assert_doc() -> dict:
     }
 
 
-def test_assert_is_dropped_with_a_note_and_does_not_block() -> None:
-    builder = import_cdl_json(_assert_doc(), policy="commissioning")
+def test_assert_is_dropped_and_blocks_commissioning() -> None:
+    with pytest.raises(CommissioningExportError, match="Assert is not exported"):
+        import_cdl_json(_assert_doc(), policy="commissioning", dev_note=False)
+    builder = import_cdl_json(_assert_doc(), policy="exploratory", dev_note=True)
     assert "chk" not in builder._components
     assert all(link["target_name"] != "chk" for link in builder._links)
     (finding,) = [d for d in builder.export_diagnostics if d.block_id == "chk"]
-    assert not finding.blocking
+    assert finding.blocking
     assert finding.niagara_target == "no block"
     assert "raises no warning" in finding.message
     note = next(iter(builder._text_notes.values()))["text"]
-    assert "chk (CDL.Utilities.Assert) -> no block. Not exported." in note
+    assert "chk (CDL.Utilities.Assert)" in note
 
 
 def test_assert_is_refused_when_only_exact_lowerings_are_allowed() -> None:

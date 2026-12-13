@@ -465,7 +465,13 @@ def import_cdl_json(
             not_exported.add(block_id)
             diagnostics.append(
                 ExportDiagnostic(
-                    block_id, cdl_class, "no block", Fidelity.STOCK, mapping.notes, False
+                    block_id,
+                    cdl_class,
+                    "no block",
+                    Fidelity.UNDEMONSTRATED,
+                    "Utilities.Assert is not exported: the archive carries no check "
+                    "and raises no warning when u is false",
+                    True,
                 )
             )
             continue
@@ -504,6 +510,19 @@ def import_cdl_json(
     builder._cdl_output_alias = {
         block_id: pm.output_component for block_id, pm in port_maps.items()
     }
+    # Flatten provenance lists Asserts that never become document blocks.
+    for aid in (document.get("provenance") or {}).get("dropped_asserts") or []:
+        diagnostics.append(
+            ExportDiagnostic(
+                str(aid),
+                _ASSERT,
+                "no block",
+                Fidelity.UNDEMONSTRATED,
+                "Utilities.Assert was discarded when the sequence was flattened; "
+                "the archive carries no check when u is false",
+                True,
+            )
+        )
     builder.export_diagnostics = diagnostics
     if policy is ExportPolicy.COMMISSIONING:
         rejected = blocking(diagnostics)

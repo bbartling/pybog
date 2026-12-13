@@ -10,7 +10,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | Flattened to CDL-JSON | 180 |
 | Exploratory import passes | 180 |
 | Exploratory archive saved (stock types only) | 144 |
-| Commissioning import passes | 59 |
+| Commissioning import passes | 54 |
 
 `exploratory` writes an archive with stock stand-ins named in the wire-sheet note; `commissioning` refuses any sequence with a known difference from the CDL reference (see [export-policy.md](export-policy.md)). A passing import is an archive-level result only: it does not show station behavior.
 
@@ -18,8 +18,9 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 
 | CDL class | Sequences blocked | Only blocker |
 | --- | ---: | ---: |
-| `CDL.Logical.TrueDelay` | 65 | 24 |
-| `CDL.Reals.PIDWithReset` | 51 | 18 |
+| `CDL.Logical.TrueDelay` | 65 | 13 |
+| `CDL.Reals.PIDWithReset` | 51 | 17 |
+| `CDL.Utilities.Assert` | 48 | 5 |
 | `CDL.Discrete.Sampler` | 27 | 0 |
 | `CDL.Logical.Timer` | 24 | 2 |
 | `CDL.Logical.TrueFalseHold` | 21 | 2 |
@@ -67,15 +68,15 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 
 | Sequence | Blocks | Exploratory | Saved | Commissioning |
 | --- | ---: | --- | --- | --- |
-| `AHUs_MultiZone_VAV_Controller` | 382 | pass | yes | reject: CDL.Discrete.FirstOrderHold, CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger, CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold, CDL.Reals.Line, CDL.Reals.PID, CDL.Reals.PIDWithReset |
-| `AHUs_MultiZone_VAV_Economizers_Controller` | 121 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold, CDL.Reals.PIDWithReset |
+| `AHUs_MultiZone_VAV_Controller` | 382 | pass | yes | reject: CDL.Discrete.FirstOrderHold, CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger, CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold, CDL.Reals.Line, CDL.Reals.PID, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
+| `AHUs_MultiZone_VAV_Economizers_Controller` | 121 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
 | `AHUs_MultiZone_VAV_Economizers_Subsequences_Enable` | 20 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold |
 | `AHUs_MultiZone_VAV_Economizers_Subsequences_Limits_Common` | 16 | pass | yes | reject: CDL.Reals.PIDWithReset |
 | `AHUs_MultiZone_VAV_Economizers_Subsequences_Limits_SeparateWithAFMS` | 31 | pass | yes | reject: CDL.Reals.PIDWithReset |
 | `AHUs_MultiZone_VAV_Economizers_Subsequences_Limits_SeparateWithDP` | 27 | pass | yes | reject: CDL.Reals.PIDWithReset |
 | `AHUs_MultiZone_VAV_Economizers_Subsequences_Modulations_Reliefs` | 8 | pass | yes | pass |
 | `AHUs_MultiZone_VAV_Economizers_Subsequences_Modulations_ReturnFan` | 4 | pass | yes | pass |
-| `AHUs_MultiZone_VAV_SetPoints_FreezeProtection` | 59 | pass | yes | reject: CDL.Logical.TrueFalseHold, CDL.Reals.PID |
+| `AHUs_MultiZone_VAV_SetPoints_FreezeProtection` | 59 | pass | yes | reject: CDL.Logical.TrueFalseHold, CDL.Reals.PID, CDL.Utilities.Assert |
 | `AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_ASHRAE62_1_AHU` | 15 | pass | yes | pass |
 | `AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_ASHRAE62_1_SumZone` | 40 | pass | yes | pass |
 | `AHUs_MultiZone_VAV_SetPoints_OutdoorAirFlow_Title24_AHU` | 14 | pass | yes | reject: CDL.Reals.Line |
@@ -86,17 +87,17 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `AHUs_MultiZone_VAV_SetPoints_ReliefFanGroup` | 226 | pass | no | reject: CDL.Logical.Pre, CDL.Logical.TrueDelay, CDL.Reals.MovingAverage, CDL.Reals.PID |
 | `AHUs_MultiZone_VAV_SetPoints_ReturnFanAirflowTracking` | 5 | pass | yes | reject: CDL.Reals.PID |
 | `AHUs_MultiZone_VAV_SetPoints_ReturnFanDirectPressure` | 21 | pass | no | reject: CDL.Reals.MovingAverage, CDL.Reals.PID |
-| `AHUs_MultiZone_VAV_SetPoints_SupplyFan` | 63 | pass | yes | reject: CDL.Discrete.FirstOrderHold, CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger, CDL.Reals.PIDWithReset |
+| `AHUs_MultiZone_VAV_SetPoints_SupplyFan` | 63 | pass | yes | reject: CDL.Discrete.FirstOrderHold, CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
 | `AHUs_MultiZone_VAV_SetPoints_SupplySignals` | 9 | pass | yes | reject: CDL.Reals.Line, CDL.Reals.PIDWithReset |
-| `AHUs_MultiZone_VAV_SetPoints_SupplyTemperature` | 60 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger |
-| `AHUs_SingleZone_VAV_Controller` | 543 | pass | yes | reject: CDL.Logical.FallingEdge, CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold, CDL.Reals.Hysteresis, CDL.Reals.LimitSlewRate, CDL.Reals.PID, CDL.Reals.PIDWithReset |
-| `AHUs_SingleZone_VAV_Economizers_Controller` | 133 | pass | yes | reject: CDL.Logical.TrueFalseHold, CDL.Reals.PIDWithReset |
+| `AHUs_MultiZone_VAV_SetPoints_SupplyTemperature` | 60 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger, CDL.Utilities.Assert |
+| `AHUs_SingleZone_VAV_Controller` | 543 | pass | yes | reject: CDL.Logical.FallingEdge, CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold, CDL.Reals.Hysteresis, CDL.Reals.LimitSlewRate, CDL.Reals.PID, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
+| `AHUs_SingleZone_VAV_Economizers_Controller` | 133 | pass | yes | reject: CDL.Logical.TrueFalseHold, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
 | `AHUs_SingleZone_VAV_Economizers_Subsequences_Enable` | 19 | pass | yes | reject: CDL.Logical.TrueFalseHold |
 | `AHUs_SingleZone_VAV_Economizers_Subsequences_Limits` | 25 | pass | yes | pass |
 | `AHUs_SingleZone_VAV_Economizers_Subsequences_Modulation` | 11 | pass | yes | reject: CDL.Reals.PIDWithReset |
 | `AHUs_SingleZone_VAV_SetPoints_CoolingCoil` | 6 | pass | yes | reject: CDL.Reals.PIDWithReset |
-| `AHUs_SingleZone_VAV_SetPoints_FreezeProtection` | 59 | pass | yes | reject: CDL.Logical.FallingEdge, CDL.Logical.TrueFalseHold, CDL.Reals.PID |
-| `AHUs_SingleZone_VAV_SetPoints_ModeAndSetPoints` | 222 | pass | yes | reject: CDL.Logical.TrueFalseHold, CDL.Reals.Hysteresis |
+| `AHUs_SingleZone_VAV_SetPoints_FreezeProtection` | 59 | pass | yes | reject: CDL.Logical.FallingEdge, CDL.Logical.TrueFalseHold, CDL.Reals.PID, CDL.Utilities.Assert |
+| `AHUs_SingleZone_VAV_SetPoints_ModeAndSetPoints` | 222 | pass | yes | reject: CDL.Logical.TrueFalseHold, CDL.Reals.Hysteresis, CDL.Utilities.Assert |
 | `AHUs_SingleZone_VAV_SetPoints_PlantRequests` | 32 | pass | yes | reject: CDL.Logical.TrueDelay |
 | `AHUs_SingleZone_VAV_SetPoints_ReliefDamper` | 8 | pass | yes | pass |
 | `AHUs_SingleZone_VAV_SetPoints_ReliefFan` | 20 | pass | no | reject: CDL.Reals.MovingAverage, CDL.Reals.PID |
@@ -105,16 +106,16 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `AHUs_SingleZone_VAV_SetPoints_Supply` | 43 | pass | yes | reject: CDL.Reals.LimitSlewRate |
 | `AHUs_SingleZone_VAV_SetPoints_SupplyFan` | 21 | pass | yes | pass |
 | `AHUs_SingleZone_VAV_SetPoints_SupplyTemperature` | 16 | pass | yes | pass |
-| `FanCoilUnits_Controller` | 305 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold, CDL.Reals.Hysteresis, CDL.Reals.PID, CDL.Reals.PIDWithReset |
+| `FanCoilUnits_Controller` | 305 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold, CDL.Reals.Hysteresis, CDL.Reals.PID, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
 | `FanCoilUnits_Subsequences_FanSpeed` | 22 | pass | yes | pass |
 | `FanCoilUnits_Subsequences_PlantRequests` | 32 | pass | yes | reject: CDL.Logical.TrueDelay |
 | `FanCoilUnits_Subsequences_SupplyAirTemperature` | 20 | pass | yes | reject: CDL.Reals.PID |
-| `Generic_AirEconomizerHighLimits` | 78 | pass | yes | pass |
+| `Generic_AirEconomizerHighLimits` | 78 | pass | yes | reject: CDL.Utilities.Assert |
 | `Generic_TimeSuppression` | 24 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Timer |
-| `Generic_TrimAndRespond` | 42 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger |
+| `Generic_TrimAndRespond` | 42 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger, CDL.Utilities.Assert |
 | `Plants_Chillers_Economizers_Controller` | 79 | pass | no | reject: CDL.Integers.OnCounter, CDL.Logical.TimerAccumulating, CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold, CDL.Reals.IntegratorWithReset, CDL.Reals.PIDWithReset |
 | `Plants_Chillers_Economizers_Subsequences_BypassValve` | 12 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
-| `Plants_Chillers_Economizers_Subsequences_HeatExchangerPump` | 53 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger, CDL.Logical.TrueFalseHold |
+| `Plants_Chillers_Economizers_Subsequences_HeatExchangerPump` | 53 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger, CDL.Logical.TrueFalseHold, CDL.Utilities.Assert |
 | `Plants_Chillers_Economizers_Subsequences_PredictedOutletTemperature` | 11 | pass | yes | pass |
 | `Plants_Chillers_Economizers_Subsequences_Tuning` | 26 | pass | no | reject: CDL.Integers.OnCounter, CDL.Logical.TimerAccumulating, CDL.Logical.TrueDelay, CDL.Reals.IntegratorWithReset |
 | `Plants_Chillers_Generic_ChillerLifts` | 34 | pass | yes | pass |
@@ -122,7 +123,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `Plants_Chillers_Generic_PlantEnable_Enable` | 17 | pass | yes | reject: CDL.Logical.TrueDelay |
 | `Plants_Chillers_Generic_PlantEnable_EnableDevices` | 10 | pass | yes | pass |
 | `Plants_Chillers_Generic_TimerWithReset` | 3 | pass | no | reject: CDL.Logical.Timer |
-| `Plants_Chillers_HeadPressure_Controller` | 33 | pass | yes | reject: CDL.Reals.PIDWithReset |
+| `Plants_Chillers_HeadPressure_Controller` | 33 | pass | yes | reject: CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
 | `Plants_Chillers_HeadPressure_Subsequences_ControlLoop` | 7 | pass | yes | reject: CDL.Reals.PIDWithReset |
 | `Plants_Chillers_HeadPressure_Subsequences_MappingWithWSE` | 21 | pass | yes | pass |
 | `Plants_Chillers_HeadPressure_Subsequences_MappingWithoutWSE` | 13 | pass | yes | pass |
@@ -139,20 +140,20 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `Plants_Chillers_Pumps_CondenserWater_Subsequences_EnableLead_dedicated` | 8 | pass | yes | pass |
 | `Plants_Chillers_Pumps_CondenserWater_Subsequences_EnableLead_headered` | 6 | pass | yes | pass |
 | `Plants_Chillers_Pumps_CondenserWater_Subsequences_Speed` | 43 | pass | yes | pass |
-| `Plants_Chillers_SetPoints_ChilledWaterPlantReset` | 48 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger, CDL.Logical.TrueFalseHold |
+| `Plants_Chillers_SetPoints_ChilledWaterPlantReset` | 48 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Sources.SampleTrigger, CDL.Logical.TrueFalseHold, CDL.Utilities.Assert |
 | `Plants_Chillers_SetPoints_ChilledWaterSupply` | 10 | pass | yes | pass |
-| `Plants_Chillers_Staging_Processes_Down` | 646 | pass | no | reject: CDL.Discrete.TriggeredSampler, CDL.Integers.Change, CDL.Logical.Change, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay |
-| `Plants_Chillers_Staging_Processes_Subsequences_CHWIsoVal` | 63 | pass | no | reject: CDL.Logical.Change, CDL.Logical.Timer, CDL.Logical.TrueDelay |
+| `Plants_Chillers_Staging_Processes_Down` | 646 | pass | no | reject: CDL.Discrete.TriggeredSampler, CDL.Integers.Change, CDL.Logical.Change, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Utilities.Assert |
+| `Plants_Chillers_Staging_Processes_Subsequences_CHWIsoVal` | 63 | pass | no | reject: CDL.Logical.Change, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Utilities.Assert |
 | `Plants_Chillers_Staging_Processes_Subsequences_DisableChiller` | 80 | pass | yes | pass |
-| `Plants_Chillers_Staging_Processes_Subsequences_DownStart` | 313 | pass | no | reject: CDL.Discrete.TriggeredSampler, CDL.Logical.Change, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay |
+| `Plants_Chillers_Staging_Processes_Subsequences_DownStart` | 313 | pass | no | reject: CDL.Discrete.TriggeredSampler, CDL.Logical.Change, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Utilities.Assert |
 | `Plants_Chillers_Staging_Processes_Subsequences_EnableCWPump` | 7 | pass | yes | pass |
 | `Plants_Chillers_Staging_Processes_Subsequences_EnableChiller` | 55 | pass | yes | pass |
 | `Plants_Chillers_Staging_Processes_Subsequences_HeadControl` | 38 | pass | no | reject: CDL.Logical.Timer |
 | `Plants_Chillers_Staging_Processes_Subsequences_NextChiller` | 51 | pass | no | reject: CDL.Integers.Change, CDL.Logical.FallingEdge |
 | `Plants_Chillers_Staging_Processes_Subsequences_ReduceDemand` | 25 | pass | yes | reject: CDL.Discrete.TriggeredSampler |
 | `Plants_Chillers_Staging_Processes_Subsequences_ResetMinBypass` | 19 | pass | yes | reject: CDL.Logical.TrueDelay |
-| `Plants_Chillers_Staging_Processes_Subsequences_UpEnd` | 275 | pass | no | reject: CDL.Logical.Change, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold |
-| `Plants_Chillers_Staging_Processes_Up` | 641 | pass | no | reject: CDL.Discrete.TriggeredSampler, CDL.Integers.Change, CDL.Logical.Change, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold |
+| `Plants_Chillers_Staging_Processes_Subsequences_UpEnd` | 275 | pass | no | reject: CDL.Logical.Change, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold, CDL.Utilities.Assert |
+| `Plants_Chillers_Staging_Processes_Up` | 641 | pass | no | reject: CDL.Discrete.TriggeredSampler, CDL.Integers.Change, CDL.Logical.Change, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold, CDL.Utilities.Assert |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_Capacities` | 32 | pass | yes | pass |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_CapacityRequirement` | 12 | pass | no | reject: CDL.Logical.TrueFalseHold, CDL.Reals.MovingAverage |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_Change` | 47 | pass | no | reject: CDL.Integers.Change, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueFalseHold |
@@ -160,11 +161,11 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `Plants_Chillers_Staging_SetPoints_Subsequences_EfficiencyCondition` | 3 | pass | yes | pass |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_FailsafeCondition` | 7 | pass | yes | reject: CDL.Logical.TrueDelay |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_Initial` | 20 | pass | yes | pass |
-| `Plants_Chillers_Staging_SetPoints_Subsequences_PartLoadRatios` | 53 | pass | yes | pass |
-| `Plants_Chillers_Staging_SetPoints_Subsequences_Status` | 66 | pass | yes | pass |
+| `Plants_Chillers_Staging_SetPoints_Subsequences_PartLoadRatios` | 53 | pass | yes | reject: CDL.Utilities.Assert |
+| `Plants_Chillers_Staging_SetPoints_Subsequences_Status` | 66 | pass | yes | reject: CDL.Utilities.Assert |
 | `Plants_Chillers_Staging_SetPoints_Subsequences_Up` | 24 | pass | yes | reject: CDL.Logical.TrueDelay |
-| `Plants_Chillers_Towers_Controller` | 320 | pass | no | reject: CDL.Discrete.Sampler, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.MovingAverage, CDL.Reals.PIDWithReset |
-| `Plants_Chillers_Towers_FanSpeed_Controller` | 170 | pass | no | reject: CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
+| `Plants_Chillers_Towers_Controller` | 320 | pass | no | reject: CDL.Discrete.Sampler, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.MovingAverage, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
+| `Plants_Chillers_Towers_FanSpeed_Controller` | 170 | pass | no | reject: CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
 | `Plants_Chillers_Towers_FanSpeed_EnabledWSE_Controller` | 62 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
 | `Plants_Chillers_Towers_FanSpeed_EnabledWSE_Subsequences_IntegratedOperation` | 28 | pass | yes | reject: CDL.Reals.PIDWithReset |
 | `Plants_Chillers_Towers_FanSpeed_EnabledWSE_Subsequences_WSEOperation` | 30 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
@@ -177,73 +178,73 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | `Plants_Chillers_Towers_Staging_Subsequences_CellsNumber` | 54 | pass | yes | pass |
 | `Plants_Chillers_Towers_Staging_Subsequences_ChangeCells` | 37 | pass | yes | reject: CDL.Logical.TrueDelay |
 | `Plants_Chillers_Towers_Staging_Subsequences_StageProcesses` | 115 | pass | yes | reject: CDL.Logical.FallingEdge |
-| `Plants_Chillers_Towers_WaterLevel` | 5 | pass | yes | pass |
-| `TerminalUnits_CoolingOnly_Controller` | 209 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
+| `Plants_Chillers_Towers_WaterLevel` | 5 | pass | yes | reject: CDL.Utilities.Assert |
+| `TerminalUnits_CoolingOnly_Controller` | 209 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
 | `TerminalUnits_CoolingOnly_Subsequences_ActiveAirFlow` | 11 | pass | yes | pass |
-| `TerminalUnits_CoolingOnly_Subsequences_Alarms` | 43 | pass | yes | reject: CDL.Logical.TrueDelay |
+| `TerminalUnits_CoolingOnly_Subsequences_Alarms` | 43 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Utilities.Assert |
 | `TerminalUnits_CoolingOnly_Subsequences_Dampers` | 35 | pass | yes | reject: CDL.Reals.PIDWithReset |
 | `TerminalUnits_CoolingOnly_Subsequences_SystemRequests` | 33 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Logical.TrueDelay |
-| `TerminalUnits_DualDuctColdDuctMin_Controller` | 317 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
-| `TerminalUnits_DualDuctColdDuctMin_Subsequences_ActiveAirFlow` | 22 | pass | yes | pass |
-| `TerminalUnits_DualDuctColdDuctMin_Subsequences_Alarms` | 58 | pass | yes | reject: CDL.Logical.TrueDelay |
+| `TerminalUnits_DualDuctColdDuctMin_Controller` | 317 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
+| `TerminalUnits_DualDuctColdDuctMin_Subsequences_ActiveAirFlow` | 22 | pass | yes | reject: CDL.Utilities.Assert |
+| `TerminalUnits_DualDuctColdDuctMin_Subsequences_Alarms` | 58 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Utilities.Assert |
 | `TerminalUnits_DualDuctColdDuctMin_Subsequences_Dampers` | 36 | pass | yes | reject: CDL.Reals.PIDWithReset |
 | `TerminalUnits_DualDuctColdDuctMin_Subsequences_Overrides` | 37 | pass | yes | pass |
 | `TerminalUnits_DualDuctColdDuctMin_Subsequences_SystemRequests` | 62 | pass | yes | reject: CDL.Logical.TrueDelay |
-| `TerminalUnits_DualDuctMixConDischargeSensor_Controller` | 307 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
+| `TerminalUnits_DualDuctMixConDischargeSensor_Controller` | 307 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
 | `TerminalUnits_DualDuctMixConDischargeSensor_Subsequences_ActiveAirFlow` | 18 | pass | yes | pass |
-| `TerminalUnits_DualDuctMixConDischargeSensor_Subsequences_Alarms` | 45 | pass | yes | reject: CDL.Logical.TrueDelay |
+| `TerminalUnits_DualDuctMixConDischargeSensor_Subsequences_Alarms` | 45 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Utilities.Assert |
 | `TerminalUnits_DualDuctMixConDischargeSensor_Subsequences_Dampers` | 42 | pass | yes | reject: CDL.Reals.PIDWithReset |
 | `TerminalUnits_DualDuctMixConDischargeSensor_Subsequences_Overrides` | 37 | pass | yes | pass |
 | `TerminalUnits_DualDuctMixConDischargeSensor_Subsequences_SystemRequests` | 67 | pass | yes | reject: CDL.Logical.TrueDelay |
-| `TerminalUnits_DualDuctMixConInletSensor_Controller` | 315 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
+| `TerminalUnits_DualDuctMixConInletSensor_Controller` | 315 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
 | `TerminalUnits_DualDuctMixConInletSensor_Subsequences_ActiveAirFlow` | 18 | pass | yes | pass |
-| `TerminalUnits_DualDuctMixConInletSensor_Subsequences_Alarms` | 58 | pass | yes | reject: CDL.Logical.TrueDelay |
+| `TerminalUnits_DualDuctMixConInletSensor_Subsequences_Alarms` | 58 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Utilities.Assert |
 | `TerminalUnits_DualDuctMixConInletSensor_Subsequences_Dampers` | 42 | pass | yes | reject: CDL.Reals.PIDWithReset |
 | `TerminalUnits_DualDuctMixConInletSensor_Subsequences_Overrides` | 37 | pass | yes | pass |
 | `TerminalUnits_DualDuctMixConInletSensor_Subsequences_SystemRequests` | 62 | pass | yes | reject: CDL.Logical.TrueDelay |
-| `TerminalUnits_DualDuctSnapActing_Controller` | 330 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
+| `TerminalUnits_DualDuctSnapActing_Controller` | 330 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
 | `TerminalUnits_DualDuctSnapActing_Subsequences_ActiveAirFlow` | 18 | pass | yes | pass |
-| `TerminalUnits_DualDuctSnapActing_Subsequences_Alarms` | 58 | pass | yes | reject: CDL.Logical.TrueDelay |
+| `TerminalUnits_DualDuctSnapActing_Subsequences_Alarms` | 58 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Utilities.Assert |
 | `TerminalUnits_DualDuctSnapActing_Subsequences_DampersDualSensors` | 53 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Logical.FallingEdge, CDL.Reals.PIDWithReset |
 | `TerminalUnits_DualDuctSnapActing_Subsequences_DampersSingleSensors` | 40 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Logical.FallingEdge, CDL.Reals.PIDWithReset |
 | `TerminalUnits_DualDuctSnapActing_Subsequences_Overrides` | 37 | pass | yes | pass |
 | `TerminalUnits_DualDuctSnapActing_Subsequences_SystemRequests` | 66 | pass | yes | reject: CDL.Logical.TrueDelay |
-| `TerminalUnits_ParallelFanCVF_Controller` | 299 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
+| `TerminalUnits_ParallelFanCVF_Controller` | 299 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
 | `TerminalUnits_ParallelFanCVF_Subsequences_ActiveAirFlow` | 11 | pass | yes | pass |
-| `TerminalUnits_ParallelFanCVF_Subsequences_Alarms` | 84 | pass | yes | reject: CDL.Logical.TrueDelay |
+| `TerminalUnits_ParallelFanCVF_Subsequences_Alarms` | 84 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Utilities.Assert |
 | `TerminalUnits_ParallelFanCVF_Subsequences_DamperValves` | 48 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
 | `TerminalUnits_ParallelFanCVF_Subsequences_Overrides` | 19 | pass | yes | pass |
 | `TerminalUnits_ParallelFanCVF_Subsequences_SystemRequests` | 47 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Logical.TrueDelay |
-| `TerminalUnits_ParallelFanVVF_Controller` | 320 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
+| `TerminalUnits_ParallelFanVVF_Controller` | 320 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
 | `TerminalUnits_ParallelFanVVF_Subsequences_ActiveAirFlow` | 11 | pass | yes | pass |
-| `TerminalUnits_ParallelFanVVF_Subsequences_Alarms` | 84 | pass | yes | reject: CDL.Logical.TrueDelay |
+| `TerminalUnits_ParallelFanVVF_Subsequences_Alarms` | 84 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Utilities.Assert |
 | `TerminalUnits_ParallelFanVVF_Subsequences_DamperValves` | 67 | pass | yes | reject: CDL.Reals.PIDWithReset |
 | `TerminalUnits_ParallelFanVVF_Subsequences_Overrides` | 19 | pass | yes | pass |
 | `TerminalUnits_ParallelFanVVF_Subsequences_SystemRequests` | 47 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Logical.TrueDelay |
-| `TerminalUnits_Reheat_Controller` | 300 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold, CDL.Reals.PIDWithReset |
+| `TerminalUnits_Reheat_Controller` | 300 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Logical.TrueFalseHold, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
 | `TerminalUnits_Reheat_Subsequences_ActiveAirFlow` | 30 | pass | yes | pass |
-| `TerminalUnits_Reheat_Subsequences_Alarms` | 72 | pass | yes | reject: CDL.Logical.TrueDelay |
+| `TerminalUnits_Reheat_Subsequences_Alarms` | 72 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Utilities.Assert |
 | `TerminalUnits_Reheat_Subsequences_DamperValves` | 66 | pass | yes | reject: CDL.Logical.TrueFalseHold, CDL.Reals.PIDWithReset |
 | `TerminalUnits_Reheat_Subsequences_Overrides` | 11 | pass | yes | pass |
 | `TerminalUnits_Reheat_Subsequences_SystemRequests` | 47 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Logical.TrueDelay |
-| `TerminalUnits_SeriesFanCVF_Controller` | 286 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
+| `TerminalUnits_SeriesFanCVF_Controller` | 286 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
 | `TerminalUnits_SeriesFanCVF_Subsequences_ActiveAirFlow` | 11 | pass | yes | pass |
-| `TerminalUnits_SeriesFanCVF_Subsequences_Alarms` | 84 | pass | yes | reject: CDL.Logical.TrueDelay |
+| `TerminalUnits_SeriesFanCVF_Subsequences_Alarms` | 84 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Utilities.Assert |
 | `TerminalUnits_SeriesFanCVF_Subsequences_DamperValves` | 51 | pass | yes | reject: CDL.Logical.FallingEdge, CDL.Reals.PIDWithReset |
 | `TerminalUnits_SeriesFanCVF_Subsequences_Overrides` | 19 | pass | yes | pass |
 | `TerminalUnits_SeriesFanCVF_Subsequences_SystemRequests` | 47 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Logical.TrueDelay |
-| `TerminalUnits_SeriesFanVVF_Controller` | 301 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
+| `TerminalUnits_SeriesFanVVF_Controller` | 301 | pass | no | reject: CDL.Discrete.Sampler, CDL.Discrete.UnitDelay, CDL.Logical.FallingEdge, CDL.Logical.Timer, CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset, CDL.Utilities.Assert |
 | `TerminalUnits_SeriesFanVVF_Subsequences_ActiveAirFlow` | 11 | pass | yes | pass |
-| `TerminalUnits_SeriesFanVVF_Subsequences_Alarms` | 84 | pass | yes | reject: CDL.Logical.TrueDelay |
+| `TerminalUnits_SeriesFanVVF_Subsequences_Alarms` | 84 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Utilities.Assert |
 | `TerminalUnits_SeriesFanVVF_Subsequences_DamperValves` | 64 | pass | yes | reject: CDL.Logical.FallingEdge, CDL.Reals.PIDWithReset |
 | `TerminalUnits_SeriesFanVVF_Subsequences_Overrides` | 19 | pass | yes | pass |
 | `TerminalUnits_SeriesFanVVF_Subsequences_SystemRequests` | 47 | pass | yes | reject: CDL.Discrete.Sampler, CDL.Logical.TrueDelay |
-| `ThermalZones_Alarms` | 51 | pass | yes | reject: CDL.Logical.TrueDelay |
+| `ThermalZones_Alarms` | 51 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Utilities.Assert |
 | `ThermalZones_ControlLoops` | 16 | pass | yes | reject: CDL.Logical.TrueDelay, CDL.Reals.PIDWithReset |
 | `ThermalZones_Setpoints` | 116 | pass | yes | reject: CDL.Logical.TrueFalseHold |
 | `ThermalZones_ZoneStates` | 13 | pass | yes | pass |
 | `VentilationZones_ASHRAE62_1_Setpoints` | 24 | pass | yes | pass |
 | `VentilationZones_Title24_Setpoints` | 22 | pass | yes | pass |
-| `ZoneGroups_OperationMode` | 78 | pass | yes | reject: CDL.Logical.TrueFalseHold, CDL.Reals.Hysteresis |
+| `ZoneGroups_OperationMode` | 78 | pass | yes | reject: CDL.Logical.TrueFalseHold, CDL.Reals.Hysteresis, CDL.Utilities.Assert |
 | `ZoneGroups_ZoneGroupSystem` | 5 | pass | yes | pass |
 | `ZoneGroups_ZoneStatus` | 23 | pass | yes | pass |

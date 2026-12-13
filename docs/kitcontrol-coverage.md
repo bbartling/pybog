@@ -149,7 +149,7 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Routing.RealExtractor` | approximate | `Maximum`, `Minimum`, `NumericConst`, `NumericSelect` | `official/Plants_Chillers_Pumps_CondenserWater_Controller.bog` | - | 9 | index clamped to 1..nin with Maximum/Minimum (CDL takes the nearest valid element), then NumericSelect select (1 = inA); at most 10 inputs. Select numbering follows playgrounds/numeric_select.py. |
 | `Routing.RealScalarReplicator` | exact | no block | `official/Plants_Chillers_Pumps_ChilledWater_Subsequences_LocalDp_setpoint.bog` | - | 17 | Folded into links: every y[i] is wired from the block that drives u. |
 | `Routing.RealVectorFilter` | exact | no block | unit tests | - | 0 | Folded into links: y[i] is wired from the block that drives the i-th u whose msk element is true. |
-| `Utilities.Assert` | approximate | no block | unit tests | - | 0 | Not exported. The block has no outputs; the archive carries no check and raises no warning when u is false. |
+| `Utilities.Assert` | approximate | no block | unit tests | - | 0 | Not exported. The block has no outputs; the archive carries no check and raises no warning when u is false. Commissioning refuses sequences that still contain Assert (including flatten provenance dropped_asserts). |
 | `Utilities.SunRiseSet` | offline only | `cdlSim:SunRiseSet` | unit tests | - | 0 | Offline next sunrise/sunset and sunUp from lat/lon/timZon. kitControl has no solar block, so the archive cannot be saved. |
 
 ## Not mapped
