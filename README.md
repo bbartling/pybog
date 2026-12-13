@@ -40,9 +40,11 @@ Two options matter early:
 - `--param NAME=VALUE` gives a value to a parameter of the sequence that has no default (`parameters={...}` in Python).
 - `--policy commissioning` refuses to write a sequence whose archive is known to differ from the CDL. The default, `exploratory`, writes it and lists the differences.
 
-![pybog flow: Modelica CDL, pybog convert, Niagara wire sheet, future plain Python](docs/media/pybog-flow.gif)
+![A CDL hysteresis block compiled with pybog convert, its linked blocks in Niagara Workbench, and a preview of Python replay.](docs/media/pybog-flow.gif)
 
-One CDL graph, two outputs: a stock Niagara `.bog` you open in Workbench today, and a plain Python sequence class later ([issue 80](https://github.com/bbartling/pybog/issues/80)). The 65 CDL elementary classes that still need stock-sheet qualification are tracked in [approximate-65.md](docs/approximate-65.md); the full 132-class map is [kitcontrol-coverage.md](docs/kitcontrol-coverage.md).
+Try the [hysteresis example](docs/media/src/deadband.json) or [inspect its Workbench wire sheet](docs/media/src/hysteresis-workbench.png). The last frame previews the [Python emitter prototype (#80)](https://github.com/bbartling/pybog/issues/80).
+
+[65-class qualification tracker](docs/approximate-65.md) · [Full CDL coverage table](docs/kitcontrol-coverage.md)
 
 [CXF.md](https://github.com/bbartling/pybog/blob/develop/docs/CXF.md) describes the input in detail, and [making-cdl.md](https://github.com/bbartling/pybog/blob/develop/docs/making-cdl.md) walks a new sequence from Modelica to a `.bog`, including the modelica-json setup.
 
