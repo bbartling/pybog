@@ -28,7 +28,7 @@ Primary API and workflow rules for coding agents live in **`context/kitControlIn
   - **Integral Constant** is in repeats per minute: B gained about 5 per minute (Kp x error x Ki = 5 x 1), A about 0.085 (5 x 0.017). For CDL `Ti` in seconds write `integralConstant = 60 / Ti`, never `1 / Ti` or `k / Ti`; Kp already multiplies the integral term.
   - **Loop Action**: a LoopPoint with no `loopAction` value is **Direct**. Its output rises when CV is above SP (cooling) and sits at Minimum Output when CV is below. CDL `reverseActing = true` (the default, heating) is `loopAction = reverse`; `reverseActing = false` is Direct.
   - **Output limits**: a LoopPoint with none written runs 0 to 100. Write CDL `yMin` / `yMax` to `minimumOutput` / `maximumOutput` unscaled (0 to 1 by default), so `out` stays in the units the CDL blocks downstream use.
-  - Not run on a station yet: `loopAction = reverse` and the two limit properties as pybog writes them (the regenerated `pid_scaling` checks them), a gain other than 1, and derivative action. The PID lowering therefore still blocks a `commissioning` export.
+  - Station-checked 2026-12-12: reverse action and written output limits on regenerated `pid_scaling` / `pid_reset`. Station-checked 2026-12-13: unsaturated gain 2 (`pid_k_not_1`) tracked a hand loop with `KI = 60/Ti`. Stock PI may pass `commissioning`. Still blocked: active derivative (`PD`/`PID`) and `PIDWithReset` reset-to-`y_reset`.
 
 ## Do not
 

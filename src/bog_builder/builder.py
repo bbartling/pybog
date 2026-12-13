@@ -1493,15 +1493,27 @@ class BogFolderBuilder:
         s_type = self._components[source_comp_name].get("type", "")
         t_type = self._components[target_comp_name].get("type", "")
 
+        s_props = self._components[source_comp_name].get("properties")
+        t_props = self._components[target_comp_name].get("properties")
         validate_link_slot(
-            s_type, source_slot, as_source=True, component_name=source_comp_name
+            s_type,
+            source_slot,
+            as_source=True,
+            component_name=source_comp_name,
+            properties=s_props if isinstance(s_props, dict) else None,
         )
         validate_link_slot(
-            t_type, target_slot, as_source=False, component_name=target_comp_name
+            t_type,
+            target_slot,
+            as_source=False,
+            component_name=target_comp_name,
+            properties=t_props if isinstance(t_props, dict) else None,
         )
 
         # --- 2. Determine Source and Target Data Types ---
-        source_data_type = link_source_data_type(s_type, source_slot)
+        source_data_type = link_source_data_type(
+            s_type, source_slot, s_props if isinstance(s_props, dict) else None
+        )
         if source_data_type is None and s_type.split(":")[0] in (
             "kitControl",
             "control",

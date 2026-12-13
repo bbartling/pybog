@@ -1,0 +1,5 @@
+# Keep upstream third-party license text as exact LF bytes so packaging
+# hash checks pass under Windows core.autocrlf=true.
+LICENSE-modelica-buildings.html text eol=lf
+**/LICENSE-modelica-buildings.html text eol=lf
+**/LICENSE-modelica-json.md text eol=lf

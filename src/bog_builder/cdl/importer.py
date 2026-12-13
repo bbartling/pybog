@@ -670,8 +670,9 @@ def _composite_port_map(
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Line":
         return _default_port_map(cdl_class, "kitControl:Reset", block_id)
     if cdl_class == "Buildings.Controls.OBC.CDL.Logical.TrueDelay":
-        delay = float(parameters.get("delayTime", 0.0))
-        if not truthy_param(parameters.get("delayOnInit", False)) and delay > 0:
+        from .compose import true_delay_uses_coldstart
+
+        if true_delay_uses_coldstart(parameters):
             return _PortMap(
                 out_id,
                 inputs={
@@ -1214,8 +1215,21 @@ def _parse_endpoint(
             pm = port_maps.get(comp)
             if pm and pm.unsupported_outputs and slot in pm.unsupported_outputs:
                 raise ValueError(f"{endpoint}: {pm.unsupported_outputs[slot]}")
-            if pm and pm.outputs and slot in pm.outputs:
-                return pm.outputs[slot]
+            if pm and pm.outputs is not None:
+                if slot in pm.outputs:
+                    return pm.outputs[slot]
+                if slot.startswith("y") and slot[1:].isdigit():
+                    nout = max(
+                        (
+                            int(name[1:])
+                            for name in pm.outputs
+                            if name.startswith("y") and name[1:].isdigit()
+                        ),
+                        default=0,
+                    )
+                    raise ValueError(
+                        f"{endpoint}: {comp} has outputs y1..y{nout}, not {slot}"
+                    )
             if pm and slot in pm.output_names:
                 return pm.output_component, pm.output_slot
             if comp in const_ids:

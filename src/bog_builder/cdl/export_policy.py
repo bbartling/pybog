@@ -125,22 +125,32 @@ def _truthy(value: Any) -> bool:
     return bool(value)
 
 
+_PID_CONTROLLER_TYPES = frozenset({"P", "PI", "PD", "PID"})
+
+
 def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
     """Parameter-sensitive checks on one concrete block instance."""
     findings: list[str] = []
     if cdl_class in _PID_CLASSES:
-        ctype = str(params.get("controllerType", "")).rsplit(".", 1)[-1]
-        td = params.get("Td")
-        if ctype in ("PD", "PID") or (td is not None and float(td) != 0.0):
+        # Upstream CDL default is SimpleController.PI when the field is omitted.
+        ctype = str(params.get("controllerType", "PI")).rsplit(".", 1)[-1] or "PI"
+        td = float(params["Td"]) if params.get("Td") is not None else 0.0
+        if ctype not in _PID_CONTROLLER_TYPES:
             findings.append(
-                f"derivative action (controllerType={ctype or 'unset'}, Td={td}) is not "
+                f"controllerType={ctype} is not exported: supported values are "
+                f"{', '.join(sorted(_PID_CONTROLLER_TYPES))}"
+            )
+        elif ctype in ("PD", "PID"):
+            findings.append(
+                f"derivative action (controllerType={ctype}, Td={td}) is not "
                 "exported: LoopPoint derivativeConstant scaling has not been demonstrated "
                 "against CDL Td, so the archive would run as PI"
             )
-        if ctype == "P":
+        elif ctype == "P":
             findings.append(
                 "controllerType=P is not exported: LoopPoint keeps its integral term"
             )
+        # PI with a nonzero Td leaves the derivative branch inactive; do not block.
         ignored = sorted(set(params) - _PID_EXPORTED)
         if ignored:
             findings.append(f"parameters not exported: {', '.join(ignored)}")

@@ -84,6 +84,37 @@ def test_true_delay_commissioning_accepts_both_delay_on_init_flags() -> None:
     )
 
 
+@pytest.mark.parametrize("delay_on_init", [False, True])
+def test_true_delay_zero_and_millisecond_edge_cases(delay_on_init: bool) -> None:
+    # RelTime stores whole ms. round(0.0005*1000) is 0 (half-even), so 0.4–0.5 ms
+    # cannot be represented; 0.6 ms rounds to 1.
+    zero = import_cdl_json(
+        _doc("TrueDelay", {"delayTime": 0, "delayOnInit": delay_on_init}),
+        dev_note=False,
+    )
+    assert zero._components["b"]["type"] == "kitControl:BooleanDelay"
+    assert str(zero._components["b"]["properties"]["onDelay"]) == "0"
+    built = import_cdl_json(
+        _doc("TrueDelay", {"delayTime": 0.0006, "delayOnInit": delay_on_init}),
+        dev_note=False,
+    )
+    if delay_on_init:
+        assert str(built._components["b"]["properties"]["onDelay"]) == "1"
+    else:
+        assert "b__td" in built._components
+        assert str(built._components["b__td"]["properties"]["onDelay"]) == "1"
+    for delay_s in (0.0004, 0.0005):
+        with pytest.raises(ValueError, match="below Niagara RelTime resolution"):
+            import_cdl_json(
+                _doc("TrueDelay", {"delayTime": delay_s, "delayOnInit": delay_on_init}),
+                dev_note=False,
+            )
+    import_cdl_json(
+        _doc("TrueDelay", {"delayTime": 2, "delayOnInit": delay_on_init}),
+        policy=ExportPolicy.COMMISSIONING,
+    )
+
+
 def test_true_false_hold_holds_both_edges() -> None:
     b = import_cdl_json(
         _doc("TrueFalseHold", {"trueHoldDuration": 3, "falseHoldDuration": 2}),
