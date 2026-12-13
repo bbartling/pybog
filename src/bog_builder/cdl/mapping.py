@@ -404,13 +404,15 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
         "kitControl:NumericSwitch",
         MappingKind.APPROXIMATE,
-        "NumericSwitch with integerTrue/integerFalse constants.",
+        "NumericSwitch with integerTrue/integerFalse constants. "
+        "65-class: qualified (commissioning STOCK, LBNL boolean_to_integer).",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
         "kitControl:Modulus",
         MappingKind.APPROXIMATE,
-        "Round half away from zero composed from stock math (same as Reals.Round with n=0).",
+        "Round half away from zero composed from stock math (same as Reals.Round with n=0). "
+        "65-class: qualified (commissioning STOCK, LBNL real_to_integer).",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Integers.Abs",
@@ -692,13 +694,15 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
         "kitControl:NumericSwitch",
         MappingKind.APPROXIMATE,
-        "NumericSwitch with 0/1 (or parameter) constants.",
+        "NumericSwitch with 0/1 (or parameter) constants. "
+        "65-class: qualified (commissioning STOCK, default and nondefault parameters).",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
         "kitControl:Multiply",
         MappingKind.APPROXIMATE,
-        "Pass-through multiply by 1.",
+        "Pass-through multiply by 1. "
+        "65-class: qualified (commissioning STOCK, identity on signed values).",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.Edge",

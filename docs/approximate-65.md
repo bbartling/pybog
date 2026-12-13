@@ -8,16 +8,16 @@ Baseline from the Codex 0.3.0 review at commit `9cdc022`. Denominator stays **65
 | partial | Default or some parameters verified (LBNL / station / analytic); significant gaps remain |
 | qualified | In-scope CDL behavior on stock Niagara is evidenced (including needed timing checks) |
 
-**Totals at last update:** qualified **0**/65 · partial **3**/65 · open **62**/65.
+**Totals at last update:** qualified **4**/65 · partial **3**/65 · open **58**/65.
 
 Workbench still needed for several timing rows (`TrueDelay` OneShot arm window on station, `TrueFalseHold` startup, `PIDWithReset` nonzero `y_reset`, sampler phase, `Ramp`, `Modulo`). Offline repairs may land first.
 
 | Class | Status | Evidence / blocker |
 | --- | --- | --- |
-| Conversions.BooleanToInteger | open | NumericSwitch constants |
-| Conversions.BooleanToReal | open | NumericSwitch constants |
-| Conversions.IntegerToReal | open | Multiply by 1 |
-| Conversions.RealToInteger | open | Round composition |
+| Conversions.BooleanToInteger | qualified | NumericSwitch + consts; commissioning STOCK; LBNL `boolean_to_integer` 101/101; nondefault integerTrue/False in `test_approximate65_conversions.py` |
+| Conversions.BooleanToReal | qualified | Same NumericSwitch lowering; commissioning STOCK; default 0/1 and realTrue/realFalse |
+| Conversions.IntegerToReal | qualified | Multiply by NumericConst 1; commissioning STOCK; identity on signed values |
+| Conversions.RealToInteger | qualified | Round-half-away composition (n=0); commissioning STOCK; LBNL `real_to_integer` 101/101 |
 | Discrete.FirstOrderHold | open | NumericDelay placeholder |
 | Discrete.Sampler | open | SampleTrigger offline_substitute |
 | Discrete.TriggeredSampler | open | y_start / init offline |

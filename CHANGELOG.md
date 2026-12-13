@@ -29,6 +29,7 @@ Coverage release after 0.2.1. Of 132 elementary CDL classes, 127 are mapped (39 
 
 ### Changed
 
+- Approximate-65 tracker: **4**/65 qualified · **3**/65 partial · **58**/65 open. The four `Conversions.*` rows are qualified on stock archives (commissioning `STOCK`, LBNL where present); mapping kind stays `approximate`.
 - `Logical.TrueDelay` with `delayOnInit=false` and a positive delay ORs `BooleanDelay` with a hold armed by a start-up OneShot. A true input at enable passes immediately; a later rise still waits. Station-checked 2026-12-13 (`true_delay_coldstart_bypass`). `delayOnInit=true` stays a single BooleanDelay. Both may pass `commissioning`.
 - Stock PI (`Td = 0`, not PD/PID) may pass `commissioning`, including `k ≠ 1`. Unsaturated gain 2 tracked a hand loop with `KI = 60/Ti` on 2026-12-13 (`pid_k_not_1`). Derivative action still blocks. `PIDWithReset` still blocks: `ResetIntegral` clears to zero, not CDL `y_reset`.
 - `Utilities.Assert`, including asserts discarded while flattening, blocks `commissioning`.
