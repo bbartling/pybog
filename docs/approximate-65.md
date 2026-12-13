@@ -8,7 +8,9 @@ Baseline from the Codex 0.3.0 review at commit `9cdc022`. Denominator stays **65
 | partial | Default or some parameters verified (LBNL / station / analytic); significant gaps remain |
 | qualified | In-scope CDL behavior on stock Niagara is evidenced (including needed timing checks) |
 
-**Totals at last update:** qualified **31**/65 · partial **11**/65 · open **23**/65.
+**Totals at last update:** qualified **32**/65 · partial **10**/65 · open **23**/65.
+
+Station 2026-12-13: `wb-punchlist-w-truedelay-oneshot-overlap` AD quiet / pass (late rise during startup OneShot still waits On Delay). Cold-start bypass was already station-checked.
 
 ## Stopped for Workbench
 
@@ -22,7 +24,6 @@ Offline work on this set is done. These rows need a throwaway station (or a prod
 | Logical.Change / Edge / FallingEdge / Latch | OneShot pulse width vs CDL `edge()` |
 | Logical.Pre | BooleanDelay vs `pre_u_start` |
 | Logical.Timer | elapsed `y` is `cdlSim` only |
-| Logical.TrueDelay | 1 ms cold-start arm already in `wb-punchlist-w-truedelay-oneshot-overlap` |
 | Logical.TrueFalseHold | start-up hold `pre(y)=u` (`wb-punchlist-w-truefalsehold-startup`) |
 | Psychrometrics.* (3) | stock `Psychrometric` vs CDL algorithms (offline_substitute) |
 | Reals.Derivative | stock Derivative vs CDL `k*Td` / `Td/Nd` |
@@ -34,7 +35,7 @@ Offline work on this set is done. These rows need a throwaway station (or a prod
 | Reals.Ramp | restart from `u` when `active` rises (`wb-punchlist-w-ramp`) |
 | Utilities.Assert | not exported; commissioning refuse is the guard (product decision, not a timer check) |
 
-Queued packet for Ben: `C:/Users/ben/Documents/bogs-final/wb-punchlist-w-truedelay-oneshot-overlap`.
+Large queue for Ben: `C:/Users/ben/Documents/bogs-final/TEST_QUEUE.md` (17 packets).
 
 | Class | Status | Evidence / blocker |
 | --- | --- | --- |
@@ -76,7 +77,7 @@ Queued packet for Ben: `C:/Users/ben/Documents/bogs-final/wb-punchlist-w-truedel
 | Logical.Nor | qualified | Or+Not truth table; commissioning STOCK |
 | Logical.Pre | open | WB: pre_u_start vs BooleanDelay |
 | Logical.Timer | open | WB / stock gap: y is cdlSim |
-| Logical.TrueDelay | partial | Offline 1 ms arm; **WB overlap packet** |
+| Logical.TrueDelay | qualified | Cold-start bypass + 1 ms OneShot overlap station AD quiet 2026-12-13 |
 | Logical.TrueFalseHold | open | WB: startup hold |
 | Logical.Sources.SampleTrigger | open | WB: shift/pulse |
 | Psychrometrics.DewPoint_TDryBulPhi | open | WB: stock Psychrometric vs CDL |
