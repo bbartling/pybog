@@ -481,7 +481,10 @@ class TimedSimulationGraph:
             deferred[comp] = u
             return y
         if kit_type == "cdlSim:MovingAverage":
-            # Buildings OBC MovingAverage.js: (μ(t)−μ(t−δ))/δ after startup.
+            # Zero-order hold of the previous sample over the elapsed interval,
+            # then (μ(t)−μ(t−δ))/δ after startup (Buildings OBC MovingAverage.js
+            # shape, with the held-previous-u rule so a step at time t does not
+            # pollute the window that ends at t).
             u = float(
                 values.get(
                     _slot(comp, "in"),
@@ -489,20 +492,31 @@ class TimedSimulationGraph:
                 )
             )
             delta = float(props.get("delta", 0.0))
-            dt = max(float(dt_step), 1e-15)
+            t = float(self.time)
             state = self.state.get(comp)
             if not isinstance(state, dict):
                 state = {
                     "mu": 0.0,
                     "history": [],  # list of (t, mu)
                     "t_start": float(self.t0),
+                    "t_int": float(self.t0),
+                    "prev_u": float(u),
                     "mode": False,
                 }
-            mu = float(state["mu"]) + u * dt
-            t = float(self.time)
+            prev_u = float(state["prev_u"])
+            t_int = float(state["t_int"])
+            mu = float(state["mu"])
+            # Integrate only when the simulation clock has moved; repeated
+            # evaluate() at the same time must not double-count.
+            if t > t_int + _TIME_EPS:
+                mu = mu + prev_u * (t - t_int)
+                t_int = t
             history: list[tuple[float, float]] = list(state["history"])
-            history.append((t, mu))
-            keep_from = t - delta - dt
+            if not history or abs(history[-1][0] - t) > _TIME_EPS:
+                history.append((t, mu))
+            else:
+                history[-1] = (t, mu)
+            keep_from = t - delta - max(float(dt_step), 0.0)
             while len(history) > 2 and history[1][0] < keep_from:
                 history.pop(0)
 
@@ -531,6 +545,8 @@ class TimedSimulationGraph:
                 "mu": mu,
                 "history": history,
                 "t_start": float(state["t_start"]),
+                "t_int": t_int,
+                "prev_u": float(u),
                 "mode": mode,
             }
             return y
@@ -859,7 +875,8 @@ class TimedSimulationGraph:
         if kit_type == "cdlSim:TimeTable":
             return time_table_value(props, self.time)
         if kit_type in ("cdlSim:PeriodicTimeTable", "cdlSim:PeriodicBooleanTimeTable"):
-            # Buildings OBC Integers/Logical.Sources.TimeTable.js (period wrap).
+            # Buildings OBC Integers/Logical.Sources.TimeTable (period wrap).
+            # Multi-column tables write y1..ynout; ``out`` / primary return is y1.
             rows = props.get("table", "[[0, 0]]")
             if isinstance(rows, str):
                 rows = json.loads(rows)
@@ -868,10 +885,10 @@ class TimedSimulationGraph:
             as_bool = kit_type == "cdlSim:PeriodicBooleanTimeTable" or bool(
                 props.get("asBoolean", False)
             )
-            if period <= 0 or not rows:
+            nout = int(props.get("nout", max(0, len(rows[0]) - 1) if rows else 0))
+            if period <= 0 or not rows or nout < 1:
                 return False if as_bool else 0.0
             stamps = [float(r[0]) * scale for r in rows]
-            vals = [float(r[1]) for r in rows]
             if stamps and stamps[-1] >= period:
                 stamps[-1] = period - 1e-6
             t_s = ((float(self.time) % period) + period) % period
@@ -879,8 +896,16 @@ class TimedSimulationGraph:
             for i, ti in enumerate(stamps):
                 if t_s >= ti - 1e-6:
                     idx = i
-            y = vals[idx]
-            return bool(y > 0) if as_bool else float(round(y))
+            row = rows[idx]
+            for col in range(1, nout + 1):
+                raw = float(row[col]) if col < len(row) else 0.0
+                if as_bool:
+                    values[_slot(comp, f"y{col}")] = bool(raw > 0)
+                else:
+                    values[_slot(comp, f"y{col}")] = float(round(raw))
+            y0 = values[_slot(comp, "y1")]
+            values[_slot(comp, "out")] = y0
+            return y0
         if kit_type == "cdlSim:TriggeredMax":
             u = float(values.get(_slot(comp, "in"), 0.0))
             trigger = bool(values.get(_slot(comp, "trigger"), False))

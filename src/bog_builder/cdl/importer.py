@@ -993,6 +993,22 @@ def _composite_port_map(
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Sources.TimeTable":
         return _PortMap(out_id, output_names=("y", "out", "y1"))
     if cdl_class in (
+        "Buildings.Controls.OBC.CDL.Integers.Sources.TimeTable",
+        "Buildings.Controls.OBC.CDL.Logical.Sources.TimeTable",
+    ):
+        from .compose import _parse_table
+
+        table = _parse_table(parameters.get("table", [[0.0, 0.0]]))
+        nout = max(1, len(table[0]) - 1) if table else 1
+        outputs = {f"y{i}": (out_id, f"y{i}") for i in range(1, nout + 1)}
+        outputs["y"] = outputs["y1"]
+        outputs["out"] = outputs["y1"]
+        return _PortMap(
+            out_id,
+            output_names=tuple(["y", "out", *outputs]),
+            outputs=outputs,
+        )
+    if cdl_class in (
         "Buildings.Controls.OBC.CDL.Reals.MultiSum",
         "Buildings.Controls.OBC.CDL.Integers.MultiSum",
     ):
@@ -1141,6 +1157,7 @@ def _parse_target_endpoints(
     if "." not in endpoint:
         return [(endpoint, "in16")]
     comp, slot = endpoint.split(".", 1)
+    slot = _normalize_cdl_slot(slot)
     pm = port_maps.get(comp)
     if pm and pm.inputs and slot in pm.inputs:
         target = pm.inputs[slot]
@@ -1161,6 +1178,7 @@ def _parse_endpoint(
 ) -> tuple[str, str]:
     if "." in endpoint:
         comp, slot = endpoint.split(".", 1)
+        slot = _normalize_cdl_slot(slot)
         if is_source:
             pm = port_maps.get(comp)
             if pm and pm.unsupported_outputs and slot in pm.unsupported_outputs:
@@ -1182,9 +1200,20 @@ def _parse_endpoint(
     return endpoint, "in16"
 
 
+def _normalize_cdl_slot(slot: str) -> str:
+    """Map Modelica-style ``y[2]`` / ``u[1]`` to flattened ``y2`` / ``u1``."""
+    if "[" in slot and slot.endswith("]"):
+        head, _, rest = slot.partition("[")
+        index = rest[:-1]
+        if head and index.isdigit():
+            return f"{head}{int(index)}"
+    return slot
+
+
 def _cdl_slot_to_kit(slot: str, is_const: bool, *, as_target: bool = False) -> str:
     if is_const:
         return "out"
+    slot = _normalize_cdl_slot(slot)
     mapping = {
         "u": "inA",
         "u1": "inA",

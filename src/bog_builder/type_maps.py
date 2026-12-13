@@ -282,8 +282,14 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
     "cdlSim:SinSource": {"inputs": [], "outputs": ["out"]},
     "cdlSim:PulseSource": {"inputs": [], "outputs": ["out"]},
     "cdlSim:NumericPulseSource": {"inputs": [], "outputs": ["out"]},
-    "cdlSim:PeriodicTimeTable": {"inputs": [], "outputs": ["out"]},
-    "cdlSim:PeriodicBooleanTimeTable": {"inputs": [], "outputs": ["out"]},
+    "cdlSim:PeriodicTimeTable": {
+        "inputs": [],
+        "outputs": ["out"] + [f"y{i}" for i in range(1, 11)],
+    },
+    "cdlSim:PeriodicBooleanTimeTable": {
+        "inputs": [],
+        "outputs": ["out"] + [f"y{i}" for i in range(1, 11)],
+    },
     "cdlSim:CalendarTime": {
         "inputs": [],
         "outputs": ["out", "year", "month", "day", "hour", "minute", "weekDay"],

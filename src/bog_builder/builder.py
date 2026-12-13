@@ -1410,8 +1410,13 @@ class BogFolderBuilder:
         period: float,
         time_scale: float = 1.0,
         as_boolean: bool = False,
+        nout: int = 1,
     ) -> None:
-        """CDL Integers/Logical ``Sources.TimeTable`` for offline replay."""
+        """CDL Integers/Logical ``Sources.TimeTable`` for offline replay.
+
+        ``nout`` is the number of value columns (``y1..ynout``). ``out`` aliases
+        ``y1`` for scalar consumers.
+        """
         sim_type = (
             "cdlSim:PeriodicBooleanTimeTable"
             if as_boolean
@@ -1425,6 +1430,7 @@ class BogFolderBuilder:
                 "period": float(period),
                 "timeScale": float(time_scale),
                 "asBoolean": bool(as_boolean),
+                "nout": max(1, int(nout)),
             },
         )
 

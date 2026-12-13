@@ -113,6 +113,109 @@ def test_integer_timetable_periodic() -> None:
     assert graph.evaluate({})["t"]["out"] == pytest.approx(1.0)
 
 
+def test_integer_timetable_multi_column_wires_both_outputs() -> None:
+    """Two value columns: y[1] and y[2] (and y1/y2) carry distinct series."""
+    doc = {
+        "name": "itt2",
+        "inputs": [],
+        "outputs": [
+            {"name": "a", "type": "integer"},
+            {"name": "b", "type": "integer"},
+        ],
+        "blocks": [
+            {
+                "id": "t",
+                "class": INT_TT,
+                "parameters": {
+                    "table": [[0, 1, 10], [1, 2, 20]],
+                    "period": 2.0,
+                },
+            }
+        ],
+        "connections": [
+            {"from": "t.y[1]", "to": "a"},
+            {"from": "t.y[2]", "to": "b"},
+        ],
+    }
+    builder = import_cdl_json(doc)
+    assert builder._components["t"]["properties"]["nout"] == 2
+    links = {(lnk["source_name"], lnk["source_slot"], lnk["target_name"]) for lnk in builder._links}
+    assert ("t", "y1", "a") in links
+    assert ("t", "y2", "b") in links
+    graph = timed_graph_from_builder(builder)
+    graph.reset(0.0)
+    out = graph.evaluate({})
+    assert out["t"]["y1"] == pytest.approx(1.0)
+    assert out["t"]["y2"] == pytest.approx(10.0)
+    assert out["a"]["out"] == pytest.approx(1.0)
+    assert out["b"]["out"] == pytest.approx(10.0)
+    graph.advance(1.0)
+    out = graph.evaluate({})
+    assert out["t"]["y1"] == pytest.approx(2.0)
+    assert out["t"]["y2"] == pytest.approx(20.0)
+    # Just before wrap and after wrap.
+    graph.advance(0.999)
+    out = graph.evaluate({})
+    assert out["t"]["y1"] == pytest.approx(2.0)
+    assert out["t"]["y2"] == pytest.approx(20.0)
+    graph.advance(0.001)
+    out = graph.evaluate({})
+    assert out["t"]["y1"] == pytest.approx(1.0)
+    assert out["t"]["y2"] == pytest.approx(10.0)
+
+
+def test_logical_timetable_multi_column() -> None:
+    doc = {
+        "name": "ltt2",
+        "inputs": [],
+        "outputs": [
+            {"name": "a", "type": "boolean"},
+            {"name": "b", "type": "boolean"},
+        ],
+        "blocks": [
+            {
+                "id": "t",
+                "class": LOG_TT,
+                "parameters": {
+                    "table": [[0, 0, 1], [1, 1, 0]],
+                    "period": 2.0,
+                },
+            }
+        ],
+        "connections": [
+            {"from": "t.y1", "to": "a"},
+            {"from": "t.y2", "to": "b"},
+        ],
+    }
+    graph = timed_graph_from_builder(import_cdl_json(doc))
+    graph.reset(0.0)
+    out = graph.evaluate({})
+    assert out["t"]["y1"] is False
+    assert out["t"]["y2"] is True
+    graph.advance(1.0)
+    out = graph.evaluate({})
+    assert out["t"]["y1"] is True
+    assert out["t"]["y2"] is False
+
+
+def test_timetable_rejects_ragged_rows() -> None:
+    doc = {
+        "name": "bad",
+        "inputs": [],
+        "outputs": [{"name": "y", "type": "integer"}],
+        "blocks": [
+            {
+                "id": "t",
+                "class": INT_TT,
+                "parameters": {"table": [[0, 1], [1, 2, 3]], "period": 2.0},
+            }
+        ],
+        "connections": [{"from": "t.y", "to": "y"}],
+    }
+    with pytest.raises(ValueError, match="share one width"):
+        import_cdl_json(doc)
+
+
 def test_logical_timetable_boolean() -> None:
     doc = {
         "name": "ltt",

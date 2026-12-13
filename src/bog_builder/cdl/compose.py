@@ -1281,15 +1281,35 @@ def install_triggered_moving_mean(
 def install_periodic_time_table(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
-    """CDL Integers/Logical ``Sources.TimeTable`` (periodic constant segments)."""
+    """CDL Integers/Logical ``Sources.TimeTable`` (periodic constant segments).
+
+    ``table`` is ``[[t, y1, y2, ...], ...]``. Every row must have the same width
+    (≥ 2). ``nout`` is inferred from the first row. Unsupported ragged tables
+    raise before an archive is written.
+    """
     import json
 
+    table = _parse_table(parameters.get("table", [[0.0, 0.0]]))
+    if not table:
+        raise ValueError(f"Block {block_id!r}: TimeTable table must not be empty")
+    widths = {len(row) for row in table}
+    if len(widths) != 1:
+        raise ValueError(
+            f"Block {block_id!r}: TimeTable rows must share one width, got {sorted(widths)}"
+        )
+    nout = len(table[0]) - 1
+    if nout < 1:
+        raise ValueError(
+            f"Block {block_id!r}: TimeTable needs at least one value column "
+            f"(got row width {len(table[0])})"
+        )
     builder.add_cdl_periodic_time_table(
         block_id,
-        table=json.dumps(_parse_table(parameters.get("table", [[0.0, 0.0]]))),
+        table=json.dumps(table),
         period=float(parameters.get("period", 1.0)),
         time_scale=float(parameters.get("timeScale", 1.0)),
         as_boolean=bool(parameters.get("_as_boolean", False)),
+        nout=nout,
     )
     return block_id
 
