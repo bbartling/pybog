@@ -10,7 +10,7 @@ Coverage release after 0.2.1. Of 132 elementary CDL classes, 127 are mapped (39 
 
 ### Added
 
-- README flow GIF (`docs/media/pybog-flow.gif`): Modelica CDL â†’ `pybog convert` â†’ Niagara wire sheet â†’ future plain-Python export ([issue 80](https://github.com/bbartling/pybog/issues/80)). Links the [65-class tracker](docs/approximate-65.md). Stale `snips/` screenshots removed.
+- README flow GIF (`docs/media/pybog-flow.gif`) shows a CDL hysteresis sequence converted to a Niagara Workbench wire sheet, with a close-up of its feedback loop. Links the [65-class tracker](docs/approximate-65.md).
 - `Integers.Change` offline lowering (`cdlSim:IntegerChange`) with `y` / `up` / `down` and `pre_u_start` (archive not stock-saveable).
 - `Reals.MovingAverage` offline lowering (`cdlSim:MovingAverage`) over `delta`. The window is the integral of the value held during each step, so a step at the window edge is not included early.
 - `Reals.MatrixGain` stock multiply-add rows for `y = K u` (exact; archive saveable).
@@ -23,7 +23,7 @@ Coverage release after 0.2.1. Of 132 elementary CDL classes, 127 are mapped (39 
 - `Reals.Sources.CalendarTime` offline multi-output calendar fields.
 - `Integers.Stage` offline hysteretic stage count with holdDuration.
 - `Utilities.SunRiseSet` offline next sunrise/sunset and sunUp.
-- `Reals.Sort` offline sorted vector `y` and 1-based indices `yIdx` (nin â‰¤ 10).
+- `Reals.Sort` offline sorted vector `y` and 1-based indices `yIdx` (nin ≤ 10).
 - `Logical.VariablePulse` offline boolean pulse whose width follows `u`.
 - `Logical.Proof` offline command/feedback lock-on/lock-off alarms.
 - `Discrete.Sampler` as `SampleTrigger` (MultiVibrator + OneShot) into `NumericLatch`. Commissioning still refuses it.
@@ -31,7 +31,7 @@ Coverage release after 0.2.1. Of 132 elementary CDL classes, 127 are mapped (39 
 ### Changed
 
 - `Logical.TrueDelay` with `delayOnInit=false` and a positive delay ORs `BooleanDelay` with a hold armed by a start-up OneShot. A true input at enable passes immediately; a later rise still waits. Station-checked 2026-12-13 (`true_delay_coldstart_bypass`). `delayOnInit=true` stays a single BooleanDelay. Both may pass `commissioning`.
-- Stock PI (`Td = 0`, not PD/PID) may pass `commissioning`, including `k â‰  1`. Unsaturated gain 2 tracked a hand loop with `KI = 60/Ti` on 2026-12-13 (`pid_k_not_1`). Derivative action still blocks. `PIDWithReset` still blocks: `ResetIntegral` clears to zero, not CDL `y_reset`.
+- Stock PI (`Td = 0`, not PD/PID) may pass `commissioning`, including `k ≠ 1`. Unsaturated gain 2 tracked a hand loop with `KI = 60/Ti` on 2026-12-13 (`pid_k_not_1`). Derivative action still blocks. `PIDWithReset` still blocks: `ResetIntegral` clears to zero, not CDL `y_reset`.
 - `Utilities.Assert`, including asserts discarded while flattening, blocks `commissioning`.
 - `Routing.BooleanSelect` select index 1 is `inA` (station-checked). `BooleanExtractor` may pass `commissioning`.
 - OBC pin is `28d8338`.
@@ -47,14 +47,14 @@ Patch release after the 2026-12-10 Niagara 4.15 Workbench cross-check: activatio
 
 ### Fixed
 
-- CXF arrayâ†’scalar connections no longer invent `yGai1..N` targets the exporter cannot write; the mismatch is refused with the connector path. Matching vector outputs of the same extent still expand, import and decode. (#82 / #84)
+- CXF array→scalar connections no longer invent `yGai1..N` targets the exporter cannot write; the mismatch is refused with the connector path. Matching vector outputs of the same extent still expand, import and decode. (#82 / #84)
 - Lockstep harness: empty OBC peer traces fail; `--skip-obc` stays unverified rather than a false pass. (#81 / #84)
 - Python emitter PoC: public sequence outputs; unit-gain `Reals.Add` only (non-unit `k1`/`k2` refused); shared `make_block` validation. (#83 / #84)
 - CXF graph comparator keeps integers beyond the float mantissa distinct (`2**53` vs `2**53+1`). (#84)
 - Required CXF/OBC parity job hard-fails when the pinned OBC lockstep runner is missing; path filters cover emitter and array tests. (#84)
 - Multi-archive Workbench paste: `import_cdl_json(..., handle_base=)` (and packs using `index * 0x1000`) avoid `h:` remapping collisions that wired Numeric onto Boolean `inB`. (#86). See [docs/station-parse-check.md](docs/station-parse-check.md).
 - OBC pin bumped to `bca8427` (Validation.Add fresh translate + shared lockstep_add fixture). (#85)
-- Hashed CXF Add fixture for offline `(1,2)â†’3` / `(1,4)â†’5` / `(-1,4)â†’3` checks. (#84)
+- Hashed CXF Add fixture for offline `(1,2)→3` / `(1,4)→5` / `(-1,4)→3` checks. (#84)
 
 ## [0.2.0] - 2026-12-07
 

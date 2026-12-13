@@ -44,7 +44,7 @@ Two options matter early:
 
 Try the [hysteresis example](docs/media/src/deadband.json) or [inspect its Workbench wire sheet](docs/media/src/hysteresis-workbench.png). Above 2, the output turns on. When the input falls to 1.5, the feedback loop holds it on until the input drops below 1.
 
-[65-class qualification tracker](docs/approximate-65.md) Â· [Full CDL coverage table](docs/kitcontrol-coverage.md)
+[65-class qualification tracker](docs/approximate-65.md) · [Full CDL coverage table](docs/kitcontrol-coverage.md)
 
 Future directions include broader [Python replay (#80)](https://github.com/bbartling/pybog/issues/80) and a proposed [WebAssembly target for edge hosts (#117)](https://github.com/bbartling/pybog/issues/117).
 
@@ -73,7 +73,7 @@ Limits to know before using a generated file:
 
 - **BogCheck is headless and decodes archives. It is not a station test.** A pass means Niagara can read the file and resolve its types, slots and links. It says nothing about what the logic does when it runs.
 - **The offline simulation is not Niagara.** It executes pybog's own model of each `kitControl` block, so it can agree with the CDL where a station would not.
-- **Behavior in a running station has not been fully verified.** Timing and execution order are largely untested. Stock PI (`Reals.PID` with `Td = 0`, including `k â‰  1`) may pass `commissioning` after the 2026-12-12 and 2026-12-13 station checks. Derivative action, discarded `Utilities.Assert`, and `PIDWithReset` triggerâ†’`y_reset` still block. Five matrix classes are not mapped.
+- **Behavior in a running station has not been fully verified.** Timing and execution order are largely untested. Stock PI (`Reals.PID` with `Td = 0`, including `k ≠ 1`) may pass `commissioning` after the 2026-12-12 and 2026-12-13 station checks. Derivative action, discarded `Utilities.Assert`, and `PIDWithReset` trigger→`y_reset` still block. Five matrix classes are not mapped.
 - **`commissioning` refuses known differences only.** A sequence that passes it can still differ from the CDL in ways nobody has found.
 
 [export-policy.md](https://github.com/bbartling/pybog/blob/develop/docs/export-policy.md) explains the findings, and [station-parse-check.md](https://github.com/bbartling/pybog/blob/develop/docs/station-parse-check.md) the full ladder. Read the [disclaimer](https://github.com/bbartling/pybog/blob/develop/docs/disclaimer.md) before loading a generated file on equipment.
