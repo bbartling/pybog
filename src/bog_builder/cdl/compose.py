@@ -125,10 +125,16 @@ def loop_point_properties(parameters: dict[str, Any]) -> dict[str, Any]:
     r = float(parameters.get("r", 1.0))
     y_min = float(parameters.get("yMin", 0.0))
     y_max = float(parameters.get("yMax", 1.0))
+    ctype = str(parameters.get("controllerType", "PI")).rsplit(".", 1)[-1] or "PI"
     if not r > 0:
         raise ValueError(f"PID r ({r}) must be > 0")
     if not y_max > y_min:
         raise ValueError(f"PID yMax ({y_max}) must be > yMin ({y_min})")
+    if ctype in ("PI", "PID") and not ti > 0:
+        raise ValueError(
+            f"PID Ti ({ti}) must be > 0 for controllerType={ctype} "
+            "(integralConstant = 60/Ti)"
+        )
     reverse = truthy_param(parameters.get("reverseActing", True))
     props: dict[str, Any] = {
         "proportionalConstant": k / r,
@@ -234,6 +240,29 @@ def _ms(seconds: Any) -> int:
     return int(round(value * 1000.0))
 
 
+def true_delay_ms(parameters: dict[str, Any]) -> int:
+    """Integer On Delay for TrueDelay, or raise when Niagara cannot represent it.
+
+    ``b:RelTime`` stores whole milliseconds. A positive ``delayTime`` that rounds
+    to 0 ms cannot be exported exactly.
+    """
+    delay_s = float(parameters.get("delayTime", 0.0))
+    delay = _ms(delay_s)
+    if delay_s > 0 and delay < 1:
+        raise ValueError(
+            f"TrueDelay delayTime={delay_s} s is below Niagara RelTime resolution "
+            "(1 ms); exact On Delay cannot be represented"
+        )
+    return delay
+
+
+def true_delay_uses_coldstart(parameters: dict[str, Any]) -> bool:
+    """Whether ``delayOnInit=false`` needs the start-up OneShot hold."""
+    return not truthy_param(parameters.get("delayOnInit", False)) and true_delay_ms(
+        parameters
+    ) > 0
+
+
 def install_true_delay(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
@@ -248,10 +277,11 @@ def install_true_delay(
     (``wb-punchlist-w-truedelay-coldstart``). Stock BooleanDelay alone delays a
     true-at-enable input. The bypass ORs that delay with a hold armed by a
     station-start OneShot, so ``u`` true at enable passes immediately and a
-    later rise still waits. A zero delay needs no bypass.
+    later rise still waits. A zero delay needs no bypass. The same millisecond
+    decision drives both the installer and the importer port map.
     """
-    delay = _ms(parameters.get("delayTime", 0.0))
-    if not truthy_param(parameters.get("delayOnInit", False)) and delay > 0:
+    delay = true_delay_ms(parameters)
+    if true_delay_uses_coldstart(parameters):
         return _install_true_delay_coldstart(builder, block_id, delay)
     builder.add_boolean_delay(block_id, on_delay=delay, off_delay=0)
     return block_id
@@ -1314,6 +1344,47 @@ def install_triggered_moving_mean(
     return block_id
 
 
+_TABLE_EPS = 1e-10
+
+
+def _validate_periodic_time_table(
+    block_id: str,
+    table: list[list[float]],
+    *,
+    period: float,
+    as_boolean: bool,
+) -> None:
+    """Pinned Buildings v14 Integers/Logical ``Sources.TimeTable`` checks."""
+    if period < 1e-6:
+        raise ValueError(
+            f"Block {block_id!r}: TimeTable period must be >= 1e-6 s, got {period}"
+        )
+    if abs(table[0][0]) >= _TABLE_EPS:
+        raise ValueError(
+            f"Block {block_id!r}: TimeTable first timestamp must be 0, got "
+            f"table[1,1]={table[0][0]}"
+        )
+    if not (period - table[-1][0] > _TABLE_EPS):
+        raise ValueError(
+            f"Block {block_id!r}: TimeTable last timestamp must be smaller than "
+            f"period ({period}), got table[{len(table)},1]={table[-1][0]}"
+        )
+    for i, row in enumerate(table, start=1):
+        for j, raw in enumerate(row[1:], start=2):
+            value = float(raw)
+            if as_boolean:
+                if abs(value) >= _TABLE_EPS and abs(value - 1.0) >= _TABLE_EPS:
+                    raise ValueError(
+                        f"Block {block_id!r}: Table value table[{i}, {j}] = {value} "
+                        "does not equal either 0 or 1"
+                    )
+            elif abs(value - round(value)) >= _TABLE_EPS:
+                raise ValueError(
+                    f"Block {block_id!r}: Table value table[{i}, {j}] = {value} "
+                    "is not an Integer"
+                )
+
+
 def install_periodic_time_table(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
@@ -1321,7 +1392,8 @@ def install_periodic_time_table(
 
     ``table`` is ``[[t, y1, y2, ...], ...]``. Every row must have the same width
     (≥ 2). ``nout`` is inferred from the first row. Unsupported ragged tables
-    raise before an archive is written.
+    and values that violate the pinned v14 asserts raise before an archive is
+    written. Repeated timestamps and period wrap are allowed as upstream.
     """
     import json
 
@@ -1339,12 +1411,17 @@ def install_periodic_time_table(
             f"Block {block_id!r}: TimeTable needs at least one value column "
             f"(got row width {len(table[0])})"
         )
+    as_boolean = bool(parameters.get("_as_boolean", False))
+    period = float(parameters.get("period", 1.0))
+    _validate_periodic_time_table(
+        block_id, table, period=period, as_boolean=as_boolean
+    )
     builder.add_cdl_periodic_time_table(
         block_id,
         table=json.dumps(table),
-        period=float(parameters.get("period", 1.0)),
+        period=period,
         time_scale=float(parameters.get("timeScale", 1.0)),
-        as_boolean=bool(parameters.get("_as_boolean", False)),
+        as_boolean=as_boolean,
         nout=nout,
     )
     return block_id

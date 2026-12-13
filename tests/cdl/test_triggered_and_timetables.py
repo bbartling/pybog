@@ -216,6 +216,123 @@ def test_timetable_rejects_ragged_rows() -> None:
         import_cdl_json(doc)
 
 
+def test_timetable_rejects_out_of_range_index() -> None:
+    doc = {
+        "name": "oor",
+        "inputs": [],
+        "outputs": [{"name": "y", "type": "integer"}],
+        "blocks": [
+            {
+                "id": "t",
+                "class": INT_TT,
+                "parameters": {"table": [[0, 1, 2], [1, 3, 4]], "period": 2.0},
+            }
+        ],
+        "connections": [{"from": "t.y[3]", "to": "y"}],
+    }
+    with pytest.raises(ValueError, match=r"y1\.\.y2"):
+        import_cdl_json(doc)
+
+
+@pytest.mark.parametrize("nout", [1, 2, 10, 11])
+@pytest.mark.parametrize("indexed", [True, False])
+def test_timetable_wires_last_column_for_valid_widths(nout: int, indexed: bool) -> None:
+    row0 = [0.0] + [float(i) for i in range(1, nout + 1)]
+    row1 = [1.0] + [float(i + 10) for i in range(1, nout + 1)]
+    last = f"y[{nout}]" if indexed else f"y{nout}"
+    doc = {
+        "name": f"w{nout}",
+        "inputs": [],
+        "outputs": [{"name": "y", "type": "integer"}],
+        "blocks": [
+            {
+                "id": "t",
+                "class": INT_TT,
+                "parameters": {"table": [row0, row1], "period": 2.0},
+            }
+        ],
+        "connections": [{"from": f"t.{last}", "to": "y"}],
+    }
+    builder = import_cdl_json(doc, dev_note=False)
+    assert builder._components["t"]["properties"]["nout"] == nout
+    graph = timed_graph_from_builder(builder)
+    graph.reset(0.0)
+    assert graph.evaluate({})["y"]["out"] == pytest.approx(float(nout))
+    graph.advance(1.0)
+    assert graph.evaluate({})["y"]["out"] == pytest.approx(float(nout + 10))
+
+
+def test_integer_timetable_rejects_non_integer_value() -> None:
+    doc = {
+        "name": "frac",
+        "inputs": [],
+        "outputs": [{"name": "y", "type": "integer"}],
+        "blocks": [
+            {
+                "id": "t",
+                "class": INT_TT,
+                "parameters": {"table": [[0, 2.4], [1, 1]], "period": 2.0},
+            }
+        ],
+        "connections": [{"from": "t.y", "to": "y"}],
+    }
+    with pytest.raises(ValueError, match=r"table\[1, 2\] = 2\.4"):
+        import_cdl_json(doc)
+
+
+def test_logical_timetable_rejects_non_boolean_value() -> None:
+    doc = {
+        "name": "fracb",
+        "inputs": [],
+        "outputs": [{"name": "y", "type": "boolean"}],
+        "blocks": [
+            {
+                "id": "t",
+                "class": LOG_TT,
+                "parameters": {"table": [[0, 0.4], [1, 1]], "period": 2.0},
+            }
+        ],
+        "connections": [{"from": "t.y", "to": "y"}],
+    }
+    with pytest.raises(ValueError, match=r"table\[1, 2\] = 0\.4"):
+        import_cdl_json(doc)
+
+
+def test_timetable_rejects_nonzero_first_timestamp_and_period_edge() -> None:
+    with pytest.raises(ValueError, match="first timestamp must be 0"):
+        import_cdl_json(
+            {
+                "name": "t0",
+                "inputs": [],
+                "outputs": [{"name": "y", "type": "integer"}],
+                "blocks": [
+                    {
+                        "id": "t",
+                        "class": INT_TT,
+                        "parameters": {"table": [[0.1, 1], [1, 2]], "period": 2.0},
+                    }
+                ],
+                "connections": [{"from": "t.y", "to": "y"}],
+            }
+        )
+    with pytest.raises(ValueError, match="smaller than period"):
+        import_cdl_json(
+            {
+                "name": "tlast",
+                "inputs": [],
+                "outputs": [{"name": "y", "type": "integer"}],
+                "blocks": [
+                    {
+                        "id": "t",
+                        "class": INT_TT,
+                        "parameters": {"table": [[0, 1], [2, 2]], "period": 2.0},
+                    }
+                ],
+                "connections": [{"from": "t.y", "to": "y"}],
+            }
+        )
+
+
 def test_logical_timetable_boolean() -> None:
     doc = {
         "name": "ltt",

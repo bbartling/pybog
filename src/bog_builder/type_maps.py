@@ -282,13 +282,15 @@ COMPONENT_SLOT_MAP: dict[str, dict[str, list[str]]] = {
     "cdlSim:SinSource": {"inputs": [], "outputs": ["out"]},
     "cdlSim:PulseSource": {"inputs": [], "outputs": ["out"]},
     "cdlSim:NumericPulseSource": {"inputs": [], "outputs": ["out"]},
+    # Outputs are instance-shaped (out + y1..ynout). link_source_slots reads nout
+    # from the component properties; the static list here is only a fallback.
     "cdlSim:PeriodicTimeTable": {
         "inputs": [],
-        "outputs": ["out"] + [f"y{i}" for i in range(1, 11)],
+        "outputs": ["out", "y1"],
     },
     "cdlSim:PeriodicBooleanTimeTable": {
         "inputs": [],
-        "outputs": ["out"] + [f"y{i}" for i in range(1, 11)],
+        "outputs": ["out", "y1"],
     },
     "cdlSim:CalendarTime": {
         "inputs": [],
@@ -532,9 +534,26 @@ _WRITABLE_INPUT_SLOT_TYPES = {
 }
 
 
-def link_source_data_type(component_type: str, slot_name: str) -> str | None:
+_PERIODIC_TIME_TABLES = frozenset(
+    {"cdlSim:PeriodicTimeTable", "cdlSim:PeriodicBooleanTimeTable"}
+)
+
+
+def _periodic_table_outputs(properties: dict | None) -> list[str]:
+    """``out`` plus ``y1..ynout`` for an Integers/Logical TimeTable instance."""
+    nout = max(1, int((properties or {}).get("nout", 1)))
+    return ["out"] + [f"y{i}" for i in range(1, nout + 1)]
+
+
+def link_source_data_type(
+    component_type: str, slot_name: str, properties: dict | None = None
+) -> str | None:
     """Return the data type produced on *slot_name* when used as a link source."""
     if slot_name == "out":
+        return COMPONENT_OUTPUT_TYPE.get(component_type)
+    if component_type in _PERIODIC_TIME_TABLES and slot_name in _periodic_table_outputs(
+        properties
+    ):
         return COMPONENT_OUTPUT_TYPE.get(component_type)
     slot_info = COMPONENT_SLOT_MAP.get(component_type)
     if slot_info and slot_name in slot_info.get("outputs", []):
@@ -555,8 +574,12 @@ def link_target_slots(component_type: str) -> frozenset[str]:
     return frozenset(allowed)
 
 
-def link_source_slots(component_type: str) -> frozenset[str]:
+def link_source_slots(
+    component_type: str, properties: dict | None = None
+) -> frozenset[str]:
     """Slot names that may be the source of a data link for *component_type*."""
+    if component_type in _PERIODIC_TIME_TABLES:
+        return frozenset(_periodic_table_outputs(properties))
     info = COMPONENT_SLOT_MAP.get(component_type)
     if info is None:
         return frozenset({"out"}) if component_type in COMPONENT_OUTPUT_TYPE else frozenset()
@@ -570,13 +593,18 @@ def validate_link_slot(
     *,
     as_source: bool,
     component_name: str = "",
+    properties: dict | None = None,
 ) -> None:
     """Raise :class:`ValueError` when *slot_name* is not valid for *component_type*."""
     label = f"{component_name}." if component_name else ""
     if component_type not in COMPONENT_SLOT_MAP:
         return
 
-    allowed = link_source_slots(component_type) if as_source else link_target_slots(component_type)
+    allowed = (
+        link_source_slots(component_type, properties)
+        if as_source
+        else link_target_slots(component_type)
+    )
     if slot_name in allowed:
         return
 

@@ -110,8 +110,18 @@ def test_proportional_constant_is_k_over_r_with_no_span_scaling() -> None:
         loop_point_properties({"r": 0.0})
 
 
-def test_no_integral_time_writes_no_integral_constant() -> None:
-    assert "integralConstant" not in loop_point_properties({"Ti": 0.0})
+@pytest.mark.parametrize("ti", [0.0, -10.0])
+def test_pi_rejects_non_positive_integral_time(ti: float) -> None:
+    with pytest.raises(ValueError, match=r"Ti .* must be > 0"):
+        loop_point_properties({"Ti": ti, "controllerType": "PI"})
+    with pytest.raises(ValueError, match=r"Ti .* must be > 0"):
+        import_cdl_json(_doc({"Ti": ti, "controllerType": "PI"}), dev_note=False)
+
+
+def test_p_controller_may_omit_integral_constant() -> None:
+    assert "integralConstant" not in loop_point_properties(
+        {"Ti": 0.0, "controllerType": "P"}
+    )
 
 
 @pytest.mark.parametrize(

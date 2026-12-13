@@ -72,11 +72,26 @@ def test_pid_derivative_is_reported_not_silently_dropped(tmp_path: Path) -> None
     assert "Td=180" in import_cdl_json(_pid_doc(180.0)).get_text_note()
     # ... so the concrete instance says so. PI with Td=0 may commission.
     dropped = [d for d in pid.export_diagnostics if d.fidelity is Fidelity.DROPPED_PARAMETER]
-    assert dropped and "Td=180" in dropped[0].message
+    assert dropped and "controllerType=PID" in dropped[0].message
     assert not [d for d in pi.export_diagnostics if d.blocking]
     import_cdl_json(_pid_doc(0.0), policy="commissioning")
-    with pytest.raises(CommissioningExportError, match="Td=180"):
+    with pytest.raises(CommissioningExportError, match="controllerType=PID"):
         import_cdl_json(_pid_doc(180.0), policy="commissioning")
+
+
+def test_pi_with_inactive_td_may_commission() -> None:
+    """CDL PI leaves the derivative branch unused; a nonzero Td must not block."""
+    doc = _pid_doc(0.1)
+    doc["blocks"][0]["parameters"]["controllerType"] = "PI"
+    built = import_cdl_json(doc, policy="commissioning", dev_note=False)
+    assert not [d for d in built.export_diagnostics if d.blocking]
+
+
+def test_unsupported_controller_type_blocks_commissioning() -> None:
+    doc = _pid_doc(0.0)
+    doc["blocks"][0]["parameters"]["controllerType"] = "PDI"
+    with pytest.raises(CommissioningExportError, match="controllerType=PDI"):
+        import_cdl_json(doc, policy="commissioning", dev_note=False)
 
 
 def test_pi_with_k_not_1_commissions_after_unsaturated_station_check() -> None:
