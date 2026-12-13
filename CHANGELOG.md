@@ -10,6 +10,7 @@ Coverage release after 0.2.1. Of 132 elementary CDL classes, 127 are mapped (39 
 
 ### Added
 
+- README flow GIF (`docs/media/pybog-flow.gif`): Modelica CDL → `pybog convert` → Niagara wire sheet → future plain-Python export ([issue 80](https://github.com/bbartling/pybog/issues/80)). Links the [65-class tracker](docs/approximate-65.md). Stale `snips/` screenshots removed.
 - `Integers.Change` offline lowering (`cdlSim:IntegerChange`) with `y` / `up` / `down` and `pre_u_start` (archive not stock-saveable).
 - `Reals.MovingAverage` offline lowering (`cdlSim:MovingAverage`) over `delta`. The window is the integral of the value held during each step, so a step at the window edge is not included early.
 - `Reals.MatrixGain` stock multiply-add rows for `y = K u` (exact; archive saveable).

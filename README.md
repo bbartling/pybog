@@ -40,11 +40,15 @@ Two options matter early:
 - `--param NAME=VALUE` gives a value to a parameter of the sequence that has no default (`parameters={...}` in Python).
 - `--policy commissioning` refuses to write a sequence whose archive is known to differ from the CDL. The default, `exploratory`, writes it and lists the differences.
 
+![pybog flow: Modelica CDL, pybog convert, Niagara wire sheet, future plain Python](docs/media/pybog-flow.gif)
+
+One CDL graph, two outputs: a stock Niagara `.bog` you open in Workbench today, and a plain Python sequence class later ([issue 80](https://github.com/bbartling/pybog/issues/80)). The 65 CDL elementary classes that still need stock-sheet qualification are tracked in [approximate-65.md](docs/approximate-65.md); the full 132-class map is [kitcontrol-coverage.md](docs/kitcontrol-coverage.md).
+
 [CXF.md](https://github.com/bbartling/pybog/blob/develop/docs/CXF.md) describes the input in detail, and [making-cdl.md](https://github.com/bbartling/pybog/blob/develop/docs/making-cdl.md) walks a new sequence from Modelica to a `.bog`, including the modelica-json setup.
 
 ## What is supported
 
-- **CDL blocks.** Of the 132 elementary block classes in the CDL package of the Modelica Buildings Library v14.0.0, 127 classes are mapped: 39 exact, 65 with a documented difference, and 23 that only run in the offline simulator and cannot be saved. The other 5 are not mapped; one of them stops the import with an error that names it and says why. [kitcontrol-coverage.md](https://github.com/bbartling/pybog/blob/develop/docs/kitcontrol-coverage.md) lists each class, the `kitControl` blocks it becomes, and what backs the mapping.
+- **CDL blocks.** Of the 132 elementary block classes in the CDL package of the Modelica Buildings Library v14.0.0, 127 classes are mapped: 39 exact, 65 with a documented difference, and 23 that only run in the offline simulator and cannot be saved. The other 5 are not mapped; one of them stops the import with an error that names it and says why. The 65 approximate classes are the current qualification set ([approximate-65.md](docs/approximate-65.md)). [kitcontrol-coverage.md](https://github.com/bbartling/pybog/blob/develop/docs/kitcontrol-coverage.md) lists each class, the `kitControl` blocks it becomes, and what backs the mapping.
 - **Guideline 36 sequences** from the Modelica Buildings Library v14.0.0. Of 187 sequence classes, 180 flatten to elementary blocks, 144 save as a `.bog`, and 67 pass the `commissioning` policy. [g36-official-sweep.md](https://github.com/bbartling/pybog/blob/develop/docs/g36-official-sweep.md) lists what blocks the rest.
 - **Input.** CXF directly, read from the directory modelica-json wrote: sequences inside the sequence are expanded from their files, and `if` conditions are evaluated from the parameters. A sequence with array instances, or a parameter with no value that you do not supply, has to be flattened first with `python -m bog_builder.cdl.flatten`; this still covers many Guideline 36 sequences.
 - **A Python builder**, `BogFolderBuilder`, for writing `kitControl` logic by hand ([builder tutorial](https://github.com/bbartling/pybog/blob/develop/docs/builder-tutorial.md)), and `python -m bog_builder.analyzer` to inspect or diff archives.
