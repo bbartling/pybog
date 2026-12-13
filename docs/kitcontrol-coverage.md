@@ -80,7 +80,7 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Logical.Timer` | approximate | `BooleanDelay` | `elementary/logical_timer.bog` | - | 48 | passed = BooleanDelay(On Delay t, Off Delay 0) when only passed is used; sequences that wire y use offline cdlSim:Timer (archive not stock-saveable). |
 | `Logical.TimerAccumulating` | offline only | `cdlSim:TimerAccumulating` | unit tests | - | 2 | Offline accumulated on-time with reset (y / passed). kitControl has no elapsed-time output block, so the archive cannot be saved. |
 | `Logical.Toggle` | offline only | `cdlSim:Toggle` | unit tests | - | 0 | Offline toggle on rising u with level clear. kitControl has no toggle block, so the archive cannot be saved. |
-| `Logical.TrueDelay` | approximate | `BooleanDelay` | `official/AHUs_MultiZone_VAV_Controller.bog` | `lbnl.logical.true_delay` | 76 | BooleanDelay(On Delay delayTime, Off Delay 0); station AD-quiet and rising/falling edges checked 2026-12-12. delayOnInit=false start-up pass-through is not carried (both delayOnInit variants delay on station cold-start). |
+| `Logical.TrueDelay` | approximate | `And`, `BooleanConst`, `BooleanDelay`, `OneShot`, `Or` | `official/AHUs_MultiZone_VAV_Controller.bog` | `lbnl.logical.true_delay` | 76 | delayOnInit=true is BooleanDelay(On Delay delayTime, Off Delay 0). delayOnInit=false (default, delayTime>0) ORs that delay with a hold armed by a start-up OneShot so a true input at enable passes immediately; later rises still wait. Station-checked 2026-12-13 (true_delay_coldstart_bypass). |
 | `Logical.TrueFalseHold` | approximate | `And`, `Not`, `OneShot`, `Or` | `official/AHUs_MultiZone_VAV_Controller.bog` | `lbnl.logical.true_false_hold` | 21 | OneShot true/false hold windows on y with And/Or/Not; station AD-quiet 2026-12-12 on startup_oneshot_delay.bog; start-up hold (pre(y) = u) still blocks commissioning until cold-start edge is recorded explicitly. |
 | `Logical.VariablePulse` | offline only | `cdlSim:VariablePulse` | unit tests | - | 0 | Offline boolean pulse whose width follows u (period / deltaU / minTruFalHol). kitControl has no equivalent, so the archive cannot be saved. |
 | `Logical.Xor` | exact | `Xor` | `elementary/logical_xor.bog` | `lbnl.logical.xor` | 10 |  |
@@ -192,13 +192,13 @@ Every component in the public kitControl guide, with the CDL classes and other a
 | `AbsValue` | `Conversions.RealToInteger`, `Integers.Abs`, `Reals.Abs`, `Reals.Round` |
 | `Add` | `Conversions.RealToInteger`, `Integers.Add`, `Integers.AddParameter`, `Integers.MultiSum`, `Reals.Add`, `Reals.AddParameter`, `Reals.G36.TrimAndRespond`, `Reals.Less`, `Reals.MatrixGain`, `Reals.MultiSum`, `Reals.Round` |
 | `AlarmCountToRelay` | - |
-| `And` | `Logical.And`, `Logical.Latch`, `Logical.MultiAnd`, `Logical.Nand`, `Logical.TrueFalseHold`, `Reals.GreaterThreshold`, `Reals.Hysteresis`, `Reals.Less`, `Reals.LessThreshold` |
+| `And` | `Logical.And`, `Logical.Latch`, `Logical.MultiAnd`, `Logical.Nand`, `Logical.TrueDelay`, `Logical.TrueFalseHold`, `Reals.GreaterThreshold`, `Reals.Hysteresis`, `Reals.Less`, `Reals.LessThreshold` |
 | `ArcCosine` | `Reals.Acos` |
 | `ArcSine` | `Reals.Asin` |
 | `ArcTangent` | `Reals.Atan` |
 | `ArcTangent2` | `Reals.Atan2` |
 | `Average` | `Reals.Average` |
-| `BooleanConst` | `Logical.Sources.Constant` |
+| `BooleanConst` | `Logical.Sources.Constant`, `Logical.TrueDelay` |
 | `BooleanDelay` | `Logical.Pre`, `Logical.Timer`, `Logical.TrueDelay` |
 | `BooleanLatch` | - |
 | `BooleanSelect` | `Routing.BooleanExtractor` |
@@ -259,9 +259,9 @@ Every component in the public kitControl guide, with the CDL classes and other a
 | `NumericSwitch` | `Conversions.BooleanToInteger`, `Conversions.BooleanToReal`, `Conversions.RealToInteger`, `Integers.Switch`, `Reals.G36.TrimAndRespond`, `Reals.Ramp`, `Reals.Round`, `Reals.Switch` |
 | `NumericToBitsDemux` | - |
 | `NumericUnitConverter` | - |
-| `OneShot` | `Discrete.Sampler`, `Discrete.ZeroOrderHold`, `Logical.Change`, `Logical.Edge`, `Logical.FallingEdge`, `Logical.Latch`, `Logical.Sources.SampleTrigger`, `Logical.TrueFalseHold` |
+| `OneShot` | `Discrete.Sampler`, `Discrete.ZeroOrderHold`, `Logical.Change`, `Logical.Edge`, `Logical.FallingEdge`, `Logical.Latch`, `Logical.Sources.SampleTrigger`, `Logical.TrueDelay`, `Logical.TrueFalseHold` |
 | `OptimizedStartStop` | - |
-| `Or` | `Logical.Change`, `Logical.Latch`, `Logical.MultiOr`, `Logical.Nor`, `Logical.Or`, `Logical.TrueFalseHold`, `Reals.GreaterThreshold`, `Reals.Hysteresis`, `Reals.Less`, `Reals.LessThreshold` |
+| `Or` | `Logical.Change`, `Logical.Latch`, `Logical.MultiOr`, `Logical.Nor`, `Logical.Or`, `Logical.TrueDelay`, `Logical.TrueFalseHold`, `Reals.GreaterThreshold`, `Reals.Hysteresis`, `Reals.Less`, `Reals.LessThreshold` |
 | `OutsideAirOptimization` | - |
 | `Power` | - |
 | `Psychrometric` | `Psychrometrics.DewPoint_TDryBulPhi`, `Psychrometrics.SpecificEnthalpy_TDryBulPhi`, `Psychrometrics.WetBulb_TDryBulPhi` |

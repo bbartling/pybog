@@ -769,9 +769,10 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         "Buildings.Controls.OBC.CDL.Logical.TrueDelay",
         "kitControl:BooleanDelay",
         MappingKind.APPROXIMATE,
-        "BooleanDelay(On Delay delayTime, Off Delay 0); station AD-quiet and rising/"
-        "falling edges checked 2026-12-12. delayOnInit=false start-up pass-through is "
-        "not carried (both delayOnInit variants delay on station cold-start).",
+        "delayOnInit=true is BooleanDelay(On Delay delayTime, Off Delay 0). "
+        "delayOnInit=false (default, delayTime>0) ORs that delay with a hold armed "
+        "by a start-up OneShot so a true input at enable passes immediately; later "
+        "rises still wait. Station-checked 2026-12-13 (true_delay_coldstart_bypass).",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",

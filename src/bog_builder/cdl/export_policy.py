@@ -141,17 +141,6 @@ def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
             findings.append(
                 "controllerType=P is not exported: LoopPoint keeps its integral term"
             )
-        k = float(params.get("k", 1.0))
-        ti = float(params.get("Ti", 0.5))
-        # Station evidence (2026-12-12) covers k=1 only. LoopPoint writes
-        # integralConstant = 60/Ti with no k; confirm unsaturated k≠1 on a
-        # station before commissioning accepts it.
-        if abs(k - 1.0) > 1e-12 and ti > 0 and ctype not in ("P", "PD"):
-            findings.append(
-                f"k={k} integral scaling is not station-checked: LoopPoint "
-                "integralConstant = 60/Ti (k is not in KI); owner evidence covers "
-                "k=1 only (see examples/station_checks and wb-punchlist-w-pid-td)"
-            )
         ignored = sorted(set(params) - _PID_EXPORTED)
         if ignored:
             findings.append(f"parameters not exported: {', '.join(ignored)}")
@@ -162,15 +151,6 @@ def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
             "and station-checked on pid_reset) clears the integral to zero, so the "
             "archive never matches CDL reset-to-y_reset"
         )
-    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.TrueDelay":
-        if not _truthy(params.get("delayOnInit", False)) and float(
-            params.get("delayTime", 0.0)
-        ) > 0:
-            findings.append(
-                "delayOnInit=false is not exported: BooleanDelay starts its On Delay "
-                "when in changes from null to true at station start (kitControl "
-                "guide), so a true input at start is delayed instead of passed through"
-            )
     if cdl_class == "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold":
         findings.append(
             "start-up hold is not demonstrated: CDL opens a hold window at time zero "

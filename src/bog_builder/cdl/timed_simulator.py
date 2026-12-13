@@ -1367,7 +1367,8 @@ class TimedSimulationGraph:
         """kitControl BooleanDelay: ``in`` reaches ``out`` after On/Off Delay.
 
         Each delay counts from the last change of ``in``. ``pass_initial``
-        (CDL TrueDelay ``delayOnInit=false``) starts with ``out = in``.
+        starts with ``out = in``. The TrueDelay cold-start lowering does not
+        set it; a start-up OneShot hold carries that case on the wire.
         """
         u = bool(values.get(_slot(comp, "in"), False))
         on = _rel_seconds(props.get("onDelay", 0))

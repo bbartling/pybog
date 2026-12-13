@@ -4,6 +4,42 @@ All notable changes to pybog are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-13
+
+Coverage release after 0.2.1. Of 132 elementary CDL classes, 127 are mapped (39 exact, 65 approximate, 23 offline-only). Five matrix classes stay unmapped and appear in no Guideline 36 sequence in this sweep. Of 180 flattened G36 sequences, 180 import, 144 save a stock archive, and 67 pass `commissioning`.
+
+### Added
+
+- `Integers.Change` offline lowering (`cdlSim:IntegerChange`) with `y` / `up` / `down` and `pre_u_start` (archive not stock-saveable).
+- `Reals.MovingAverage` offline lowering (`cdlSim:MovingAverage`) over `delta`. The window is the integral of the value held during each step, so a step at the window edge is not included early.
+- `Reals.MatrixGain` stock multiply-add rows for `y = K u` (exact; archive saveable).
+- `Logical.TimerAccumulating` offline lowering (`cdlSim:TimerAccumulating`).
+- `Integers.OnCounter` offline lowering (`cdlSim:OnCounter`).
+- `Logical.Timer` elapsed-time output `y` via offline `cdlSim:Timer` when `y` is wired (passed-only stays stock `BooleanDelay`).
+- `Logical.Toggle` offline lowering (`cdlSim:Toggle`).
+- `Reals.Sources.Pulse` and `Integers.Sources.Pulse` offline lowering (`cdlSim:NumericPulseSource`).
+- `Discrete.TriggeredMax`, `Discrete.TriggeredMovingMean`, `Integers.Sources.TimeTable`, and `Logical.Sources.TimeTable` offline lowerings. Multi-column integer and logical tables wire `y1`..`ynout`.
+- `Reals.Sources.CalendarTime` offline multi-output calendar fields.
+- `Integers.Stage` offline hysteretic stage count with holdDuration.
+- `Utilities.SunRiseSet` offline next sunrise/sunset and sunUp.
+- `Reals.Sort` offline sorted vector `y` and 1-based indices `yIdx` (nin ≤ 10).
+- `Logical.VariablePulse` offline boolean pulse whose width follows `u`.
+- `Logical.Proof` offline command/feedback lock-on/lock-off alarms.
+- `Discrete.Sampler` as `SampleTrigger` (MultiVibrator + OneShot) into `NumericLatch`. Commissioning still refuses it.
+
+### Changed
+
+- `Logical.TrueDelay` with `delayOnInit=false` and a positive delay ORs `BooleanDelay` with a hold armed by a start-up OneShot. A true input at enable passes immediately; a later rise still waits. Station-checked 2026-12-13 (`true_delay_coldstart_bypass`). `delayOnInit=true` stays a single BooleanDelay. Both may pass `commissioning`.
+- Stock PI (`Td = 0`, not PD/PID) may pass `commissioning`, including `k ≠ 1`. Unsaturated gain 2 tracked a hand loop with `KI = 60/Ti` on 2026-12-13 (`pid_k_not_1`). Derivative action still blocks. `PIDWithReset` still blocks: `ResetIntegral` clears to zero, not CDL `y_reset`.
+- `Utilities.Assert`, including asserts discarded while flattening, blocks `commissioning`.
+- `Routing.BooleanSelect` select index 1 is `inA` (station-checked). `BooleanExtractor` may pass `commissioning`.
+- OBC pin is `28d8338`.
+
+### Still limited
+
+- Unmapped: `Reals.MatrixMin`, `Reals.MatrixMax`, `Routing.BooleanVectorReplicator`, `Routing.IntegerVectorReplicator`, `Routing.RealVectorReplicator`.
+- Commissioning still refuses derivative `Td`, `PIDWithReset` trigger/`y_reset`, discarded asserts, `TrueFalseHold` start-up hold, `Ramp` restart, `Modulo` sign, `UnitDelay` / `FirstOrderHold`, and the sampler family until those station cases are recorded.
+
 ## [0.2.1] - 2026-12-10
 
 Patch release after the 2026-12-10 Niagara 4.15 Workbench cross-check: activation, Add/hysteresis behavior, multi-bog paste with disjoint handles, copy isolation and restart confirmed on a throwaway station.
@@ -17,26 +53,7 @@ Patch release after the 2026-12-10 Niagara 4.15 Workbench cross-check: activatio
 - Required CXF/OBC parity job hard-fails when the pinned OBC lockstep runner is missing; path filters cover emitter and array tests. (#84)
 - Multi-archive Workbench paste: `import_cdl_json(..., handle_base=)` (and packs using `index * 0x1000`) avoid `h:` remapping collisions that wired Numeric onto Boolean `inB`. (#86). See [docs/station-parse-check.md](docs/station-parse-check.md).
 - OBC pin bumped to `bca8427` (Validation.Add fresh translate + shared lockstep_add fixture). (#85)
-- OBC pin bumped to `28d8338` (Workbench Add/hysteresis parity receipt on `normalframework/obc` main).
 - Hashed CXF Add fixture for offline `(1,2)→3` / `(1,4)→5` / `(-1,4)→3` checks. (#84)
-
-### Added
-
-- `Integers.Change` offline lowering (`cdlSim:IntegerChange`) with `y` / `up` / `down` and `pre_u_start` (0.3.0 coverage; archive still not stock-saveable).
-- `Reals.MovingAverage` offline lowering (`cdlSim:MovingAverage`) over `delta` (integral window; archive not stock-saveable).
-- `Reals.MatrixGain` stock multiply-add rows for `y = K u` (exact; archive saveable).
-- `Logical.TimerAccumulating` offline lowering (`cdlSim:TimerAccumulating`) with accumulated on-time `y` / threshold `passed` (archive not stock-saveable).
-- `Integers.OnCounter` offline lowering (`cdlSim:OnCounter`) with rising-edge count and `y_start` reset (archive not stock-saveable).
-- `Logical.Timer` elapsed-time output `y`: sequences that wire `y` use offline `cdlSim:Timer` (passed-only still stock `BooleanDelay`).
-- `Logical.Toggle` offline lowering (`cdlSim:Toggle`) with rising-`u` toggle and level `clr` (archive not stock-saveable).
-- `Reals.Sources.Pulse` and `Integers.Sources.Pulse` offline lowering (`cdlSim:NumericPulseSource`).
-- `Discrete.TriggeredMax`, `Discrete.TriggeredMovingMean`, `Integers.Sources.TimeTable`, and `Logical.Sources.TimeTable` offline lowerings.
-- `Reals.Sources.CalendarTime` offline multi-output calendar fields.
-- `Integers.Stage` offline hysteretic stage count with holdDuration.
-- `Utilities.SunRiseSet` offline next sunrise/sunset and sunUp.
-- `Reals.Sort` offline sorted vector `y` and 1-based indices `yIdx` (nin ≤ 10).
-- `Logical.VariablePulse` offline boolean pulse whose width follows `u`.
-- `Logical.Proof` offline command/feedback lock-on/lock-off alarms.
 
 ## [0.2.0] - 2026-12-07
 
@@ -100,6 +117,7 @@ Patch release after the 2026-12-10 Niagara 4.15 Workbench cross-check: activatio
 - `bog_builder.generate_llm_docs` is no longer in the wheel. It builds the repository's `context/` files and is now `tools/generate_llm_docs.py`; the repository's evidence, validation-note and output-folder helpers moved out of the package with it. (#70)
 - The vendor's kitControl guide PDF is no longer in the repository; the docs point to the vendor's copy. (#73)
 
+[0.3.0]: https://github.com/bbartling/pybog/blob/develop/CHANGELOG.md#030---2026-12-13
 [0.2.1]: https://github.com/bbartling/pybog/blob/develop/CHANGELOG.md#021---2026-12-10
 [0.2.0]: https://github.com/bbartling/pybog/blob/develop/CHANGELOG.md#020---2026-12-07
 [0.1.6]: https://pypi.org/project/pybog/0.1.6/
