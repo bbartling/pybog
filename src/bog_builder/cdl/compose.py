@@ -290,12 +290,13 @@ def install_true_delay(
 def _install_true_delay_coldstart(
     builder: BogFolderBuilder, block_id: str, delay_ms: int
 ) -> str:
-    """``y = Or(BooleanDelay(u), init_hold)`` with a start-up OneShot.
+    """``y = Or(BooleanDelay(u), init_hold)`` with a one-scan start-up sample.
 
-    ``init_hold = Or(And(OneShot(true), u), And(init_hold, u))``. The OneShot
-    fires when the constant is true at enable. While ``u`` stays true the hold
-    keeps ``y`` true; when ``u`` falls the hold clears and BooleanDelay
-    (Off Delay 0) falls with it.
+    CDL ``delayOnInit=false`` passes only the value present at initialization.
+    ``init_hold = Or(And(OneShot(true), u), And(init_hold, u))`` with a **1 ms**
+    OneShot so the set window is one execution cycle: ``u`` true at enable
+    arms the hold; a rise after that window still waits On Delay. A long
+    OneShot would let a late rise during the pulse skip the delay.
     """
     const = f"{block_id}__start"
     shot = f"{block_id}__shot"
@@ -305,7 +306,9 @@ def _install_true_delay_coldstart(
     delayed = f"{block_id}__td"
     out = f"{block_id}__y"
     builder.add_boolean_const(const, value=True)
-    builder.add_one_shot(shot)
+    # 1 ms: arm only at enable. Default OneShot duration would keep ``set_init``
+    # live and let a later rise of ``u`` bypass On Delay (Codex review).
+    builder.add_one_shot(shot, properties={"time": 1})
     builder.add_and(set_init)
     builder.add_and(hold_and)
     builder.add_or(hold)
@@ -318,6 +321,8 @@ def _install_true_delay_coldstart(
     builder.add_link(hold_and, "out", hold, "inB")
     builder.add_link(delayed, "out", out, "inA")
     builder.add_link(hold, "out", out, "inB")
+    # Stock ``time`` is on the block; mark it timed so offline matches RelTime.
+    builder._sim_properties[shot] = {"timed": True}
     return out
 
 

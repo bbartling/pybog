@@ -76,6 +76,14 @@ def test_true_delay_on_init_follows_cdl_offline() -> None:
     assert _trace(delays, [True, True, True]) == [False, False, True]
 
 
+def test_true_delay_late_rise_after_false_start_still_waits() -> None:
+    """A rise after enable must not ride the start-up OneShot past On Delay."""
+    b = import_cdl_json(_doc("TrueDelay", {"delayTime": 2}), dev_note=False)
+    assert str(b._components["b__shot"]["properties"]["time"]) == "1"
+    # Start false (OneShot arms with u false), then rise — full 2 s delay.
+    assert _trace(b, [False, True, True, True]) == [False, False, False, True]
+
+
 def test_true_delay_commissioning_accepts_both_delay_on_init_flags() -> None:
     import_cdl_json(_doc("TrueDelay", {"delayTime": 2}), policy=ExportPolicy.COMMISSIONING)
     import_cdl_json(

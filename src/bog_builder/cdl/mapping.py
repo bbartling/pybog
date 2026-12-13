@@ -771,8 +771,9 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         MappingKind.APPROXIMATE,
         "delayOnInit=true is BooleanDelay(On Delay delayTime, Off Delay 0). "
         "delayOnInit=false (default, delayTime>0) ORs that delay with a hold armed "
-        "by a start-up OneShot so a true input at enable passes immediately; later "
-        "rises still wait. Station-checked 2026-12-13 (true_delay_coldstart_bypass).",
+        "by a 1 ms start-up OneShot so a true input at enable passes immediately; "
+        "a rise after that window still waits. Cold-start station-checked 2026-12-13; "
+        "OneShot arm window narrowed after Codex overlap review.",
     ),
     CdlKitMapping(
         "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold",
