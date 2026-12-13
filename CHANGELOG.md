@@ -10,6 +10,7 @@ Coverage release after 0.2.1. Of 132 elementary CDL classes, 127 are mapped (39 
 
 ### Added
 
+- README flow GIF (`docs/media/pybog-flow.gif`) shows a CDL hysteresis sequence converted to a Niagara Workbench wire sheet, with a close-up of its feedback loop. Links the [65-class tracker](docs/approximate-65.md).
 - `Integers.Change` offline lowering (`cdlSim:IntegerChange`) with `y` / `up` / `down` and `pre_u_start` (archive not stock-saveable).
 - `Reals.MovingAverage` offline lowering (`cdlSim:MovingAverage`) over `delta`. The window is the integral of the value held during each step, so a step at the window edge is not included early.
 - `Reals.MatrixGain` stock multiply-add rows for `y = K u` (exact; archive saveable).

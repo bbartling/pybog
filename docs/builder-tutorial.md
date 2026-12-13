@@ -26,7 +26,7 @@ builder.save("SubtractionLogic.bog")
 
 When run, pybog lays out `wsAnnotation` coordinates in a readable grid. Subfolders are optional but help organize larger stations.
 
-![Simple subtract wire sheet](https://raw.githubusercontent.com/bbartling/pybog/develop/snips/simpleSubtract.png)
+![Simple subtract wire sheet](media/src/wiresheet-subtract.png)
 
 Run with an output directory as described in [installation-and-examples.md](installation-and-examples.md).
 
@@ -118,4 +118,4 @@ with open("PyMadeAddr.bog", "w", encoding="utf-8") as f:
 - **Handles** — `h="1"` on components; links reference `h:1` in `sourceOrd`.
 - **`wsAnnotation`** — wire-sheet coordinates; the builder computes these using a hierarchical data-flow layout.
 
-![Adder logic created with Python](https://raw.githubusercontent.com/bbartling/pybog/develop/snips/addrMadeWithPy.jpg)
+The same subtract sheet appears as frame 3 of the README flow GIF (`docs/media/pybog-flow.gif`).

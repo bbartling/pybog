@@ -1,0 +1,37 @@
+{
+  "name": "lockstep_hys",
+  "inputs": [
+    {
+      "name": "u",
+      "type": "real",
+      "default": 0.0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "boolean"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "h",
+      "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+      "parameters": {
+        "uLow": 1.0,
+        "uHigh": 2.0,
+        "pre_y_start": false
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "u",
+      "to": "h.u"
+    },
+    {
+      "from": "h",
+      "to": "y"
+    }
+  ]
+}
