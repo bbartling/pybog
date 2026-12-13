@@ -670,6 +670,18 @@ def _composite_port_map(
     if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Line":
         return _default_port_map(cdl_class, "kitControl:Reset", block_id)
     if cdl_class == "Buildings.Controls.OBC.CDL.Logical.TrueDelay":
+        delay = float(parameters.get("delayTime", 0.0))
+        if not truthy_param(parameters.get("delayOnInit", False)) and delay > 0:
+            return _PortMap(
+                out_id,
+                inputs={
+                    "u": [
+                        (f"{block_id}__td", "in"),
+                        (f"{block_id}__setInit", "inB"),
+                        (f"{block_id}__holdAnd", "inB"),
+                    ]
+                },
+            )
         return _PortMap(out_id, inputs={"u": (block_id, "in")})
     if cdl_class == "Buildings.Controls.OBC.CDL.Logical.TrueFalseHold":
         return _PortMap(out_id, inputs={"u": (f"{block_id}__pass", "inA")})

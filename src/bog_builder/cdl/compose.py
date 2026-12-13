@@ -237,22 +237,58 @@ def _ms(seconds: Any) -> int:
 def install_true_delay(
     builder: BogFolderBuilder, block_id: str, parameters: dict[str, Any]
 ) -> str:
-    """CDL ``Logical.TrueDelay`` as a stock BooleanDelay.
+    """CDL ``Logical.TrueDelay``.
 
-    ``On Delay = delayTime`` and ``Off Delay = 0``: a rising input reaches
-    ``out`` after ``delayTime`` and a falling input passes at once, which is the
-    CDL equation set. CDL ``delayOnInit=false`` (the default) passes a true input
-    straight through at start; the kitControl guide says BooleanDelay starts its
-    On Delay on any false/null-to-true change of ``in``, so at station start the
-    archive delays instead. Offline replay follows CDL (``pass_initial``) and the
-    export policy flags the difference.
+    ``delayOnInit=true`` is a stock BooleanDelay (``On Delay = delayTime``,
+    ``Off Delay = 0``): a true input at start is delayed, a later rise waits
+    ``delayTime``, and a fall passes at once.
+
+    ``delayOnInit=false`` (the CDL default) with a positive delay uses the
+    cold-start bypass station-checked 2026-12-13
+    (``wb-punchlist-w-truedelay-coldstart``). Stock BooleanDelay alone delays a
+    true-at-enable input. The bypass ORs that delay with a hold armed by a
+    station-start OneShot, so ``u`` true at enable passes immediately and a
+    later rise still waits. A zero delay needs no bypass.
     """
     delay = _ms(parameters.get("delayTime", 0.0))
+    if not truthy_param(parameters.get("delayOnInit", False)) and delay > 0:
+        return _install_true_delay_coldstart(builder, block_id, delay)
     builder.add_boolean_delay(block_id, on_delay=delay, off_delay=0)
-    builder._sim_properties[block_id] = {
-        "pass_initial": not truthy_param(parameters.get("delayOnInit", False))
-    }
     return block_id
+
+
+def _install_true_delay_coldstart(
+    builder: BogFolderBuilder, block_id: str, delay_ms: int
+) -> str:
+    """``y = Or(BooleanDelay(u), init_hold)`` with a start-up OneShot.
+
+    ``init_hold = Or(And(OneShot(true), u), And(init_hold, u))``. The OneShot
+    fires when the constant is true at enable. While ``u`` stays true the hold
+    keeps ``y`` true; when ``u`` falls the hold clears and BooleanDelay
+    (Off Delay 0) falls with it.
+    """
+    const = f"{block_id}__start"
+    shot = f"{block_id}__shot"
+    set_init = f"{block_id}__setInit"
+    hold_and = f"{block_id}__holdAnd"
+    hold = f"{block_id}__hold"
+    delayed = f"{block_id}__td"
+    out = f"{block_id}__y"
+    builder.add_boolean_const(const, value=True)
+    builder.add_one_shot(shot)
+    builder.add_and(set_init)
+    builder.add_and(hold_and)
+    builder.add_or(hold)
+    builder.add_boolean_delay(delayed, on_delay=delay_ms, off_delay=0)
+    builder.add_or(out)
+    builder.add_link(const, "out", shot, "in")
+    builder.add_link(shot, "out", set_init, "inA")
+    builder.add_link(set_init, "out", hold, "inA")
+    builder.add_link(hold, "out", hold_and, "inA")
+    builder.add_link(hold_and, "out", hold, "inB")
+    builder.add_link(delayed, "out", out, "inA")
+    builder.add_link(hold, "out", out, "inB")
+    return out
 
 
 def install_timer_passed(

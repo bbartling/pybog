@@ -79,13 +79,11 @@ def test_pid_derivative_is_reported_not_silently_dropped(tmp_path: Path) -> None
         import_cdl_json(_pid_doc(180.0), policy="commissioning")
 
 
-def test_pi_with_k_not_1_blocks_commissioning_until_station_evidence() -> None:
+def test_pi_with_k_not_1_commissions_after_unsaturated_station_check() -> None:
     doc = _pid_doc(0.0)
     doc["blocks"][0]["parameters"]["k"] = 2.0
-    with pytest.raises(CommissioningExportError, match=r"k=2(\.0)? integral scaling"):
-        import_cdl_json(doc, policy="commissioning", dev_note=False)
-    exploratory = import_cdl_json(doc, policy="exploratory", dev_note=False)
-    assert any("k=2" in d.message for d in exploratory.export_diagnostics if d.blocking)
+    built = import_cdl_json(doc, policy="commissioning", dev_note=False)
+    assert not [d for d in built.export_diagnostics if d.blocking]
 
 
 def test_dropped_asserts_in_provenance_block_commissioning() -> None:

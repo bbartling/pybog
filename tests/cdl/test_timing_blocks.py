@@ -35,11 +35,28 @@ def _trace(builder, inputs: list[bool], dt: float = 1.0) -> list[bool]:
     return out
 
 
-def test_true_delay_is_stock_boolean_delay() -> None:
-    b = import_cdl_json(_doc("TrueDelay", {"delayTime": 3}), dev_note=False)
+def test_true_delay_on_init_true_is_stock_boolean_delay() -> None:
+    b = import_cdl_json(
+        _doc("TrueDelay", {"delayTime": 3, "delayOnInit": True}), dev_note=False
+    )
     assert b._components["b"]["type"] == "kitControl:BooleanDelay"
     assert str(b._components["b"]["properties"]["onDelay"]) == "3000"
     assert str(b._components["b"]["properties"]["offDelay"]) == "0"
+
+
+def test_true_delay_default_uses_coldstart_bypass() -> None:
+    b = import_cdl_json(_doc("TrueDelay", {"delayTime": 2}), dev_note=False)
+    types = {name: c["type"] for name, c in b._components.items()}
+    assert types["b__td"] == "kitControl:BooleanDelay"
+    assert str(b._components["b__td"]["properties"]["onDelay"]) == "2000"
+    assert str(b._components["b__td"]["properties"]["offDelay"]) == "0"
+    assert types["b__start"] == "kitControl:BooleanConst"
+    assert types["b__shot"] == "kitControl:OneShot"
+    assert types["b__y"] == "kitControl:Or"
+    targets = {(link["target_name"], link["target_slot"]) for link in b._links}
+    assert ("b__td", "in") in targets
+    assert ("b__setInit", "inB") in targets
+    assert ("b__holdAnd", "inB") in targets
 
 
 def test_true_delay_delays_rise_not_fall() -> None:
@@ -59,11 +76,8 @@ def test_true_delay_on_init_follows_cdl_offline() -> None:
     assert _trace(delays, [True, True, True]) == [False, False, True]
 
 
-def test_true_delay_commissioning_flags_start_up_pass_through() -> None:
-    with pytest.raises(ValueError, match="delayOnInit=false"):
-        import_cdl_json(
-            _doc("TrueDelay", {"delayTime": 2}), policy=ExportPolicy.COMMISSIONING
-        )
+def test_true_delay_commissioning_accepts_both_delay_on_init_flags() -> None:
+    import_cdl_json(_doc("TrueDelay", {"delayTime": 2}), policy=ExportPolicy.COMMISSIONING)
     import_cdl_json(
         _doc("TrueDelay", {"delayTime": 2, "delayOnInit": True}),
         policy=ExportPolicy.COMMISSIONING,

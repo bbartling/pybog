@@ -83,8 +83,9 @@ The official block samples the zone-to-setpoint difference when the setpoint cha
 
 - Earlier `pid_scaling` (Direct, `k = 1`): proportional and integral units (see [examples/station_checks/README.md](../examples/station_checks/README.md#recorded-result-earlier-archive)).
 - 2026-12-12 regenerated `pid_scaling` / `pid_reset` (Workbench packet `bogs-final/wb-punchlist-w-pid`): AD quiet; with SP=15 / CV=20 the PyBog Direct loop tracked the hand-set Ki=1 reference while ramping (~7.79); the limited loop held at 1.0; Reverse and swapped-input Direct both sat at 0.0; linked `resetIntegral` cleared the integral (output ≈ proportional-only while reset held).
+- 2026-12-13 `wb-punchlist-w-pid-td` / `pid_k_not_1.bog`: unsaturated gain 2 (SP=15, CV=20) tracked the hand loop with `KP=2`, `KI=1` (`60/Ti`) and differed from the loop that folded `k` into `KI`. Application Director quiet.
 
-**Commissioning.** Stock PI with `k = 1` and `Td = 0` (not PD/PID) may pass `commissioning` after the 2026-12-12 station checks. `Td` / PD / PID still block as `dropped_parameter`. `k ≠ 1` with an integral term also blocks until unsaturated station evidence lands (`wb-punchlist-w-pid-td`). `PIDWithReset` still blocks: the archive can link `ResetIntegral` (station-checked) but that clears integral to zero, not CDL `trigger` → `y_reset`. Anti-windup and execute time vs continuous CDL remain documented caveats.
+**Commissioning.** Stock PI with `Td = 0` (not PD/PID), including `k ≠ 1`, may pass `commissioning` after the 2026-12-12 and 2026-12-13 station checks. `Td` / PD / PID still block as `dropped_parameter`. `PIDWithReset` still blocks: the archive can link `ResetIntegral` (station-checked) but that clears integral to zero, not CDL `trigger` → `y_reset`. Anti-windup and execute time vs continuous CDL remain documented caveats.
 
 **Discarded Asserts.** `Utilities.Assert` is never written to the archive. Sequences that still list Assert instances (or record them in flatten `provenance.dropped_asserts`) fail `commissioning` with an `undemonstrated` finding so the report matches what was checked.
 
