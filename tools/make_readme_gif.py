@@ -26,8 +26,8 @@ FONT_FILES = {
     "mono": ("consola.ttf", "DejaVuSansMono.ttf"),
 }
 TITLES = ("", "Compile the wire sheet.",
-          "Open it in Workbench.", "Replay it in Python.")
-STAGES = ("Modelica CDL", "pybog convert", "Workbench", "Python preview")
+          "Open it in Workbench.", "Follow the feedback loop.")
+STAGES = ("Modelica CDL", "pybog convert", "Workbench", "Wire detail")
 
 
 @lru_cache
@@ -125,26 +125,19 @@ def workbench():
     return im
 
 
-def python_preview(trace, count):
+def wire_detail():
     im = base(3)
     d = ImageDraw.Draw(im)
     panel(d)
-    label(d, 65, 209, "PYTHON EMITTER   /   PROTOTYPE", 19, MINT, "mono")
-    label(d, 66, 270, "seq.reset(t0=0)", 27, WHITE, "mono")
-    label(d, 66, 316, 'seq.step(1, {"u": 2.5})', 27, WHITE, "mono")
-    label(d, 66, 406, "Future Python output tracking  /  #80", 19, PAPER)
-    d.line((520, 205, 520, 438), fill=MUTED)
-    label(d, 555, 210, "Deadband replay", 25, WHITE, "display")
-    for i, row in enumerate(trace):
-        x = 578 + 65*i
-        if i < count:
-            val = row["expected"]["hys_false.y"]
-            color = ORANGE if val else MINT
-            d.ellipse((x-12, 304, x+12, 328), fill=color if val else INK, outline=color, width=3)
-            label(d, x, 347, str(int(val)), 23, color, "mono", "mt")
-        else:
-            d.line((x-3, 316, x+3, 316), fill=MUTED, width=2)
-    label(d, 555, 406, "Output y   /   1-second samples", 19, PAPER)
+    label(d, 65, 207, "WORKBENCH   /   HYSTERESIS", 19, MINT, "mono")
+    label(d, 65, 260, "Above 2, the output turns on.", 29, WHITE, "display")
+    label(d, 65, 314, "At 1.5, it holds the previous state.", 24, PAPER)
+    label(d, 65, 352, "Below 1, it turns off.", 24, PAPER)
+    with Image.open(MEDIA / "src/hysteresis-workbench.png") as shot:
+        # Both branches and their return wire, from the same Workbench capture.
+        crop = shot.crop((621, 11, 871, 213)).convert("RGB")
+        crop = crop.resize((315, 255), Image.Resampling.LANCZOS)
+        im.paste(crop, (700, 194))
     return im
 
 
@@ -154,9 +147,7 @@ def main():
     # The full trace is the poster for README viewers that disable animation.
     sequence = [(source(trace), 1800), (source(trace, 3), 650), (source(trace, 6), 650),
                 (convert(False), 650),
-                (convert(True), 2200), (workbench(), 4200)]
-    sequence.extend((python_preview(trace, n), 160) for n in range(1, len(trace)))
-    sequence.append((python_preview(trace, len(trace)), 2600))
+                (convert(True), 2200), (workbench(), 4600), (wire_detail(), 3600)]
     frames = [im.quantize(colors=192, method=Image.Quantize.MEDIANCUT) for im, _ in sequence]
     frames[0].save(MEDIA / "pybog-flow.gif", save_all=True, append_images=frames[1:],
                    duration=[ms for _, ms in sequence], loop=0, optimize=True, disposal=1)
