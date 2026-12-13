@@ -866,7 +866,8 @@ _MAPPED: tuple[CdlKitMapping, ...] = (
         None,
         MappingKind.APPROXIMATE,
         "Not exported. The block has no outputs; the archive carries no check and "
-        "raises no warning when u is false.",
+        "raises no warning when u is false. Commissioning refuses sequences that "
+        "still contain Assert (including flatten provenance dropped_asserts).",
     ),
 )
 
