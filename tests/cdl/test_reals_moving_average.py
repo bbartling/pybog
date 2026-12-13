@@ -60,7 +60,7 @@ def _analytic_zoh_mean(
     # Integrate with the held value on each sample interval intersecting [left, t].
     knots = sorted({left, t, *(ti for ti, _ in points if left < ti < t)})
     mu = 0.0
-    for a, b in zip(knots, knots[1:]):
+    for a, b in zip(knots, knots[1:], strict=False):
         mu += u_at(a) * (b - a)
     if t >= t0 + delta and delta > 0:
         return mu / delta
