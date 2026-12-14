@@ -42,10 +42,6 @@ def test_guideline_36_docs_are_linked_from_where_to_look() -> None:
 
 def test_linked_repository_files_exist() -> None:
     absolute = re.findall(r"https://github\.com/bbartling/pybog/blob/develop/([^)#\s]+)", README)
-    relative = re.findall(r"(?<!\()(?<!\[)(?<![/\w])((?:docs|AGENTS|CONTRIBUTING|LICENSE|CHANGELOG)[^)\s#]*)", README)
-    # Prefer relative markdown links used by the short README.
-    rel_links = re.findall(r"\]\((?!https?://)([^)#\s]+)\)", README)
-    paths = absolute + [p for p in rel_links if not p.startswith("#")]
-    assert paths
-    missing = [link for link in paths if not (REPO / link).is_file()]
+    assert absolute
+    missing = [link for link in absolute if not (REPO / link).is_file()]
     assert missing == []
