@@ -6,8 +6,8 @@ Run from anywhere with pybog installed:
     python C:\\Users\\ben\\Documents\\bogs-final\\build_all_packets.py
 
 Each save runs PyBog assert_valid_bog. After building, Niagara BogCheck (nre)
-runs in auto mode when NIAGARA_HOME / nre.exe is available; use --bogcheck to
-require it or --no-bogcheck to skip.
+is required by default; use --no-bogcheck to skip or --bogcheck-auto to run
+only when nre.exe is findable.
 
 Or per-folder:  .\\rebuild_bog.ps1
 """
@@ -19,10 +19,14 @@ import shutil
 import sys
 from pathlib import Path
 
+_WB_QUEUE = Path(__file__).resolve().parent
+if str(_WB_QUEUE) not in sys.path:
+    sys.path.insert(0, str(_WB_QUEUE))
+
 from paths import BOGS_FINAL, PYBOG
 
-sys.path.insert(0, str(PYBOG))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+if str(PYBOG) not in sys.path:
+    sys.path.insert(0, str(PYBOG))
 
 from bog_builder import BogFolderBuilder
 from bog_builder.bog_inspect import assert_valid_bog
@@ -73,22 +77,32 @@ python (Join-Path (Split-Path $PSScriptRoot -Parent) 'build_all_packets.py') -Pa
 # ---------------------------------------------------------------------------
 
 
-def build_truedelay_oneshot_overlap() -> None:
-    folder = ROOT / "archive" / "2026-12-14-wb-pass" / "wb-punchlist-w-truedelay-oneshot-overlap"
-    if not folder.is_dir():
-        folder = ROOT / "wb-punchlist-w-truedelay-oneshot-overlap"
+def _run_vendored_packet(packet_subdir: str, dest: Path) -> None:
+    """Run a packet script shipped under tools/wb_queue/packets/ into *dest*."""
     import runpy
 
-    runpy.run_path(str(folder / "build_packet.py"), run_name="__main__")
+    script = Path(__file__).resolve().parent / "packets" / packet_subdir / "build_packet.py"
+    if not script.is_file():
+        raise FileNotFoundError(
+            f"missing vendored packet script {script} — expected under tools/wb_queue/packets/"
+        )
+    dest.mkdir(parents=True, exist_ok=True)
+    # Packet scripts write next to HERE (= their directory). Keep a copy under
+    # bogs-final so Workbench packets stay self-contained there too.
+    local = dest / "build_packet.py"
+    if not local.is_file() or local.read_bytes() != script.read_bytes():
+        shutil.copy2(script, local)
+    runpy.run_path(str(local), run_name="__main__")
+
+
+def build_truedelay_oneshot_overlap() -> None:
+    folder = ROOT / "wb-punchlist-w-truedelay-oneshot-overlap"
+    _run_vendored_packet("truedelay_oneshot_overlap", folder)
 
 
 def build_truedelay_coldstart() -> None:
-    folder = ROOT / "archive" / "2026-12-14-wb-pass" / "wb-punchlist-w-truedelay-coldstart"
-    if not folder.is_dir():
-        folder = ROOT / "wb-punchlist-w-truedelay-coldstart"
-    import runpy
-
-    runpy.run_path(str(folder / "build_packet.py"), run_name="__main__")
+    folder = ROOT / "wb-punchlist-w-truedelay-coldstart"
+    _run_vendored_packet("truedelay_coldstart", folder)
 
 
 # ---------------------------------------------------------------------------
@@ -399,14 +413,7 @@ def build_sampletrigger() -> None:
     _save(b, folder / "sample_trigger.bog")
 
     # Also copy committed bog for convenience
-    src = (
-        Path(__file__).resolve().parents[1]
-        / "pybog"
-        / "examples"
-        / "station_checks"
-        / "bogs"
-        / "sample_trigger.bog"
-    )
+    src = PYBOG / "examples" / "station_checks" / "bogs" / "sample_trigger.bog"
     if src.is_file():
         shutil.copy2(src, folder / "sample_trigger_committed.bog")
 
@@ -767,18 +774,12 @@ Bonus station checks from `examples/station_checks` (tables still empty).
 def build_station_all() -> None:
     folder = ROOT / "wb-punchlist-w-station-all"
     folder.mkdir(exist_ok=True)
-    src = (
-        Path(__file__).resolve().parents[1]
-        / "pybog"
-        / "examples"
-        / "station_checks"
-        / "bogs"
-        / "station_checks_all.bog"
-    )
+    src = PYBOG / "examples" / "station_checks" / "bogs" / "station_checks_all.bog"
     # Regenerate fresh
     import sys
 
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pybog"))
+    if str(PYBOG) not in sys.path:
+        sys.path.insert(0, str(PYBOG))
     from examples.station_checks.build_station_checks import build_combined
 
     path = build_combined(folder)
@@ -1341,14 +1342,11 @@ def main(argv: list[str] | None = None) -> None:
             raise SystemExit(f"unknown packet {name!r}; choose from {sorted(PACKETS)}")
         # Resolve destination first so we wipe stale .bog before rebuild.
         folder = ROOT / name
-        archived = ROOT / "archive" / "2026-12-14-wb-pass" / name
-        if name.startswith("wb-punchlist-w-truedelay") and archived.is_dir():
-            folder = archived
         _clear_bogs(folder)
         print("===", name)
         PACKETS[name]()
         if not folder.is_dir():
-            folder = archived if archived.is_dir() else folder
+            raise SystemExit(f"packet {name} did not create {folder}")
         built.append(folder)
 
     # AD-preflight: colliding h: inside one packet folder (the usual paste unit)

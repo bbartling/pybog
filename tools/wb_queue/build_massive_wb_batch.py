@@ -17,10 +17,14 @@ import sys
 import traceback
 from pathlib import Path
 
+_WB_QUEUE = Path(__file__).resolve().parent
+if str(_WB_QUEUE) not in sys.path:
+    sys.path.insert(0, str(_WB_QUEUE))
+
 from paths import BOGS_FINAL, PYBOG
 
-sys.path.insert(0, str(PYBOG))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+if str(PYBOG) not in sys.path:
+    sys.path.insert(0, str(PYBOG))
 
 from bog_builder.bog_inspect import assert_valid_bog  # noqa: E402
 from bog_builder.cdl import import_cdl_json  # noqa: E402
