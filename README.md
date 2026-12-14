@@ -47,7 +47,7 @@ Use `--policy commissioning` to refuse sequences with known differences from CDL
 archive can still differ in ways not yet found — validate on a station before deployment.
 Use `--param NAME=VALUE` for sequence parameters with no default.
 
-![A CDL hysteresis block compiled with pybog convert, the resulting Niagara Workbench wire sheet, and a close-up of its feedback loop.](docs/media/pybog-flow.gif)
+![A CDL hysteresis block compiled with pybog convert, the resulting Niagara Workbench wire sheet, and a close-up of its feedback loop.](https://raw.githubusercontent.com/bbartling/pybog/develop/docs/media/pybog-flow.gif)
 
 Try the [hysteresis example](https://github.com/bbartling/pybog/blob/develop/docs/media/src/deadband.json) or [inspect its Workbench wire sheet](https://github.com/bbartling/pybog/blob/develop/docs/media/src/hysteresis-workbench.png).
 

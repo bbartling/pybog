@@ -126,7 +126,7 @@ python tools/g36_official/sweep.py flatten --modelica-json mj-out/json
 python tools/g36_official/sweep.py report
 ```
 
-Each flattened document records the class (`cdl_class`) and its provenance: library and modelica-json versions, where the parameters came from, and any parameter that had no value anywhere and got a placeholder.
+`tools/g36_official/sweep.py flatten` writes each flattened document with the class (`cdl_class`) and a `provenance` record: library and modelica-json versions, where the parameters came from, dropped Assert ids, and any parameter that had no value anywhere and got a placeholder. The one-class `python -m bog_builder.cdl.flatten` command above writes flat CDL-JSON only (no `provenance` field).
 
 ## 4. Import: exploratory or commissioning
 

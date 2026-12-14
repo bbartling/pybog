@@ -997,7 +997,8 @@ def install_multisum(
 
 
 def _matrix_k(parameters: dict[str, Any], block_id: str) -> list[list[float]]:
-    raw = parameters.get("K", parameters.get("k", [[1.0]]))
+    # v14 CDL default is identity(2); do not invent a 1×1 [[1]].
+    raw = parameters.get("K", parameters.get("k", [[1.0, 0.0], [0.0, 1.0]]))
     if not isinstance(raw, (list, tuple)) or not raw:
         raise ValueError(f"{block_id}: K must be a non-empty matrix")
     rows: list[list[float]] = []

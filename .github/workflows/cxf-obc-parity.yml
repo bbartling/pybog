@@ -51,7 +51,7 @@ on:
 jobs:
   cxf-graph-parity:
     name: Required CXF graph parity
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
@@ -103,7 +103,7 @@ jobs:
 
   cxf-corpus-exploratory:
     name: Exploratory CXF corpus sweep
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     continue-on-error: true
     timeout-minutes: 20
     steps:
