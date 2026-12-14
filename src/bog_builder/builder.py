@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import logging
 import os
-import re
 import xml.etree.ElementTree as ET
 import zipfile
 from collections import defaultdict, deque
@@ -21,7 +20,6 @@ from xml.dom import minidom
 from pydantic import ValidationError
 
 from .models import (
-    validate_niagara_name,
     COMPONENT_SLOT_MAP,
     ComponentDefinition,
     LinkDefinition,
@@ -31,6 +29,7 @@ from .models import (
     link_source_data_type,
     resolve_link_conversion,
     validate_link_slot,
+    validate_niagara_name,
 )
 from .notes import (
     encode_note_text,

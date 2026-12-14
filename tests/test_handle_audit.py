@@ -5,8 +5,6 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import pytest
-
 from bog_builder import BogFolderBuilder
 
 ROOT = Path(__file__).resolve().parents[1]
