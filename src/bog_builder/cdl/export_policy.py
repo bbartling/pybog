@@ -28,6 +28,7 @@ reference; see ``validation/README.md`` for the evidence levels.
 
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass
 from enum import Enum
 from typing import TYPE_CHECKING, Any
@@ -127,6 +128,26 @@ def _truthy(value: Any) -> bool:
 
 _PID_CONTROLLER_TYPES = frozenset({"P", "PI", "PD", "PID"})
 
+_ADD_PARAMETER_CLASSES = frozenset(
+    {
+        "Buildings.Controls.OBC.CDL.Reals.AddParameter",
+        "Buildings.Controls.OBC.CDL.Integers.AddParameter",
+    }
+)
+_SOURCES_CONSTANT_CLASSES = frozenset(
+    {
+        "Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+        "Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+        "Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+    }
+)
+_MULTISUM_CLASSES = frozenset(
+    {
+        "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+        "Buildings.Controls.OBC.CDL.Integers.MultiSum",
+    }
+)
+
 
 def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
     """Parameter-sensitive checks on one concrete block instance."""
@@ -180,30 +201,89 @@ def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
         findings.append(
             "pre_u_start=true is not exported: BooleanDelay out starts false on a station"
         )
-    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Hysteresis" and _truthy(
-        params.get("pre_y_start", False)
-    ):
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Hysteresis":
+        if "uLow" not in params or "uHigh" not in params:
+            findings.append(
+                "required parameters uLow/uHigh (thresholds) are missing: compose would "
+                "invent 0.0/1.0 instead of the CDL deadband"
+            )
+        if _truthy(params.get("pre_y_start", False)):
+            findings.append(
+                "pre_y_start=true is not exported: the set/hold loop starts false on a "
+                "station, so y would start false while uLow <= u <= uHigh instead of true"
+            )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Logical.TrueDelay" and "delayTime" not in params:
         findings.append(
-            "pre_y_start=true is not exported: the set/hold loop starts false on a "
-            "station, so y would start false while uLow <= u <= uHigh instead of true"
+            "required parameter delayTime is missing: the archive would use a zero-second "
+            "BooleanDelay instead of the CDL on-delay"
         )
     # Required CDL parameters that silently defaulted would ship a wrong archive.
-    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter" and "k" not in params:
-        findings.append(
-            "required parameter k is missing: the archive would use gain 1.0 instead of "
-            "the CDL coefficient"
-        )
-    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.AddParameter" and "p" not in params:
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter":
+        if "k" not in params:
+            findings.append(
+                "required parameter k is missing: the archive would use gain 1.0 instead of "
+                "the CDL coefficient"
+            )
+        else:
+            try:
+                k_val = float(params["k"])
+            except (TypeError, ValueError):
+                k_val = float("nan")
+            if not math.isfinite(k_val):
+                findings.append(
+                    "parameter k is nonfinite (nan/inf): commissioning refuses a nonfinite "
+                    "gain that would serialize into the archive"
+                )
+    if cdl_class in _ADD_PARAMETER_CLASSES and "p" not in params:
         findings.append(
             "required parameter p is missing: the archive would add 0.0 instead of the "
             "CDL offset"
         )
-    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Limiter" and (
-        "uMin" not in params or "uMax" not in params
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Round" and "n" not in params:
+        findings.append(
+            "required parameter n is missing: compose would use n=0 (truncation scale) "
+            "instead of the CDL digit count"
+        )
+    if cdl_class in _SOURCES_CONSTANT_CLASSES and "k" not in params:
+        findings.append(
+            "required parameter k is missing: the importer would invent 0 / false instead "
+            "of the CDL constant"
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Limiter":
+        if "uMin" not in params or "uMax" not in params:
+            findings.append(
+                "required parameters uMin/uMax are missing: stock Maximum/Minimum would use "
+                "default limits instead of the CDL clamp"
+            )
+        else:
+            u_min = float(params["uMin"])
+            u_max = float(params["uMax"])
+            if u_max < u_min:
+                findings.append(
+                    f"uMax ({u_max}) < uMin ({u_min}) violates required ordering: "
+                    "CDL Limiter requires uMax >= uMin"
+                )
+    if cdl_class in _MULTISUM_CLASSES:
+        if "nin" in params:
+            nin = int(params["nin"])
+        elif isinstance(params.get("k"), list):
+            nin = len(params["k"])
+        elif "k" not in params:
+            nin = 0  # v14 CDL default (zero-width sum → y = 0)
+        else:
+            nin = 1  # scalar k without nin matches install_multisum
+        k = params.get("k", 1.0)
+        if isinstance(k, list) and len(k) != nin:
+            findings.append(
+                f"k length {len(k)} does not match nin={nin}: the coefficient vector must "
+                "have the same length as nin (compose would pad silently)"
+            )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.MatrixGain" and (
+        "K" not in params and "k" not in params
     ):
         findings.append(
-            "required parameters uMin/uMax are missing: stock Maximum/Minimum would use "
-            "default limits instead of the CDL clamp"
+            "required parameter K is missing: v14 default is the 2x2 identity; omitting K "
+            "must not invent a 1x1 gain"
         )
     return findings
 

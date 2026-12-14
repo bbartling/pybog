@@ -4,7 +4,7 @@ All notable changes to pybog are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.3.0] - 2026-12-13
+## [0.3.0] - 2026-12-14
 
 Coverage release after 0.2.1. Of 132 elementary CDL classes, 127 are mapped (39 exact, 65 approximate, 23 offline-only). Five matrix classes stay unmapped and appear in no Guideline 36 sequence in this sweep. Of 180 flattened G36 sequences, 180 import, 144 save a stock archive, and 67 pass `commissioning`.
 
@@ -30,6 +30,8 @@ Coverage release after 0.2.1. Of 132 elementary CDL classes, 127 are mapped (39 
 
 ### Changed
 
+- Commissioning export refuses missing or malformed CDL parameters that previously fell back silently (Hysteresis thresholds, TrueDelay `delayTime`, AddParameter `p`, Round `n`, Sources.Constant `k`, Limiter ordering, MultiSum `k`/`nin`, MatrixGain `K`, non-finite MultiplyByParameter gains). (#122)
+- GitHub Actions workflows pin hosted runners to `ubuntu-24.04` to reduce queue wait on `ubuntu-latest`.
 - Approximate-65 tracker: **32**/65 qualified · **10**/65 partial · **23**/65 open. `Logical.TrueDelay` station-qualified 2026-12-13 (cold-start + OneShot overlap). Offline stock compositions (conversions, integer compares, MultiAnd/Or/Nand/Nor, real limiter/round/switch/parameter, extractors) are locked in tests. Timing, psychrometrics, PID Td/`y_reset`, Ramp, Modulo, and Assert wait on Workbench or a product decision. Mapping kind stays `approximate`.
 - `Logical.TrueDelay` with `delayOnInit=false` and a positive delay ORs `BooleanDelay` with a hold armed by a start-up OneShot. A true input at enable passes immediately; a later rise still waits. Station-checked 2026-12-13 (`true_delay_coldstart_bypass`). `delayOnInit=true` stays a single BooleanDelay. Both may pass `commissioning`.
 - Stock PI (`Td = 0`, not PD/PID) may pass `commissioning`, including `k ≠ 1`. Unsaturated gain 2 tracked a hand loop with `KI = 60/Ti` on 2026-12-13 (`pid_k_not_1`). Derivative action still blocks. `PIDWithReset` still blocks: `ResetIntegral` clears to zero, not CDL `y_reset`.
