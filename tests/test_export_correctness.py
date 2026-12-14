@@ -123,7 +123,9 @@ def test_importer_rejects_two_drivers_naming_both() -> None:
     with pytest.raises(ValueError) as info:
         import_cdl_json(_two_driver_doc())
     msg = str(info.value)
-    assert "add.inA" in msg and "a.out" in msg and "b.out" in msg
+    # Pre-fold CDL check names the logical sink (u1) and both source block ids.
+    assert "add.u1" in msg and " a " in f" {msg} " and " b" in msg
+    assert "Multiple drivers" in msg
 
 
 def test_fan_out_and_priority_slots_still_allowed(tmp_path: Path) -> None:
