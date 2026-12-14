@@ -304,3 +304,20 @@ def test_greater_y_through_boolean_to_real_still_commissions() -> None:
     }
     builder = import_cdl_json(doc, policy="commissioning", dev_note=False)
     assert not [d for d in builder.export_diagnostics if d.blocking]
+
+def test_trim_and_respond_utim_commissions_as_boolean_clock() -> None:
+    """Fable #123: TrimAndRespond.uTim lowers to NumericLatch.clock (Boolean)."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    sources = [
+        root / "examples/cdl_bogs/sources/g36/g36_duct_static_trim_respond.json",
+        root / "examples/cdl_bogs/sources/g36/g36_sat_trim_respond.json",
+    ]
+    import json
+
+    for path in sources:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        builder = import_cdl_json(doc, policy="commissioning", dev_note=False)
+        blocking = [d for d in builder.export_diagnostics if d.blocking]
+        assert blocking == [], f"{path.name}: {[str(d) for d in blocking]}"
