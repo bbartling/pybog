@@ -39,7 +39,10 @@ def _multiand_doc(*, nin: int, to_ports: list[str], input_names: list[str] | Non
         "inputs": [{"name": n, "type": "boolean"} for n in names],
         "outputs": [{"name": "y", "type": "boolean"}],
         "blocks": [{"id": "a", "class": CDL, "parameters": {"nin": nin}}],
-        "connections": [{"from": src, "to": f"a.{port}"} for src, port in zip(names, to_ports)]
+        "connections": [
+            {"from": src, "to": f"a.{port}"}
+            for src, port in zip(names, to_ports, strict=True)
+        ]
         + [{"from": "a.y", "to": "y"}],
     }
 
@@ -92,11 +95,12 @@ def test_multiand_nin3_lbnl_style_stays_true() -> None:
 
 def test_two_drivers_to_real_scalar_replicator_u_rejected(tmp_path) -> None:
     """Two distinct sources into the same folded u must raise before save."""
+    bog = tmp_path / "should_not_write.bog"
     doc = {
         "name": "dup_rep",
         "inputs": [
-            {"name": "a", "type": "real", "default": 1.0},
-            {"name": "b", "type": "real", "default": 2.0},
+            {"name": "src_a", "type": "real", "default": 1.0},
+            {"name": "src_b", "type": "real", "default": 2.0},
         ],
         "outputs": [
             {"name": "y1", "type": "real"},
@@ -110,18 +114,19 @@ def test_two_drivers_to_real_scalar_replicator_u_rejected(tmp_path) -> None:
             }
         ],
         "connections": [
-            {"from": "a", "to": "rep.u"},
-            {"from": "b", "to": "rep.u"},
+            {"from": "src_a", "to": "rep.u"},
+            {"from": "src_b", "to": "rep.u"},
             {"from": "rep.y1", "to": "y1"},
             {"from": "rep.y2", "to": "y2"},
         ],
     }
-    with pytest.raises(ValueError) as info:
+    with pytest.raises(ValueError, match=r"rep\.u") as info:
         builder = import_cdl_json(doc, policy="commissioning", dev_note=False)
-        builder.save(str(tmp_path / "should_not_write.bog"))
+        builder.save(str(bog))
     msg = str(info.value)
-    assert "rep" in msg
-    assert "a" in msg and "b" in msg
+    assert "src_a" in msg
+    assert "src_b" in msg
+    assert not bog.exists()
 
 
 def test_add_with_only_u1_rejected_under_commissioning() -> None:
@@ -132,27 +137,34 @@ def test_add_with_only_u1_rejected_under_commissioning() -> None:
         "blocks": [{"id": "add", "class": "Buildings.Controls.OBC.CDL.Reals.Add"}],
         "connections": [{"from": "x", "to": "add.u1"}, {"from": "add.y", "to": "y"}],
     }
-    with pytest.raises(CommissioningExportError) as info:
+    with pytest.raises(CommissioningExportError, match=r"add.*u2") as info:
         import_cdl_json(doc, policy="commissioning", dev_note=False)
-    assert "add" in str(info.value)
+    msg = str(info.value)
+    assert "add" in msg
+    assert "u2" in msg
 
 
 def test_boolean_into_real_gain_without_explicit_conversion_rejected(tmp_path) -> None:
     """Boolean must not auto-convert into Reals.MultiplyByParameter under commissioning."""
+    bog = tmp_path / "should_not_write.bog"
     doc = {
         "name": "bool_gain",
-        "inputs": [{"name": "b", "type": "boolean", "default": True}],
+        "inputs": [{"name": "bool_in", "type": "boolean", "default": True}],
         "outputs": [{"name": "y", "type": "real"}],
         "blocks": [
             {
-                "id": "g",
+                "id": "gain",
                 "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
                 "parameters": {"k": 2.0},
             }
         ],
-        "connections": [{"from": "b", "to": "g.u"}, {"from": "g.y", "to": "y"}],
+        "connections": [{"from": "bool_in", "to": "gain.u"}, {"from": "gain.y", "to": "y"}],
     }
-    with pytest.raises((CommissioningExportError, TypeError, ValueError)) as info:
+    with pytest.raises(CommissioningExportError, match=r"gain") as info:
         builder = import_cdl_json(doc, policy="commissioning", dev_note=False)
-        builder.save(str(tmp_path / "should_not_write.bog"))
-    assert info.value is not None
+        builder.save(str(bog))
+    msg = str(info.value)
+    assert "gain" in msg
+    assert "bool_in" in msg
+    assert "Boolean" in msg
+    assert not bog.exists()

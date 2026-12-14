@@ -441,6 +441,7 @@ def import_cdl_json(
     ``index * 0x1000``) so links are not remapped onto the wrong sheet.
     """
     policy = ExportPolicy(policy)
+    _validate_original_cdl_graph(document, policy)
     document = _fold_routing(document)
     name = document.get("name", "CDL_Sequence")
     if not isinstance(name, str) or not name.strip():
@@ -565,6 +566,184 @@ _REPLICATORS = frozenset(f"{_ROUTING}{k}ScalarReplicator" for k in _KINDS)
 _EXTRACT_SIGNALS = frozenset(f"{_ROUTING}{k}ExtractSignal" for k in _KINDS)
 _VECTOR_FILTERS = frozenset(f"{_ROUTING}{k}VectorFilter" for k in _KINDS)
 _FOLDED = _REPLICATORS | _EXTRACT_SIGNALS | _VECTOR_FILTERS
+_REALS_ADD = "Buildings.Controls.OBC.CDL.Reals.Add"
+_BOOLEAN_TO_NUMERIC = frozenset(
+    {
+        "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+        "Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
+    }
+)
+_REAL_TO_BOOLEAN = frozenset({"Buildings.Controls.OBC.CDL.Conversions.RealToBoolean"})
+_INTEGER_TO_REAL = frozenset({"Buildings.Controls.OBC.CDL.Conversions.IntegerToReal"})
+_REAL_TO_INTEGER = frozenset({"Buildings.Controls.OBC.CDL.Conversions.RealToInteger"})
+_BOOLEAN_CONNECTOR_NAMES = frozenset({"trigger", "active", "reset", "clr"})
+
+
+def _canonical_endpoint(endpoint: str) -> str:
+    """Normalize ``blk.u[1]`` to ``blk.u1`` so driver checks share one key."""
+    if "." not in endpoint:
+        return endpoint
+    block_id, port = endpoint.split(".", 1)
+    return f"{block_id}.{_normalize_cdl_slot(port)}"
+
+
+def _split_endpoint(endpoint: str) -> tuple[str, str | None]:
+    if "." not in endpoint:
+        return endpoint, None
+    name, port = endpoint.split(".", 1)
+    return name, _normalize_cdl_slot(port)
+
+
+def _cdl_package_kind(cdl_class: str) -> str | None:
+    rest = cdl_class.removeprefix(_CDL_PACKAGE)
+    if rest.startswith("Logical.") or rest.startswith("Utilities."):
+        return "boolean"
+    if rest.startswith("Integers."):
+        return "integer"
+    if rest.startswith(("Reals.", "Psychrometrics.", "Discrete.")):
+        return "real"
+    if rest.startswith("Routing.Boolean"):
+        return "boolean"
+    if rest.startswith("Routing.Integer"):
+        return "integer"
+    if rest.startswith("Routing.Real"):
+        return "real"
+    return None
+
+
+def _block_output_kind(cdl_class: str, _port: str) -> str | None:
+    if cdl_class in _BOOLEAN_TO_NUMERIC:
+        return "integer" if cdl_class.endswith("BooleanToInteger") else "real"
+    if cdl_class in _REAL_TO_BOOLEAN:
+        return "boolean"
+    if cdl_class in _INTEGER_TO_REAL:
+        return "real"
+    if cdl_class in _REAL_TO_INTEGER:
+        return "integer"
+    return _cdl_package_kind(cdl_class)
+
+
+def _block_input_kind(cdl_class: str, port: str) -> str | None:
+    if cdl_class in _BOOLEAN_TO_NUMERIC:
+        return "boolean"
+    if cdl_class in _REAL_TO_BOOLEAN or cdl_class in _REAL_TO_INTEGER:
+        return "real"
+    if cdl_class in _INTEGER_TO_REAL:
+        return "integer"
+    if cdl_class.endswith(".Switch") and port == "u2":
+        return "boolean"
+    if port in _BOOLEAN_CONNECTOR_NAMES:
+        return "boolean"
+    return _cdl_package_kind(cdl_class)
+
+
+def _source_kind(
+    endpoint: str, inputs: dict[str, str | None], blocks: dict[str, str]
+) -> str | None:
+    name, port = _split_endpoint(endpoint)
+    if name in inputs:
+        return inputs[name]
+    cls = blocks.get(name)
+    if cls is None:
+        return None
+    return _block_output_kind(cls, port or "y")
+
+
+def _sink_kind(endpoint: str, blocks: dict[str, str]) -> str | None:
+    """Expected CDL kind of a block input pin, or None for document I/O."""
+    name, port = _split_endpoint(endpoint)
+    if port is None:
+        return None
+    cls = blocks.get(name)
+    if cls is None:
+        return None
+    return _block_input_kind(cls, port)
+
+
+def _graph_diagnostic(block_id: str, cdl_class: str, message: str) -> ExportDiagnostic:
+    mapping = lookup_cdl_mapping(cdl_class) if cdl_class else None
+    target = (
+        mapping.kitcontrol_type
+        if mapping and mapping.kitcontrol_type
+        else "unmapped"
+    )
+    return ExportDiagnostic(
+        block_id,
+        cdl_class or "unknown",
+        target,
+        Fidelity.UNDEMONSTRATED,
+        message,
+        True,
+    )
+
+
+def _validate_original_cdl_graph(
+    document: dict[str, Any], policy: ExportPolicy
+) -> None:
+    """Reject ill-formed drivers on the original CDL graph, before routing fold.
+
+    Folding collapses ``connections`` into a dict keyed by ``to``, so a second
+    source on the same input would otherwise vanish. Duplicate drivers are
+    always an error. Incomplete ``Reals.Add`` and Boolean→Real without an
+    explicit conversion block are commissioning refusals.
+    """
+    blocks = {b["id"]: b["class"] for b in document.get("blocks", [])}
+    inputs = {e["name"]: e.get("type") for e in document.get("inputs", [])}
+    conns = document.get("connections", [])
+
+    drivers: dict[str, list[str]] = {}
+    for conn in conns:
+        drivers.setdefault(_canonical_endpoint(conn["to"]), []).append(conn["from"])
+    for sink, sources in drivers.items():
+        distinct = list(dict.fromkeys(sources))
+        if len(distinct) > 1:
+            raise ValueError(
+                f"Multiple drivers for {sink}: {distinct[0]} is already linked; "
+                f"refusing {distinct[1]}."
+            )
+
+    if policy is not ExportPolicy.COMMISSIONING:
+        return
+
+    diagnostics: list[ExportDiagnostic] = []
+    for block in document.get("blocks", []):
+        if block["class"] != _REALS_ADD:
+            continue
+        driven = {
+            port
+            for conn in conns
+            for name, port in (_split_endpoint(conn["to"]),)
+            if name == block["id"] and port
+        }
+        for port in ("u1", "u2"):
+            if port not in driven:
+                diagnostics.append(
+                    _graph_diagnostic(
+                        block["id"],
+                        block["class"],
+                        f"input {port} is not connected; commissioning would add "
+                        "0.0 on the missing Real addend instead of refusing the "
+                        "incomplete Add",
+                    )
+                )
+
+    for conn in conns:
+        if _source_kind(conn["from"], inputs, blocks) != "boolean":
+            continue
+        if _sink_kind(conn["to"], blocks) != "real":
+            continue
+        name, port = _split_endpoint(conn["to"])
+        diagnostics.append(
+            _graph_diagnostic(
+                name,
+                blocks.get(name, ""),
+                f"port {port or name}: Boolean source {conn['from']!r} cannot "
+                "drive a Real input without an explicit Conversions.BooleanToReal",
+            )
+        )
+
+    if diagnostics:
+        raise CommissioningExportError(diagnostics, diagnostics)
 
 
 def _vector_param(value: Any, block_id: str, name: str) -> list[Any]:
@@ -635,16 +814,41 @@ def _fold_routing(document: dict[str, Any]) -> dict[str, Any]:
     if not folded:
         return document
 
+    replicator_nout = {
+        b["id"]: int(b.get("parameters", {}).get("nout", 0) or 0)
+        for b in blocks
+        if b["class"] in _REPLICATORS
+    }
+
     def head(endpoint: str) -> str | None:
         return endpoint.split(".", 1)[0] if "." in endpoint else None
 
     conns = document.get("connections", [])
-    feed = {c["to"]: c["from"] for c in conns if head(c["to"]) in folded}
+    feed: dict[str, str] = {}
+    for conn in conns:
+        if head(conn["to"]) not in folded:
+            continue
+        key = _canonical_endpoint(conn["to"])
+        src = conn["from"]
+        if key in feed and feed[key] != src:
+            raise ValueError(
+                f"Multiple drivers for {key}: {feed[key]} is already linked; "
+                f"refusing {src}."
+            )
+        feed[key] = src
 
     def input_port(endpoint: str) -> str:
         block_id, port = endpoint.split(".", 1)
+        port = _normalize_cdl_slot(port)
         picks = folded[block_id]
         if picks is None:
+            nout = replicator_nout.get(block_id)
+            if nout and port.startswith("y") and port[1:].isdigit():
+                index = int(port[1:])
+                if not 1 <= index <= nout:
+                    raise ValueError(
+                        f"{endpoint}: {block_id!r} has {nout} output(s)"
+                    )
             return f"{block_id}.u"
         if not (port.startswith("y") and port[1:].isdigit()):
             raise ValueError(
@@ -957,12 +1161,11 @@ def _composite_port_map(
         if nin <= 0:
             return _PortMap(out_id)
         if nin == 1:
+            # And(u, u) is identity; matches MultiAnd.mo y = u[1] for nin=1.
+            both = [(f"{block_id}__pas", "inA"), (f"{block_id}__pas", "inB")]
             return _PortMap(
                 f"{block_id}__pas",
-                inputs={
-                    "u1": (f"{block_id}__pas", "inA"),
-                    "u": [(f"{block_id}__pas", "inA"), (f"{block_id}__pas", "inB")],
-                },
+                inputs={"u1": both, "u": both},
             )
         port_inputs: InputMap = {
             "u1": (f"{block_id}__and0", "inA"),
