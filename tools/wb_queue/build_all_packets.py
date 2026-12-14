@@ -3,7 +3,7 @@
 Run from anywhere with pybog installed:
 
     python tools/wb_queue/build_all_packets.py
-    python C:\\Users\\ben\\Documents\\bogs-final\\build_all_packets.py
+    python tools/wb_queue/build_all_packets.py
 
 Each save runs PyBog assert_valid_bog. After building, Niagara BogCheck (nre)
 is required by default; use --no-bogcheck to skip or --bogcheck-auto to run

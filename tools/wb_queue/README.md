@@ -15,16 +15,12 @@ HandleAudit + optional Niagara BogCheck (`nre` decode).
 | `packets/` | Self-contained punchlist builders (no dependency on `bogs-final/archive`) |
 
 ```powershell
-cd C:\Users\ben\Documents\pybog
-python tools\wb_queue\build_all_packets.py          # BogCheck required by default
-python tools\wb_queue\run_all_cdl_ashrae.py
-python tools\wb_queue\run_all_cdl_ashrae.py --no-bogcheck
+cd <path-to-pybog-checkout>
+python tools/wb_queue/build_all_packets.py          # BogCheck required by default
+python tools/wb_queue/run_all_cdl_ashrae.py
+python tools/wb_queue/run_all_cdl_ashrae.py --no-bogcheck
 ```
 
-Shims under `Documents\bogs-final\` call the same scripts so existing paths keep working:
-
-```powershell
-python C:\Users\ben\Documents\bogs-final\build_all_packets.py
-```
+Optional shims under `%USERPROFILE%\Documents\bogs-final\` can call the same scripts so an older working-tree layout keeps working.
 
 Default Niagara product home: `C:\JENEsys\JENEsys-ProBuilder-N4.15.3.28` (not the user `Niagara4.15\JENEsys` stations folder). Wrong `--niagara-home` fails closed (no silent fallback).
