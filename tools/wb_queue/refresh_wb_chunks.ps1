@@ -1,7 +1,14 @@
 ﻿# Refresh wb-chunks/ from wb-batch-* (12 bogs per folder).
+# Prefer BOGS_FINAL env, else ~/Documents/bogs-final (never tools/wb_queue).
 $ErrorActionPreference = 'Stop'
-$root = Split-Path $PSScriptRoot -Parent
-if (-not (Test-Path (Join-Path $PSScriptRoot 'wb-batch-elementary'))) { $root = $PSScriptRoot }
+if ($env:BOGS_FINAL) {
+  $root = $env:BOGS_FINAL
+} else {
+  $root = Join-Path $env:USERPROFILE 'Documents\bogs-final'
+}
+if (-not (Test-Path (Join-Path $root 'wb-batch-elementary'))) {
+  throw "wb-batch-elementary not found under $root. Set BOGS_FINAL or rebuild the massive batch first."
+}
 $chunksRoot = Join-Path $root 'wb-chunks'
 if (Test-Path $chunksRoot) { Remove-Item $chunksRoot -Recurse -Force }
 New-Item -ItemType Directory -Path $chunksRoot | Out-Null

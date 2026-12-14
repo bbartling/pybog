@@ -3,11 +3,11 @@
 Requires a licensed Niagara 4 install with bin\\nre.exe. Uses
 pybog/tools/bogcheck/{build,run}.ps1.
 
-  Default Niagara home: C:\\Users\\ben\\Niagara4.15
+  Default Niagara home: C:\\JENEsys\\JENEsys-ProBuilder-N4.15.3.28
   NIAGARA_HOME / --niagara-home override that default
-  --bogcheck     — require BogCheck (fail if NRE missing)
-  --no-bogcheck  — skip even when a home is set
-  auto (default) — run when nre is findable, else skip with a note
+  --bogcheck       — require BogCheck (fail if NRE missing; default)
+  --no-bogcheck    — skip even when a home is set
+  --bogcheck-auto  — run when nre is findable, else skip with a note
 """
 
 from __future__ import annotations
@@ -199,18 +199,46 @@ def run_bogcheck(
 def maybe_bogcheck(
     targets: list[Path],
     *,
-    mode: str = "auto",
+    mode: str = "on",
     niagara_home: str | None = None,
 ) -> int:
-    """mode: auto | on | off. Returns 0 on success/skip, nonzero on BogCheck failure."""
+    """mode: auto | on | off. Returns 0 on success/skip, nonzero on BogCheck failure.
+
+    ``on`` (default for wb_queue runners) fails closed when nre is missing.
+    ``auto`` runs when findable, otherwise skips with a note.
+    When ``--niagara-home`` points at a path that exists but has no ``bin\\nre.exe``,
+    fail instead of silently falling back to another install.
+    """
     mode = mode.lower()
     if mode in ("off", "no", "false", "0"):
         print("BogCheck: skipped (--no-bogcheck)")
         return 0
-    explicit_home = Path(niagara_home) if niagara_home else None
+    explicit_raw = (niagara_home or "").strip() or None
+    # Treat the hard-coded default as non-explicit so discovery can still search.
+    explicit_is_override = bool(
+        explicit_raw
+        and Path(explicit_raw).resolve() != DEFAULT_NIAGARA_HOME.resolve()
+        and explicit_raw != str(DEFAULT_NIAGARA_HOME)
+    )
+    if explicit_is_override:
+        explicit_root = Path(explicit_raw)
+        if explicit_root.exists() and _has_nre(explicit_root) is None:
+            print(
+                f"BogCheck: --niagara-home {explicit_root} has no bin\\nre.exe "
+                "(refusing silent fallback)",
+                file=sys.stderr,
+            )
+            return 3
+        if not explicit_root.exists():
+            print(
+                f"BogCheck: --niagara-home {explicit_root} does not exist "
+                "(refusing silent fallback)",
+                file=sys.stderr,
+            )
+            return 3
     home = resolve_niagara_home(niagara_home)
     if home is None:
-        tried = explicit_home or DEFAULT_NIAGARA_HOME
+        tried = Path(explicit_raw) if explicit_raw else DEFAULT_NIAGARA_HOME
         msg = (
             "BogCheck: skipped — need the Niagara *product* install (folder with "
             f"bin\\nre.exe), not the user/stations home.\n"
@@ -231,7 +259,7 @@ def maybe_bogcheck(
         existing = [t for t in targets if t.exists()]
     if not existing:
         print("BogCheck: no .bog targets")
-        return 0
+        return 1 if mode in ("on", "yes", "true", "1", "require") else 0
     worst = 0
     for target in existing:
         code = run_bogcheck(target, niagara_home=home)
@@ -247,7 +275,7 @@ def add_bogcheck_args(ap) -> None:
         dest="bogcheck",
         action="store_const",
         const="on",
-        help="Require Niagara BogCheck (nre decode) after building",
+        help="Require Niagara BogCheck (nre decode) after building (default)",
     )
     g.add_argument(
         "--no-bogcheck",
@@ -256,7 +284,14 @@ def add_bogcheck_args(ap) -> None:
         const="off",
         help="Skip BogCheck even if NIAGARA_HOME is set",
     )
-    ap.set_defaults(bogcheck="auto")
+    g.add_argument(
+        "--bogcheck-auto",
+        dest="bogcheck",
+        action="store_const",
+        const="auto",
+        help="Run BogCheck when nre is findable; otherwise skip with a note",
+    )
+    ap.set_defaults(bogcheck="on")
     ap.add_argument(
         "--niagara-home",
         default=str(DEFAULT_NIAGARA_HOME),

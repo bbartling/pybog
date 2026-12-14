@@ -21,11 +21,15 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+_WB_QUEUE = Path(__file__).resolve().parent
+if str(_WB_QUEUE) not in sys.path:
+    sys.path.insert(0, str(_WB_QUEUE))
+
 from paths import BOGS_FINAL, PYBOG
 
 ROOT = BOGS_FINAL
-sys.path.insert(0, str(PYBOG))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+if str(PYBOG) not in sys.path:
+    sys.path.insert(0, str(PYBOG))
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -65,9 +69,8 @@ def main(argv: list[str] | None = None) -> None:
         for p in sorted(ROOT.glob("wb-punchlist-*")):
             if p.is_dir():
                 targets.append(p)
-        archived = ROOT / "archive" / "2026-12-14-wb-pass"
-        if archived.is_dir():
-            targets.extend(sorted(archived.glob("wb-punchlist-*")))
+        # Archived copies of the same punchlists (historical WB pass) reuse the
+        # same handle_base ranges — do not audit them together with living folders.
 
     if not args.punchlist_only:
         from build_massive_wb_batch import main as massive_main

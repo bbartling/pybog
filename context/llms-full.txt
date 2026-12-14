@@ -3581,6 +3581,53 @@ DIR: cdl_bogs/sources/elementary
 }
 === CODE END ===
 
+=== FILE: integers_subtract.json ===
+DIR: cdl_bogs/sources/elementary
+=== CODE START ===
+{
+  "name": "integers_subtract",
+  "inputs": [
+    {
+      "name": "u1",
+      "type": "integer",
+      "default": 5
+    },
+    {
+      "name": "u2",
+      "type": "integer",
+      "default": 2
+    }
+  ],
+  "outputs": [
+    {
+      "name": "y",
+      "type": "integer"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "b1",
+      "class": "Buildings.Controls.OBC.CDL.Integers.Subtract",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "u1",
+      "to": "b1.u1"
+    },
+    {
+      "from": "u2",
+      "to": "b1.u2"
+    },
+    {
+      "from": "b1",
+      "to": "y"
+    }
+  ]
+}
+=== CODE END ===
+
 === FILE: logical_and.json ===
 DIR: cdl_bogs/sources/elementary
 === CODE START ===

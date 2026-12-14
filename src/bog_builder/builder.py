@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import logging
 import os
-import re
 import xml.etree.ElementTree as ET
 import zipfile
 from collections import defaultdict, deque
@@ -30,6 +29,7 @@ from .models import (
     link_source_data_type,
     resolve_link_conversion,
     validate_link_slot,
+    validate_niagara_name,
 )
 from .notes import (
     encode_note_text,
@@ -151,16 +151,23 @@ class BogFolderBuilder:
     ):
         self.debug = debug
         self.strict_link_validation = strict_link_validation
-        self.folder_name = folder_name
+        self.folder_name = validate_niagara_name(folder_name, kind="root folder name")
         self._components: dict[str, dict] = {}
         self._links: list[dict] = []
-        self._handle_base = max(0, int(handle_base))
+        if isinstance(handle_base, float) and not float(handle_base).is_integer():
+            raise ValueError(
+                f"handle_base must be an integer, got {handle_base!r}"
+            )
+        base = int(handle_base)
+        if base < 0:
+            raise ValueError(f"handle_base must be >= 0, got {base}")
+        self._handle_base = base
         self._next_handle = 1
         self._handle_map: dict[str, str] = {}
         self._enum_ranges: dict[str, dict[str, int]] = {}
         self._sub_folders: dict[tuple[str, ...], list[str]] = defaultdict(list)
         self._component_to_folder: dict[str, tuple[str, ...]] = {}
-        self._current_folder_path: tuple[str, ...] = (folder_name,)
+        self._current_folder_path: tuple[str, ...] = (self.folder_name,)
         self._folder_handles: dict[tuple[str, ...], str] = {}
         # Offline sim-only type/property overrides (never written to .bog files).
         self._sim_types: dict[str, str] = {}
@@ -206,15 +213,7 @@ class BogFolderBuilder:
         ValueError
             If the folder name is invalid or already exists at the current level.
         """
-        if not isinstance(name, str) or not name:
-            raise ValueError("Sub‑folder name must be a non‑empty string.")
-        if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", name):
-            suggestion = f"Calc_{re.sub(r'[^A-Za-z0-9_]', '_', name)}"
-            raise ValueError(
-                f"Invalid sub‑folder name '{name}'. Folder names must start with a letter or "
-                f"underscore and contain only letters, digits or underscores. Consider "
-                f"renaming it to '{suggestion}'."
-            )
+        name = validate_niagara_name(name, kind="sub-folder name")
         parent_path = self._current_folder_path
         if name in self._sub_folders.get(parent_path, []):
             raise ValueError(

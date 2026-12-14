@@ -29,6 +29,26 @@ from .type_maps import (
     validate_link_slot,
 )
 
+# Niagara folder / component names: letter-or-underscore start, then alnum/underscore.
+# Dots, spaces, hyphens, and leading digits raise IllegalNameException in Workbench.
+NIAGARA_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def validate_niagara_name(name: str, *, kind: str = "name") -> str:
+    """Return *name* if it is a legal Niagara identifier, else raise ``ValueError``."""
+    if not isinstance(name, str) or not name:
+        raise ValueError(f"{kind} must be a non-empty string.")
+    if not NIAGARA_NAME_RE.match(name):
+        suggestion = f"Calc_{re.sub(r'[^A-Za-z0-9_]', '_', name)}"
+        if suggestion[0].isdigit():
+            suggestion = f"Calc_{suggestion}"
+        raise ValueError(
+            f"Invalid {kind} '{name}'. Names must start with a letter or underscore "
+            f"and contain only letters, digits or underscores (Niagara rejects dots, "
+            f"spaces, hyphens, and leading digits). Consider renaming it to '{suggestion}'."
+        )
+    return name
+
 # Re-exported for backward compatibility (historically defined in this module).
 __all__ = [
     "COMPONENT_OUTPUT_TYPE",
@@ -98,15 +118,7 @@ class ComponentDefinition(BaseModel):
     @field_validator("name")
     @classmethod
     def name_is_valid(cls, v: str) -> str:
-        if not isinstance(v, str) or not v:
-            raise ValueError("Component name must be a non‑empty string.")
-        if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", v):
-            suggestion = f"Calc_{re.sub(r'[^A-Za-z0-9_]', '_', v)}"
-            raise ValueError(
-                f"Invalid component name '{v}'. Names must start with a letter or underscore "
-                f"and contain only letters, digits or underscores. Consider renaming it to '{suggestion}'."
-            )
-        return v
+        return validate_niagara_name(v, kind="component name")
 
     @field_validator("comp_type")
     @classmethod

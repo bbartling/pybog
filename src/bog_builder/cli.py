@@ -85,6 +85,14 @@ def _build_parser() -> argparse.ArgumentParser:
     convert.add_argument(
         "--no-note", action="store_true", help="leave the developer note off the wire sheet"
     )
+    convert.add_argument(
+        "--handle-base",
+        type=lambda s: int(s, 0),
+        default=0,
+        metavar="N",
+        help="offset Niagara h: handles (hex ok, e.g. 0x3000); use disjoint bases when "
+        "pasting several archives into one station folder",
+    )
     return parser
 
 
@@ -110,7 +118,11 @@ def _convert(args: argparse.Namespace) -> int:
         print("pybog: --cxf-dir applies to CXF input only", file=sys.stderr)
         return 2
     output = args.output or args.input.with_suffix(".bog")
-    options = {"policy": args.policy, "dev_note": not args.no_note}
+    options = {
+        "policy": args.policy,
+        "dev_note": not args.no_note,
+        "handle_base": args.handle_base,
+    }
     try:
         document = payload
         if fmt == "cxf":

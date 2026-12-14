@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
 from bog_builder import BogFolderBuilder
+from bog_builder.models import validate_niagara_name
 
 from .compose import (
     NUMERIC_SELECT_INPUTS,
@@ -264,6 +266,24 @@ def _extend_strict(
 _CDL_PACKAGE = "Buildings.Controls.OBC.CDL."
 
 
+def _niagara_root_folder_name(name: str) -> str:
+    """Return a legal Niagara root folder name for a CDL document ``name``.
+
+    Programmatic :class:`BogFolderBuilder` callers still get a hard reject for
+    illegal names. The importer soft-sanitizes Modelica-style dotted names so
+    convert/save does not emit archives Workbench refuses with IllegalNameException.
+    """
+    try:
+        return validate_niagara_name(name, kind="root folder name")
+    except ValueError:
+        cleaned = re.sub(r"[^A-Za-z0-9_]+", "_", name).strip("_")
+        if not cleaned:
+            cleaned = "CDL_Sequence"
+        if cleaned[0].isdigit():
+            cleaned = f"CDL_{cleaned}"
+        return validate_niagara_name(cleaned, kind="root folder name")
+
+
 def _no_mapping_error(cdl_class: str) -> ValueError:
     if cdl_class.startswith("Buildings.Controls.OBC.") and not cdl_class.startswith(_CDL_PACKAGE):
         return ValueError(
@@ -418,11 +438,16 @@ def import_cdl_json(
 
     ``handle_base`` offsets Niagara ``h:`` ords. When several archives will be
     pasted into one station folder, give each a disjoint base (for example
-    ``index * 0x1000``) so links do not remapped onto the wrong sheet.
+    ``index * 0x1000``) so links are not remapped onto the wrong sheet.
     """
     policy = ExportPolicy(policy)
     document = _fold_routing(document)
     name = document.get("name", "CDL_Sequence")
+    if not isinstance(name, str) or not name.strip():
+        name = "CDL_Sequence"
+    # Root folder becomes the Niagara folder name. Modelica/CDL docs often use
+    # dotted FQ names; sanitize those so Workbench does not raise IllegalNameException.
+    name = _niagara_root_folder_name(name)
     builder = BogFolderBuilder(name, debug=False, handle_base=handle_base)
     diagnostics: list[ExportDiagnostic] = []
 

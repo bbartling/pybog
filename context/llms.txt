@@ -38,6 +38,7 @@ integers_max.json	cdl_bogs/sources/elementary
 integers_min.json	cdl_bogs/sources/elementary
 integers_multi_sum.json	cdl_bogs/sources/elementary
 integers_multiply.json	cdl_bogs/sources/elementary
+integers_subtract.json	cdl_bogs/sources/elementary
 logical_and.json	cdl_bogs/sources/elementary
 logical_change.json	cdl_bogs/sources/elementary
 logical_edge.json	cdl_bogs/sources/elementary

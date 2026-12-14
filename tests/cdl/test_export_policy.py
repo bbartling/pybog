@@ -233,6 +233,34 @@ def test_modulo_is_rejected_for_commissioning() -> None:
         import_cdl_json(doc, allow_approximate=False)
 
 
+@pytest.mark.parametrize(
+    ("cdl", "match"),
+    [
+        (f"{R}.MultiplyByParameter", r"required parameter k"),
+        (f"{R}.AddParameter", r"required parameter p"),
+        (f"{R}.Limiter", r"uMin/uMax"),
+    ],
+)
+def test_missing_required_parameters_block_commissioning(cdl: str, match: str) -> None:
+    with pytest.raises(CommissioningExportError, match=match):
+        import_cdl_json(_single_block_doc(cdl), policy="commissioning", dev_note=False)
+
+
+@pytest.mark.parametrize(
+    "cdl",
+    [
+        f"{R}.MatrixMax",
+        f"{R}.MatrixMin",
+        "Buildings.Controls.OBC.CDL.Routing.BooleanVectorReplicator",
+        "Buildings.Controls.OBC.CDL.Routing.IntegerVectorReplicator",
+        "Buildings.Controls.OBC.CDL.Routing.RealVectorReplicator",
+    ],
+)
+def test_unsupported_classes_refuse_import(cdl: str) -> None:
+    with pytest.raises(ValueError, match=r"No mapping|two-dimensional"):
+        import_cdl_json(_single_block_doc(cdl), policy="exploratory", dev_note=False)
+
+
 @pytest.mark.parametrize(("pre_u_start", "blocked"), [(False, False), (True, True)])
 def test_pre_start_value_is_reported(pre_u_start: bool, blocked: bool) -> None:
     doc = _single_block_doc(

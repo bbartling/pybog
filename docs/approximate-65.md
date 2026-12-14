@@ -12,6 +12,10 @@ Baseline from the Codex 0.3.0 review at commit `9cdc022`. Denominator stays **65
 
 Station 2026-12-13: `wb-punchlist-w-truedelay-oneshot-overlap` AD quiet / pass (late rise during startup OneShot still waits On Delay). Cold-start bypass was already station-checked.
 
+### Commissioning vs this tracker
+
+`policy=commissioning` refuses **known** archive/offline mismatches (simulation-only, offline substitutes, dropped parameters, undemonstrated stand-ins like Ramp / NumericDelay placeholders). It does **not** mean a class is station-qualified here. Several rows still marked **open** (Edge, Latch, Hysteresis, TriggeredSampler defaults, Timer `passed`-only) can pass commissioning because the archive carries stock blocks the offline sim evaluates — Workbench / LBNL evidence is still required before moving them to qualified.
+
 ## Stopped for Workbench
 
 Offline work on this set is done. These rows need a throwaway station (or a product decision, for Assert) before they can move:
@@ -35,7 +39,7 @@ Offline work on this set is done. These rows need a throwaway station (or a prod
 | Reals.Ramp | restart from `u` when `active` rises (`wb-punchlist-w-ramp`) |
 | Utilities.Assert | not exported; commissioning refuse is the guard (product decision, not a timer check) |
 
-Large queue for Ben: `C:/Users/ben/Documents/bogs-final/TEST_QUEUE.md` (17 packets).
+Large queue for Ben: `C:/Users/ben/Documents/bogs-final/TEST_QUEUE.md` (19 packets).
 
 | Class | Status | Evidence / blocker |
 | --- | --- | --- |

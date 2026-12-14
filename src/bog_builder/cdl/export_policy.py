@@ -187,6 +187,24 @@ def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
             "pre_y_start=true is not exported: the set/hold loop starts false on a "
             "station, so y would start false while uLow <= u <= uHigh instead of true"
         )
+    # Required CDL parameters that silently defaulted would ship a wrong archive.
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter" and "k" not in params:
+        findings.append(
+            "required parameter k is missing: the archive would use gain 1.0 instead of "
+            "the CDL coefficient"
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.AddParameter" and "p" not in params:
+        findings.append(
+            "required parameter p is missing: the archive would add 0.0 instead of the "
+            "CDL offset"
+        )
+    if cdl_class == "Buildings.Controls.OBC.CDL.Reals.Limiter" and (
+        "uMin" not in params or "uMax" not in params
+    ):
+        findings.append(
+            "required parameters uMin/uMax are missing: stock Maximum/Minimum would use "
+            "default limits instead of the CDL clamp"
+        )
     return findings
 
 

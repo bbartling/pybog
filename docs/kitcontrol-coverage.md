@@ -57,7 +57,7 @@ The importer also accepts 12 names that are not classes of that package; they ar
 | `Integers.Sources.Pulse` | offline only | `cdlSim:NumericPulseSource` | unit tests | - | 0 | Offline integer pulse source (same phase as Reals.Sources.Pulse). No stock source, so the archive cannot be saved. |
 | `Integers.Sources.TimeTable` | offline only | `cdlSim:PeriodicTimeTable` | unit tests | - | 0 | Offline periodic integer timetable (constant segments). No stock source, so the archive cannot be saved. |
 | `Integers.Stage` | offline only | `cdlSim:Stage` | unit tests | - | 0 | Offline staged enable count with hysteresis and holdDuration. kitControl has no stage block, so the archive cannot be saved. |
-| `Integers.Subtract` | approximate | `Subtract` | unit tests | - | 0 |  |
+| `Integers.Subtract` | approximate | `Subtract` | `elementary/integers_subtract.bog` | - | 0 |  |
 | `Integers.Switch` | approximate | `NumericSwitch` | `official/AHUs_MultiZone_VAV_Controller.bog` | - | 56 |  |
 | `Logical.And` | exact | `And` | `elementary/logical_and.bog` | `lbnl.logical.and` | 111 |  |
 | `Logical.Change` | approximate | `Not`, `OneShot`, `Or` | `elementary/logical_change.bog` | `lbnl.logical.change` | 6 | OneShot(u) OR OneShot(not u); offline each OneShot is a one-step pulse. |
