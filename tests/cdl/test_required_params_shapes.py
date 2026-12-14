@@ -117,6 +117,12 @@ def test_limiter_u_min_above_u_max_refused_under_commissioning() -> None:
         import_cdl_json(doc, policy="commissioning", dev_note=False)
 
 
+def test_limiter_non_finite_bounds_refused_under_commissioning() -> None:
+    doc = _unary(f"{R}.Limiter", {"uMin": float("nan"), "uMax": 1.0})
+    with pytest.raises(CommissioningExportError, match=r"finite|uMin|uMax"):
+        import_cdl_json(doc, policy="commissioning", dev_note=False)
+
+
 def test_multisum_empty_k_zero_nin_commissions() -> None:
     """v14 default nin=0: parameters={\"k\": []} with no inputs must not reject."""
     doc = {

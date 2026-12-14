@@ -4,6 +4,24 @@ All notable changes to pybog are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-12-14
+
+Documentation and commissioning guardrails from the 0.3.0 review.
+
+### Changed
+
+- **`commissioning` refuses flatten placeholders:** imports with non-empty `provenance.placeholders` raise `CommissioningExportError` (G36 sweep flatten and the one-class `python -m bog_builder.cdl.flatten` CLI both write this field). Closes #121.
+- **Limiter bounds:** commissioning refuses non-finite `uMin` / `uMax`, not only `uMax < uMin`. Refs #122.
+- **One-class flatten output** includes a `provenance` record (`placeholders`, `dropped_asserts`, `net_problems`, parameter source) so Assert and placeholder checks apply without running `tools/g36_official/sweep.py flatten`.
+
+### Fixed
+
+- CHANGELOG **#105:** second-pass flatten no longer double-wraps already-quoted ENUM literals (`'ENUM:…'`).
+- CHANGELOG **#122** wording matches checks (required-parameter presence, Limiter ordering and finiteness, MultiSum `k`/`nin`, MatrixGain `K`, finite MultiplyByParameter `k`).
+- **`docs/making-cdl.md`:** Assert, placeholder, and commissioning guidance aligned with the importer.
+- **`docs/builder-tutorial.md`:** removed reference to missing `media/src/wiresheet-subtract.png`.
+- **`docs/approximate-65.md`** and **`tools/wb_queue/`** usage examples no longer use maintainer-local absolute paths.
+
 ## [0.3.0] - 2026-12-14
 
 Coverage release after 0.2.1. Of 132 elementary CDL classes, 127 are mapped (39 exact, 65 approximate, 23 offline-only). Five matrix classes stay unmapped and appear in no Guideline 36 sequence in this sweep. Of 180 flattened G36 sequences, 180 import, 144 save a stock archive, and 67 pass `commissioning`.
@@ -33,9 +51,8 @@ Coverage release after 0.2.1. Of 132 elementary CDL classes, 127 are mapped (39 
 - **`BogFolderBuilder` folder names** must match Niagara-safe tokens: 0.2.1 accepted spaces, leading digits, hyphens, dots, non-ASCII, and empty strings; those now raise `ValueError`. `handle_base=-1` is rejected. CDL import rewrites a dotted sequence name into the root folder name with underscores (`Buildings.Controls.OBC.Foo.Bar` → `Buildings_Controls_OBC_Foo_Bar`). `pybog convert --handle-base` sets the starting ord. (#120)
 - **PID import:** PI/PID with `Ti <= 0` raises `ValueError` under both export policies (0.2.1 exploratory saved it). An unsupported `controllerType` blocks `commissioning`. An inactive nonzero `Td` on the default PI no longer blocks. (#113)
 - **`Logical.MultiAnd` with `nin=1`** imports (0.2.1 failed with a missing peer block). `commissioning` refuses a Boolean output wired into a Real input without an explicit conversion (0.2.1 saved it). (#129)
-- **Flatten** re-wraps ENUM literals correctly when a composite block is flattened again (#89 / #105).
-- Commissioning export refuses missing or malformed CDL parameters that previously fell back silently (Hysteresis thresholds, TrueDelay `delayTime`, AddParameter `p`, Round `n`, Sources.Constant `k`, Limiter ordering, MultiSum `k`/`nin`, MatrixGain `K`, non-finite MultiplyByParameter gains). (#122)
-- GitHub Actions workflows pin hosted runners to `ubuntu-24.04` to reduce queue wait on `ubuntu-latest`.
+- **Flatten** stops double-wrapping ENUM literals that are already quoted when a composite block is flattened again (#89 / #105).
+- Commissioning export refuses missing required CDL parameters that previously fell back silently (Hysteresis `uLow`/`uHigh`, TrueDelay `delayTime`, AddParameter `p`, Round `n`, Sources.Constant `k`, Limiter `uMin`/`uMax` presence and ordering, MultiSum `k`/`nin`, MatrixGain `K`, non-finite MultiplyByParameter `k`). (#122)
 - Approximate-65 tracker: **32**/65 qualified · **10**/65 partial · **23**/65 open. `Logical.TrueDelay` station-qualified 2026-12-13 (cold-start + OneShot overlap). Offline stock compositions (conversions, integer compares, MultiAnd/Or/Nand/Nor, real limiter/round/switch/parameter, extractors) are locked in tests. Timing, psychrometrics, PID Td/`y_reset`, Ramp, Modulo, and Assert wait on Workbench or a product decision. Mapping kind stays `approximate`.
 - `Logical.TrueDelay` with `delayOnInit=false` and a positive delay ORs `BooleanDelay` with a hold armed by a start-up OneShot. A true input at enable passes immediately; a later rise still waits. Station-checked 2026-12-13 (`true_delay_coldstart_bypass`). `delayOnInit=true` stays a single BooleanDelay. Both may pass `commissioning`.
 - Stock PI (`Td = 0`, not PD/PID) may pass `commissioning`, including `k ≠ 1`. Unsaturated gain 2 tracked a hand loop with `KI = 60/Ti` on 2026-12-13 (`pid_k_not_1`). Derivative action still blocks. `PIDWithReset` still blocks: `ResetIntegral` clears to zero, not CDL `y_reset`.
@@ -47,7 +64,7 @@ Coverage release after 0.2.1. Of 132 elementary CDL classes, 127 are mapped (39 
 
 - Unmapped: `Reals.MatrixMin`, `Reals.MatrixMax`, `Routing.BooleanVectorReplicator`, `Routing.IntegerVectorReplicator`, `Routing.RealVectorReplicator`.
 - Commissioning still refuses derivative `Td`, `PIDWithReset` trigger/`y_reset`, sequences that still list `Utilities.Assert` (or `provenance.dropped_asserts` from G36 sweep flatten), `TrueFalseHold` start-up hold, `Ramp` restart, `Modulo` sign, `UnitDelay` / `FirstOrderHold`, and the sampler family until those station cases are recorded.
-- **#121 — flatten placeholders:** one-class `python -m bog_builder.cdl.flatten` does not write `provenance`. Sequence parameters with no value anywhere can become `Sources.Constant` stand-ins (`k = 1.0`) with no CLI warning; `commissioning` may still accept the archive. Prefer `tools/g36_official/sweep.py flatten` or inspect placeholders before commissioning.
+- **#121 — flatten placeholders (0.3.0):** sweep flatten recorded `provenance.placeholders` but `commissioning` did not refuse them; fixed in 0.3.1.
 - **#125 — timer ports and feedback cycles:** a bare `Logical.Timer` reference (`a`) into a Real output can pass `commissioning` as `BooleanDelay.out` (a flag, not elapsed seconds); use explicit `.y` for elapsed time. Combinational feedback (for example `Logical.Not` driving its own input) is not refused at `commissioning`.
 - **#124 — `tools/wb_queue`:** the Workbench batch queue does not yet fail closed when a source JSON is malformed or handles collide across survivors; repository tooling only (not in the wheel).
 
@@ -128,6 +145,7 @@ Patch release after the 2026-12-10 Niagara 4.15 Workbench cross-check: activatio
 - `bog_builder.generate_llm_docs` is no longer in the wheel. It builds the repository's `context/` files and is now `tools/generate_llm_docs.py`; the repository's evidence, validation-note and output-folder helpers moved out of the package with it. (#70)
 - The vendor's kitControl guide PDF is no longer in the repository; the docs point to the vendor's copy. (#73)
 
+[0.3.1]: https://github.com/bbartling/pybog/blob/develop/CHANGELOG.md#031---2026-12-14
 [0.3.0]: https://github.com/bbartling/pybog/blob/develop/CHANGELOG.md#030---2026-12-14
 [0.2.1]: https://github.com/bbartling/pybog/blob/develop/CHANGELOG.md#021---2026-12-10
 [0.2.0]: https://github.com/bbartling/pybog/blob/develop/CHANGELOG.md#020---2026-12-07

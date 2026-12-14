@@ -1,6 +1,6 @@
 """One-shot: dump every stock-saveable elementary + official CDL example as WB bogs.
 
-    python C:\\Users\\ben\\Documents\\bogs-final\\build_massive_wb_batch.py
+    python tools/wb_queue/build_massive_wb_batch.py
 
 Writes under:
   wb-batch-elementary/   one .bog per elementary JSON that saves

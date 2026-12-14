@@ -111,6 +111,19 @@ def test_dropped_asserts_in_provenance_block_commissioning() -> None:
     assert ids >= set(doc["provenance"]["dropped_asserts"])
 
 
+def test_flatten_placeholders_block_commissioning() -> None:
+    doc = {
+        "name": "with_placeholder",
+        "inputs": [],
+        "outputs": [{"name": "y", "type": "real"}],
+        "blocks": [{"id": "c", "class": f"{R}.Sources.Constant", "parameters": {"k": 1.0}}],
+        "connections": [{"from": "c", "to": "y"}],
+        "provenance": {"placeholders": ["seq.unresolvedParam"]},
+    }
+    with pytest.raises(CommissioningExportError, match="placeholder"):
+        import_cdl_json(doc, policy="commissioning", dev_note=False)
+
+
 def test_civil_time_strict_import_fails_early() -> None:
     doc = {
         "name": "ct",

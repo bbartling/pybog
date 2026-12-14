@@ -256,9 +256,18 @@ def _parameter_findings(cdl_class: str, params: dict[str, Any]) -> list[str]:
                 "default limits instead of the CDL clamp"
             )
         else:
-            u_min = float(params["uMin"])
-            u_max = float(params["uMax"])
-            if u_max < u_min:
+            try:
+                u_min = float(params["uMin"])
+                u_max = float(params["uMax"])
+            except (TypeError, ValueError):
+                u_min = float("nan")
+                u_max = float("nan")
+            if not math.isfinite(u_min) or not math.isfinite(u_max):
+                findings.append(
+                    "uMin/uMax must be finite: non-numeric or non-finite limits would "
+                    "serialize into the archive as NaN"
+                )
+            elif u_max < u_min:
                 findings.append(
                     f"uMax ({u_max}) < uMin ({u_min}) violates required ordering: "
                     "CDL Limiter requires uMax >= uMin"

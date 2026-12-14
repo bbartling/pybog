@@ -922,6 +922,12 @@ def main(argv: list[str] | None = None) -> int:
         )
     except Unresolved as ex:
         ap.exit(1, f"cannot flatten {args.cdl_class}: {ex}\n")
+    doc["provenance"] = {
+        "parameters": info["parameter_source"],
+        "placeholders": info["placeholders"],
+        "dropped_asserts": info["dropped_asserts"],
+        "net_problems": info["net_problems"],
+    }
     text = json.dumps(doc, indent=1) + "\n"
     if args.output:
         Path(args.output).write_text(text, encoding="utf-8")

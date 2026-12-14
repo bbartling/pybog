@@ -10,7 +10,7 @@ Workbench punchlist (timing probes). This script also rebuilds:
 Usage (from pybog repo or via bogs-final shim):
 
     python tools/wb_queue/run_all_cdl_ashrae.py
-    python C:\\Users\\ben\\Documents\\bogs-final\\run_all_cdl_ashrae.py
+    python tools/wb_queue/run_all_cdl_ashrae.py
 
 Not every CDL class can be archived: offline-only / cdlSim blocks are refused at
 save() and listed in MANIFEST.md failures.

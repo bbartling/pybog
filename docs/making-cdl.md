@@ -111,7 +111,7 @@ modelica-json keeps the class hierarchy: composite blocks, parameters as express
 - conditional instances whose condition is false are removed.
 - array instances and array ports are expanded (`u[3]` becomes `u3`).
 - composite blocks are expanded down to elementary CDL blocks, and connector nets are resolved to driver-to-sink connections.
-- `Utilities.Assert` instances are dropped (they have no outputs).
+- `Utilities.Assert` instances are dropped (they have no outputs). When the flattened JSON carries a `provenance` field (see below), dropped Assert ids are listed under `provenance.dropped_asserts` and block `commissioning` import.
 
 One class:
 
@@ -126,7 +126,7 @@ python tools/g36_official/sweep.py flatten --modelica-json mj-out/json
 python tools/g36_official/sweep.py report
 ```
 
-`tools/g36_official/sweep.py flatten` writes each flattened document with the class (`cdl_class`) and a `provenance` record: library and modelica-json versions, where the parameters came from, dropped Assert ids, and any parameter that had no value anywhere and got a placeholder. The one-class `python -m bog_builder.cdl.flatten` command above writes flat CDL-JSON only (no `provenance` field).
+`tools/g36_official/sweep.py flatten` writes each flattened document with the class (`cdl_class`) and a `provenance` record: library and modelica-json versions, where the parameters came from, `dropped_asserts`, `placeholders` (parameters filled with flatten stand-ins because no value existed anywhere), and `net_problems`. The one-class `python -m bog_builder.cdl.flatten` command embeds the same `provenance` keys (without library pins). **`commissioning` refuses** imports whose `provenance` lists `dropped_asserts` or non-empty `placeholders`; resolve placeholders (or supply real parameter values) before commissioning.
 
 ## 4. Import: exploratory or commissioning
 

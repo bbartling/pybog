@@ -39,7 +39,7 @@ Offline work on this set is done. These rows need a throwaway station (or a prod
 | Reals.Ramp | restart from `u` when `active` rises (`wb-punchlist-w-ramp`) |
 | Utilities.Assert | not exported; commissioning refuse is the guard (product decision, not a timer check) |
 
-Large queue for Ben: `C:/Users/ben/Documents/bogs-final/TEST_QUEUE.md` (19 packets).
+Workbench punchlist queue: `tools/wb_queue/README.md` and the `packets/` builders (override the working tree with env `BOGS_FINAL`).
 
 | Class | Status | Evidence / blocker |
 | --- | --- | --- |

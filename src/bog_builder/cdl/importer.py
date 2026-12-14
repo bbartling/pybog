@@ -536,8 +536,9 @@ def import_cdl_json(
     builder._cdl_output_alias = {
         block_id: pm.output_component for block_id, pm in port_maps.items()
     }
+    prov = document.get("provenance") or {}
     # Flatten provenance lists Asserts that never become document blocks.
-    for aid in (document.get("provenance") or {}).get("dropped_asserts") or []:
+    for aid in prov.get("dropped_asserts") or []:
         diagnostics.append(
             ExportDiagnostic(
                 str(aid),
@@ -546,6 +547,20 @@ def import_cdl_json(
                 Fidelity.UNDEMONSTRATED,
                 "Utilities.Assert was discarded when the sequence was flattened; "
                 "the archive carries no check when u is false",
+                True,
+            )
+        )
+    placeholders = prov.get("placeholders") or []
+    if placeholders:
+        names = ", ".join(sorted(placeholders))
+        diagnostics.append(
+            ExportDiagnostic(
+                "provenance",
+                document.get("cdl_class") or document.get("name", ""),
+                "flatten placeholder",
+                Fidelity.DROPPED_PARAMETER,
+                "Flatten left parameter(s) with no value anywhere and filled them "
+                f"with placeholders ({names}); set real values before commissioning",
                 True,
             )
         )

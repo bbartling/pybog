@@ -26,8 +26,6 @@ builder.save("SubtractionLogic.bog")
 
 When run, pybog lays out `wsAnnotation` coordinates in a readable grid. Subfolders are optional but help organize larger stations.
 
-![Simple subtract wire sheet](media/src/wiresheet-subtract.png)
-
 Run with an output directory as described in [installation-and-examples.md](installation-and-examples.md).
 
 ---
