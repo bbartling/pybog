@@ -576,7 +576,7 @@ _BOOLEAN_TO_NUMERIC = frozenset(
 _REAL_TO_BOOLEAN = frozenset({"Buildings.Controls.OBC.CDL.Conversions.RealToBoolean"})
 _INTEGER_TO_REAL = frozenset({"Buildings.Controls.OBC.CDL.Conversions.IntegerToReal"})
 _REAL_TO_INTEGER = frozenset({"Buildings.Controls.OBC.CDL.Conversions.RealToInteger"})
-_BOOLEAN_CONNECTOR_NAMES = frozenset({"trigger", "active", "reset", "clr"})
+_BOOLEAN_CONNECTOR_NAMES = frozenset({"trigger", "active", "reset", "clr", "enable"})
 # Comparator / hysteresis ``y`` is Boolean even when the class lives in Reals or Integers.
 _BOOLEAN_Y_CLASSES = frozenset(
     f"{_CDL_PACKAGE}{name}"
