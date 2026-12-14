@@ -168,3 +168,139 @@ def test_boolean_into_real_gain_without_explicit_conversion_rejected(tmp_path) -
     assert "bool_in" in msg
     assert "Boolean" in msg
     assert not bog.exists()
+
+
+def test_reals_greater_y_into_real_gain_refused_under_commissioning(tmp_path) -> None:
+    """Reals.Greater.y is Boolean; package prefix Reals must not skip the check."""
+    bog = tmp_path / "should_not_write.bog"
+    doc = {
+        "name": "greater_gain",
+        "inputs": [
+            {"name": "a", "type": "real", "default": 2.0},
+            {"name": "b", "type": "real", "default": 1.0},
+        ],
+        "outputs": [{"name": "y", "type": "real"}],
+        "blocks": [
+            {"id": "gt", "class": "Buildings.Controls.OBC.CDL.Reals.Greater"},
+            {
+                "id": "gain",
+                "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+                "parameters": {"k": 2.0},
+            },
+        ],
+        "connections": [
+            {"from": "a", "to": "gt.u1"},
+            {"from": "b", "to": "gt.u2"},
+            {"from": "gt.y", "to": "gain.u"},
+            {"from": "gain.y", "to": "y"},
+        ],
+    }
+    with pytest.raises(CommissioningExportError, match=r"gain") as info:
+        builder = import_cdl_json(doc, policy="commissioning", dev_note=False)
+        builder.save(str(bog))
+    msg = str(info.value)
+    assert "gain" in msg
+    assert "gt.y" in msg
+    assert "Boolean" in msg
+    assert "BooleanToReal" in msg
+    assert not bog.exists()
+
+
+def test_logical_timer_y_into_real_gain_not_labeled_boolean() -> None:
+    """Logical.Timer.y is Real elapsed; must not be refused as a Boolean source.
+
+    Timer.y is offline-only (cdlSim:Timer, not stock-saveable), so commissioning
+    still refuses — for simulation-only, not for Boolean→Real.
+    """
+    doc = {
+        "name": "timer_gain",
+        "inputs": [{"name": "u", "type": "boolean", "default": True}],
+        "outputs": [{"name": "y", "type": "real"}],
+        "blocks": [
+            {
+                "id": "tim",
+                "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+                "parameters": {"t": 1.0},
+            },
+            {
+                "id": "gain",
+                "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+                "parameters": {"k": 2.0},
+            },
+        ],
+        "connections": [
+            {"from": "u", "to": "tim.u"},
+            {"from": "tim.y", "to": "gain.u"},
+            {"from": "gain.y", "to": "y"},
+        ],
+    }
+    with pytest.raises(CommissioningExportError) as info:
+        import_cdl_json(doc, policy="commissioning", dev_note=False)
+    msg = str(info.value)
+    assert "Boolean source" not in msg
+    assert "BooleanToReal" not in msg
+    assert "cdlSim" in msg or "offline" in msg.lower()
+
+
+def test_logical_timer_passed_into_real_gain_refused(tmp_path) -> None:
+    """Logical.Timer.passed is Boolean even though y is Real."""
+    bog = tmp_path / "should_not_write.bog"
+    doc = {
+        "name": "timer_passed_gain",
+        "inputs": [{"name": "u", "type": "boolean", "default": True}],
+        "outputs": [{"name": "y", "type": "real"}],
+        "blocks": [
+            {
+                "id": "tim",
+                "class": "Buildings.Controls.OBC.CDL.Logical.Timer",
+                "parameters": {"t": 1.0},
+            },
+            {
+                "id": "gain",
+                "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+                "parameters": {"k": 2.0},
+            },
+        ],
+        "connections": [
+            {"from": "u", "to": "tim.u"},
+            {"from": "tim.passed", "to": "gain.u"},
+            {"from": "gain.y", "to": "y"},
+        ],
+    }
+    with pytest.raises(CommissioningExportError, match=r"gain") as info:
+        builder = import_cdl_json(doc, policy="commissioning", dev_note=False)
+        builder.save(str(bog))
+    msg = str(info.value)
+    assert "tim.passed" in msg
+    assert "Boolean" in msg
+    assert not bog.exists()
+
+
+def test_greater_y_through_boolean_to_real_still_commissions() -> None:
+    """Explicit Conversions.BooleanToReal keeps a Boolean comparator driving a Real gain."""
+    doc = {
+        "name": "greater_conv_gain",
+        "inputs": [
+            {"name": "a", "type": "real", "default": 2.0},
+            {"name": "b", "type": "real", "default": 1.0},
+        ],
+        "outputs": [{"name": "y", "type": "real"}],
+        "blocks": [
+            {"id": "gt", "class": "Buildings.Controls.OBC.CDL.Reals.Greater"},
+            {"id": "conv", "class": "Buildings.Controls.OBC.CDL.Conversions.BooleanToReal"},
+            {
+                "id": "gain",
+                "class": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+                "parameters": {"k": 2.0},
+            },
+        ],
+        "connections": [
+            {"from": "a", "to": "gt.u1"},
+            {"from": "b", "to": "gt.u2"},
+            {"from": "gt.y", "to": "conv.u"},
+            {"from": "conv.y", "to": "gain.u"},
+            {"from": "gain.y", "to": "y"},
+        ],
+    }
+    builder = import_cdl_json(doc, policy="commissioning", dev_note=False)
+    assert not [d for d in builder.export_diagnostics if d.blocking]

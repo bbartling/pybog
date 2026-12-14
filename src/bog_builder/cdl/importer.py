@@ -577,6 +577,34 @@ _REAL_TO_BOOLEAN = frozenset({"Buildings.Controls.OBC.CDL.Conversions.RealToBool
 _INTEGER_TO_REAL = frozenset({"Buildings.Controls.OBC.CDL.Conversions.IntegerToReal"})
 _REAL_TO_INTEGER = frozenset({"Buildings.Controls.OBC.CDL.Conversions.RealToInteger"})
 _BOOLEAN_CONNECTOR_NAMES = frozenset({"trigger", "active", "reset", "clr"})
+# Comparator / hysteresis ``y`` is Boolean even when the class lives in Reals or Integers.
+_BOOLEAN_Y_CLASSES = frozenset(
+    f"{_CDL_PACKAGE}{name}"
+    for name in (
+        "Reals.Greater",
+        "Reals.Less",
+        "Reals.GreaterThreshold",
+        "Reals.LessThreshold",
+        "Reals.Hysteresis",
+        "Integers.Equal",
+        "Integers.Greater",
+        "Integers.GreaterEqual",
+        "Integers.GreaterEqualThreshold",
+        "Integers.GreaterThreshold",
+        "Integers.Less",
+        "Integers.LessEqual",
+        "Integers.LessEqualThreshold",
+        "Integers.LessThreshold",
+    )
+)
+_TIMER_CLASSES = frozenset(
+    {
+        f"{_CDL_PACKAGE}Logical.Timer",
+        f"{_CDL_PACKAGE}Logical.TimerAccumulating",
+    }
+)
+_INTEGER_CHANGE = f"{_CDL_PACKAGE}Integers.Change"
+_SUN_RISE_SET = f"{_CDL_PACKAGE}Utilities.SunRiseSet"
 
 
 def _canonical_endpoint(endpoint: str) -> str:
@@ -595,6 +623,12 @@ def _split_endpoint(endpoint: str) -> tuple[str, str | None]:
 
 
 def _cdl_package_kind(cdl_class: str) -> str | None:
+    """Fallback kind from the CDL package when a connector is not mixed-type.
+
+    Do not use this for Boolean↔Real checks: ``Reals.Greater.y`` is Boolean and
+    ``Logical.Timer.y`` is Real. Prefer :func:`_block_output_kind` /
+    :func:`_block_input_kind`.
+    """
     rest = cdl_class.removeprefix(_CDL_PACKAGE)
     if rest.startswith("Logical.") or rest.startswith("Utilities."):
         return "boolean"
@@ -611,7 +645,14 @@ def _cdl_package_kind(cdl_class: str) -> str | None:
     return None
 
 
-def _block_output_kind(cdl_class: str, _port: str) -> str | None:
+def _canonical_kind_port(port: str | None) -> str:
+    slot = _normalize_cdl_slot(port) if port else "y"
+    return "y" if slot == "out" else slot
+
+
+def _block_output_kind(cdl_class: str, port: str) -> str | None:
+    """CDL kind of a block output connector (not the enclosing package)."""
+    port = _canonical_kind_port(port)
     if cdl_class in _BOOLEAN_TO_NUMERIC:
         return "integer" if cdl_class.endswith("BooleanToInteger") else "real"
     if cdl_class in _REAL_TO_BOOLEAN:
@@ -620,10 +661,27 @@ def _block_output_kind(cdl_class: str, _port: str) -> str | None:
         return "real"
     if cdl_class in _REAL_TO_INTEGER:
         return "integer"
+    if cdl_class in _TIMER_CLASSES:
+        if port == "passed":
+            return "boolean"
+        if port == "y":
+            return "real"
+        return _cdl_package_kind(cdl_class)
+    if cdl_class in _BOOLEAN_Y_CLASSES and port == "y":
+        return "boolean"
+    if cdl_class == _INTEGER_CHANGE and port in {"y", "up", "down"}:
+        return "boolean"
+    if cdl_class == _SUN_RISE_SET:
+        if port == "sunUp":
+            return "boolean"
+        if port in {"nextSunRise", "nextSunSet", "y"}:
+            return "real"
     return _cdl_package_kind(cdl_class)
 
 
 def _block_input_kind(cdl_class: str, port: str) -> str | None:
+    """CDL kind of a block input connector (not the enclosing package)."""
+    port = _normalize_cdl_slot(port)
     if cdl_class in _BOOLEAN_TO_NUMERIC:
         return "boolean"
     if cdl_class in _REAL_TO_BOOLEAN or cdl_class in _REAL_TO_INTEGER:
