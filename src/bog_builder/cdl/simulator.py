@@ -19,6 +19,72 @@ def _slot(component: str, slot: str) -> SlotKey:
     return component, slot
 
 
+class UnsettledFeedbackError(RuntimeError):
+    """Feedback did not reach a fixed point in the pass limit; ``components`` names the loop."""
+
+    def __init__(self, message: str, components: tuple[str, ...] = ()) -> None:
+        super().__init__(message)
+        self.components = tuple(components)
+
+
+def _same(a: object, b: object) -> bool:
+    """Equal, counting two NaN values as equal (a fresh NaN is not ``==`` itself)."""
+    return a is b or a == b or (a != a and b != b)
+
+
+def slots_settled(before: dict, after: dict) -> bool:
+    """True when a pass left every slot as it was."""
+    return before.keys() == after.keys() and all(_same(after[k], v) for k, v in before.items())
+
+
+def _reach(adj: dict[str, set[str]], start: str) -> set[str]:
+    seen: set[str] = set()
+    todo = [start]
+    while todo:
+        for nxt in adj.get(todo.pop(), ()):
+            if nxt not in seen:
+                seen.add(nxt)
+                todo.append(nxt)
+    return seen
+
+
+def unsettled_error(
+    before: dict,
+    after: dict,
+    links: list[tuple[str, str, str, str]],
+    where: str,
+) -> UnsettledFeedbackError:
+    """Build the error for a pass that still changed slots, naming the feedback loop.
+
+    The slots changed by one pass are only a fragment of a value travelling round a
+    loop, so the loop comes from the links: components on a cycle with a changed one.
+    """
+    changed = sorted(
+        {
+            key[0]
+            for key in before.keys() | after.keys()
+            if key not in before or key not in after or not _same(before[key], after[key])
+        }
+    )
+    fwd: dict[str, set[str]] = {}
+    back: dict[str, set[str]] = {}
+    for src, _src_slot, tgt, _tgt_slot in links:
+        fwd.setdefault(src, set()).add(tgt)
+        back.setdefault(tgt, set()).add(src)
+    loop: set[str] = set()
+    for comp in changed:
+        loop |= _reach(fwd, comp) & _reach(back, comp)
+    members = sorted(loop or changed)
+    wires = sorted(
+        f"{s}.{ss} -> {t}.{ts}" for s, ss, t, ts in links if s in members and t in members
+    )
+    return UnsettledFeedbackError(
+        f"{where}: feedback did not settle; loop through {', '.join(members)}; "
+        f"links: {', '.join(wires) or 'none'}",
+        tuple(members),
+    )
+
+
 _BLOCK_IMPLEMENTATIONS: dict[str, BlockFn] = {}
 
 _AB = frozenset(("inA", "inB"))
@@ -225,7 +291,8 @@ class SimulationGraph:
             if kit_type in SIMULATABLE_TYPES
         }
 
-        for _ in range(max(1, len(kit_blocks) * 3)):
+        for _ in range(max(1, len(self.block_types) * 3)):
+            before = dict(values)
             for comp, kit_type in kit_blocks.items():
                 values[_slot(comp, "out")] = _BLOCK_IMPLEMENTATIONS[kit_type](values, comp)
             for src, src_slot, tgt, tgt_slot in self.links:
@@ -234,6 +301,10 @@ class SimulationGraph:
                     continue
                 values[_slot(tgt, tgt_slot)] = values[src_key]
             apply_writable_priorities(values, self.links, self.block_types)
+            if slots_settled(before, values):
+                break
+        else:
+            raise unsettled_error(before, values, self.links, "Step simulation")
 
         return {
             comp: values[_slot(comp, "out")]

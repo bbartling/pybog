@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import math
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any
 
@@ -16,7 +16,7 @@ from bog_builder.cdl.psychrometrics import (
     specific_enthalpy_tdrybul_phi,
     wet_bulb_tdrybul_phi,
 )
-from bog_builder.cdl.simulator import apply_writable_priorities
+from bog_builder.cdl.simulator import apply_writable_priorities, slots_settled, unsettled_error
 from bog_builder.cdl.time_suppression import TimeSuppressionState, state_from_props
 
 SlotKey = tuple[str, str]
@@ -1525,8 +1525,10 @@ class TimedSimulationGraph:
                         values[_slot(tgt, tgt_slot)] = values[src_key]
             self._propagate_all(values)
             apply_writable_priorities(values, self.links, self.block_types)
-            if values == before:
+            if slots_settled(before, values):
                 break  # a full pass changed nothing: settled
+        else:
+            raise unsettled_error(before, values, self.links, "Timed simulation")
 
     def _capture_time_suppressions(
         self,
@@ -1539,7 +1541,9 @@ class TimedSimulationGraph:
                 continue
             props = self.block_properties.get(comp, {})
             state = self.state.get(comp)
-            if not isinstance(state, TimeSuppressionState):
+            if isinstance(state, TimeSuppressionState):
+                state = replace(state)  # a copy: a failed evaluate leaves self.state alone
+            else:
                 state = state_from_props(props)
             t_set = float(
                 values.get(_slot(comp, "inA"), values.get(_slot(comp, "TSet"), 0.0))
@@ -1594,7 +1598,9 @@ class TimedSimulationGraph:
                 continue
             props = self.block_properties.get(comp, {})
             state = self.state.get(comp)
-            if not isinstance(state, DerivativeState):
+            if isinstance(state, DerivativeState):
+                state = replace(state)  # a copy: a failed evaluate leaves self.state alone
+            else:
                 state = derivative_state_from_props(props)
             u = float(values.get(_slot(comp, "inA"), 0.0))
             k = float(values.get(_slot(comp, "inB"), props.get("k", 1.0)))
