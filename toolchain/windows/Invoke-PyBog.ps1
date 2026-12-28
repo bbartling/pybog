@@ -80,18 +80,23 @@ if (-not $PybogArgs -or $PybogArgs.Count -eq 0) {
 }
 
 $projectPath = (Resolve-Path -LiteralPath $Project).Path
+$outputIndex = [array]::IndexOf($PybogArgs, "-o")
+if ($outputIndex -lt 0) { $outputIndex = [array]::IndexOf($PybogArgs, "--output") }
 $mapped = @()
-foreach ($arg in $PybogArgs) {
+for ($i = 0; $i -lt $PybogArgs.Count; $i++) {
+  $arg = $PybogArgs[$i]
   $mappedArg = Convert-ToContainerPath -PathText $arg -ProjectRoot $projectPath
-  if ((Test-LooksLikePath $arg) -and ($mappedArg -eq $arg) -and -not $mappedArg.StartsWith("/")) {
+  $isOutput = ($outputIndex -ge 0 -and $i -eq ($outputIndex + 1))
+  # An output directory may sit outside the project and is remapped below.
+  # Any other path must land under /work. A leading slash is not enough:
+  # Windows paths do not start with a slash, and a Linux path outside the
+  # project does.
+  if (-not $isOutput -and (Test-LooksLikePath $arg) -and -not $mappedArg.StartsWith("/work")) {
     Write-Error "Path $arg is outside the project directory $projectPath."
     exit 2
   }
   $mapped += $mappedArg
 }
-
-$outputIndex = [array]::IndexOf($PybogArgs, "-o")
-if ($outputIndex -lt 0) { $outputIndex = [array]::IndexOf($PybogArgs, "--output") }
 $mountMode = "ro"
 $extraMounts = @()
 $extraVolumes = @()
@@ -101,6 +106,7 @@ if ($outputIndex -ge 0 -and $outputIndex + 1 -lt $PybogArgs.Count) {
   if (-not [System.IO.Path]::IsPathRooted($outputArg)) {
     $outputFull = Join-Path $projectPath $outputArg
   }
+  $outputFull = [System.IO.Path]::GetFullPath($outputFull)
   $outputParent = Split-Path -Parent $outputFull
   if (-not $outputParent) { $outputParent = $projectPath }
   if (-not (Test-Path -LiteralPath $outputParent)) {
@@ -108,7 +114,7 @@ if ($outputIndex -ge 0 -and $outputIndex + 1 -lt $PybogArgs.Count) {
   }
   $projectPrefix = $projectPath.TrimEnd("\", "/") + [System.IO.Path]::DirectorySeparatorChar
   $parentFull = (Resolve-Path -LiteralPath $outputParent).Path
-  $inside = $outputFull.StartsWith($projectPrefix, [System.StringComparison]::OrdinalIgnoreCase) -or ($outputFull -eq $projectPath)
+  $inside = $outputFull.StartsWith($projectPrefix, [System.StringComparison]::OrdinalIgnoreCase) -or $outputFull.Equals($projectPath, [System.StringComparison]::OrdinalIgnoreCase)
   if (-not $inside) {
     $extraVolumes = @("${parentFull}:/pybog/out:rw")
     $extraMounts = @("-v", $extraVolumes[0])

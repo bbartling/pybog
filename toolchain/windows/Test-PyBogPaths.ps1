@@ -30,6 +30,27 @@ if ($mappedSource -ne "/work/models/Fan Enable.mo") {
   Write-Error "mapped source was $mappedSource"
   exit 1
 }
+
+$relativePlan = & (Join-Path $here "Invoke-PyBog.ps1") -Project $project -PlanOnly build "models\Fan Enable.mo" -o "runs/fan"
+$relativeParsed = $relativePlan | ConvertFrom-Json
+if (@($relativeParsed.arguments) -notcontains "/work/models/Fan Enable.mo") {
+  Write-Error "backslash relative source was not mapped: $($relativeParsed.arguments -join ' ')"
+  exit 1
+}
+
+$outsideSource = Join-Path $root "Outside Fan.mo"
+Set-Content -LiteralPath $outsideSource -Value "block OutsideFan end OutsideFan;" -Encoding ascii
+$outsideRejected = $false
+try {
+  & (Join-Path $here "Invoke-PyBog.ps1") -Project $project -PlanOnly build $outsideSource | Out-Null
+  if ($LASTEXITCODE -ne 0) { $outsideRejected = $true }
+} catch {
+  $outsideRejected = $true
+}
+if (-not $outsideRejected) {
+  Write-Error "source outside the project was accepted"
+  exit 1
+}
 $mounts = @($parsed.mounts) -join " "
 if ($mounts -notmatch ":/work:ro") {
   Write-Error "project mount was not read-only: $mounts"
@@ -54,3 +75,4 @@ if ($outsideMounts -notmatch ":/pybog/out:rw") {
 
 Remove-Item -LiteralPath $root -Recurse -Force
 Write-Output "Windows path mapping checks passed. This is not a Docker Desktop run."
+exit 0
