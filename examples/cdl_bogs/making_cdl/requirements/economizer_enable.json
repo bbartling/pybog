@@ -1,0 +1,20 @@
+{
+  "id": "economizer-enable",
+  "class": "PyBogExamples.EconomizerEnable",
+  "check_class": "PyBogExamples.EconomizerEnableCheck",
+  "description": "Return air is held at 75 degF. The economizer stays off while the fan is off. With the fan on, it enables when outdoor air is cool enough that the 2 degF difference is exceeded, and disables when that difference falls below 1 degF.",
+  "parameters": {"dTOn": 2, "dTOff": 1},
+  "stop_time": 5,
+  "intervals": 50,
+  "output": "seq.yEco",
+  "observe": ["seq.uFan", "seq.TOa"],
+  "input_tolerance": 0.01,
+  "driver": "seq",
+  "cases": [
+    {"time": 0.5, "uFan": false, "TOa": 74, "yEco": false},
+    {"time": 1.5, "uFan": true, "TOa": 72, "yEco": true},
+    {"time": 2.5, "uFan": true, "TOa": 73.5, "yEco": true},
+    {"time": 3.5, "uFan": true, "TOa": 74.5, "yEco": false},
+    {"time": 4.5, "uFan": false, "TOa": 72, "yEco": false}
+  ]
+}

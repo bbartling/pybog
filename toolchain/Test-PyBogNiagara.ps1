@@ -36,16 +36,17 @@ function Write-Report {
 
 try {
   $manifestPath = Join-Path $TestPack "manifest.json"
-  if (-not (Test-Path $manifestPath)) {
+  if (-not (Test-Path -LiteralPath $manifestPath)) {
     $report.niagara_bogcheck = "FAIL"
     $report.failure_kind = "manifest_mismatch"
     $report.reason = "manifest.json is missing"
     Write-Report
     exit 1
   }
-  $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
+  $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
   if (-not $manifest.archives -or $manifest.archives.Count -eq 0) {
     $report.niagara_bogcheck = "FAIL"
+    $report.failure_kind = "manifest_mismatch"
     $report.reason = "manifest lists no archives"
     Write-Report
     exit 1
@@ -54,13 +55,14 @@ try {
   $listed = @{}
   foreach ($item in $manifest.archives) {
     $file = Join-Path $TestPack $item.file
-    if (-not (Test-Path $file)) {
+    if (-not (Test-Path -LiteralPath $file)) {
       $report.niagara_bogcheck = "FAIL"
+      $report.failure_kind = "manifest_mismatch"
       $report.reason = "missing $($item.file)"
       Write-Report
       exit 1
     }
-    $hash = (Get-FileHash -Algorithm SHA256 $file).Hash.ToLower()
+    $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLower()
     $matches = ($hash -eq $item.sha256)
     $report.archives += [ordered]@{
       file = $item.file
@@ -87,16 +89,23 @@ try {
     exit 1
   }
 
-  $nre = Join-Path $NiagaraHome "bin\nre.exe"
-  if (-not (Test-Path $nre)) {
+  $nre = $null
+  $nrePresent = $false
+  try {
+    $nre = Join-Path $NiagaraHome "bin\nre.exe"
+    $nrePresent = [bool](Test-Path -LiteralPath $nre)
+  } catch {
+    $nrePresent = $false
+  }
+  if (-not $nrePresent) {
     $report.niagara_bogcheck = "NOT RUN"
     $report.failure_kind = "missing_niagara"
-    $report.reason = "Niagara runtime not found at $nre"
+    $report.reason = "Niagara runtime not found at $NiagaraHome"
     Write-Report
     exit 2
   }
   $buildScript = Join-Path $TestPack "bogcheck\build.ps1"
-  if (-not (Test-Path $buildScript)) {
+  if (-not (Test-Path -LiteralPath $buildScript)) {
     $report.niagara_bogcheck = "FAIL"
     $report.failure_kind = "missing_dependencies"
     $report.reason = "BogCheck build.ps1 is missing"
@@ -105,6 +114,10 @@ try {
   }
 
   $bogcheck = Join-Path $TestPack "bogcheck"
+  foreach ($stale in @("bogcheck-log.txt", "bogcheck-summary.txt")) {
+    $stalePath = Join-Path $OutDir $stale
+    if (Test-Path -LiteralPath $stalePath) { Remove-Item -Force -LiteralPath $stalePath }
+  }
   & (Join-Path $bogcheck "build.ps1") -NiagaraHome $NiagaraHome -OutDir $OutDir
   if ($LASTEXITCODE -ne 0) {
     $report.niagara_bogcheck = "FAIL"

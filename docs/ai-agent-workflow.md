@@ -14,6 +14,8 @@ On Windows, the same build can be started with `toolchain\windows\Invoke-PyBog.p
 
 The older import paths below remain available for library work and legacy files. They are not the engineering build.
 
+Requirement files for the worked sequences are in `examples/cdl_bogs/making_cdl/requirements/`. An economizer enable, a cooling-only VAV damper, and the official single-zone return-fan subsequence have passed that engineering build on linux/amd64. `FanProofAlarm` can be simulated, and commissioning export refuses it because `Logical.Proof` has no stock Niagara block. Do not present that sequence as a qualified archive. Official Guideline 36 economizer enable and the full VAV controllers stay unqualified where the commissioning policy rejects a block.
+
 You can prototype wire sheets by uploading this repository to a coding agent (e.g. ChatGPT Agent mode), describing the control sequence in natural language, and iterating until a valid `.bog` is produced.
 
 After a `.bog` is generated, follow the validation ladder in **[station-parse-check.md](station-parse-check.md)**. The optional **live station parse check** is always a conversation with the human (Workbench paste or permitted `station.exe` on a throwaway station)—never automatic on production.

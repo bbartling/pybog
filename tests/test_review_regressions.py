@@ -229,6 +229,28 @@ def test_symlink_pack_destination_is_rejected(tmp_path: Path):
     assert sentinel.read_text(encoding="utf-8") == "keep"
 
 
+def test_failed_build_keeps_the_package_sources(tmp_path: Path, monkeypatch):
+    from bog_builder import engineering
+
+    package = tmp_path / "Demo"
+    package.mkdir()
+    (package / "package.mo").write_text("within ;\npackage Demo\nend Demo;\n", encoding="utf-8")
+    (package / "Seq.mo").write_text("within Demo;\nblock Seq\nend Seq;\n", encoding="utf-8")
+    (package / "Other.mo").write_text("within Demo;\nblock Other\nend Other;\n", encoding="utf-8")
+
+    def fail_check(source, class_name, work, parameters=None):
+        return {"status": "FAIL", "class": class_name, "parameters": {}, "diagnostics": "stopped"}
+
+    monkeypatch.setattr(engineering, "check_model", fail_check)
+    output = tmp_path / "build"
+    report = engineering.build_sequence(package / "Seq.mo", output)
+    assert report["stages"]["openmodelica_syntax"] == "FAIL"
+    assert (output / "source" / "Seq.mo").is_file()
+    assert (output / "source" / "Other.mo").is_file()
+    assert (output / "source" / "package.mo").is_file()
+    assert not (output / "niagara").exists()
+
+
 def test_nonempty_build_directory_is_left_intact(tmp_path: Path):
     source = tmp_path / "Seq.mo"
     source.write_text("block Seq\nend Seq;\n", encoding="utf-8")
@@ -290,7 +312,7 @@ def test_container_paths_map_under_cwd_and_outside(tmp_path: Path):
     outside.mkdir()
     requirements = outside / "req.json"
     requirements.write_text("{}", encoding="utf-8")
-    output = project / "build"
+    output = project / "runs" / "build"
     mapped, volumes = plan_container_paths(
         [(source, project), (requirements, outside)],
         output,
@@ -298,8 +320,9 @@ def test_container_paths_map_under_cwd_and_outside(tmp_path: Path):
     )
     assert mapped[source] == "/work/Seq.mo"
     assert mapped[requirements] == "/pybog/m1/outside/req.json"
-    assert mapped[output] == "/work/build"
-    assert f"{project}:/work:rw" in volumes
+    assert mapped[output] == "/work/runs/build"
+    assert f"{project}:/work:ro" in volumes
+    assert f"{project / 'runs'}:/work/runs:rw" in volumes
     assert any(item.endswith(":/pybog/m1/outside:ro") for item in volumes)
 
 

@@ -1,0 +1,22 @@
+{
+  "id": "vav-cooling-damper",
+  "class": "PyBogExamples.VavCoolingDamper",
+  "check_class": "PyBogExamples.VavCoolingDamperCheck",
+  "description": "The damper command stays at 0.2 at or below 74 degF, rises linearly to 1.0 at 76 degF, and stays at 1.0 above that.",
+  "parameters": {"TSp": 74, "TFull": 76, "yMin": 0.2, "yMax": 1},
+  "stop_time": 5,
+  "intervals": 50,
+  "output": "seq.yDam",
+  "output_kind": "real",
+  "output_tolerance": 0.02,
+  "observe": ["seq.TZon"],
+  "input_tolerance": 0.01,
+  "driver": "seq",
+  "cases": [
+    {"time": 0.5, "TZon": 72, "yDam": 0.2},
+    {"time": 1.5, "TZon": 74, "yDam": 0.2},
+    {"time": 2.5, "TZon": 75, "yDam": 0.6},
+    {"time": 3.5, "TZon": 76, "yDam": 1.0},
+    {"time": 4.5, "TZon": 78, "yDam": 1.0}
+  ]
+}

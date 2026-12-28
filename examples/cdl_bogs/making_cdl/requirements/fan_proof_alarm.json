@@ -1,0 +1,17 @@
+{
+  "id": "fan-proof-alarm",
+  "class": "PyBogExamples.FanProofAlarm",
+  "check_class": "PyBogExamples.FanProofAlarmCheck",
+  "description": "A start that proves within the feedback delay does not alarm. A start that never proves raises the fail-off alarm. This sequence is for Modelica simulation. Logical.Proof is not a qualified Niagara mapping.",
+  "parameters": {"debounce": 0, "feedbackDelay": 2},
+  "stop_time": 10,
+  "intervals": 100,
+  "outputs": ["seq.yFailOff", "seq.yFailOn"],
+  "observe": ["seq.uFan", "seq.uProof"],
+  "driver": "seq",
+  "cases": [
+    {"time": 0.5, "uFan": false, "uProof": false, "yFailOff": false, "yFailOn": false},
+    {"time": 4.0, "uFan": true, "uProof": true, "yFailOff": false, "yFailOn": false},
+    {"time": 9.0, "uFan": true, "uProof": false, "yFailOff": true, "yFailOn": false}
+  ]
+}

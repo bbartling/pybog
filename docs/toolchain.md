@@ -49,7 +49,7 @@ Windows PowerShell, from the project directory:
 ```powershell
 $env:PYBOG_TOOLCHAIN_IMAGE = "ghcr.io/bbartling/pybog-toolchain@sha256:<digest>"
 powershell -File toolchain\windows\Test-PyBogEnvironment.ps1
-powershell -File toolchain\windows\Invoke-PyBog.ps1 -Project . build MySequence.mo -o build
+powershell -File toolchain\windows\Invoke-PyBog.ps1 -Project . build MySequence.mo --output build
 ```
 
 `Install-PyBog.ps1` does not install Docker unless `-AuthorizeInstall` is set. It never resets WSL or installs Niagara.
@@ -69,6 +69,8 @@ A host `pybog` install uses `pybog-toolchain:dev` unless `PYBOG_TOOLCHAIN_IMAGE`
 pybog doctor
 pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo -o build
 ```
+
+The Windows launcher mounts the project read-only and mounts only the output parent writable. PowerShell treats `-o` as ambiguous, so the launcher accepts `-o` and `--output`.
 
 `pybog build` checks the Modelica source, compiles it with `translateModel`, validates CDL, writes CXF, and writes a commissioning archive only when those gates pass. `checkModel` is not compilation. The same parameter set is applied to the check, the compilation, the requirement simulation, and the export. Simulation runs only with `--simulate` or `--requirements`. A block with unbound inputs fails a bare `--simulate` stage. `--requirements` plus `--check-model` simulates a driver model and compares the trace with the requirement cases, including the recorded input values. A failed requirement writes diagnostics and no archive. Niagara BogCheck and station runtime stay `NOT RUN`.
 

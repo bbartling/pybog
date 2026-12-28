@@ -1,0 +1,21 @@
+{
+  "id": "g36-single-zone-return-fan",
+  "class": "Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.ReturnFan",
+  "check_class": "PyBogExamples.G36ReturnFanCheck",
+  "description": "The official single-zone return fan stays off at speed 0 while the supply fan is off. While the supply fan is on, return-fan speed is the supply-fan speed minus 0.1, and the return fan and exhaust damper commands follow the supply fan.",
+  "parameters": {"speDif": -0.1},
+  "stop_time": 4,
+  "intervals": 40,
+  "output": "seq.yRetFan",
+  "output_kind": "real",
+  "output_tolerance": 0.001,
+  "observe": ["seq.uSupFan_actual", "seq.u1SupFan", "seq.y1RetFan", "seq.y1ExhDam"],
+  "input_tolerance": 0.001,
+  "driver": "seq",
+  "cases": [
+    {"time": 0.5, "uSupFan_actual": 0.6, "u1SupFan": false, "y1RetFan": false, "y1ExhDam": false, "yRetFan": 0},
+    {"time": 1.5, "uSupFan_actual": 0.6, "u1SupFan": true, "y1RetFan": true, "y1ExhDam": true, "yRetFan": 0.5},
+    {"time": 2.5, "uSupFan_actual": 0.2, "u1SupFan": true, "y1RetFan": true, "y1ExhDam": true, "yRetFan": 0.1},
+    {"time": 3.5, "uSupFan_actual": 0.2, "u1SupFan": false, "y1RetFan": false, "y1ExhDam": false, "yRetFan": 0}
+  ]
+}

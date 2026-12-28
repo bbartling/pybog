@@ -94,6 +94,17 @@ def discover_class(source: Path, explicit: str | None = None) -> str:
     return declared.group(1)
 
 
+def _copy_source_closure(source: Path, destination: Path) -> None:
+    """Copy the selected file and the sibling Modelica files in its package."""
+    package = source.parent / "package.mo"
+    if package.is_file():
+        for item in sorted(source.parent.iterdir()):
+            if item.is_file() and item.suffix == ".mo":
+                shutil.copy2(item, destination / item.name)
+        return
+    shutil.copy2(source, destination / source.name)
+
+
 def source_root(source: Path, class_name: str) -> Path:
     """Directory that belongs on MODELICAPATH for this class."""
     package = class_name.rsplit(".", 1)[0] if "." in class_name else ""
@@ -535,7 +546,9 @@ def _build_into(
     output.mkdir(parents=True, exist_ok=True)
     source_dir = output / "source"
     source_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(source, source_dir / source.name)
+    _copy_source_closure(source, source_dir)
+    if check_model_path is not None and check_model_path.is_file():
+        shutil.copy2(check_model_path, source_dir / check_model_path.name)
     work = output / "intermediate"
     work.mkdir(parents=True, exist_ok=True)
     report: dict[str, Any] = {
@@ -760,9 +773,9 @@ def plan_container_paths(
     mounted read-only at ``/work``. The output location is mounted writable.
     """
     cwd = (cwd or Path.cwd()).resolve()
-    # Docker cannot create a nested mountpoint under a read-only bind.
-    # The working directory stays writable; inputs outside it are read-only.
-    volumes = [f"{cwd}:/work:rw"]
+    # The project stays read-only. A nested bind can still be writable.
+    # If the output parent is the project root, that root has to be writable.
+    volumes = [f"{cwd}:/work:ro"]
     mapped: dict[Path, str] = {}
     roots: dict[Path, str] = {}
 
@@ -798,20 +811,18 @@ def plan_container_paths(
     if output is not None:
         output_parent = output.parent
         output_parent.mkdir(parents=True, exist_ok=True)
-        if output_must_be_new:
-            parent_mapped = map_one(output_parent, None)
-            parent = _resolved(output_parent)
-            if not _under(parent, cwd):
-                mount_external(parent, writable=True)
-            mapped[output] = parent_mapped.rstrip("/") + "/" + output.name
+        parent = output_parent.resolve()
+        if parent == cwd:
+            volumes[0] = f"{cwd}:/work:rw"
+            mapped[output] = "/work/" + output.name
+        elif _under(parent, cwd):
+            relative = parent.relative_to(cwd).as_posix()
+            destination = "/work/" + relative
+            volumes.append(f"{parent}:{destination}:rw")
+            mapped[output] = destination + "/" + output.name
         else:
-            parent = output.parent.resolve()
-            if _under(output.parent.resolve() / output.name, cwd) or _under(parent, cwd):
-                relative = (parent / output.name).relative_to(cwd)
-                mapped[output] = "/work/" + relative.as_posix()
-            else:
-                parent_mapped = mount_external(parent, writable=True)
-                mapped[output] = parent_mapped.rstrip("/") + "/" + output.name
+            parent_mapped = mount_external(parent, writable=True)
+            mapped[output] = parent_mapped.rstrip("/") + "/" + output.name
     return mapped, volumes
 
 

@@ -20,6 +20,13 @@ function Get-DocumentsPath {
   }
 }
 
+function Convert-NativeText {
+  param($Value)
+  if ($null -eq $Value) { return $null }
+  $text = ($Value | Out-String)
+  return ($text -replace "`0", "").Trim()
+}
+
 $docker = Get-Command docker -ErrorAction SilentlyContinue
 $dockerReady = $false
 $linuxContainers = $false
@@ -36,8 +43,9 @@ if ($docker) {
 $wsl = $null
 $wsl2 = $false
 if (Get-Command wsl.exe -ErrorAction SilentlyContinue) {
-  $wsl = (& wsl.exe --status 2>$null | Out-String).Trim()
-  $wslList = (& wsl.exe -l -v 2>$null | Out-String)
+  $wsl = Convert-NativeText (& wsl.exe --status 2>$null)
+  $wslList = Convert-NativeText (& wsl.exe -l -v 2>$null)
+  if ($wsl -match "Default Version:\s*2") { $wsl2 = $true }
   if ($wslList -match "\s2\s") { $wsl2 = $true }
 }
 $dockerDesktop = [bool](Get-Process -Name "Docker Desktop" -ErrorAction SilentlyContinue)
@@ -55,8 +63,13 @@ foreach ($root in @("C:\Niagara", "C:\Program Files\Niagara", "C:\Program Files 
 }
 
 $documents = Get-DocumentsPath
+$profileDocuments = $null
+if ($env:USERPROFILE) { $profileDocuments = Join-Path $env:USERPROFILE "Documents" }
 $redirected = $false
 if ($documents -and ($documents -match "OneDrive")) { $redirected = $true }
+if ($documents -and $profileDocuments -and ($documents.TrimEnd("\", "/") -ne $profileDocuments.TrimEnd("\", "/"))) {
+  $redirected = $true
+}
 $freeGb = $null
 try {
   $drive = Get-PSDrive -Name ($env:SystemDrive.Substring(0,1)) -ErrorAction Stop
@@ -74,6 +87,7 @@ $report = [ordered]@{
   powershell = $PSVersionTable.PSVersion.ToString()
   windows = [Environment]::OSVersion.VersionString
   documents = $documents
+  documents_profile = $profileDocuments
   documents_redirected = $redirected
   architecture = $env:PROCESSOR_ARCHITECTURE
   is_64bit = [Environment]::Is64BitOperatingSystem
