@@ -17,6 +17,7 @@ Status is recorded from commands that were run. `NOT RUN` is not a pass.
 - [ ] #140 agent workflow and extensions: not started in the first slice.
 - [ ] GHCR publish workflow.
 - [ ] Niagara BogCheck and station checks: waiting on a licensed Workbench. `NOT RUN`.
+- [x] Container last step, local image: `docker run` built `ExhaustFanEnable` with requirements, then `pybog generate-test-pack` wrote a pack whose manifest says Niagara BogCheck `NOT RUN`.
 
 ## Known limits found while qualifying the tools
 

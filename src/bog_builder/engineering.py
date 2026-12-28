@@ -267,6 +267,9 @@ def build_sequence(
     source = source.resolve()
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=True)
+    source_dir = output / "source"
+    source_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source, source_dir / source.name)
     work = output / "intermediate"
     work.mkdir(parents=True, exist_ok=True)
     name = discover_class(source, class_name)

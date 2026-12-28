@@ -123,6 +123,12 @@ def _build_parser() -> argparse.ArgumentParser:
     validate.add_argument("archive", type=Path)
     report = sub.add_parser("report", help="print the engineering report from a build directory")
     report.add_argument("build_dir", type=Path)
+    pack = sub.add_parser(
+        "generate-test-pack",
+        help="write a Niagara test pack from .bog archives; does not run Niagara",
+    )
+    pack.add_argument("archives", nargs="+", type=Path)
+    pack.add_argument("-o", "--output", type=Path, default=Path("test-pack"))
     return parser
 
 
@@ -357,6 +363,16 @@ def main(argv: list[str] | None = None) -> int:
         return _bootstrap()
     if args.command == "validate":
         return _validate(args.archive)
+    if args.command == "generate-test-pack":
+        from .test_pack import generate_test_pack
+
+        try:
+            manifest = generate_test_pack(args.archives, args.output)
+        except (FileNotFoundError, OSError) as exc:
+            print(f"pybog: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(manifest, indent=2))
+        return 0
     if args.command == "report":
         report = args.build_dir / "reports" / "validation.json"
         if not report.is_file():

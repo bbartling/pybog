@@ -32,6 +32,35 @@ docker run --rm --network none pybog-toolchain:dev
 
 The image runs as user `pybog` (uid 10001). It contains no Niagara runtime, license, or Workbench files. A passing smoke test means the open-source tools ran. It does not mean a station ran the logic.
 
+The container is the last step. Write or generate the Modelica source first. Then pull the image and run the build inside it. The container already contains OpenModelica, the libraries, modelica-json, and PyBog.
+
+```bash
+docker pull ghcr.io/bbartling/pybog-toolchain:latest
+docker run --rm --network none \
+  -v "$PWD:/work" -w /work \
+  ghcr.io/bbartling/pybog-toolchain:latest \
+  pybog build MySequence.mo -o build
+```
+
+Windows PowerShell:
+
+```powershell
+docker pull ghcr.io/bbartling/pybog-toolchain:latest
+docker run --rm --network none `
+  -v "${PWD}:/work" -w /work `
+  ghcr.io/bbartling/pybog-toolchain:latest `
+  pybog build MySequence.mo -o build
+```
+
+After the build, the same image can write the Niagara test pack:
+
+```bash
+docker run --rm --network none \
+  -v "$PWD:/work" -w /work \
+  ghcr.io/bbartling/pybog-toolchain:latest \
+  pybog generate-test-pack build/niagara/MySequence.bog -o test-pack
+```
+
 The published image name is `ghcr.io/bbartling/pybog-toolchain`.
 
 Easy pull, which moves when a newer toolchain build passes:

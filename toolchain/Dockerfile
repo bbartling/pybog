@@ -46,7 +46,8 @@ RUN python3 -m venv /opt/pybog/venv \
     && /opt/pybog/venv/bin/pip install --no-cache-dir /tmp/pybog-src \
     && rm -rf /tmp/pybog-src
 
-COPY toolchain/verify.py toolchain/smoke.py toolchain/entrypoint.sh /opt/pybog/
+COPY tools/bogcheck /opt/pybog/bogcheck
+COPY toolchain/Test-PyBogNiagara.ps1 toolchain/verify.py toolchain/smoke.py toolchain/entrypoint.sh /opt/pybog/
 COPY toolchain/examples /opt/pybog/examples
 COPY examples/cdl_bogs/making_cdl/PyBogExamples /opt/pybog/examples/PyBogExamples
 
