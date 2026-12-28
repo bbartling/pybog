@@ -2,6 +2,7 @@
 
 The pack carries archives, hashes, and the BogCheck sources. It does not
 contain a Niagara runtime, and generating it does not run BogCheck.
+The destination must be new. An existing folder is never deleted.
 """
 
 from __future__ import annotations
@@ -9,60 +10,84 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import tempfile
 from pathlib import Path
 
 from . import __version__
 
-BOGCHECK = Path(__file__).resolve().parents[2] / "tools" / "bogcheck"
 IMAGE_BOGCHECK = Path("/opt/pybog/bogcheck")
-SCRIPT_CANDIDATES = (
-    Path("/opt/pybog/Test-PyBogNiagara.ps1"),
-    Path(__file__).resolve().parents[2] / "toolchain" / "Test-PyBogNiagara.ps1",
-)
+IMAGE_SCRIPT = Path("/opt/pybog/Test-PyBogNiagara.ps1")
 
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _bogcheck_source() -> Path:
-    if IMAGE_BOGCHECK.is_dir():
-        return IMAGE_BOGCHECK
-    if BOGCHECK.is_dir():
-        return BOGCHECK
-    raise FileNotFoundError("BogCheck sources are not available")
+def _contained(parent: Path, child: Path) -> bool:
+    try:
+        child.resolve().relative_to(parent.resolve())
+    except ValueError:
+        return False
+    return True
 
 
 def generate_test_pack(archives: list[Path], output: Path) -> dict:
-    output = output.resolve()
-    if output.exists():
-        shutil.rmtree(output)
-    bog_dir = output / "bogs"
-    bog_dir.mkdir(parents=True)
-    records = []
+    if output.exists() or output.is_symlink():
+        raise FileExistsError(f"{output} already exists; choose a new test-pack directory")
+    if not archives:
+        raise ValueError("no archives were given")
+
+    resolved = []
+    names = set()
     for archive in archives:
-        archive = archive.resolve()
-        if not archive.is_file():
-            raise FileNotFoundError(archive)
-        dest = bog_dir / archive.name
-        shutil.copy2(archive, dest)
-        records.append({"file": f"bogs/{dest.name}", "sha256": _sha256(dest)})
-    shutil.copytree(_bogcheck_source(), output / "bogcheck")
-    script = next((path for path in SCRIPT_CANDIDATES if path.is_file()), None)
-    if script is None:
-        raise FileNotFoundError("Test-PyBogNiagara.ps1 is not available")
-    shutil.copy2(script, output / "Test-PyBogNiagara.ps1")
-    manifest = {
-        "pybog": __version__,
-        "archives": records,
-        "niagara_bogcheck": "NOT RUN",
-        "niagara_runtime": "NOT RUN",
-        "note": "This pack was generated without Niagara. BogCheck and station checks are not run.",
-    }
-    (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    lines = [f"{item['sha256']}  {item['file']}" for item in records]
-    (output / "checksums.sha256").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    (output / "README.md").write_text(_README, encoding="utf-8")
+        if archive.is_symlink():
+            raise ValueError(f"{archive} is a symlink")
+        path = archive.resolve()
+        if not path.is_file():
+            raise FileNotFoundError(path)
+        if path.name in names:
+            raise ValueError(f"duplicate archive name {path.name}")
+        names.add(path.name)
+        resolved.append(path)
+
+    parent = output.parent.resolve()
+    destination = parent / output.name
+    for path in resolved:
+        if _contained(destination, path) or path == destination:
+            raise ValueError(f"{path} is inside the test-pack destination")
+
+    if not IMAGE_BOGCHECK.is_dir() or not IMAGE_SCRIPT.is_file():
+        raise FileNotFoundError(
+            "BogCheck sources are available in the toolchain image. "
+            "Run pybog generate-test-pack inside that image."
+        )
+
+    staging = Path(tempfile.mkdtemp(prefix="pybog-pack-", dir=parent))
+    try:
+        bog_dir = staging / "bogs"
+        bog_dir.mkdir()
+        records = []
+        for path in resolved:
+            dest = bog_dir / path.name
+            shutil.copy2(path, dest)
+            records.append({"file": f"bogs/{dest.name}", "sha256": _sha256(dest)})
+        shutil.copytree(IMAGE_BOGCHECK, staging / "bogcheck")
+        shutil.copy2(IMAGE_SCRIPT, staging / "Test-PyBogNiagara.ps1")
+        manifest = {
+            "pybog": __version__,
+            "archives": records,
+            "niagara_bogcheck": "NOT RUN",
+            "niagara_runtime": "NOT RUN",
+            "note": "This pack was generated without Niagara. BogCheck and station checks are not run.",
+        }
+        (staging / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        lines = [f"{item['sha256']}  {item['file']}" for item in records]
+        (staging / "checksums.sha256").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (staging / "README.md").write_text(_README, encoding="utf-8")
+        staging.rename(destination)
+    except Exception:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
     return manifest
 
 

@@ -129,9 +129,43 @@ def main() -> None:
             raise SystemExit("commissioning export failed")
         xml = zipfile.ZipFile(archive).read("file.xml").decode("utf-8")
         for required in ("kitControl:GreaterThan", "kitControl:And", "kitControl:Or"):
-            if required not in xml:
+            if f't="{required}"' not in xml:
                 raise SystemExit(f"archive is missing {required}")
         report["steps"]["bog_generation"] = "PASS"
+
+        not_cdl = HERE / "examples" / "PyBogExamples" / "NotCdl.mo"
+        checked_not_cdl = omc(
+            load_script(source_root)
+            + f'loadFile("{not_cdl}"); getErrorString();\n'
+            + "checkModel(PyBogExamples.NotCdl); getErrorString();\n",
+            work,
+        )
+        if "completed successfully" not in checked_not_cdl:
+            print(checked_not_cdl)
+            raise SystemExit("non-CDL fixture failed checkModel")
+        rejected_cdl = subprocess.run(
+            [
+                "node",
+                "/opt/modelica-json/app.js",
+                "-i",
+                str(not_cdl),
+                "-o",
+                "json",
+                "--validate",
+                "cdl",
+                "-d",
+                str(work / "not-cdl"),
+                "-l",
+                "warn",
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        if rejected_cdl.returncode == 0:
+            raise SystemExit("valid non-CDL model passed CDL validation")
+        report["steps"]["openmodelica_check_non_cdl"] = "PASS"
+        report["steps"]["cdl_validation_rejects_non_cdl"] = "PASS"
 
         bad = work / "Bad.mo"
         bad.write_text("block Bad\n  Real x\nend Bad;\n", encoding="utf-8")

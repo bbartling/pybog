@@ -5,6 +5,7 @@
 .DESCRIPTION
   Does not start a station and does not connect to a building network.
   If Niagara is missing, the report records NOT RUN rather than a pass.
+  PASS requires every listed archive to match its digest and to decode.
 #>
 param(
   [Parameter(Mandatory = $true)][string]$NiagaraHome,
@@ -17,7 +18,7 @@ $TestPack = (Resolve-Path $TestPack).Path
 if (-not $OutDir) { $OutDir = Join-Path $TestPack "niagara-out" }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
-$manifestPath = Join-Path $TestPack "manifest.json"
+$reportPath = Join-Path $OutDir "niagara-report.json"
 $report = [ordered]@{
   test_pack = $TestPack
   niagara_home = $NiagaraHome
@@ -27,45 +28,121 @@ $report = [ordered]@{
 }
 
 function Write-Report {
-  $report | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 (Join-Path $OutDir "niagara-report.json")
+  $report | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 $reportPath
 }
 
-$nre = Join-Path $NiagaraHome "bin\nre.exe"
-if (-not (Test-Path $nre)) {
-  $report.niagara_bogcheck = "NOT RUN"
-  $report.reason = "Niagara runtime not found at $nre"
-  Write-Report
-  Write-Error "Niagara runtime not found. BogCheck was not run."
-  exit 2
-}
-
-$bogcheck = Join-Path $TestPack "bogcheck"
-& (Join-Path $bogcheck "build.ps1") -NiagaraHome $NiagaraHome -OutDir $OutDir
-if ($LASTEXITCODE -ne 0) {
-  $report.niagara_bogcheck = "FAIL"
-  $report.reason = "BogCheck build failed"
-  Write-Report
-  exit 1
-}
-
-$target = Join-Path $TestPack "bogs"
-& (Join-Path $bogcheck "run.ps1") -NiagaraHome $NiagaraHome -Target $target -OutDir $OutDir
-$runCode = $LASTEXITCODE
-$log = Join-Path $OutDir "bogcheck-log.txt"
-$report.niagara_bogcheck = if ($runCode -eq 0) { "PASS" } else { "FAIL" }
-$report.log = $log
-if (Test-Path $manifestPath) {
+try {
+  $manifestPath = Join-Path $TestPack "manifest.json"
+  if (-not (Test-Path $manifestPath)) {
+    $report.niagara_bogcheck = "FAIL"
+    $report.reason = "manifest.json is missing"
+    Write-Report
+    exit 1
+  }
   $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
+  if (-not $manifest.archives -or $manifest.archives.Count -eq 0) {
+    $report.niagara_bogcheck = "FAIL"
+    $report.reason = "manifest lists no archives"
+    Write-Report
+    exit 1
+  }
+
+  $listed = @{}
   foreach ($item in $manifest.archives) {
     $file = Join-Path $TestPack $item.file
+    if (-not (Test-Path $file)) {
+      $report.niagara_bogcheck = "FAIL"
+      $report.reason = "missing $($item.file)"
+      Write-Report
+      exit 1
+    }
     $hash = (Get-FileHash -Algorithm SHA256 $file).Hash.ToLower()
+    $matches = ($hash -eq $item.sha256)
     $report.archives += [ordered]@{
       file = $item.file
       expected_sha256 = $item.sha256
       actual_sha256 = $hash
-      hash_matches = ($hash -eq $item.sha256)
+      hash_matches = $matches
+    }
+    if (-not $matches) {
+      $report.niagara_bogcheck = "FAIL"
+      $report.reason = "digest mismatch for $($item.file)"
+      Write-Report
+      exit 1
+    }
+    $listed[(Split-Path $file -Leaf)] = $true
+  }
+
+  $bogDir = Join-Path $TestPack "bogs"
+  $unexpected = @(Get-ChildItem -Path $bogDir -Filter *.bog | Where-Object { -not $listed.ContainsKey($_.Name) })
+  if ($unexpected.Count -gt 0) {
+    $report.niagara_bogcheck = "FAIL"
+    $report.reason = "unexpected archive $($unexpected[0].Name)"
+    Write-Report
+    exit 1
+  }
+
+  $nre = Join-Path $NiagaraHome "bin\nre.exe"
+  if (-not (Test-Path $nre)) {
+    $report.niagara_bogcheck = "NOT RUN"
+    $report.reason = "Niagara runtime not found at $nre"
+    Write-Report
+    exit 2
+  }
+
+  $bogcheck = Join-Path $TestPack "bogcheck"
+  & (Join-Path $bogcheck "build.ps1") -NiagaraHome $NiagaraHome -OutDir $OutDir
+  if ($LASTEXITCODE -ne 0) {
+    $report.niagara_bogcheck = "FAIL"
+    $report.reason = "BogCheck build failed"
+    Write-Report
+    exit 1
+  }
+
+  $staleLog = Join-Path $OutDir "bogcheck-log.txt"
+  if (Test-Path $staleLog) { Remove-Item -Force $staleLog }
+  & (Join-Path $bogcheck "run.ps1") -NiagaraHome $NiagaraHome -Target $bogDir -OutDir $OutDir
+  $runCode = $LASTEXITCODE
+  $log = Join-Path $OutDir "bogcheck-log.txt"
+  $report.log = $log
+  if ($runCode -ne 0 -or -not (Test-Path $log)) {
+    $report.niagara_bogcheck = "FAIL"
+    $report.reason = "BogCheck did not decode every archive"
+    Write-Report
+    exit 1
+  }
+  $summary = Select-String -Path $log -Pattern "SUMMARY\s+files=(\d+)\s+passed=(\d+)\s+failed=(\d+)" | Select-Object -Last 1
+  if (-not $summary) {
+    $report.niagara_bogcheck = "FAIL"
+    $report.reason = "BogCheck wrote no SUMMARY"
+    Write-Report
+    exit 1
+  }
+  $files = [int]$summary.Matches[0].Groups[1].Value
+  $passed = [int]$summary.Matches[0].Groups[2].Value
+  $failed = [int]$summary.Matches[0].Groups[3].Value
+  if ($files -ne $manifest.archives.Count -or $passed -ne $files -or $failed -ne 0) {
+    $report.niagara_bogcheck = "FAIL"
+    $report.reason = "BogCheck summary does not match the manifest"
+    Write-Report
+    exit 1
+  }
+  $logText = Get-Content $log -Raw
+  foreach ($item in $manifest.archives) {
+    if ($logText -notmatch [regex]::Escape($item.sha256)) {
+      $report.niagara_bogcheck = "FAIL"
+      $report.reason = "BogCheck log has no digest for $($item.file)"
+      Write-Report
+      exit 1
     }
   }
+  $report.niagara_bogcheck = "PASS"
+  Write-Report
+  exit 0
 }
-Write-Report
-exit $runCode
+catch {
+  $report.niagara_bogcheck = "FAIL"
+  $report.reason = $_.Exception.Message
+  Write-Report
+  exit 1
+}

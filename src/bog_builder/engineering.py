@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -35,6 +36,7 @@ _CLASS = re.compile(
     re.M,
 )
 _KITCONTROL = re.compile(r't="kitControl:')
+_PARAM_NAME = re.compile(r"^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*$")
 
 
 def load_lock() -> dict[str, Any]:
@@ -43,8 +45,31 @@ def load_lock() -> dict[str, Any]:
 
 
 def image_reference(lock: dict[str, Any] | None = None) -> str:
+    """Image for this run. A published digest must be set explicitly."""
     lock = lock or load_lock()
-    return os.environ.get("PYBOG_TOOLCHAIN_IMAGE", f"{lock['image']}:latest")
+    override = os.environ.get("PYBOG_TOOLCHAIN_IMAGE", "").strip()
+    if override:
+        return override
+    return "pybog-toolchain:dev"
+
+
+def image_digest(image: str) -> str:
+    inspected = _run(
+        ["docker", "image", "inspect", image, "--format", "{{index .RepoDigests 0}}"]
+    )
+    text = inspected.stdout.strip()
+    if inspected.returncode == 0 and "@sha256:" in text:
+        return text.split("@", 1)[1]
+    identified = _run(["docker", "image", "inspect", image, "--format", "{{.Id}}"])
+    if identified.returncode == 0:
+        return identified.stdout.strip()
+    return ""
+
+
+def image_present(image: str) -> bool:
+    return shutil.which("docker") is not None and _run(
+        ["docker", "image", "inspect", image]
+    ).returncode == 0
 
 
 def in_toolchain() -> bool:
@@ -144,8 +169,31 @@ def check_model(source: Path, class_name: str, work: Path) -> dict[str, Any]:
     }
 
 
+def _override_clause(parameters: dict[str, Any] | None, prefix: str = "") -> str:
+    if not parameters:
+        return ""
+    parts = []
+    for key, value in parameters.items():
+        name = key if not prefix or "." in key else f"{prefix}.{key}"
+        if not _PARAM_NAME.fullmatch(name):
+            raise ValueError(f"unsupported parameter name {key}")
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError(f"parameter {key} must be a finite number")
+        if not math.isfinite(float(value)):
+            raise ValueError(f"parameter {key} must be a finite number")
+        parts.append(f"{name}={value}")
+    return ', simflags="-override ' + ",".join(parts) + '"'
+
+
 def simulate_model(
-    source: Path, class_name: str, work: Path, *, stop_time: float, intervals: int
+    source: Path,
+    class_name: str,
+    work: Path,
+    *,
+    stop_time: float,
+    intervals: int,
+    parameters: dict[str, Any] | None = None,
+    parameter_prefix: str = "",
 ) -> dict[str, Any]:
     profile = _profile()
     libraries = _libraries(profile)
@@ -158,7 +206,9 @@ def simulate_model(
         + load_package
         + f'loadFile("{source}"); getErrorString();\n'
         + f"simulate({class_name}, stopTime={stop_time}, numberOfIntervals={intervals}, "
-        + f'outputFormat="csv", fileNamePrefix="{prefix}"); getErrorString();\n'
+        + f'outputFormat="csv", fileNamePrefix="{prefix}"'
+        + _override_clause(parameters, parameter_prefix)
+        + "); getErrorString();\n"
     )
     result = _omc(script, work)
     output = result.stdout + result.stderr
@@ -176,17 +226,39 @@ def simulate_model(
     }
 
 
-def translate_cxf(source: Path, work: Path) -> dict[str, Any]:
+def translate_cxf(source: Path, work: Path, class_name: str | None = None) -> dict[str, Any]:
     profile = _profile()
     libraries = _libraries(profile)
-    class_name = discover_class(source)
+    class_name = class_name or discover_class(source)
     root = source_root(source, class_name)
     app = Path(os.environ.get("PYBOG_MODELICA_JSON", "/opt/modelica-json/app.js"))
     if not app.is_file():
-        return {"status": FAIL, "diagnostics": f"modelica-json not found at {app}"}
+        return {
+            "status": FAIL,
+            "cdl_status": FAIL,
+            "diagnostics": f"modelica-json not found at {app}",
+        }
     out = work / "mj"
     env = os.environ.copy()
     env["MODELICAPATH"] = f"{libraries}:{root}"
+    validated = _run(
+        [
+            "node",
+            str(app),
+            "-i",
+            str(source),
+            "-o",
+            "json",
+            "--validate",
+            "cdl",
+            "-d",
+            str(out / "cdl"),
+            "-l",
+            "warn",
+        ],
+        env=env,
+    )
+    cdl_ok = validated.returncode == 0
     result = _run(
         [
             "node",
@@ -196,8 +268,6 @@ def translate_cxf(source: Path, work: Path) -> dict[str, Any]:
             "-o",
             "cxf",
             "--elementary",
-            "--validate",
-            "cdl",
             "-d",
             str(out),
             "-l",
@@ -206,12 +276,14 @@ def translate_cxf(source: Path, work: Path) -> dict[str, Any]:
         env=env,
     )
     cxf = out / "cxf" / Path(*class_name.split(".")).with_suffix(".jsonld")
-    ok = result.returncode == 0 and cxf.is_file()
+    cxf_ok = result.returncode == 0 and cxf.is_file()
     return {
-        "status": PASS if ok else FAIL,
+        "status": PASS if cdl_ok and cxf_ok else FAIL,
+        "cdl_status": PASS if cdl_ok else FAIL,
+        "cxf_status": PASS if cxf_ok else FAIL,
         "cxf": str(cxf) if cxf.is_file() else None,
         "cxf_dir": str(out / "cxf"),
-        "diagnostics": (result.stdout + result.stderr).strip(),
+        "diagnostics": (validated.stdout + validated.stderr + result.stdout + result.stderr).strip(),
     }
 
 
@@ -235,11 +307,18 @@ def export_bog(cxf: Path, archive: Path, parameters: dict[str, Any]) -> dict[str
     xml = zipfile.ZipFile(archive).read("file.xml")
     inspection = inspect_bog_archive(archive)
     findings = [str(item) for item in blocking(builder.export_diagnostics)]
-    ok = not inspection.errors and _KITCONTROL.search(xml.decode("utf-8")) is not None
+    ok = (
+        not inspection.errors
+        and not inspection.unresolved
+        and _KITCONTROL.search(xml.decode("utf-8")) is not None
+    )
+    digest = sha256_file(archive) if archive.exists() else ""
+    if not ok and archive.exists():
+        archive.unlink()
     return {
         "status": PASS if ok else FAIL,
-        "archive": str(archive),
-        "sha256": sha256_file(archive),
+        "archive": str(archive) if ok else "",
+        "sha256": digest if ok else "",
         "blocks": len({item.block_id for item in builder.export_diagnostics}),
         "inspection_errors": inspection.errors,
         "unresolved": inspection.unresolved,
@@ -266,13 +345,36 @@ def build_sequence(
 ) -> dict[str, Any]:
     source = source.resolve()
     output = output.resolve()
+    name = discover_class(source, class_name)
+    if requirements is not None:
+        from .requirements import load_requirements
+
+        spec = load_requirements(requirements)
+        if spec["class"] != name:
+            raise ValueError(
+                f"requirements class {spec['class']} does not match selected class {name}"
+            )
+        if check_model_path is None:
+            raise ValueError("requirements need --check-model")
+        model_path = check_model_path.resolve()
+        model_name = discover_class(model_path, spec.get("check_class"))
+        if spec.get("check_class") and spec["check_class"] != model_name:
+            raise ValueError(
+                f"requirements check class {spec['check_class']} does not match {model_name}"
+            )
+        driver = spec.get("driver", "seq")
+        short = name.rsplit(".", 1)[-1]
+        driver_text = model_path.read_text(encoding="utf-8")
+        if re.search(rf"\b{re.escape(short)}\s+{re.escape(driver)}\b", driver_text) is None:
+            raise ValueError(f"{model_path} does not instantiate {short} as {driver}")
+    if output.exists() and any(output.iterdir()):
+        raise FileExistsError(f"{output} is not empty; choose a new build directory")
     output.mkdir(parents=True, exist_ok=True)
     source_dir = output / "source"
     source_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(source, source_dir / source.name)
     work = output / "intermediate"
     work.mkdir(parents=True, exist_ok=True)
-    name = discover_class(source, class_name)
     report: dict[str, Any] = {
         "source": str(source),
         "source_sha256": sha256_file(source),
@@ -295,7 +397,7 @@ def build_sequence(
     }
     checked = check_model(source, name, work)
     _stage(report, "openmodelica_syntax", checked["status"])
-    _stage(report, "modelica_compilation", checked["status"])
+    _stage(report, "modelica_compilation", NOT_RUN)
     report["check"] = checked
     if checked["status"] != PASS:
         _write_report(output, report)
@@ -305,23 +407,49 @@ def build_sequence(
         from .requirements import check_trace, load_requirements
 
         spec = load_requirements(requirements)
-        model_path = (check_model_path or source).resolve()
+        if spec["class"] != name:
+            raise ValueError(
+                f"requirements class {spec['class']} does not match selected class {name}"
+            )
+        merged = dict(spec.get("parameters") or {})
+        for key, value in (parameters or {}).items():
+            if key in merged and merged[key] != value:
+                raise ValueError(f"parameter {key} differs between requirements and --param")
+            merged[key] = value
+        parameters = merged
+        if check_model_path is None:
+            raise ValueError("requirements need --check-model")
+        model_path = check_model_path.resolve()
         model_name = discover_class(model_path, spec.get("check_class"))
+        if spec.get("check_class") and spec["check_class"] != model_name:
+            raise ValueError(
+                f"requirements check class {spec['check_class']} does not match {model_name}"
+            )
+        driver = spec.get("driver", "seq")
+        driver_text = model_path.read_text(encoding="utf-8")
+        short = name.rsplit(".", 1)[-1]
+        if re.search(rf"\b{re.escape(short)}\s+{re.escape(driver)}\b", driver_text) is None:
+            raise ValueError(f"{model_path} does not instantiate {short} as {driver}")
         simulated = simulate_model(
             model_path,
             model_name,
             work,
             stop_time=float(spec.get("stop_time", stop_time)),
             intervals=int(spec.get("intervals", intervals)),
+            parameters=parameters,
+            parameter_prefix=driver,
         )
+        report["parameters"] = parameters
         _stage(report, "reference_simulation", simulated["status"])
         report["simulation"] = {
             key: simulated[key] for key in ("status", "class", "rows", "result", "diagnostics")
         }
         if simulated["status"] != PASS or not simulated["result"]:
             _stage(report, "functional_testing", FAIL)
+            _stage(report, "modelica_compilation", FAIL)
             _write_report(output, report)
             return report
+        _stage(report, "modelica_compilation", PASS)
         checked_trace = check_trace(spec, Path(simulated["result"]), spec.get("output", "seq.yFan"))
         _stage(report, "functional_testing", checked_trace["status"])
         report["requirements"] = {
@@ -333,28 +461,42 @@ def build_sequence(
             _write_report(output, report)
             return report
     elif simulate:
-        simulated = simulate_model(source, name, work, stop_time=stop_time, intervals=intervals)
+        simulated = simulate_model(
+            source,
+            name,
+            work,
+            stop_time=stop_time,
+            intervals=intervals,
+            parameters=parameters,
+        )
         _stage(report, "reference_simulation", simulated["status"])
         report["simulation"] = {
             key: simulated[key] for key in ("status", "class", "rows", "result", "diagnostics")
         }
         if simulated["status"] != PASS:
+            _stage(report, "modelica_compilation", FAIL)
             _write_report(output, report)
             return report
+        _stage(report, "modelica_compilation", PASS)
     else:
         _stage(report, "reference_simulation", NOT_RUN)
 
-    translated = translate_cxf(source, work)
-    _stage(report, "cdl_compliance", translated["status"])
-    _stage(report, "cxf_translation", translated["status"])
+    translated = translate_cxf(source, work, name)
+    _stage(report, "cdl_compliance", translated["cdl_status"])
+    _stage(report, "cxf_translation", translated.get("cxf_status", FAIL))
     report["cxf"] = translated
-    if translated["status"] != PASS:
+    if translated["cdl_status"] != PASS or translated.get("cxf_status") != PASS:
         _write_report(output, report)
         return report
 
     archive = output / "niagara" / f"{name.rsplit('.', 1)[-1]}.bog"
-    archive.parent.mkdir(parents=True, exist_ok=True)
-    exported = export_bog(Path(translated["cxf"]), archive, parameters or {})
+    staged = work / "export" / archive.name
+    staged.parent.mkdir(parents=True, exist_ok=True)
+    exported = export_bog(Path(translated["cxf"]), staged, parameters or {})
+    if exported["status"] == PASS:
+        archive.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(staged, archive)
+        exported["archive"] = str(archive)
     _stage(report, "bog_generation", exported["status"])
     _stage(
         report,
@@ -385,6 +527,9 @@ def _write_report(output: Path, report: dict[str, Any]) -> None:
         "profile": report["profile"],
         "pybog": report["pybog"],
         "archive_sha256": report.get("bog", {}).get("sha256"),
+        "image": os.environ.get("PYBOG_TOOLCHAIN_IMAGE", image_reference() if in_toolchain() else ""),
+        "image_digest": os.environ.get("PYBOG_TOOLCHAIN_DIGEST", ""),
+        "parameters": report.get("parameters", {}),
     }
     (output / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
 
@@ -393,7 +538,6 @@ def required_gates_passed(report: dict[str, Any]) -> bool:
     stages = report["stages"]
     needed = (
         "openmodelica_syntax",
-        "modelica_compilation",
         "cdl_compliance",
         "cxf_translation",
         "bog_generation",
@@ -403,6 +547,10 @@ def required_gates_passed(report: dict[str, Any]) -> bool:
         return False
     if stages.get("reference_simulation") == FAIL:
         return False
+    if stages.get("modelica_compilation") == FAIL:
+        return False
+    if stages.get("functional_testing") == PASS and stages.get("modelica_compilation") != PASS:
+        return False
     return all(stages[name] == PASS for name in needed)
 
 
@@ -410,19 +558,118 @@ def docker_available() -> bool:
     return shutil.which("docker") is not None and _run(["docker", "info"]).returncode == 0
 
 
-def rerun_in_container(argv: list[str], mounts: list[Path]) -> int:
-    """Run this command inside the toolchain image. Paths must stay under the mounts."""
+def _resolved(path: Path) -> Path:
+    if path.exists() or path.is_symlink():
+        return path.resolve()
+    return path.parent.resolve() / path.name
+
+
+def _under(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+    except ValueError:
+        return False
+    return True
+
+
+def plan_container_paths(
+    inputs: list[tuple[Path, Path | None]],
+    output: Path | None,
+    *,
+    output_must_be_new: bool = False,
+    cwd: Path | None = None,
+) -> tuple[dict[Path, str], list[str]]:
+    """Map host paths to Linux paths and return docker volume arguments.
+
+    Each input is ``(path, mount_root)``. ``mount_root`` is the directory that
+    must stay visible, such as a Modelica source root. The working directory is
+    mounted read-only at ``/work``. The output location is mounted writable.
+    """
+    cwd = (cwd or Path.cwd()).resolve()
+    # Docker cannot create a nested mountpoint under a read-only bind.
+    # The working directory stays writable; inputs outside it are read-only.
+    volumes = [f"{cwd}:/work:rw"]
+    mapped: dict[Path, str] = {}
+    roots: dict[Path, str] = {}
+
+    def mount_external(root: Path, writable: bool) -> str:
+        root = root.resolve()
+        if root not in roots:
+            dest = f"/pybog/m{len(roots) + 1}/{root.name}"
+            roots[root] = dest
+            mode = "rw" if writable else "ro"
+            volumes.append(f"{root}:{dest}:{mode}")
+        elif writable:
+            dest = roots[root]
+            volumes[:] = [
+                item if not item.startswith(f"{root}:") else f"{root}:{dest}:rw"
+                for item in volumes
+            ]
+        return roots[root]
+
+    def map_one(path: Path, mount_root: Path | None) -> str:
+        resolved = _resolved(path)
+        if _under(resolved, cwd):
+            relative = resolved.relative_to(cwd)
+            return "/work" if str(relative) == "." else "/work/" + relative.as_posix()
+        root = (mount_root or (resolved if resolved.is_dir() else resolved.parent)).resolve()
+        dest_root = mount_external(root, writable=False)
+        if resolved == root:
+            return dest_root
+        return dest_root + "/" + resolved.relative_to(root).as_posix()
+
+    for path, mount_root in inputs:
+        mapped[path] = map_one(path, mount_root)
+
+    if output is not None:
+        output_parent = output.parent
+        output_parent.mkdir(parents=True, exist_ok=True)
+        if output_must_be_new:
+            parent_mapped = map_one(output_parent, None)
+            parent = _resolved(output_parent)
+            if not _under(parent, cwd):
+                mount_external(parent, writable=True)
+            mapped[output] = parent_mapped.rstrip("/") + "/" + output.name
+        else:
+            output.mkdir(parents=True, exist_ok=True)
+            resolved_output = _resolved(output)
+            if _under(resolved_output, cwd):
+                relative = resolved_output.relative_to(cwd)
+                mapped[output] = "/work/" + relative.as_posix()
+            else:
+                mapped[output] = mount_external(resolved_output, writable=True)
+    return mapped, volumes
+
+
+def rerun_in_container(argv: list[str], volumes: list[str]) -> int:
+    """Run this command inside the selected toolchain image."""
     image = image_reference()
-    command = ["docker", "run", "--rm", "--network", "none", "-e", "HOME=/tmp"]
+    if not image_present(image):
+        print(
+            f"pybog: toolchain image {image} is not present. "
+            "Build pybog-toolchain:dev or set PYBOG_TOOLCHAIN_IMAGE to a digest.",
+            file=sys.stderr,
+        )
+        return 2
+    digest = image_digest(image)
+    command = [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "-e",
+        "HOME=/tmp",
+        "-e",
+        f"PYBOG_TOOLCHAIN_IMAGE={image}",
+        "-e",
+        f"PYBOG_TOOLCHAIN_DIGEST={digest}",
+    ]
     if hasattr(os, "getuid"):
         command += ["--user", f"{os.getuid()}:{os.getgid()}"]
-    work = Path.cwd().resolve()
-    command += ["-v", f"{work}:/work", "-w", "/work"]
-    for mount in mounts:
-        resolved = mount.resolve()
-        if resolved == work or work in resolved.parents or resolved in work.parents:
-            continue
-        command += ["-v", f"{resolved}:{resolved}"]
+    for volume in volumes:
+        command += ["-v", volume]
+    command += ["-w", "/work"]
     if os.environ.get("PYBOG_PROFILE"):
         command += ["-e", f"PYBOG_PROFILE={os.environ['PYBOG_PROFILE']}"]
     command += [image, "pybog", *argv]

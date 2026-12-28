@@ -17,7 +17,8 @@ def test_discover_class_and_source_root():
 def test_doctor_reports_image(capsys):
     code = main(["doctor"])
     out = capsys.readouterr().out
-    assert "ghcr.io/bbartling/pybog-toolchain:latest" in out
+    assert "pybog-toolchain:dev" in out
+    assert "latest" not in out
     assert code in (0, 1)
 
 

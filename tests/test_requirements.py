@@ -18,7 +18,7 @@ def test_requirement_file_has_independent_cases():
 def test_trace_mismatch_fails(tmp_path: Path):
     requirements = load_requirements(REQ)
     trace = tmp_path / "trace.csv"
-    trace.write_text("time,seq.yFan\n0.5,1\n", encoding="utf-8")
+    trace.write_text("time,seq.yFan,seq.TZon,seq.uOcc\n0.5,1,75,1\n", encoding="utf-8")
     result = check_trace(requirements, trace, "seq.yFan")
     assert result["status"] == "FAIL"
     assert result["failures"]

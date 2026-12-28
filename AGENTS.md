@@ -4,6 +4,8 @@ Primary API and workflow rules for coding agents live in **`context/kitControlIn
 
 The pinned OpenModelica, library, and modelica-json environment is [`docs/toolchain.md`](docs/toolchain.md). A toolchain smoke pass is not Niagara validation.
 
+Engineering builds start from Modelica CDL. `pybog build` records OpenModelica syntax, CDL validation, CXF export, and offline archive checks as separate stages. `checkModel` is not compilation, and a commissioning-policy export is not commissioning approval. Host runs use `pybog-toolchain:dev` or `PYBOG_TOOLCHAIN_IMAGE` set to a digest. They do not fall back to `latest`. Windows launchers are in [`toolchain/windows`](toolchain/windows). Niagara stays on the Windows host. Ask before any live station check.
+
 **Validating `.bog` files (required reading after generating archives):** [`docs/station-parse-check.md`](docs/station-parse-check.md) — validation ladder and **optional live station parse check** (human conversation only). BogCheck / headless decode: [`docs/headless-validation.md`](docs/headless-validation.md).
 
 ## Archive handles and multi-file import

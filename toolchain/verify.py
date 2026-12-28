@@ -33,6 +33,9 @@ def verify(profile: str) -> dict:
     problems = []
     if omc_version != spec["openmodelica"]:
         problems.append(f"OpenModelica {omc_version} != lock {spec['openmodelica']}")
+    python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+    if python_version != lock["python"]["version"]:
+        problems.append(f"Python {python_version} != lock {lock['python']['version']}")
     found = {}
     for name, library in spec["libraries"].items():
         expected = library["version"]
@@ -52,13 +55,17 @@ def verify(profile: str) -> dict:
             "version": _version_of(services),
             "path": str(services.parent),
         }
-        if version != library["version"]:
-            problems.append(f"{name} {version} != lock {library['version']}")
+        services_version = _version_of(services)
+        if services_version != spec["libraries"]["Modelica"]["version"]:
+            problems.append(
+                "ModelicaServices "
+                f"{services_version} != lock {spec['libraries']['Modelica']['version']}"
+            )
     node = subprocess.run(["node", "--version"], check=True, capture_output=True, text=True)
     node_version = node.stdout.strip().lstrip("v")
     if node_version != lock["node"]["version"]:
         problems.append(f"Node {node_version} != lock {lock['node']['version']}")
-    mj_commit = Path("/opt/pybog/modelica-json.COMMIT")
+    mj_commit = Path(os.environ.get("PYBOG_MODELICA_JSON_COMMIT", "/opt/pybog/modelica-json.COMMIT"))
     commit = mj_commit.read_text(encoding="utf-8").strip() if mj_commit.is_file() else ""
     if commit != lock["modelica_json"]["commit"]:
         problems.append(f"modelica-json {commit or 'missing'} != lock {lock['modelica_json']['commit']}")

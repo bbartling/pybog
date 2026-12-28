@@ -1,0 +1,66 @@
+<#
+.SYNOPSIS
+  Report whether this Windows computer can run the PyBog toolchain.
+
+.DESCRIPTION
+  Does not install software, start Niagara, or change Docker or WSL.
+  Writes pybog-environment.json in the current directory unless -OutFile is set.
+#>
+param(
+  [string]$OutFile = "pybog-environment.json"
+)
+
+$ErrorActionPreference = "Continue"
+
+function Get-DocumentsPath {
+  try {
+    return [Environment]::GetFolderPath("MyDocuments")
+  } catch {
+    return $null
+  }
+}
+
+$docker = Get-Command docker -ErrorAction SilentlyContinue
+$dockerReady = $false
+$linuxContainers = $false
+$dockerVersion = $null
+if ($docker) {
+  $dockerVersion = (& docker version --format "{{.Server.Version}}" 2>$null)
+  if ($LASTEXITCODE -eq 0 -and $dockerVersion) {
+    $dockerReady = $true
+    $osType = (& docker info --format "{{.OSType}}" 2>$null)
+    $linuxContainers = ($osType -eq "linux")
+  }
+}
+
+$wsl = $null
+if (Get-Command wsl.exe -ErrorAction SilentlyContinue) {
+  $wsl = (& wsl.exe --status 2>$null | Out-String).Trim()
+}
+
+$niagara = @()
+foreach ($root in @("C:\Niagara", "C:\Program Files\Niagara", "C:\Program Files (x86)\Niagara")) {
+  if (Test-Path $root) {
+    $niagara += $root
+  }
+}
+
+$report = [ordered]@{
+  powershell = $PSVersionTable.PSVersion.ToString()
+  documents = Get-DocumentsPath
+  architecture = $env:PROCESSOR_ARCHITECTURE
+  docker_command = [bool]$docker
+  docker_ready = $dockerReady
+  docker_version = $dockerVersion
+  linux_containers = $linuxContainers
+  wsl_status = $wsl
+  niagara_install_roots = $niagara
+  python = [bool](Get-Command python -ErrorAction SilentlyContinue)
+  toolchain_image = $env:PYBOG_TOOLCHAIN_IMAGE
+  note = "This report does not install Docker, reset WSL, or start Niagara."
+}
+
+$report | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 $OutFile
+$report | ConvertTo-Json -Depth 4
+if (-not $dockerReady -or -not $linuxContainers) { exit 2 }
+exit 0

@@ -34,53 +34,39 @@ The image runs as user `pybog` (uid 10001). It contains no Niagara runtime, lice
 
 The container is the last step. Write or generate the Modelica source first. Then pull the image and run the build inside it. The container already contains OpenModelica, the libraries, modelica-json, and PyBog.
 
+Feature-branch builds publish `ghcr.io/bbartling/pybog-toolchain:sha-<commit>` only. `latest` and `dev` move only when `develop` publishes. Engineering runs should use a digest.
+
 ```bash
-docker pull ghcr.io/bbartling/pybog-toolchain:latest
+docker pull ghcr.io/bbartling/pybog-toolchain@sha256:<digest>
 docker run --rm --network none \
   -v "$PWD:/work" -w /work \
-  ghcr.io/bbartling/pybog-toolchain:latest \
+  ghcr.io/bbartling/pybog-toolchain@sha256:<digest> \
   pybog build MySequence.mo -o build
 ```
 
-Windows PowerShell:
+Windows PowerShell, from the project directory:
 
 ```powershell
-docker pull ghcr.io/bbartling/pybog-toolchain:latest
-docker run --rm --network none `
-  -v "${PWD}:/work" -w /work `
-  ghcr.io/bbartling/pybog-toolchain:latest `
-  pybog build MySequence.mo -o build
+$env:PYBOG_TOOLCHAIN_IMAGE = "ghcr.io/bbartling/pybog-toolchain@sha256:<digest>"
+powershell -File toolchain\windows\Test-PyBogEnvironment.ps1
+powershell -File toolchain\windows\Invoke-PyBog.ps1 -Project . build MySequence.mo -o build
 ```
+
+`Install-PyBog.ps1` does not install Docker unless `-AuthorizeInstall` is set. It never resets WSL or installs Niagara.
 
 After the build, the same image can write the Niagara test pack:
 
 ```bash
 docker run --rm --network none \
   -v "$PWD:/work" -w /work \
-  ghcr.io/bbartling/pybog-toolchain:latest \
+  ghcr.io/bbartling/pybog-toolchain@sha256:<digest> \
   pybog generate-test-pack build/niagara/MySequence.bog -o test-pack
 ```
 
-The published image name is `ghcr.io/bbartling/pybog-toolchain`.
-
-Easy pull, which moves when a newer toolchain build passes:
-
-```bash
-docker pull ghcr.io/bbartling/pybog-toolchain:latest
-docker run --rm --network none ghcr.io/bbartling/pybog-toolchain:latest
-```
-
-Pin a build by digest when the result must not change:
-
-```bash
-docker pull ghcr.io/bbartling/pybog-toolchain@sha256:<digest>
-```
-
-After `pip install pybog`, the same image is the container backend:
+A host `pybog` install uses `pybog-toolchain:dev` unless `PYBOG_TOOLCHAIN_IMAGE` is set. It does not fall back to `latest`.
 
 ```bash
 pybog doctor
-pybog bootstrap
 pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo -o build
 ```
 

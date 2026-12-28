@@ -1,0 +1,42 @@
+<#
+.SYNOPSIS
+  Check the PyBog Windows prerequisites. Install nothing unless authorized.
+
+.DESCRIPTION
+  Never resets WSL, deletes Docker volumes, uninstalls software, or installs Niagara.
+  Docker Desktop installation runs only when -AuthorizeInstall is set and Docker is missing.
+#>
+param(
+  [switch]$AuthorizeInstall
+)
+
+$ErrorActionPreference = "Stop"
+$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+& (Join-Path $here "Test-PyBogEnvironment.ps1") -OutFile "pybog-environment.json"
+$ready = ($LASTEXITCODE -eq 0)
+
+if ($ready) {
+  Write-Output "Docker is ready for Linux containers. No installation was changed."
+  exit 0
+}
+
+if (-not $AuthorizeInstall) {
+  Write-Output "Docker is not ready. Re-run with -AuthorizeInstall only after IT approval."
+  Write-Output "Official installer: https://docs.docker.com/desktop/setup/install/windows-install/"
+  exit 2
+}
+
+$winget = Get-Command winget -ErrorAction SilentlyContinue
+if (-not $winget) {
+  Write-Output "winget is not available. Ask IT to install Docker Desktop from the official installer."
+  exit 2
+}
+
+Write-Output "Installing Docker Desktop with winget. Accept the Docker agreement if prompted."
+& winget install --id Docker.DockerDesktop --exact --accept-package-agreements --accept-source-agreements
+if ($LASTEXITCODE -ne 0) {
+  Write-Output "Docker Desktop installation did not finish. A restart or IT approval may be required."
+  exit 2
+}
+Write-Output "Docker Desktop install command finished. Restart if Windows asks, then run Test-PyBogEnvironment.ps1 again."
+exit 0
