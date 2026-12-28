@@ -46,6 +46,8 @@ def test_dockerfile_uses_locked_base_and_parser():
     assert LOCK["node"]["sha256"] in dockerfile
     lockfile = (ROOT / "toolchain" / "modelica-json.package-lock.json").read_bytes()
     assert hashlib.sha256(lockfile).hexdigest() == LOCK["modelica_json"]["npm_lockfile_sha256"]
+    packaged = json.loads((ROOT / "src" / "bog_builder" / "toolchain_lock.json").read_text(encoding="utf-8"))
+    assert packaged == LOCK
 
 
 def test_existing_cxf_pin_matches_toolchain_lock():

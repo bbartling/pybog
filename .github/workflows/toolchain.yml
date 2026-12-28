@@ -81,6 +81,8 @@ jobs:
             .
           docker run --rm --network none "${image}:sha-${GITHUB_SHA}"
           docker push "${image}:sha-${GITHUB_SHA}"
+          docker tag "${image}:sha-${GITHUB_SHA}" "${image}:latest"
+          docker push "${image}:latest"
           if [ "${GITHUB_REF}" = "refs/heads/develop" ]; then
             docker tag "${image}:sha-${GITHUB_SHA}" "${image}:dev"
             docker push "${image}:dev"

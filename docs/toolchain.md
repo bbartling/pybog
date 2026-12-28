@@ -32,4 +32,27 @@ docker run --rm --network none pybog-toolchain:dev
 
 The image runs as user `pybog` (uid 10001). It contains no Niagara runtime, license, or Workbench files. A passing smoke test means the open-source tools ran. It does not mean a station ran the logic.
 
-The published image name is `ghcr.io/bbartling/pybog-toolchain`. Publishing starts only after this build and the offline smoke test pass on the branch that owns the workflow.
+The published image name is `ghcr.io/bbartling/pybog-toolchain`.
+
+Easy pull, which moves when a newer toolchain build passes:
+
+```bash
+docker pull ghcr.io/bbartling/pybog-toolchain:latest
+docker run --rm --network none ghcr.io/bbartling/pybog-toolchain:latest
+```
+
+Pin a build by digest when the result must not change:
+
+```bash
+docker pull ghcr.io/bbartling/pybog-toolchain@sha256:<digest>
+```
+
+After `pip install pybog`, the same image is the container backend:
+
+```bash
+pybog doctor
+pybog bootstrap
+pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo -o build
+```
+
+`pybog build` checks the Modelica source, validates CDL, writes CXF, and writes a commissioning archive only when those gates pass. Simulation runs only with `--simulate`, and a block with unbound inputs fails that stage. Niagara BogCheck and station runtime stay `NOT RUN`.

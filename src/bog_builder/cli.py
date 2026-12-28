@@ -18,6 +18,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -93,6 +96,27 @@ def _build_parser() -> argparse.ArgumentParser:
         help="offset Niagara h: handles (hex ok, e.g. 0x3000); use disjoint bases when "
         "pasting several archives into one station folder",
     )
+    sub.add_parser("doctor", help="report Docker, the toolchain image, and native compilers")
+    sub.add_parser("bootstrap", help="pull the pinned toolchain image")
+    check = sub.add_parser("check", help="check a Modelica CDL source with OpenModelica")
+    _add_source_args(check)
+    simulate = sub.add_parser("simulate", help="simulate a Modelica model with OpenModelica")
+    _add_source_args(simulate)
+    simulate.add_argument("--stop-time", type=float, default=1.0)
+    simulate.add_argument("--intervals", type=int, default=20)
+    build = sub.add_parser("build", help="check, translate, and export a commissioning .bog")
+    _add_source_args(build)
+    build.add_argument("-o", "--output", type=Path, default=Path("build"))
+    build.add_argument("--param", action="append", type=_parameter, default=[], metavar="NAME=VALUE")
+    build.add_argument(
+        "--simulate",
+        action="store_true",
+        help="also simulate the class; blocks with unbound inputs fail this stage",
+    )
+    validate = sub.add_parser("validate", help="offline structural check of a .bog archive")
+    validate.add_argument("archive", type=Path)
+    report = sub.add_parser("report", help="print the engineering report from a build directory")
+    report.add_argument("build_dir", type=Path)
     return parser
 
 
@@ -156,9 +180,175 @@ def _convert(args: argparse.Namespace) -> int:
     return 0
 
 
+def _add_source_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("source", type=Path, help="Modelica .mo file")
+    parser.add_argument("--class", dest="modelica_class", help="top-level class (default: from the file)")
+    parser.add_argument(
+        "--backend",
+        choices=("auto", "container", "native"),
+        default="auto",
+        help="container runs the pinned image; native uses omc and modelica-json on this machine",
+    )
+
+
+def _needs_container(backend: str) -> bool:
+    from .engineering import docker_available, in_toolchain
+
+    if in_toolchain() or backend == "native":
+        return False
+    if backend == "container":
+        return True
+    return docker_available()
+
+
+def _container_argv(args: argparse.Namespace) -> list[str]:
+    argv = [args.command, str(args.source)]
+    if getattr(args, "modelica_class", None):
+        argv += ["--class", args.modelica_class]
+    argv += ["--backend", "native"]
+    if args.command == "build":
+        argv += ["-o", str(args.output)]
+        for item in args.param:
+            argv += ["--param", f"{item[0]}={json.dumps(item[1])}"]
+        if args.simulate:
+            argv.append("--simulate")
+    if args.command == "simulate":
+        argv += ["--stop-time", str(args.stop_time), "--intervals", str(args.intervals)]
+    return argv
+
+
+def _run_engineering(args: argparse.Namespace) -> int:
+    from . import engineering
+
+    if _needs_container(args.backend):
+        if not engineering.docker_available():
+            print("pybog: Docker is not available and this process is not inside the toolchain", file=sys.stderr)
+            return 2
+        mounts = [args.source]
+        if args.command == "build":
+            mounts.append(args.output)
+        return engineering.rerun_in_container(_container_argv(args), mounts)
+    if not args.source.is_file():
+        print(f"pybog: cannot read {args.source}", file=sys.stderr)
+        return 2
+    try:
+        class_name = engineering.discover_class(args.source, args.modelica_class)
+    except ValueError as exc:
+        print(f"pybog: {exc}", file=sys.stderr)
+        return 2
+    work = Path(args.output) / "intermediate" if args.command == "build" else Path.cwd() / ".pybog-work"
+    work.mkdir(parents=True, exist_ok=True)
+    if args.command == "check":
+        result = engineering.check_model(args.source.resolve(), class_name, work)
+        print(json.dumps({"class": class_name, "status": result["status"]}, indent=2))
+        if result["status"] != engineering.PASS:
+            print(result["diagnostics"], file=sys.stderr)
+            return 1
+        return 0
+    if args.command == "simulate":
+        result = engineering.simulate_model(
+            args.source.resolve(),
+            class_name,
+            work,
+            stop_time=args.stop_time,
+            intervals=args.intervals,
+        )
+        print(json.dumps({key: result[key] for key in ("class", "status", "rows", "result")}, indent=2))
+        if result["status"] != engineering.PASS:
+            print(result["diagnostics"], file=sys.stderr)
+            return 1
+        return 0
+    report = engineering.build_sequence(
+        args.source,
+        args.output,
+        class_name=class_name,
+        parameters=dict(args.param),
+        simulate=args.simulate,
+    )
+    print(json.dumps(report["stages"], indent=2))
+    if not engineering.required_gates_passed(report):
+        print(f"pybog: engineering build failed; see {args.output / 'reports' / 'validation.json'}", file=sys.stderr)
+        return 1
+    print(f"Wrote {args.output}")
+    return 0
+
+
+def _doctor() -> int:
+    from . import engineering
+
+    lock = engineering.load_lock()
+    report = {
+        "pybog": __version__,
+        "in_toolchain": engineering.in_toolchain(),
+        "docker": engineering.docker_available(),
+        "image": engineering.image_reference(lock),
+        "profile": os.environ.get("PYBOG_PROFILE", lock["default_profile"]),
+        "native_omc": shutil.which("omc") is not None,
+        "native_node": shutil.which("node") is not None,
+    }
+    print(json.dumps(report, indent=2))
+    if report["in_toolchain"] or report["docker"] or (report["native_omc"] and report["native_node"]):
+        return 0
+    print(
+        "pybog: install Docker and pull "
+        f"{report['image']}, or install OpenModelica and Node for --backend native",
+        file=sys.stderr,
+    )
+    return 1
+
+
+def _bootstrap() -> int:
+    from . import engineering
+
+    if engineering.in_toolchain():
+        print("pybog: already inside the toolchain image")
+        return 0
+    if not engineering.docker_available():
+        print("pybog: Docker is required to bootstrap the container toolchain", file=sys.stderr)
+        return 2
+    image = engineering.image_reference()
+    print(f"Pulling {image}")
+    pulled = subprocess.run(["docker", "pull", image])
+    return pulled.returncode
+
+
+def _validate(archive: Path) -> int:
+    from .bog_inspect import inspect_bog_archive
+
+    if not archive.is_file():
+        print(f"pybog: cannot read {archive}", file=sys.stderr)
+        return 2
+    inspection = inspect_bog_archive(archive)
+    payload = {
+        "archive": str(archive),
+        "offline_graph_validation": "PASS" if not inspection.errors else "FAIL",
+        "errors": inspection.errors,
+        "unresolved": inspection.unresolved,
+        "niagara_bogcheck": "NOT RUN",
+        "note": "Offline validation is not a Niagara decode.",
+    }
+    print(json.dumps(payload, indent=2))
+    return 0 if not inspection.errors else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
-    return _convert(args)
+    if args.command == "convert":
+        return _convert(args)
+    if args.command == "doctor":
+        return _doctor()
+    if args.command == "bootstrap":
+        return _bootstrap()
+    if args.command == "validate":
+        return _validate(args.archive)
+    if args.command == "report":
+        report = args.build_dir / "reports" / "validation.json"
+        if not report.is_file():
+            print(f"pybog: no report at {report}", file=sys.stderr)
+            return 2
+        print(report.read_text(encoding="utf-8"), end="")
+        return 0
+    return _run_engineering(args)
 
 
 if __name__ == "__main__":  # pragma: no cover

@@ -48,7 +48,7 @@ pybog = "bog_builder.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-bog_builder = ["cdl/*.json"]
+bog_builder = ["cdl/*.json", "toolchain_lock.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
