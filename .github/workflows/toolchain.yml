@@ -57,7 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Build image
-        run: docker build -f toolchain/Dockerfile -t pybog-toolchain:ci .
+        run: docker build --build-arg "PYBOG_REVISION=${GITHUB_SHA}" -f toolchain/Dockerfile -t pybog-toolchain:ci .
       - name: Record image size
         run: docker image inspect pybog-toolchain:ci --format '{{.Size}}'
       - name: Offline smoke, default profile

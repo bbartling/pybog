@@ -8,10 +8,12 @@ FROM openmodelica/openmodelica:v1.26.3-minimal@sha256:1e9a0cc66843883ed69fef22c8
 ARG NODE_VERSION=22.24.0
 ARG NODE_SHA256=d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2
 ARG MODELICA_JSON_COMMIT=9f6ec3daa095189ba5f1b1860a07bb40ec68990a
+ARG PYBOG_REVISION=unknown
 
 LABEL org.opencontainers.image.title="pybog-toolchain" \
       org.opencontainers.image.description="OpenModelica, Modelica libraries, modelica-json and PyBog for CDL to Niagara builds" \
       org.opencontainers.image.source="https://github.com/bbartling/pybog" \
+      org.opencontainers.image.revision="${PYBOG_REVISION}" \
       org.opencontainers.image.licenses="MIT"
 
 USER root
