@@ -1,0 +1,17 @@
+{
+  "id": "exhaust-fan-enable",
+  "class": "PyBogExamples.ExhaustFanEnable",
+  "description": "Fan is on only while the space is occupied and the temperature is above the start threshold, and it stays on until the temperature falls below the stop threshold.",
+  "parameters": {"TStart": 78, "TStop": 76},
+  "stop_time": 8,
+  "intervals": 80,
+  "cases": [
+    {"time": 0.5, "TZon": 75, "uOcc": true, "yFan": false},
+    {"time": 1.5, "TZon": 79, "uOcc": true, "yFan": true},
+    {"time": 2.5, "TZon": 77, "uOcc": true, "yFan": true},
+    {"time": 3.5, "TZon": 75, "uOcc": true, "yFan": false},
+    {"time": 4.5, "TZon": 79, "uOcc": false, "yFan": false},
+    {"time": 5.5, "TZon": 79, "uOcc": true, "yFan": true},
+    {"time": 6.5, "TZon": 77, "uOcc": false, "yFan": false}
+  ]
+}

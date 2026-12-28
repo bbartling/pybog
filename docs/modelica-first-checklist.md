@@ -13,7 +13,7 @@ Status is recorded from commands that were run. `NOT RUN` is not a pass.
 - [x] #136 toolchain lock and image, local linux/amd64: `docker build` succeeded. Image size 588793767 bytes. `docker run --rm --network none` passed for `buildings14` and `standard231`: lock, OpenModelica check, hysteresis simulation (46 rows), CDL validation, CXF, commissioning `.bog`, malformed source rejected. Niagara BogCheck `NOT RUN`. GHCR publish, SBOM, and a fresh public pull are still open.
 - [ ] #137 CLI bootstrap: `doctor`, `bootstrap`, `check`, `simulate`, `build`, `validate`, and `report` exist. Host `pybog build` ran the local image for `ExhaustFanEnable`, including a path with spaces. Fresh wheel install outside the checkout is not yet recorded.
 - [ ] #138 verified Modelica front end: `pybog build` checks the source, validates CDL, writes CXF, and writes a commissioning archive only when those gates pass. A malformed source failed and wrote no archive. Functional testing is still `NOT RUN`.
-- [ ] #139 independent requirements and bench evidence: not started in the first slice.
+- [ ] #139 independent requirements and bench evidence: the exhaust-fan requirement file passed against an OpenModelica trace, and one deliberately wrong expected value failed the build and wrote no archive. Broader HVAC cases and Niagara bench evidence are still open.
 - [ ] #140 agent workflow and extensions: not started in the first slice.
 - [ ] GHCR publish workflow.
 - [ ] Niagara BogCheck and station checks: waiting on a licensed Workbench. `NOT RUN`.

@@ -126,8 +126,11 @@ def check_model(source: Path, class_name: str, work: Path) -> dict[str, Any]:
     profile = _profile()
     libraries = _libraries(profile)
     root = source_root(source, class_name)
+    package = source.parent / "package.mo"
+    load_package = f'loadFile("{package}"); getErrorString();\n' if package.is_file() else ""
     script = (
         _load_script(libraries, profile, root)
+        + load_package
         + f'loadFile("{source}"); getErrorString();\n'
         + f"checkModel({class_name}); getErrorString();\n"
     )
@@ -148,8 +151,11 @@ def simulate_model(
     libraries = _libraries(profile)
     root = source_root(source, class_name)
     prefix = "sim"
+    package = source.parent / "package.mo"
+    load_package = f'loadFile("{package}"); getErrorString();\n' if package.is_file() else ""
     script = (
         _load_script(libraries, profile, root)
+        + load_package
         + f'loadFile("{source}"); getErrorString();\n'
         + f"simulate({class_name}, stopTime={stop_time}, numberOfIntervals={intervals}, "
         + f'outputFormat="csv", fileNamePrefix="{prefix}"); getErrorString();\n'
@@ -255,6 +261,8 @@ def build_sequence(
     simulate: bool = False,
     stop_time: float = 1.0,
     intervals: int = 20,
+    requirements: Path | None = None,
+    check_model_path: Path | None = None,
 ) -> dict[str, Any]:
     source = source.resolve()
     output = output.resolve()
@@ -290,7 +298,38 @@ def build_sequence(
         _write_report(output, report)
         return report
 
-    if simulate:
+    if requirements is not None:
+        from .requirements import check_trace, load_requirements
+
+        spec = load_requirements(requirements)
+        model_path = (check_model_path or source).resolve()
+        model_name = discover_class(model_path, spec.get("check_class"))
+        simulated = simulate_model(
+            model_path,
+            model_name,
+            work,
+            stop_time=float(spec.get("stop_time", stop_time)),
+            intervals=int(spec.get("intervals", intervals)),
+        )
+        _stage(report, "reference_simulation", simulated["status"])
+        report["simulation"] = {
+            key: simulated[key] for key in ("status", "class", "rows", "result", "diagnostics")
+        }
+        if simulated["status"] != PASS or not simulated["result"]:
+            _stage(report, "functional_testing", FAIL)
+            _write_report(output, report)
+            return report
+        checked_trace = check_trace(spec, Path(simulated["result"]), spec.get("output", "seq.yFan"))
+        _stage(report, "functional_testing", checked_trace["status"])
+        report["requirements"] = {
+            "file": str(requirements),
+            "sha256": sha256_file(requirements),
+            **checked_trace,
+        }
+        if checked_trace["status"] != PASS:
+            _write_report(output, report)
+            return report
+    elif simulate:
         simulated = simulate_model(source, name, work, stop_time=stop_time, intervals=intervals)
         _stage(report, "reference_simulation", simulated["status"])
         report["simulation"] = {
@@ -357,6 +396,10 @@ def required_gates_passed(report: dict[str, Any]) -> bool:
         "bog_generation",
         "offline_graph_validation",
     )
+    if stages.get("functional_testing") not in (None, NOT_RUN, PASS):
+        return False
+    if stages.get("reference_simulation") == FAIL:
+        return False
     return all(stages[name] == PASS for name in needed)
 
 

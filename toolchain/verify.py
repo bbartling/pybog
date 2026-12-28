@@ -35,12 +35,23 @@ def verify(profile: str) -> dict:
         problems.append(f"OpenModelica {omc_version} != lock {spec['openmodelica']}")
     found = {}
     for name, library in spec["libraries"].items():
+        expected = library["version"]
         package = PROFILES / profile / name / "package.mo"
         if not package.is_file():
             problems.append(f"missing {package}")
             continue
         version = _version_of(package)
         found[name] = {"version": version, "path": str(package.parent)}
+        if version != expected:
+            problems.append(f"{name} {version} != lock {expected}")
+    services = PROFILES / profile / "ModelicaServices" / "package.mo"
+    if not services.is_file():
+        problems.append(f"missing {services}")
+    else:
+        found["ModelicaServices"] = {
+            "version": _version_of(services),
+            "path": str(services.parent),
+        }
         if version != library["version"]:
             problems.append(f"{name} {version} != lock {library['version']}")
     node = subprocess.run(["node", "--version"], check=True, capture_output=True, text=True)

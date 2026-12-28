@@ -113,6 +113,12 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also simulate the class; blocks with unbound inputs fail this stage",
     )
+    build.add_argument("--requirements", type=Path, help="independent requirement cases")
+    build.add_argument(
+        "--check-model",
+        type=Path,
+        help="Modelica model that drives the sequence for the requirement check",
+    )
     validate = sub.add_parser("validate", help="offline structural check of a .bog archive")
     validate.add_argument("archive", type=Path)
     report = sub.add_parser("report", help="print the engineering report from a build directory")
@@ -212,6 +218,10 @@ def _container_argv(args: argparse.Namespace) -> list[str]:
             argv += ["--param", f"{item[0]}={json.dumps(item[1])}"]
         if args.simulate:
             argv.append("--simulate")
+        if args.requirements:
+            argv += ["--requirements", str(args.requirements)]
+        if args.check_model:
+            argv += ["--check-model", str(args.check_model)]
     if args.command == "simulate":
         argv += ["--stop-time", str(args.stop_time), "--intervals", str(args.intervals)]
     return argv
@@ -227,6 +237,10 @@ def _run_engineering(args: argparse.Namespace) -> int:
         mounts = [args.source]
         if args.command == "build":
             mounts.append(args.output)
+            if args.requirements:
+                mounts.append(args.requirements)
+            if args.check_model:
+                mounts.append(args.check_model)
         return engineering.rerun_in_container(_container_argv(args), mounts)
     if not args.source.is_file():
         print(f"pybog: cannot read {args.source}", file=sys.stderr)
@@ -264,6 +278,8 @@ def _run_engineering(args: argparse.Namespace) -> int:
         class_name=class_name,
         parameters=dict(args.param),
         simulate=args.simulate,
+        requirements=args.requirements,
+        check_model_path=args.check_model,
     )
     print(json.dumps(report["stages"], indent=2))
     if not engineering.required_gates_passed(report):

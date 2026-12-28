@@ -43,8 +43,17 @@ def install(lock: dict, profile: str, root: Path, cache: Path) -> None:
     _download(msl["url"], archive, msl["sha256"])
     with zipfile.ZipFile(archive) as zf:
         zf.extractall(cache / f"msl-{msl['version']}")
-    source = cache / f"msl-{msl['version']}" / msl["archive_root"]
-    shutil.move(str(source), target / "Modelica")
+    extracted_msl = cache / f"msl-{msl['version']}"
+    shutil.move(str(extracted_msl / msl["archive_root"]), target / "Modelica")
+    services = extracted_msl / f"ModelicaServices {msl['version']}"
+    if not services.is_dir():
+        raise SystemExit(f"{profile}: ModelicaServices {msl['version']} is missing from the MSL archive")
+    shutil.move(str(services), target / "ModelicaServices")
+    complex_dir = extracted_msl / f"Complex {msl['version']}"
+    if complex_dir.is_dir():
+        shutil.move(str(complex_dir), target / "Complex")
+    elif (extracted_msl / "Complex.mo").is_file():
+        shutil.move(str(extracted_msl / "Complex.mo"), target / "Complex.mo")
 
     buildings = spec["Buildings"]
     archive = cache / f"buildings-{buildings['version']}.tar.gz"

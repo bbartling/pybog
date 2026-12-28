@@ -55,4 +55,11 @@ pybog bootstrap
 pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo -o build
 ```
 
-`pybog build` checks the Modelica source, validates CDL, writes CXF, and writes a commissioning archive only when those gates pass. Simulation runs only with `--simulate`, and a block with unbound inputs fails that stage. Niagara BogCheck and station runtime stay `NOT RUN`.
+`pybog build` checks the Modelica source, validates CDL, writes CXF, and writes a commissioning archive only when those gates pass. Simulation runs only with `--simulate`, and a block with unbound inputs fails that stage. `--requirements` plus `--check-model` simulates a driver model and compares the trace with the requirement cases. A failed requirement writes no archive. Niagara BogCheck and station runtime stay `NOT RUN`.
+
+```bash
+pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo \
+  -o build \
+  --requirements examples/cdl_bogs/making_cdl/requirements/exhaust_fan_enable.json \
+  --check-model examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnableCheck.mo
+```
