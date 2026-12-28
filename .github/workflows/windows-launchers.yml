@@ -19,16 +19,12 @@ permissions:
 
 jobs:
   powershell:
-    name: PowerShell launcher syntax (${{ matrix.shell }})
+    name: PowerShell launcher syntax
     runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shell: [powershell, pwsh]
     steps:
       - uses: actions/checkout@v5
       - name: Parse scripts with Windows PowerShell
-        shell: ${{ matrix.shell }}
+        shell: powershell
         run: |
           $files = @(
             "toolchain/windows/Test-PyBogEnvironment.ps1",
@@ -36,6 +32,7 @@ jobs:
             "toolchain/windows/Invoke-PyBog.ps1",
             "toolchain/windows/Update-PyBog.ps1",
             "toolchain/windows/Test-PyBogPaths.ps1",
+            "toolchain/windows/Test-WindowsLaunchers.ps1",
             "toolchain/Test-PyBogNiagara.ps1"
           )
           foreach ($file in $files) {
@@ -44,58 +41,20 @@ jobs:
             if ($errors) { $errors | ForEach-Object { Write-Error $_ }; exit 1 }
           }
           exit 0
-      - name: Environment report without installing anything
-        shell: ${{ matrix.shell }}
+      - name: Launcher checks on Windows PowerShell
+        shell: powershell
         run: |
-          & toolchain/windows/Test-PyBogEnvironment.ps1 -OutFile pybog-environment.json
-          $code = $LASTEXITCODE
-          if (-not (Test-Path pybog-environment.json)) { exit 1 }
-          Get-Content pybog-environment.json
-          # Exit 2 means the report was written and Docker is not ready for Linux containers.
-          # GitHub-hosted Windows runners are not a Docker Desktop qualification.
-          # The runner reports any non-zero PowerShell exit other than 1 as exit code 1,
-          # so an accepted diagnostic exit must be cleared before the step ends.
-          if ($code -ne 0 -and $code -ne 2) { exit 1 }
-          exit 0
-      - name: Unauthorized install changes nothing
-        shell: ${{ matrix.shell }}
-        run: |
-          & toolchain/windows/Install-PyBog.ps1
-          $code = $LASTEXITCODE
-          if ($code -ne 0 -and $code -ne 2) { exit 1 }
-          if (Test-Path pybog-install-state.json) { exit 1 }
-          exit 0
-      - name: Windows path mapping without Docker Desktop
-        shell: ${{ matrix.shell }}
-        run: |
-          & toolchain/windows/Test-PyBogPaths.ps1
+          & toolchain/windows/Test-WindowsLaunchers.ps1
           if ($LASTEXITCODE -ne 0) { exit 1 }
           exit 0
-      - name: Missing manifest cannot pass
-        shell: ${{ matrix.shell }}
+  pwsh:
+    name: PowerShell 7 launcher syntax
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Launcher checks on PowerShell 7
+        shell: pwsh
         run: |
-          $pack = Join-Path $env:RUNNER_TEMP "pybog-pack-empty"
-          New-Item -ItemType Directory -Path $pack | Out-Null
-          & toolchain/Test-PyBogNiagara.ps1 -NiagaraHome "C:\Niagara\missing" -TestPack $pack
-          if ($LASTEXITCODE -eq 0) { exit 1 }
-          $report = Get-Content (Join-Path $pack "niagara-out\niagara-report.json") -Raw | ConvertFrom-Json
-          if ($report.niagara_bogcheck -eq "PASS") { exit 1 }
-          if ($report.failure_kind -ne "manifest_mismatch") { exit 1 }
-          exit 0
-      - name: Missing Niagara stays NOT RUN
-        shell: ${{ matrix.shell }}
-        run: |
-          $pack = Join-Path $env:RUNNER_TEMP "pybog-pack"
-          $bogs = Join-Path $pack "bogs"
-          New-Item -ItemType Directory -Path $bogs | Out-Null
-          $archive = Join-Path $bogs "Example.bog"
-          Set-Content -LiteralPath $archive -Value "not-a-real-archive" -Encoding ascii
-          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash.ToLower()
-          @{ archives = @(@{ file = "bogs/Example.bog"; sha256 = $hash }); niagara_bogcheck = "NOT RUN" } | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $pack "manifest.json")
-          & toolchain/Test-PyBogNiagara.ps1 -NiagaraHome "C:\Niagara\missing" -TestPack $pack
-          if ($LASTEXITCODE -ne 2) { exit 1 }
-          $report = Get-Content (Join-Path $pack "niagara-out\niagara-report.json") -Raw | ConvertFrom-Json
-          if ($report.niagara_bogcheck -ne "NOT RUN") { exit 1 }
-          if ($report.failure_kind -ne "missing_niagara") { exit 1 }
-          if ($report.niagara_runtime -ne "NOT RUN") { exit 1 }
+          & toolchain/windows/Test-WindowsLaunchers.ps1
+          if ($LASTEXITCODE -ne 0) { exit 1 }
           exit 0
