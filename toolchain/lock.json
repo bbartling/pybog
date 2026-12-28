@@ -1,0 +1,84 @@
+{
+  "schema": "pybog-toolchain-lock/1",
+  "toolchain_version": "0.1.0",
+  "default_profile": "buildings14",
+  "image": "ghcr.io/bbartling/pybog-toolchain",
+  "platform": "linux/amd64",
+  "base_image": {
+    "reference": "openmodelica/openmodelica:v1.26.3-minimal",
+    "index_digest": "sha256:1e9a0cc66843883ed69fef22c8715a77d5e7f0e8c8940aeeb6f3bbaed2065cd2",
+    "linux_amd64_digest": "sha256:c31747c07d6f0ec7fb03045727dab9fe98a1e570b77f3216cd1212a32b83e533",
+    "openmodelica": "1.26.3",
+    "os": "Ubuntu 22.04"
+  },
+  "node": {
+    "version": "22.24.0",
+    "distribution": "https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-x64.tar.xz",
+    "sha256": "d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2"
+  },
+  "python": {
+    "version": "3.10",
+    "source": "Ubuntu 22.04 package python3 3.10.6"
+  },
+  "modelica_json": {
+    "repository": "https://github.com/lbl-srg/modelica-json",
+    "commit": "9f6ec3daa095189ba5f1b1860a07bb40ec68990a",
+    "package_version": "3.0.0",
+    "npm_lockfile": "toolchain/modelica-json.package-lock.json",
+    "npm_lockfile_sha256": "fc40814b034892de875bb8804645bfd541afb472dff67657d10dcb0909b2de03",
+    "license": "BSD-3-Clause"
+  },
+  "profiles": {
+    "buildings14": {
+      "role": "Default continuity profile. Matches the existing PyBog pins.",
+      "standard_231_normative": false,
+      "openmodelica": "1.26.3",
+      "modelica_language": "Modelica, as accepted by OpenModelica 1.26.3",
+      "libraries": {
+        "Modelica": {
+          "version": "4.1.0",
+          "url": "https://github.com/modelica/ModelicaStandardLibrary/releases/download/v4.1.0/ModelicaStandardLibrary_v4.1.0.zip",
+          "sha256": "5409cfa17797c52d866dc9d2675badc1378b4bbf88066e60899a489cb1cb8a2d",
+          "archive_root": "Modelica 4.1.0",
+          "license": "BSD-3-Clause (Modelica License 2)"
+        },
+        "Buildings": {
+          "version": "14.0.0",
+          "repository": "https://github.com/lbl-srg/modelica-buildings",
+          "tag": "v14.0.0",
+          "commit": "ad48324b74e9751e2e49dac5fe3c4dcb546755a2",
+          "url": "https://github.com/lbl-srg/modelica-buildings/archive/ad48324b74e9751e2e49dac5fe3c4dcb546755a2.tar.gz",
+          "sha256": "4411b9bc3e01ac27f314ff25906f0037762f1a02a2bb7fcc01b18458712c75f1",
+          "uses_modelica": "4.1.0",
+          "license": "BSD-3-Clause"
+        }
+      }
+    },
+    "standard231": {
+      "role": "ASHRAE Standard 231 normative reference profile. Buildings 12.1.0 is the release the standard references; it is not the default PyBog profile.",
+      "standard_231_normative": true,
+      "openmodelica": "1.26.3",
+      "openmodelica_note": "The Buildings 12.1.0 release notes list OpenModelica 1.24.0. This profile uses 1.26.3 so both profiles share one compiler image; the difference is recorded, not hidden.",
+      "modelica_language": "Modelica, as accepted by OpenModelica 1.26.3",
+      "libraries": {
+        "Modelica": {
+          "version": "4.0.0",
+          "url": "https://github.com/modelica/ModelicaStandardLibrary/releases/download/v4.0.0/ModelicaStandardLibrary_v4.0.0.zip",
+          "sha256": "98d8e785d3383699008282b01728c2dad794317076eb31d341456e9ed053a783",
+          "archive_root": "Modelica 4.0.0",
+          "license": "BSD-3-Clause (Modelica License 2)"
+        },
+        "Buildings": {
+          "version": "12.1.0",
+          "repository": "https://github.com/lbl-srg/modelica-buildings",
+          "tag": "v12.1.0",
+          "commit": "560c8e4337169b95d6570716784ff0bff5d7ad4e",
+          "url": "https://github.com/lbl-srg/modelica-buildings/archive/560c8e4337169b95d6570716784ff0bff5d7ad4e.tar.gz",
+          "sha256": "2ce483240f51516a6129e839d6cf6ffc85199f485a8437b75e2e376f94d12a98",
+          "uses_modelica": "4.0.0",
+          "license": "BSD-3-Clause"
+        }
+      }
+    }
+  }
+}

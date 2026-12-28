@@ -1,0 +1,88 @@
+name: Toolchain image
+
+on:
+  push:
+    paths:
+      - "toolchain/**"
+      - "src/**"
+      - "pyproject.toml"
+      - ".dockerignore"
+      - ".github/workflows/toolchain.yml"
+  pull_request:
+    paths:
+      - "toolchain/**"
+      - "src/**"
+      - "pyproject.toml"
+      - ".dockerignore"
+      - ".github/workflows/toolchain.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: toolchain-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lock:
+    name: toolchain lock
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: pip install -e ".[dev]"
+      - run: ruff check toolchain tests/test_toolchain_lock.py
+      - run: pytest -q tests/test_toolchain_lock.py
+
+  image:
+    name: build and offline smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    needs: lock
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build image
+        run: docker build -f toolchain/Dockerfile -t pybog-toolchain:ci .
+      - name: Record image size
+        run: docker image inspect pybog-toolchain:ci --format '{{.Size}}'
+      - name: Offline smoke, default profile
+        run: docker run --rm --network none pybog-toolchain:ci
+      - name: Offline smoke, Standard 231 profile
+        run: docker run --rm --network none -e PYBOG_PROFILE=standard231 pybog-toolchain:ci
+      - name: Toolchain versions
+        run: docker run --rm --network none pybog-toolchain:ci python3 /opt/pybog/verify.py
+
+  publish:
+    name: publish development image
+    if: github.event_name == 'push'
+    needs: image
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push development tags
+        run: |
+          image=ghcr.io/bbartling/pybog-toolchain
+          docker build -f toolchain/Dockerfile \
+            --label org.opencontainers.image.revision="${GITHUB_SHA}" \
+            --label org.opencontainers.image.version="dev-${GITHUB_SHA}" \
+            -t "${image}:sha-${GITHUB_SHA}" \
+            .
+          docker run --rm --network none "${image}:sha-${GITHUB_SHA}"
+          docker push "${image}:sha-${GITHUB_SHA}"
+          if [ "${GITHUB_REF}" = "refs/heads/develop" ]; then
+            docker tag "${image}:sha-${GITHUB_SHA}" "${image}:dev"
+            docker push "${image}:dev"
+          fi
+          docker buildx imagetools inspect "${image}:sha-${GITHUB_SHA}"
