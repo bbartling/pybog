@@ -45,9 +45,9 @@ def generate_test_pack(archives: list[Path], output: Path) -> dict:
         path = archive.resolve()
         if not path.is_file():
             raise FileNotFoundError(path)
-        if path.name in names:
+        if path.name.casefold() in names:
             raise ValueError(f"duplicate archive name {path.name}")
-        names.add(path.name)
+        names.add(path.name.casefold())
         resolved.append(path)
 
     parent = output.parent.resolve()

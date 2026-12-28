@@ -378,3 +378,105 @@ def test_modelica_services_mismatch_is_reported(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("PYBOG_MODELICA_JSON_COMMIT", str(commit))
     with pytest.raises(SystemExit):
         verify.verify("buildings14")
+
+
+def test_nan_input_tolerance_is_rejected(tmp_path: Path):
+    path = tmp_path / "req.json"
+    path.write_text(
+        '{"class": "Demo", "input_tolerance": NaN, "cases": [{"time": 0, "yFan": false}]}',
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="input_tolerance"):
+        load_requirements(path)
+
+
+def test_case_only_archive_names_are_rejected(tmp_path: Path, monkeypatch):
+    bogcheck = tmp_path / "bogcheck-src"
+    bogcheck.mkdir()
+    script = tmp_path / "Test-PyBogNiagara.ps1"
+    script.write_text("ok", encoding="utf-8")
+    monkeypatch.setattr(test_pack, "IMAGE_BOGCHECK", bogcheck)
+    monkeypatch.setattr(test_pack, "IMAGE_SCRIPT", script)
+    first = tmp_path / "Fan.bog"
+    second_dir = tmp_path / "other"
+    second_dir.mkdir()
+    second = second_dir / "fan.bog"
+    for archive in (first, second):
+        with zipfile.ZipFile(archive, "w") as zipped:
+            zipped.writestr("file.xml", "<x/>")
+    with pytest.raises(ValueError, match="duplicate"):
+        test_pack.generate_test_pack([first, second], tmp_path / "pack-case")
+    assert not (tmp_path / "pack-case").exists()
+
+
+def test_nested_parameter_keeps_the_driver_prefix():
+    from bog_builder.engineering import _override_clause
+
+    clause = _override_clause({"inner.h": 0.1}, "seq")
+    assert "seq.inner.h=0.1" in clause
+    assert "-override inner.h=" not in clause
+
+
+def test_driver_from_another_package_is_rejected(tmp_path: Path):
+    source = tmp_path / "Seq.mo"
+    source.write_text("within Target;\nblock Seq\nend Seq;\n", encoding="utf-8")
+    driver = tmp_path / "Check.mo"
+    driver.write_text("within Target;\nmodel Check\n  Other.Seq seq;\nend Check;\n", encoding="utf-8")
+    requirements = tmp_path / "req.json"
+    requirements.write_text(
+        json.dumps(
+            {
+                "class": "Target.Seq",
+                "check_class": "Target.Check",
+                "cases": [{"time": 0, "yFan": False}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    output = tmp_path / "build"
+    with pytest.raises(ValueError, match="does not instantiate"):
+        build_sequence(source, output, requirements=requirements, check_model_path=driver)
+    assert not output.exists()
+
+
+def test_check_class_must_be_declared_by_the_driver(tmp_path: Path):
+    source = tmp_path / "Seq.mo"
+    source.write_text("within Target;\nblock Seq\nend Seq;\n", encoding="utf-8")
+    driver = tmp_path / "Check.mo"
+    driver.write_text("within Target;\nmodel Check\n  Target.Seq seq;\nend Check;\n", encoding="utf-8")
+    requirements = tmp_path / "req.json"
+    requirements.write_text(
+        json.dumps(
+            {
+                "class": "Target.Seq",
+                "check_class": "Target.MissingCheck",
+                "cases": [{"time": 0, "yFan": False}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    output = tmp_path / "build"
+    with pytest.raises(ValueError, match="declares"):
+        build_sequence(source, output, requirements=requirements, check_model_path=driver)
+    assert not output.exists()
+
+
+def test_build_reads_the_copied_source(tmp_path: Path, monkeypatch):
+    from bog_builder import engineering
+
+    source = tmp_path / "Seq.mo"
+    source.write_text("block Seq\nend Seq;\n", encoding="utf-8")
+    seen = {}
+
+    def fail_check(checked, class_name, work, parameters=None):
+        seen["source"] = Path(checked)
+        source.write_text("block Seq\n  // changed\nend Seq;\n", encoding="utf-8")
+        seen["text"] = Path(checked).read_text(encoding="utf-8")
+        return {"status": "FAIL", "class": class_name, "parameters": {}, "diagnostics": "stopped"}
+
+    monkeypatch.setattr(engineering, "check_model", fail_check)
+    output = tmp_path / "build"
+    engineering.build_sequence(source, output)
+    assert seen["source"] != source.resolve()
+    assert "changed" not in seen["text"]
+    assert (output / "source" / "Seq.mo").read_text(encoding="utf-8") == "block Seq\nend Seq;\n"

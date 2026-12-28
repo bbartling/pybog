@@ -84,6 +84,7 @@ try {
   $unexpected = @(Get-ChildItem -Path $bogDir -Filter *.bog | Where-Object { -not $listed.ContainsKey($_.Name) })
   if ($unexpected.Count -gt 0) {
     $report.niagara_bogcheck = "FAIL"
+    $report.failure_kind = "manifest_mismatch"
     $report.reason = "unexpected archive $($unexpected[0].Name)"
     Write-Report
     exit 1

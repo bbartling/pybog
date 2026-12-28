@@ -58,6 +58,15 @@ def load_requirements(path: Path) -> dict[str, Any]:
     ):
         raise ValueError(f"{path}: output_tolerance must be a finite number")
     data["output_tolerance"] = float(tolerance)
+    input_tolerance = data.get("input_tolerance", 1e-6)
+    if (
+        isinstance(input_tolerance, bool)
+        or not isinstance(input_tolerance, (int, float))
+        or not math.isfinite(input_tolerance)
+        or input_tolerance < 0
+    ):
+        raise ValueError(f"{path}: input_tolerance must be a finite number")
+    data["input_tolerance"] = float(input_tolerance)
     for index, case in enumerate(data["cases"]):
         if not isinstance(case, dict):
             raise ValueError(f"{path}: case {index} is not an object")

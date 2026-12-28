@@ -82,16 +82,76 @@ def sha256_file(path: Path) -> str:
 
 
 def discover_class(source: Path, explicit: str | None = None) -> str:
-    if explicit:
-        return explicit
     text = source.read_text(encoding="utf-8")
     within = _WITHIN.search(text)
     declared = _CLASS.search(text)
     if declared is None:
         raise ValueError(f"{source}: no Modelica class declaration found")
-    if within:
-        return f"{within.group(1)}.{declared.group(1)}"
-    return declared.group(1)
+    name = f"{within.group(1)}.{declared.group(1)}" if within else declared.group(1)
+    if explicit and explicit != name and not (
+        "." not in explicit and name.rsplit(".", 1)[-1] == explicit
+    ):
+        raise ValueError(f"{source} declares {name}, not {explicit}")
+    return name
+
+
+def driver_instantiates(text: str, class_name: str, driver: str) -> bool:
+    """True when the driver declares this class, not merely the same short name."""
+    short = class_name.rsplit(".", 1)[-1]
+    package = class_name.rsplit(".", 1)[0] if "." in class_name else ""
+    within = _WITHIN.search(text)
+    driver_package = within.group(1) if within else ""
+    pattern = re.compile(
+        rf"(?:(?P<qual>[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\.)?{re.escape(short)}\s+{re.escape(driver)}\b"
+    )
+    for match in pattern.finditer(text):
+        qualifier = match.group("qual")
+        if qualifier == class_name or (qualifier and f"{qualifier}.{short}" == class_name):
+            return True
+        if qualifier == package and package:
+            return True
+        if qualifier is None and (not package or driver_package == package):
+            return True
+    return False
+
+
+def _snapshot_model(source: Path, class_name: str, destination: Path) -> Path:
+    """Copy the Modelica files the build will read into a private directory."""
+    destination.mkdir(parents=True, exist_ok=True)
+    try:
+        libraries = _libraries(_profile()).resolve()
+    except FileNotFoundError:
+        libraries = None
+    # A library class stays on MODELICAPATH. Copy only the selected file so the
+    # build does not duplicate the installed Buildings tree.
+    if libraries is not None and _under(source.resolve(), libraries):
+        target = destination / source.name
+        shutil.copy2(source, target)
+        return target
+    root = source_root(source, class_name)
+    if root == source.parent:
+        target = destination / source.name
+        shutil.copy2(source, target)
+        package = source.parent / "package.mo"
+        if package.is_file() and not (destination / "package.mo").exists():
+            shutil.copy2(package, destination / "package.mo")
+        return target
+    package_dir = source.parent
+    for item in package_dir.glob("*.mo"):
+        if not item.is_file():
+            continue
+        target = destination / item.relative_to(root)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(item, target)
+    cursor = package_dir.parent
+    while cursor != root and _under(cursor, root):
+        package = cursor / "package.mo"
+        if package.is_file():
+            target = destination / package.relative_to(root)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(package, target)
+        cursor = cursor.parent
+    return destination / source.relative_to(root)
 
 
 def _copy_source_closure(source: Path, destination: Path) -> None:
@@ -233,7 +293,10 @@ def _override_clause(parameters: dict[str, Any] | None, prefix: str = "") -> str
         return ""
     parts = []
     for key, value in parameters.items():
-        name = key if not prefix or "." in key else f"{prefix}.{key}"
+        if prefix and not key.startswith(prefix + "."):
+            name = f"{prefix}.{key}"
+        else:
+            name = key
         if not _PARAM_NAME.fullmatch(name):
             raise ValueError(f"unsupported parameter name {key}")
         if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -468,10 +531,9 @@ def build_sequence(
                 f"requirements check class {spec['check_class']} does not match {model_name}"
             )
         driver = spec.get("driver", "seq")
-        short = name.rsplit(".", 1)[-1]
         driver_text = model_path.read_text(encoding="utf-8")
-        if re.search(rf"\b{re.escape(short)}\s+{re.escape(driver)}\b", driver_text) is None:
-            raise ValueError(f"{model_path} does not instantiate {short} as {driver}")
+        if not driver_instantiates(driver_text, name, driver):
+            raise ValueError(f"{model_path} does not instantiate {name} as {driver}")
     if output.exists() and any(output.iterdir()):
         raise FileExistsError(f"{output} is not empty; choose a new build directory")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -551,6 +613,12 @@ def _build_into(
         shutil.copy2(check_model_path, source_dir / check_model_path.name)
     work = output / "intermediate"
     work.mkdir(parents=True, exist_ok=True)
+    modelica_dir = work / "modelica"
+    source = _snapshot_model(source, name, modelica_dir)
+    if check_model_path is not None and check_model_path.is_file():
+        check_model_path = _snapshot_model(
+            check_model_path, discover_class(check_model_path), modelica_dir
+        )
     report: dict[str, Any] = {
         "source": str(source),
         "source_sha256": sha256_file(source),
@@ -617,9 +685,8 @@ def _build_into(
             )
         driver = spec.get("driver", "seq")
         driver_text = model_path.read_text(encoding="utf-8")
-        short = name.rsplit(".", 1)[-1]
-        if re.search(rf"\b{re.escape(short)}\s+{re.escape(driver)}\b", driver_text) is None:
-            raise ValueError(f"{model_path} does not instantiate {short} as {driver}")
+        if not driver_instantiates(driver_text, name, driver):
+            raise ValueError(f"{model_path} does not instantiate {name} as {driver}")
         simulated = simulate_model(
             model_path,
             model_name,
@@ -685,7 +752,16 @@ def _build_into(
     exported = export_bog(Path(translated["cxf"]), staged, parameters or {})
     if exported["status"] == PASS:
         archive.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(staged, archive)
+        partial = archive.with_name(archive.name + ".partial")
+        try:
+            shutil.copy2(staged, partial)
+            partial.replace(archive)
+        except OSError:
+            if partial.exists():
+                partial.unlink()
+            if archive.exists():
+                archive.unlink()
+            raise
         exported["archive"] = str(archive)
     _stage(report, "bog_generation", exported["status"])
     _stage(
