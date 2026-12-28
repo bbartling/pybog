@@ -66,6 +66,14 @@ jobs:
         run: docker run --rm --network none -e PYBOG_PROFILE=standard231 pybog-toolchain:ci
       - name: Toolchain versions
         run: docker run --rm --network none pybog-toolchain:ci python3 /opt/pybog/verify.py
+      - name: Software inventory
+        run: docker run --rm --network none pybog-toolchain:ci python3 /opt/pybog/sbom.py > pybog-toolchain-sbom.json
+      - name: Upload software inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: pybog-toolchain-sbom
+          path: pybog-toolchain-sbom.json
+          if-no-files-found: error
       - name: Save the tested image
         if: github.event_name == 'push'
         run: docker save pybog-toolchain:ci -o pybog-toolchain-ci.tar
@@ -112,3 +120,19 @@ jobs:
             docker push "${image}:latest"
           fi
           docker buildx imagetools inspect "${image}:sha-${GITHUB_SHA}"
+      - uses: actions/checkout@v5
+      - name: Write the host release manifest from the published digest
+        run: |
+          digest=$(docker buildx imagetools inspect "ghcr.io/bbartling/pybog-toolchain:sha-${GITHUB_SHA}" --format '{{.Manifest.Digest}}')
+          python3 toolchain/release_manifest.py \
+            --lock toolchain/lock.json \
+            --revision "${GITHUB_SHA}" \
+            --digest "${digest}" \
+            --package-version 0.3.1 \
+            -o pybog-toolchain.json
+      - name: Upload the host release manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: pybog-toolchain-manifest
+          path: pybog-toolchain.json
+          if-no-files-found: error

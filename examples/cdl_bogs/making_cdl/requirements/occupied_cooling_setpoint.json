@@ -1,0 +1,19 @@
+{
+  "id": "occupied-cooling-setpoint",
+  "class": "PyBogExamples.OccupiedCoolingSetpoint",
+  "check_class": "PyBogExamples.OccupiedCoolingSetpointCheck",
+  "description": "The cooling setpoint is 74 degF while occupied and 82 degF while unoccupied.",
+  "parameters": {"TOccupied": 74, "TUnoccupied": 82},
+  "stop_time": 4,
+  "intervals": 40,
+  "output": "seq.TSp",
+  "output_kind": "real",
+  "output_tolerance": 0.01,
+  "observe": ["seq.uOcc"],
+  "driver": "seq",
+  "cases": [
+    {"time": 0.5, "uOcc": false, "TSp": 82},
+    {"time": 1.5, "uOcc": true, "TSp": 74},
+    {"time": 3.5, "uOcc": false, "TSp": 82}
+  ]
+}

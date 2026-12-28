@@ -1,0 +1,64 @@
+name: Windows launchers
+
+on:
+  pull_request:
+    paths:
+      - "toolchain/windows/**"
+      - "toolchain/Test-PyBogNiagara.ps1"
+      - ".github/workflows/windows-launchers.yml"
+  push:
+    paths:
+      - "toolchain/windows/**"
+      - "toolchain/Test-PyBogNiagara.ps1"
+      - ".github/workflows/windows-launchers.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  powershell:
+    name: PowerShell launcher syntax
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Parse scripts with Windows PowerShell
+        shell: powershell
+        run: |
+          $files = @(
+            "toolchain/windows/Test-PyBogEnvironment.ps1",
+            "toolchain/windows/Install-PyBog.ps1",
+            "toolchain/windows/Invoke-PyBog.ps1",
+            "toolchain/windows/Update-PyBog.ps1",
+            "toolchain/windows/Test-PyBogPaths.ps1",
+            "toolchain/Test-PyBogNiagara.ps1"
+          )
+          foreach ($file in $files) {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file), [ref]$null, [ref]$errors)
+            if ($errors) { $errors | ForEach-Object { Write-Error $_ }; exit 1 }
+          }
+      - name: Environment report without installing anything
+        shell: powershell
+        run: |
+          powershell -File toolchain/windows/Test-PyBogEnvironment.ps1 -OutFile pybog-environment.json
+          if (-not (Test-Path pybog-environment.json)) { exit 1 }
+          Get-Content pybog-environment.json
+      - name: Windows path mapping without Docker Desktop
+        shell: powershell
+        run: powershell -File toolchain/windows/Test-PyBogPaths.ps1
+      - name: Missing Niagara stays NOT RUN
+        shell: powershell
+        run: |
+          $pack = Join-Path $env:RUNNER_TEMP "pybog-pack"
+          $bogs = Join-Path $pack "bogs"
+          New-Item -ItemType Directory -Path $bogs | Out-Null
+          $archive = Join-Path $bogs "Example.bog"
+          Set-Content -LiteralPath $archive -Value "not-a-real-archive" -Encoding ascii
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash.ToLower()
+          @{ archives = @(@{ file = "bogs/Example.bog"; sha256 = $hash }); niagara_bogcheck = "NOT RUN" } | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $pack "manifest.json")
+          powershell -File toolchain/Test-PyBogNiagara.ps1 -NiagaraHome "C:\Niagara\missing" -TestPack $pack
+          if ($LASTEXITCODE -ne 2) { exit 1 }
+          $report = Get-Content (Join-Path $pack "niagara-out\niagara-report.json") -Raw | ConvertFrom-Json
+          if ($report.niagara_bogcheck -ne "NOT RUN") { exit 1 }
+          if ($report.failure_kind -ne "missing_niagara") { exit 1 }
+          if ($report.niagara_runtime -ne "NOT RUN") { exit 1 }

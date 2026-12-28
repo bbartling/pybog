@@ -15,6 +15,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -147,7 +148,48 @@ def _load_script(libraries: Path, profile: str, extra: Path) -> str:
     )
 
 
-def check_model(source: Path, class_name: str, work: Path) -> dict[str, Any]:
+def _parameter_script(class_name: str, parameters: dict[str, Any] | None) -> str:
+    if not parameters:
+        return ""
+    lines = []
+    for key, value in parameters.items():
+        if not _PARAM_NAME.fullmatch(key) or "." in key:
+            raise ValueError(f"unsupported parameter name {key}")
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
+            raise ValueError(f"parameter {key} must be a finite number")
+        lines.append(
+            f"if not setParameterValue({class_name}, {key}, {value}) then\n"
+            f'  print("PYBOG_PARAMETER_FAILED {key}");\n'
+            "end if;\n"
+            "getErrorString();\n"
+        )
+    return "".join(lines)
+
+
+def _compiled_parameters(work: Path, class_name: str) -> dict[str, float]:
+    path = work / f"{class_name}_init.xml"
+    if not path.is_file():
+        return {}
+    found: dict[str, float] = {}
+    name = None
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        stripped = line.strip()
+        if stripped.startswith('name = "'):
+            name = stripped.split('"', 2)[1]
+        elif name and 'start="' in stripped and stripped.startswith("<Real"):
+            found[name] = float(stripped.split('start="', 1)[1].split('"', 1)[0])
+            name = None
+        elif stripped.startswith("</ScalarVariable>"):
+            name = None
+    return found
+
+
+def check_model(
+    source: Path,
+    class_name: str,
+    work: Path,
+    parameters: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     profile = _profile()
     libraries = _libraries(profile)
     root = source_root(source, class_name)
@@ -157,14 +199,20 @@ def check_model(source: Path, class_name: str, work: Path) -> dict[str, Any]:
         _load_script(libraries, profile, root)
         + load_package
         + f'loadFile("{source}"); getErrorString();\n'
+        + _parameter_script(class_name, parameters)
         + f"checkModel({class_name}); getErrorString();\n"
     )
     result = _omc(script, work)
     output = result.stdout + result.stderr
-    ok = result.returncode == 0 and "completed successfully" in output
+    ok = (
+        result.returncode == 0
+        and "completed successfully" in output
+        and "PYBOG_PARAMETER_FAILED" not in output
+    )
     return {
         "status": PASS if ok else FAIL,
         "class": class_name,
+        "parameters": parameters or {},
         "diagnostics": output.strip(),
     }
 
@@ -183,6 +231,52 @@ def _override_clause(parameters: dict[str, Any] | None, prefix: str = "") -> str
             raise ValueError(f"parameter {key} must be a finite number")
         parts.append(f"{name}={value}")
     return ', simflags="-override ' + ",".join(parts) + '"'
+
+
+def compile_model(
+    source: Path,
+    class_name: str,
+    work: Path,
+    parameters: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Translate the class to C. This is compilation, unlike checkModel."""
+    profile = _profile()
+    libraries = _libraries(profile)
+    root = source_root(source, class_name)
+    package = source.parent / "package.mo"
+    load_package = f'loadFile("{package}"); getErrorString();\n' if package.is_file() else ""
+    script = (
+        _load_script(libraries, profile, root)
+        + load_package
+        + f'loadFile("{source}"); getErrorString();\n'
+        + _parameter_script(class_name, parameters)
+        + f"translateModel({class_name}); getErrorString();\n"
+    )
+    result = _omc(script, work)
+    output = result.stdout + result.stderr
+    generated = work / f"{class_name}.c"
+    compiled = _compiled_parameters(work, class_name)
+    mismatches = []
+    for key, value in (parameters or {}).items():
+        if key not in compiled or abs(compiled[key] - float(value)) > 1e-9:
+            mismatches.append(key)
+    ok = (
+        result.returncode == 0
+        and generated.is_file()
+        and not mismatches
+        and "PYBOG_PARAMETER_FAILED" not in output
+    )
+    diagnostics = output.strip()
+    if mismatches:
+        diagnostics = (diagnostics + "\ncompiled parameters do not match: " + ", ".join(mismatches)).strip()
+    return {
+        "status": PASS if ok else FAIL,
+        "class": class_name,
+        "parameters": parameters or {},
+        "compiled_parameters": {key: compiled[key] for key in (parameters or {}) if key in compiled},
+        "generated": str(generated) if generated.is_file() else None,
+        "diagnostics": diagnostics,
+    }
 
 
 def simulate_model(
@@ -369,6 +463,75 @@ def build_sequence(
             raise ValueError(f"{model_path} does not instantiate {short} as {driver}")
     if output.exists() and any(output.iterdir()):
         raise FileExistsError(f"{output} is not empty; choose a new build directory")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=".pybog-build-", dir=output.parent))
+    try:
+        report = _build_into(
+            source,
+            staging,
+            name=name,
+            parameters=parameters,
+            simulate=simulate,
+            stop_time=stop_time,
+            intervals=intervals,
+            requirements=requirements,
+            check_model_path=check_model_path,
+        )
+        _publish_build(staging, output, report)
+    except Exception:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
+    return report
+
+
+def _publish_build(staging: Path, output: Path, report: dict[str, Any]) -> None:
+    if not required_gates_passed(report):
+        niagara = staging / "niagara"
+        if niagara.exists():
+            shutil.rmtree(niagara)
+    export_dir = staging / "intermediate" / "export"
+    if export_dir.is_dir():
+        for archive in export_dir.glob("*.bog"):
+            archive.unlink()
+    if output.exists():
+        if any(output.iterdir()):
+            raise FileExistsError(f"{output} is not empty; choose a new build directory")
+        output.rmdir()
+    staging.rename(output)
+    _rewrite_report_paths(output, staging, report)
+
+
+def _rewrite_report_paths(output: Path, staging: Path, report: dict[str, Any]) -> None:
+    old = str(staging)
+    new = str(output)
+
+    def rewrite(value: Any) -> Any:
+        if isinstance(value, str):
+            return value.replace(old, new)
+        if isinstance(value, list):
+            return [rewrite(item) for item in value]
+        if isinstance(value, dict):
+            return {key: rewrite(item) for key, item in value.items()}
+        return value
+
+    rewritten = rewrite(report)
+    report.clear()
+    report.update(rewritten)
+    _write_report(output, report)
+
+
+def _build_into(
+    source: Path,
+    output: Path,
+    *,
+    name: str,
+    parameters: dict[str, Any] | None,
+    simulate: bool,
+    stop_time: float,
+    intervals: int,
+    requirements: Path | None,
+    check_model_path: Path | None,
+) -> dict[str, Any]:
     output.mkdir(parents=True, exist_ok=True)
     source_dir = output / "source"
     source_dir.mkdir(parents=True, exist_ok=True)
@@ -395,16 +558,9 @@ def build_sequence(
             "commissioning_approval": PENDING,
         },
     }
-    checked = check_model(source, name, work)
-    _stage(report, "openmodelica_syntax", checked["status"])
-    _stage(report, "modelica_compilation", NOT_RUN)
-    report["check"] = checked
-    if checked["status"] != PASS:
-        _write_report(output, report)
-        return report
-
+    spec = None
     if requirements is not None:
-        from .requirements import check_trace, load_requirements
+        from .requirements import load_requirements
 
         spec = load_requirements(requirements)
         if spec["class"] != name:
@@ -417,6 +573,27 @@ def build_sequence(
                 raise ValueError(f"parameter {key} differs between requirements and --param")
             merged[key] = value
         parameters = merged
+        shutil.copy2(requirements, source_dir / requirements.name)
+    report["parameters"] = parameters or {}
+
+    checked = check_model(source, name, work, parameters)
+    _stage(report, "openmodelica_syntax", checked["status"])
+    _stage(report, "modelica_compilation", NOT_RUN)
+    report["check"] = checked
+    if checked["status"] != PASS:
+        _write_report(output, report)
+        return report
+
+    compiled = compile_model(source, name, work, parameters)
+    _stage(report, "modelica_compilation", compiled["status"])
+    report["compilation"] = compiled
+    if compiled["status"] != PASS:
+        _write_report(output, report)
+        return report
+
+    if spec is not None:
+        from .requirements import check_trace
+
         if check_model_path is None:
             raise ValueError("requirements need --check-model")
         model_path = check_model_path.resolve()
@@ -446,11 +623,13 @@ def build_sequence(
         }
         if simulated["status"] != PASS or not simulated["result"]:
             _stage(report, "functional_testing", FAIL)
-            _stage(report, "modelica_compilation", FAIL)
             _write_report(output, report)
             return report
-        _stage(report, "modelica_compilation", PASS)
-        checked_trace = check_trace(spec, Path(simulated["result"]), spec.get("output", "seq.yFan"))
+        checked_trace = check_trace(
+            spec,
+            Path(simulated["result"]),
+            spec.get("output", "seq.yFan"),
+        )
         _stage(report, "functional_testing", checked_trace["status"])
         report["requirements"] = {
             "file": str(requirements),
@@ -474,10 +653,8 @@ def build_sequence(
             key: simulated[key] for key in ("status", "class", "rows", "result", "diagnostics")
         }
         if simulated["status"] != PASS:
-            _stage(report, "modelica_compilation", FAIL)
             _write_report(output, report)
             return report
-        _stage(report, "modelica_compilation", PASS)
     else:
         _stage(report, "reference_simulation", NOT_RUN)
 
@@ -538,6 +715,7 @@ def required_gates_passed(report: dict[str, Any]) -> bool:
     stages = report["stages"]
     needed = (
         "openmodelica_syntax",
+        "modelica_compilation",
         "cdl_compliance",
         "cxf_translation",
         "bog_generation",
@@ -546,10 +724,6 @@ def required_gates_passed(report: dict[str, Any]) -> bool:
     if stages.get("functional_testing") not in (None, NOT_RUN, PASS):
         return False
     if stages.get("reference_simulation") == FAIL:
-        return False
-    if stages.get("modelica_compilation") == FAIL:
-        return False
-    if stages.get("functional_testing") == PASS and stages.get("modelica_compilation") != PASS:
         return False
     return all(stages[name] == PASS for name in needed)
 
@@ -631,13 +805,13 @@ def plan_container_paths(
                 mount_external(parent, writable=True)
             mapped[output] = parent_mapped.rstrip("/") + "/" + output.name
         else:
-            output.mkdir(parents=True, exist_ok=True)
-            resolved_output = _resolved(output)
-            if _under(resolved_output, cwd):
-                relative = resolved_output.relative_to(cwd)
+            parent = output.parent.resolve()
+            if _under(output.parent.resolve() / output.name, cwd) or _under(parent, cwd):
+                relative = (parent / output.name).relative_to(cwd)
                 mapped[output] = "/work/" + relative.as_posix()
             else:
-                mapped[output] = mount_external(resolved_output, writable=True)
+                parent_mapped = mount_external(parent, writable=True)
+                mapped[output] = parent_mapped.rstrip("/") + "/" + output.name
     return mapped, volumes
 
 

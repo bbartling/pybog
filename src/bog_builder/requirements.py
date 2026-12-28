@@ -22,14 +22,68 @@ def load_requirements(path: Path) -> dict[str, Any]:
         raise ValueError(f"{path}: requirement file has no cases")
     if not isinstance(data.get("class"), str) or not data["class"]:
         raise ValueError(f"{path}: requirement file needs a class name")
+    outputs = data.get("outputs")
+    if outputs is None:
+        output = data.get("output", "seq.yFan")
+        if not isinstance(output, str) or not output:
+            raise ValueError(f"{path}: output must be a column name")
+        outputs = [output]
+    if not isinstance(outputs, list) or not outputs or not all(
+        isinstance(name, str) and name for name in outputs
+    ):
+        raise ValueError(f"{path}: outputs must be a list of column names")
+    data["outputs"] = outputs
+    data["output"] = outputs[0]
+    expected_names = [name.rsplit(".", 1)[-1] for name in outputs]
+    data["expected_names"] = expected_names
+    data["expected_name"] = expected_names[0]
+    kind = data.get("output_kind", "boolean")
+    if kind not in {"boolean", "real"}:
+        raise ValueError(f"{path}: output_kind must be boolean or real")
+    data["output_kind"] = kind
+    stop_time = data.get("stop_time")
+    if stop_time is not None and (
+        isinstance(stop_time, bool)
+        or not isinstance(stop_time, (int, float))
+        or not math.isfinite(stop_time)
+        or stop_time < 0
+    ):
+        raise ValueError(f"{path}: stop_time must be a finite number")
+    tolerance = data.get("output_tolerance", 0.01)
+    if (
+        isinstance(tolerance, bool)
+        or not isinstance(tolerance, (int, float))
+        or not math.isfinite(tolerance)
+        or tolerance < 0
+    ):
+        raise ValueError(f"{path}: output_tolerance must be a finite number")
+    data["output_tolerance"] = float(tolerance)
     for index, case in enumerate(data["cases"]):
         if not isinstance(case, dict):
             raise ValueError(f"{path}: case {index} is not an object")
         time = case.get("time")
         if not isinstance(time, (int, float)) or isinstance(time, bool) or not math.isfinite(time):
             raise ValueError(f"{path}: case {index} time must be a finite number")
-        if not isinstance(case.get("yFan"), bool):
-            raise ValueError(f"{path}: case {index} yFan must be true or false")
+        if time < 0 or (stop_time is not None and time > float(stop_time)):
+            raise ValueError(f"{path}: case {index} time is outside the simulation range")
+        for expected_name in expected_names:
+            value = case.get(expected_name)
+            if kind == "boolean" and not isinstance(value, bool):
+                raise ValueError(f"{path}: case {index} {expected_name} must be true or false")
+            if kind == "real" and (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+            ):
+                raise ValueError(f"{path}: case {index} {expected_name} must be a finite number")
+        for key, value in case.items():
+            if key in {"time", *expected_names}:
+                continue
+            if isinstance(value, bool):
+                continue
+            if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+                continue
+            raise ValueError(f"{path}: case {index} {key} must be a boolean or a finite number")
     parameters = data.get("parameters", {})
     if parameters is None:
         parameters = {}
@@ -72,6 +126,27 @@ def _as_number(value: str) -> float:
     return number
 
 
+def _input_columns(requirements: dict[str, Any]) -> list[str]:
+    names = []
+    for name in requirements.get("observe", []):
+        if name != "time" and name not in names:
+            names.append(name)
+    expected = set(requirements.get("expected_names", []))
+    for case in requirements["cases"]:
+        for key in case:
+            if key == "time" or key in expected:
+                continue
+            column = key
+            observed = requirements.get("observe", [])
+            for name in observed:
+                if name == key or name.rsplit(".", 1)[-1] == key:
+                    column = name
+                    break
+            if column not in names:
+                names.append(column)
+    return names
+
+
 def check_trace(
     requirements: dict[str, Any],
     csv_path: Path,
@@ -81,21 +156,41 @@ def check_trace(
 ) -> dict[str, Any]:
     with csv_path.open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
-    if not rows or output_column not in rows[0] or "time" not in rows[0]:
+    if "expected_names" not in requirements:
+        requirements = dict(requirements)
+        requirements["expected_names"] = [
+            name.rsplit(".", 1)[-1] for name in (requirements.get("outputs") or [output_column])
+        ]
+        requirements.setdefault("expected_name", requirements["expected_names"][0])
+    outputs = requirements.get("outputs") or [output_column]
+    if not rows or "time" not in rows[0] or any(name not in rows[0] for name in outputs):
+        missing = next((name for name in outputs if not rows or name not in rows[0]), output_column)
         return {
             "status": "FAIL",
-            "diagnostics": f"{csv_path} has no column {output_column}",
+            "diagnostics": f"{csv_path} has no column {missing}",
             "failures": [],
         }
     failures = []
-    observed = [name for name in requirements.get("observe", []) if name != "time"]
-    missing_columns = [name for name in observed if name not in rows[0]]
-    if missing_columns:
-        return {
-            "status": "FAIL",
-            "diagnostics": f"{csv_path} has no column {missing_columns[0]}",
-            "failures": [],
-        }
+    observed = _input_columns(requirements)
+    column_for = {}
+    for name in observed:
+        if name in rows[0]:
+            column_for[name] = name
+            continue
+        short = name.rsplit(".", 1)[-1]
+        match = next(
+            (column for column in rows[0] if column == short or column.endswith("." + short)),
+            None,
+        )
+        if match is None:
+            return {
+                "status": "FAIL",
+                "diagnostics": f"{csv_path} has no column {name}",
+                "failures": [],
+            }
+        column_for[name] = match
+    kind = requirements.get("output_kind", "boolean")
+    output_tolerance = float(requirements.get("output_tolerance", 0.01))
     for case in requirements["cases"]:
         target = float(case["time"])
         matches = []
@@ -118,40 +213,52 @@ def check_trace(
             failures.append({"time": target, "reason": "no sample at this time"})
             continue
         signatures = {
-            tuple(row.get(name, "") for name in ["time", output_column, *observed])
+            tuple(row.get(name, "") for name in ["time", *outputs, *[column_for[item] for item in observed]])
             for row in matches
         }
         if len(signatures) != 1:
             failures.append({"time": target, "reason": "ambiguous sample at this time"})
             continue
         sample = matches[0]
-        try:
-            actual = _as_bool(sample[output_column])
-        except ValueError as exc:
-            failures.append({"time": target, "reason": str(exc)})
-            continue
-        if actual != case["yFan"]:
-            failures.append(
-                {
-                    "time": target,
-                    "expected": case["yFan"],
-                    "actual": actual,
-                    "sample_time": float(sample["time"]),
-                }
-            )
+        for column in outputs:
+            expected_name = column.rsplit(".", 1)[-1]
+            try:
+                if kind == "boolean":
+                    actual: Any = _as_bool(sample[column])
+                    matched = actual == case[expected_name]
+                else:
+                    actual = _as_number(sample[column])
+                    matched = abs(actual - float(case[expected_name])) <= output_tolerance
+            except (TypeError, ValueError) as exc:
+                failures.append({"time": target, "reason": str(exc)})
+                continue
+            if not matched:
+                failures.append(
+                    {
+                        "time": target,
+                        "output": expected_name,
+                        "expected": case[expected_name],
+                        "actual": actual,
+                        "sample_time": float(sample["time"]),
+                    }
+                )
         for name in observed:
             expected = _case_value(case, name)
-            if expected is None or name not in sample:
+            column = column_for.get(name, name)
+            if expected is None or column not in sample:
                 failures.append({"time": target, "reason": f"missing observed input {name}"})
                 continue
-            raw = sample[name]
-            if isinstance(expected, bool):
-                if _as_bool(raw) != expected:
+            raw = sample[column]
+            try:
+                if isinstance(expected, bool):
+                    if _as_bool(raw) != expected:
+                        failures.append({"time": target, "reason": f"{name} was {raw}"})
+                elif abs(_as_number(raw) - float(expected)) > float(
+                    requirements.get("input_tolerance", 1e-6)
+                ):
                     failures.append({"time": target, "reason": f"{name} was {raw}"})
-            elif abs(_as_number(raw) - float(expected)) > float(
-                requirements.get("input_tolerance", 1e-6)
-            ):
-                failures.append({"time": target, "reason": f"{name} was {raw}"})
+            except (TypeError, ValueError) as exc:
+                failures.append({"time": target, "reason": f"{name}: {exc}"})
     return {
         "status": "PASS" if not failures else "FAIL",
         "cases": len(requirements["cases"]),

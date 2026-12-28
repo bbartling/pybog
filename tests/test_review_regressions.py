@@ -29,6 +29,56 @@ def test_string_false_and_missing_time_fail(tmp_path: Path):
     assert result["failures"][0]["reason"] == "no sample at this time"
 
 
+def test_requirement_time_outside_stop_time_is_rejected(tmp_path: Path):
+    path = tmp_path / "req.json"
+    path.write_text(
+        json.dumps(
+            {
+                "class": "Demo",
+                "stop_time": 4,
+                "cases": [{"time": 9, "yFan": False}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="outside the simulation range"):
+        load_requirements(path)
+
+
+def test_case_input_is_checked_when_observe_is_omitted(tmp_path: Path):
+    requirements = load_requirements_from(
+        tmp_path,
+        {
+            "class": "Demo",
+            "cases": [{"time": 1.0, "TZon": 75, "yFan": False}],
+        },
+    )
+    trace = tmp_path / "trace.csv"
+    trace.write_text("time,seq.yFan,seq.TZon\n1.0,0,70\n", encoding="utf-8")
+    result = check_trace(requirements, trace, "seq.yFan")
+    assert result["status"] == "FAIL"
+    assert "TZon" in result["failures"][0]["reason"]
+
+
+def test_invalid_observed_boolean_fails_without_crashing(tmp_path: Path):
+    requirements = {
+        "class": "Demo",
+        "observe": ["seq.uOcc"],
+        "cases": [{"time": 1.0, "uOcc": True, "yFan": False}],
+        "expected_names": ["yFan"],
+    }
+    trace = tmp_path / "trace.csv"
+    trace.write_text("time,seq.yFan,seq.uOcc\n1.0,0,maybe\n", encoding="utf-8")
+    result = check_trace(requirements, trace, "seq.yFan")
+    assert result["status"] == "FAIL"
+
+
+def load_requirements_from(tmp_path: Path, payload: dict):
+    path = tmp_path / "req-observe.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    return load_requirements(path)
+
+
 def test_requirement_rejects_string_boolean(tmp_path: Path):
     path = tmp_path / "req.json"
     path.write_text(
@@ -150,6 +200,35 @@ def test_requirement_class_mismatch_writes_nothing(tmp_path: Path):
     assert not output.exists()
 
 
+def test_swapped_driver_is_rejected_before_output(tmp_path: Path):
+    source = tmp_path / "Seq.mo"
+    source.write_text("block Seq\nend Seq;\n", encoding="utf-8")
+    driver = tmp_path / "Check.mo"
+    driver.write_text("model Check\n  Other seq;\nend Check;\n", encoding="utf-8")
+    requirements = tmp_path / "req.json"
+    requirements.write_text(
+        json.dumps({"class": "Seq", "cases": [{"time": 0, "yFan": False}]}),
+        encoding="utf-8",
+    )
+    output = tmp_path / "build"
+    with pytest.raises(ValueError, match="does not instantiate"):
+        build_sequence(source, output, requirements=requirements, check_model_path=driver)
+    assert not output.exists()
+
+
+def test_symlink_pack_destination_is_rejected(tmp_path: Path):
+    real = tmp_path / "real"
+    real.mkdir()
+    sentinel = real / "keep.txt"
+    sentinel.write_text("keep", encoding="utf-8")
+    destination = tmp_path / "pack"
+    destination.symlink_to(real)
+    archive = tmp_path / "Example.bog"
+    with pytest.raises(FileExistsError):
+        test_pack.generate_test_pack([archive], destination)
+    assert sentinel.read_text(encoding="utf-8") == "keep"
+
+
 def test_nonempty_build_directory_is_left_intact(tmp_path: Path):
     source = tmp_path / "Seq.mo"
     source.write_text("block Seq\nend Seq;\n", encoding="utf-8")
@@ -160,6 +239,36 @@ def test_nonempty_build_directory_is_left_intact(tmp_path: Path):
     with pytest.raises(FileExistsError):
         build_sequence(source, output)
     assert kept.read_text(encoding="utf-8") == "previous"
+
+
+def test_compile_script_applies_parameters(tmp_path: Path, monkeypatch):
+    from bog_builder import engineering
+
+    captured = {}
+
+    def fake_omc(script, work):
+        captured["script"] = script
+        (work / "Demo.c").write_text("/* compiled */", encoding="utf-8")
+        (work / "Demo_init.xml").write_text(
+            '<ScalarVariable\n  name = "TStart"\n>\n  <Real start="80.0" fixed="true" />\n</ScalarVariable>\n',
+            encoding="utf-8",
+        )
+
+        class Result:
+            returncode = 0
+            stdout = "true"
+            stderr = ""
+
+        return Result()
+
+    monkeypatch.setattr(engineering, "_libraries", lambda profile: tmp_path)
+    monkeypatch.setattr(engineering, "_omc", fake_omc)
+    source = tmp_path / "Demo.mo"
+    source.write_text("block Demo\nend Demo;\n", encoding="utf-8")
+    result = engineering.compile_model(source, "Demo", tmp_path, {"TStart": 80})
+    assert "setParameterValue(Demo, TStart, 80)" in captured["script"]
+    assert result["status"] == "PASS"
+    assert result["compiled_parameters"]["TStart"] == 80.0
 
 
 def test_host_image_is_not_latest(monkeypatch):

@@ -1,0 +1,18 @@
+{
+  "id": "fan-start-delay",
+  "class": "PyBogExamples.FanStartDelay",
+  "check_class": "PyBogExamples.FanStartDelayCheck",
+  "description": "The fan command stays off for 2 seconds after the start request rises, then turns on. It turns off as soon as the request falls.",
+  "parameters": {"delayTime": 2},
+  "stop_time": 6,
+  "intervals": 60,
+  "output": "seq.yFan",
+  "observe": ["seq.uStart"],
+  "driver": "seq",
+  "cases": [
+    {"time": 0.5, "uStart": false, "yFan": false},
+    {"time": 1.5, "uStart": true, "yFan": false},
+    {"time": 3.5, "uStart": true, "yFan": true},
+    {"time": 4.5, "uStart": false, "yFan": false}
+  ]
+}

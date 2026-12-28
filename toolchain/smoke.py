@@ -66,6 +66,17 @@ def main() -> None:
             raise SystemExit("checkModel failed")
         report["steps"]["openmodelica_check"] = "PASS"
 
+        compiled = omc(
+            load_script(source_root)
+            + "translateModel(PyBogExamples.ExhaustFanEnable); getErrorString();\n",
+            work,
+        )
+        generated = work / "PyBogExamples.ExhaustFanEnable.c"
+        if not generated.is_file():
+            print(compiled)
+            raise SystemExit("translateModel did not compile the example")
+        report["steps"]["openmodelica_compilation"] = "PASS"
+
         simulated = omc(
             load_script(source_root)
             + "simulate(Buildings.Controls.OBC.CDL.Reals.Validation.Hysteresis, "

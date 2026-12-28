@@ -1,0 +1,19 @@
+{
+  "id": "zone-cooling-thermostat",
+  "class": "PyBogExamples.ZoneCoolingThermostat",
+  "check_class": "PyBogExamples.ZoneCoolingThermostatCheck",
+  "description": "Cooling turns on above 78 degF and stays on until the space falls below 76 degF.",
+  "parameters": {"TOn": 78, "TOff": 76},
+  "stop_time": 4,
+  "intervals": 40,
+  "output": "seq.yCool",
+  "observe": ["seq.TZon"],
+  "input_tolerance": 0.01,
+  "driver": "seq",
+  "cases": [
+    {"time": 0.5, "TZon": 75, "yCool": false},
+    {"time": 1.5, "TZon": 79, "yCool": true},
+    {"time": 2.5, "TZon": 77, "yCool": true},
+    {"time": 3.5, "TZon": 75, "yCool": false}
+  ]
+}

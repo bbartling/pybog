@@ -20,6 +20,11 @@ if ($ready) {
   exit 0
 }
 
+$statePath = Join-Path (Get-Location) "pybog-install-state.json"
+if (Test-Path -LiteralPath $statePath) {
+  Write-Output "A previous install attempt was recorded in pybog-install-state.json. Rechecking before any change."
+}
+
 if (-not $AuthorizeInstall) {
   Write-Output "Docker is not ready. Re-run with -AuthorizeInstall only after IT approval."
   Write-Output "Official installer: https://docs.docker.com/desktop/setup/install/windows-install/"
@@ -32,6 +37,7 @@ if (-not $winget) {
   exit 2
 }
 
+@{ authorized = $true; started = (Get-Date).ToString("o") } | ConvertTo-Json | Set-Content -Encoding utf8 $statePath
 Write-Output "Installing Docker Desktop with winget. Accept the Docker agreement if prompted."
 & winget install --id Docker.DockerDesktop --exact --accept-package-agreements --accept-source-agreements
 if ($LASTEXITCODE -ne 0) {

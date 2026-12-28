@@ -34,8 +34,17 @@ if ($docker) {
 }
 
 $wsl = $null
+$wsl2 = $false
 if (Get-Command wsl.exe -ErrorAction SilentlyContinue) {
   $wsl = (& wsl.exe --status 2>$null | Out-String).Trim()
+  $wslList = (& wsl.exe -l -v 2>$null | Out-String)
+  if ($wslList -match "\s2\s") { $wsl2 = $true }
+}
+$dockerDesktop = [bool](Get-Process -Name "Docker Desktop" -ErrorAction SilentlyContinue)
+$pythonVersion = $null
+$pythonCmd = Get-Command python -ErrorAction SilentlyContinue
+if ($pythonCmd) {
+  $pythonVersion = (& python --version 2>&1 | Out-String).Trim()
 }
 
 $niagara = @()
@@ -45,17 +54,41 @@ foreach ($root in @("C:\Niagara", "C:\Program Files\Niagara", "C:\Program Files 
   }
 }
 
+$documents = Get-DocumentsPath
+$redirected = $false
+if ($documents -and ($documents -match "OneDrive")) { $redirected = $true }
+$freeGb = $null
+try {
+  $drive = Get-PSDrive -Name ($env:SystemDrive.Substring(0,1)) -ErrorAction Stop
+  $freeGb = [math]::Round($drive.Free / 1GB, 1)
+} catch {
+  $freeGb = $null
+}
+$lockVersion = $null
+$lockPath = Join-Path (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)) "lock.json"
+if (Test-Path $lockPath) {
+  $lockVersion = (Get-Content $lockPath -Raw | ConvertFrom-Json).toolchain_version
+}
+
 $report = [ordered]@{
   powershell = $PSVersionTable.PSVersion.ToString()
-  documents = Get-DocumentsPath
+  windows = [Environment]::OSVersion.VersionString
+  documents = $documents
+  documents_redirected = $redirected
   architecture = $env:PROCESSOR_ARCHITECTURE
+  is_64bit = [Environment]::Is64BitOperatingSystem
+  free_gb = $freeGb
   docker_command = [bool]$docker
+  docker_desktop_running = $dockerDesktop
   docker_ready = $dockerReady
   docker_version = $dockerVersion
   linux_containers = $linuxContainers
   wsl_status = $wsl
+  wsl2 = $wsl2
   niagara_install_roots = $niagara
-  python = [bool](Get-Command python -ErrorAction SilentlyContinue)
+  python = [bool]$pythonCmd
+  python_version = $pythonVersion
+  toolchain_version = $lockVersion
   toolchain_image = $env:PYBOG_TOOLCHAIN_IMAGE
   note = "This report does not install Docker, reset WSL, or start Niagara."
 }

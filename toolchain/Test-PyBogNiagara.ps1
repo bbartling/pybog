@@ -19,11 +19,14 @@ if (-not $OutDir) { $OutDir = Join-Path $TestPack "niagara-out" }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
 $reportPath = Join-Path $OutDir "niagara-report.json"
+if (Test-Path -LiteralPath $reportPath) { Remove-Item -Force -LiteralPath $reportPath }
 $report = [ordered]@{
   test_pack = $TestPack
   niagara_home = $NiagaraHome
   niagara_bogcheck = "NOT RUN"
   niagara_runtime = "NOT RUN"
+  failure_kind = $null
+  runtime = $null
   archives = @()
 }
 
@@ -35,6 +38,7 @@ try {
   $manifestPath = Join-Path $TestPack "manifest.json"
   if (-not (Test-Path $manifestPath)) {
     $report.niagara_bogcheck = "FAIL"
+    $report.failure_kind = "manifest_mismatch"
     $report.reason = "manifest.json is missing"
     Write-Report
     exit 1
@@ -66,7 +70,8 @@ try {
     }
     if (-not $matches) {
       $report.niagara_bogcheck = "FAIL"
-      $report.reason = "digest mismatch for $($item.file)"
+      $report.failure_kind = "manifest_mismatch"
+    $report.reason = "digest mismatch for $($item.file)"
       Write-Report
       exit 1
     }
@@ -85,9 +90,18 @@ try {
   $nre = Join-Path $NiagaraHome "bin\nre.exe"
   if (-not (Test-Path $nre)) {
     $report.niagara_bogcheck = "NOT RUN"
+    $report.failure_kind = "missing_niagara"
     $report.reason = "Niagara runtime not found at $nre"
     Write-Report
     exit 2
+  }
+  $buildScript = Join-Path $TestPack "bogcheck\build.ps1"
+  if (-not (Test-Path $buildScript)) {
+    $report.niagara_bogcheck = "FAIL"
+    $report.failure_kind = "missing_dependencies"
+    $report.reason = "BogCheck build.ps1 is missing"
+    Write-Report
+    exit 1
   }
 
   $bogcheck = Join-Path $TestPack "bogcheck"
@@ -105,12 +119,22 @@ try {
   $runCode = $LASTEXITCODE
   $log = Join-Path $OutDir "bogcheck-log.txt"
   $report.log = $log
+  if ($runCode -eq 2) {
+    $report.niagara_bogcheck = "FAIL"
+    $report.failure_kind = "timeout"
+    $report.reason = "BogCheck timed out"
+    Write-Report
+    exit 1
+  }
   if ($runCode -ne 0 -or -not (Test-Path $log)) {
     $report.niagara_bogcheck = "FAIL"
+    $report.failure_kind = "decode_failure"
     $report.reason = "BogCheck did not decode every archive"
     Write-Report
     exit 1
   }
+  $runtime = Select-String -Path $log -Pattern "^RUNTIME\s+" | Select-Object -Last 1
+  if ($runtime) { $report.runtime = $runtime.Line }
   $summary = Select-String -Path $log -Pattern "SUMMARY\s+files=(\d+)\s+passed=(\d+)\s+failed=(\d+)" | Select-Object -Last 1
   if (-not $summary) {
     $report.niagara_bogcheck = "FAIL"
@@ -137,6 +161,7 @@ try {
     }
   }
   $report.niagara_bogcheck = "PASS"
+  $report.failure_kind = $null
   Write-Report
   exit 0
 }

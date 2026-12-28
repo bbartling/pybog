@@ -93,18 +93,26 @@ def generate_test_pack(archives: list[Path], output: Path) -> dict:
 
 _README = """# PyBog Niagara test pack
 
-This folder was generated without Niagara. The archives have not been decoded
-in Workbench and have not been run on a station.
+This folder is a standalone decode pack. It does not need Docker, Python,
+Modelica, or a Git clone. It does need a licensed Niagara 4 install and
+Windows PowerShell.
 
-On a Windows computer with a licensed Niagara 4 install:
+The archives have not been decoded and have not been run on a station.
+`manifest.json` and `checksums.sha256` identify the exact files.
 
 ```powershell
 powershell -File .\\Test-PyBogNiagara.ps1 -NiagaraHome "C:\\Niagara\\Niagara-4.15" -TestPack .
 ```
 
-That script builds BogCheck from the sources in `bogcheck`, decodes every
-archive, and writes `niagara-report.json`. It does not start a station, and it
-does not connect to a building network.
+The script checks every archive digest, rejects unexpected `.bog` files, builds
+BogCheck from `bogcheck`, and writes a fresh `niagara-report.json`. It does not
+start a station and it does not connect to a building network.
 
-A BogCheck pass means the archive decoded. It does not mean the sequence ran.
+`niagara_bogcheck` is `PASS` only when every listed archive matches its digest
+and BogCheck decodes that same set. `niagara_runtime` stays `NOT RUN`.
+A decode pass is not a station result.
+
+`failure_kind` distinguishes `missing_niagara`, `missing_dependencies`,
+`manifest_mismatch`, `timeout`, and `decode_failure`. Return the report to the
+maintainer. It records runtime versions and archive digests, not site names.
 """

@@ -10,17 +10,18 @@ Status is recorded from commands that were run. `NOT RUN` is not a pass.
 
 ## Issues
 
-- [x] #136 toolchain lock and image, local linux/amd64: `docker build` succeeded. Image size 588793767 bytes. `docker run --rm --network none` passed for `buildings14` and `standard231`: lock, OpenModelica check, hysteresis simulation (46 rows), CDL validation, CXF, commissioning `.bog`, malformed source rejected. Niagara BogCheck `NOT RUN`. GHCR publish, SBOM, and a fresh public pull are still open.
-- [ ] #137 CLI bootstrap: host `pybog build` ran `pybog-toolchain:dev` for `ExhaustFanEnable` from a path with spaces. A wheel installed outside the checkout delegated `generate-test-pack` to that image. `bootstrap` does not pull `latest`. Windows Docker Desktop is `NOT RUN`.
-- [ ] #138 verified Modelica front end: the rebuilt image records OpenModelica syntax, CDL validation, and CXF export separately. A valid non-CDL model passed `checkModel` and failed CDL validation on both profiles. Compilation stays `NOT RUN` until a simulation succeeds. Commissioning approval stays `PENDING`.
-- [ ] #139 independent requirements and bench evidence: exhaust-fan cases check `yFan` and the observed `TZon` and `uOcc` samples. `TStart=80` failed those cases and wrote no archive. Broader HVAC cases and Niagara bench evidence are still open.
-- [ ] #140 agent workflow and extensions: not started in the first slice.
-- [ ] GHCR publish workflow.
+- [x] #136 toolchain lock and image, local linux/amd64: both profiles passed offline smoke, including `translateModel` compilation and rejection of a valid non-CDL model. The local image inventory lists OpenModelica 1.26.3 and no Niagara runtime. Niagara BogCheck `NOT RUN`. A published digest for this commit is recorded only after the publish job finishes.
+- [ ] #137 CLI bootstrap: a wheel installed outside the checkout ran `pybog doctor` and delegated `generate-test-pack` to the local image. `bootstrap` does not pull `latest`. Windows Docker Desktop is `NOT RUN`. PowerShell scripts were parsed with PowerShell 7 on Linux. That is not Windows PowerShell 5.1 and not Docker Desktop.
+- [ ] #138 verified Modelica front end: `pybog build` records OpenModelica syntax, `translateModel` compilation, CDL validation, and CXF export separately. Compilation applies the same parameters later used for simulation and export, and the compiled parameter values are checked. A valid non-CDL model fails CDL validation. Commissioning approval stays `PENDING`.
+- [ ] #139 independent requirements and bench evidence: requirement builds passed for exhaust fan, cooling thermostat, heating and cooling interlock, supply-air reset, fan start delay, and occupied cooling setpoint. `TStart=80` compiled with that value, failed the exhaust-fan cases, and wrote no archive. The earlier successful exhaust-fan directory was left in place. Niagara bench evidence is `NOT RUN`.
+- [ ] #140 agent workflow: `AGENTS.md` and `docs/ai-agent-workflow.md` start engineering work from Modelica CDL and `pybog build`. Direct Python remains a legacy path. Unsupported mappings are not marked qualified.
+- [ ] GHCR publish of this commit: waiting on the push workflow. Feature branches must publish `sha-<commit>` only.
 - [ ] Niagara BogCheck and station checks: waiting on a licensed Workbench. `NOT RUN`.
-- [x] Container last step, local image `sha256:c8a7b845a603448175ac3e02e0012213a84c3126555dd9730c0e1a283d436731`: host `pybog build` passed the exhaust-fan requirements, and `pybog generate-test-pack` wrote a pack whose manifest says Niagara BogCheck `NOT RUN`. This local image id is not a GHCR digest.
+- [x] Local image `sha256:26028cc143284468a7cf45f3e66b43993e0196e875ced08a25b8eaecb322eb43` built the six requirement sequences above. This local image id is not a GHCR digest.
 
 ## Known limits found while qualifying the tools
 
 - A top-level elementary CXF class, such as `Buildings.Controls.OBC.CDL.Reals.Hysteresis`, currently converts to an archive with the connectors and no hysteresis blocks. The smoke test uses the composite `ExhaustFanEnable` sequence instead.
 - GitHub source archives are checksummed as downloaded on 2026-12-28. If GitHub changes the archive bytes, the image build fails until the checksum is reviewed.
 - linux/amd64 is the platform this image is built for. ARM64 and Windows Docker Desktop are not yet tested.
+- Economizer logic, VAV control, and Guideline 36 subsequences are not yet qualified in this engineering build set.
