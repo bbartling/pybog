@@ -8,11 +8,14 @@ from pathlib import Path
 
 DAY = 86400.0
 TOL = 1e-3
+STOP = {"T1": 2500, "T2": 7000, "T3": 15000, "T4": 1000, "T5": 15000, "T6": 40 * DAY}
 
 
 def load(path):
     with open(path) as f:
         rows = [{k: float(v) for k, v in r.items()} for r in csv.DictReader(f)]
+    if not rows or rows[-1]["time"] < STOP[path.stem] - TOL:
+        sys.exit("FAIL %s did not reach its stop time" % path.name)
     return rows
 
 

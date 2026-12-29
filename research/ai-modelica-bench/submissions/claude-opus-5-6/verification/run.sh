@@ -5,7 +5,9 @@ set -e
 STAGE=$1; P=/opt/pybog/profiles/$2; OUT=${OUT:-/tmp/out}/$STAGE-$2
 declare -A STOP=([T1]=2500 [T2]=7000 [T3]=15000 [T4]=1000 [T5]=15000 [T6]=3456000)
 mkdir -p "$OUT"
+failed=0
 for t in T1 T2 T3 T4 T5 T6; do
+  rm -f "$OUT/$t.csv" "$OUT/$t.log"
   w=$(mktemp -d); cd "$w"
   # OpenModelica requires the folder of package.mo to carry the package name.
   cp -r "/sub/$t/$STAGE" AIBench
@@ -23,5 +25,6 @@ simulate(AIBenchCheck.$t, stopTime=${STOP[$t]}, numberOfIntervals=1000, toleranc
 getErrorString();
 X
   omc c.mos > "$OUT/$t.log" 2>&1 || true
-  cp AIBenchCheck.${t}_res.csv "$OUT/$t.csv" && echo "$t simulated" || { echo "$t FAILED"; tail -30 "$OUT/$t.log"; }
+  cp AIBenchCheck.${t}_res.csv "$OUT/$t.csv" && echo "$t simulated" || { echo "$t FAILED"; tail -30 "$OUT/$t.log"; failed=1; }
 done
+exit $failed
