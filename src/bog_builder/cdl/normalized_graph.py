@@ -10,13 +10,32 @@ def _sorted_parameters(params: dict[str, Any]) -> dict[str, Any]:
     return {k: params[k] for k in sorted(params)}
 
 
-def _canonical_endpoint(endpoint: str, block_ids: set[str], *, as_source: bool) -> str:
+_TIMER = "Buildings.Controls.OBC.CDL.Logical.Timer"
+
+
+def _timer_ids(document: dict[str, Any]) -> frozenset[str]:
+    return frozenset(
+        str(block["id"])
+        for block in document.get("blocks") or []
+        if block.get("class") == _TIMER
+    )
+
+
+def _canonical_endpoint(
+    endpoint: str,
+    block_ids: set[str],
+    *,
+    as_source: bool,
+    timer_ids: frozenset[str],
+) -> str:
     if "." in endpoint:
         block, port = endpoint.split(".", 1)
         if block in block_ids and port == "y" and not as_source:
             return block
         return endpoint
     if endpoint in block_ids and as_source:
+        if endpoint in timer_ids:
+            return endpoint
         return f"{endpoint}.y"
     return endpoint
 
@@ -42,15 +61,16 @@ def normalize_cdl_graph(document: dict[str, Any]) -> dict[str, Any]:
     blocks.sort(key=lambda b: (b["path"], b["class"]))
 
     block_ids = {b["path"] for b in blocks}
+    timer_ids = _timer_ids(document)
     output_names = {str(o["name"]) for o in (document.get("outputs") or [])}
     connections = []
     for c in document.get("connections") or []:
-        src = _canonical_endpoint(str(c["from"]), block_ids, as_source=True)
+        src = _canonical_endpoint(str(c["from"]), block_ids, as_source=True, timer_ids=timer_ids)
         dst = str(c["to"])
         if "." not in dst and dst in output_names:
             tgt = dst
         else:
-            tgt = _canonical_endpoint(dst, block_ids, as_source=False)
+            tgt = _canonical_endpoint(dst, block_ids, as_source=False, timer_ids=timer_ids)
             if tgt.endswith(".y") and tgt[:-2] in output_names:
                 tgt = tgt[:-2]
         connections.append({"from": src, "to": tgt})

@@ -8,12 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-<<<<<<< HEAD
+- **Workbench batch:** require a source inventory, refuse duplicate output stems and missing directories, and write per-archive receipts (#125).
+- **Timer normalization:** bare `Logical.Timer` sources are not coerced to `.y`; elapsed numeric output stays distinct from Boolean `passed` (#124).
 - **Functional testing:** engineering builds resolve requirement outputs to the driver instance and controller public outputs from OpenModelica metadata, rejecting unrelated or ambiguous CSV columns (#139).
 - **`pybog build --delivery`:** handoff builds require PASS on reference simulation and functional testing; exploratory builds stay available and are labeled unverified (#138, #139, #140).
-=======
-- **Workbench batch:** require a source inventory, refuse duplicate output stems and missing directories, and write per-archive receipts (#125).
->>>>>>> 8a69d74 (Harden massive Workbench batch with inventory and receipts (#125))
 
 ### Changed
 
