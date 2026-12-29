@@ -8,7 +8,11 @@ Status is recorded from commands that were run. `NOT RUN` is not a pass.
 - `ruff check src tests validation run_all_examples.py run_all_playgrounds.py`: passed.
 - Package version: 0.3.1.
 
-## Current branch result
+## 0.4.0
+
+The [release manifest](../pybog-toolchain.json) identifies the compiler used for the 0.4.0 Windows package and the example bench pack. The entries below describe previous development builds. They do not establish Niagara compatibility.
+
+## Earlier development results
 
 - `pytest -q`: 1311 passed, 14 skipped.
 - `ruff check src tests toolchain validation run_all_examples.py run_all_playgrounds.py`: passed.

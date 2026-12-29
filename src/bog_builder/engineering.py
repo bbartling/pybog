@@ -55,6 +55,9 @@ def image_reference(lock: dict[str, Any] | None = None) -> str:
         ):
             raise ValueError("Set PYBOG_TOOLCHAIN_IMAGE to a pinned digest or pybog-toolchain:dev")
         return override
+    # The host wheel is assembled after the compiler image has been published.
+    if __version__ == "0.4.0" and not in_toolchain():
+        return "ghcr.io/bbartling/pybog-toolchain@sha256:0eb0fb3b0d2888a52e5c9b6ea5b1f804b6d32dd3186d84cfcf2ff4314b4f9584"
     return "pybog-toolchain:dev"
 
 

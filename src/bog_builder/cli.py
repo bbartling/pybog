@@ -342,7 +342,7 @@ def _doctor() -> int:
     ):
         return 0
     print(
-        "pybog: build pybog-toolchain:dev, or set PYBOG_TOOLCHAIN_IMAGE to a digest. "
+        "pybog: run pybog bootstrap with Docker running to pull the pinned image. "
         "OpenModelica and Node also work with --backend native",
         file=sys.stderr,
     )
@@ -359,7 +359,7 @@ def _bootstrap() -> int:
         print("pybog: Docker is required to bootstrap the container toolchain", file=sys.stderr)
         return 2
     image = engineering.image_reference()
-    if not os.environ.get("PYBOG_TOOLCHAIN_IMAGE", "").strip():
+    if image == "pybog-toolchain:dev":
         if engineering.image_present(image):
             print(f"{image} is already present")
             return 0

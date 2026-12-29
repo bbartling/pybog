@@ -66,9 +66,10 @@ docker run --rm --network none \
   pybog generate-test-pack runs/build/niagara/MySequence.bog -o runs/test-pack
 ```
 
-A host `pybog` install uses `pybog-toolchain:dev` unless `PYBOG_TOOLCHAIN_IMAGE` is set. It does not fall back to `latest`.
+The 0.4.0 wheel and Windows download share a pinned GHCR digest. Run `pybog bootstrap` with Docker running to pull it. Set `PYBOG_TOOLCHAIN_IMAGE=pybog-toolchain:dev` only to test a local build.
 
 ```bash
+pybog bootstrap
 pybog doctor
 pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo -o runs/build
 ```

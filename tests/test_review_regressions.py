@@ -295,7 +295,8 @@ def test_compile_script_applies_parameters(tmp_path: Path, monkeypatch):
 
 def test_host_image_is_not_latest(monkeypatch):
     monkeypatch.delenv("PYBOG_TOOLCHAIN_IMAGE", raising=False)
-    assert image_reference() == "pybog-toolchain:dev"
+    manifest = json.loads((Path(__file__).resolve().parents[1] / "pybog-toolchain.json").read_text())
+    assert image_reference() == manifest["image"] + "@" + manifest["image_digest"]
     monkeypatch.setenv(
         "PYBOG_TOOLCHAIN_IMAGE",
         "ghcr.io/bbartling/pybog-toolchain@sha256:" + ("a" * 64),

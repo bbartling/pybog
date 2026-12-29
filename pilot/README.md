@@ -1,9 +1,9 @@
 # PyBog volunteer testing
 
-These are bench previews for the planned 0.4.0 release. The compiler is pinned to 93b26cf, which reports package version 0.3.1. The Windows launcher includes subsequent preview fixes. No GitHub sign-in is needed.
+The 0.4.0 compiler is pinned to d8a972c. Both packages are for isolated testing. No GitHub sign-in is needed.
 
 - [Niagara bench ZIP](https://raw.githubusercontent.com/bbartling/pybog/develop/pilot/PyBog-ExhaustFan-Bench.zip) includes the exhaust fan file, BogCheck source, instructions and a report template. Use a licensed Windows installation with Java build tools and an isolated disposable station. No Docker or AI required.
-- [Windows compiler ZIP](https://raw.githubusercontent.com/bbartling/pybog/develop/pilot/PyBog-Windows-Preview.zip) includes the local agent workflow and the pinned image manifest. Docker Desktop runs the compiler. Licensed Niagara stays on the host.
+- [Windows compiler ZIP](https://raw.githubusercontent.com/bbartling/pybog/develop/pilot/PyBog-Windows.zip) includes the local agent workflow and the pinned image manifest. Docker Desktop runs the compiler. Licensed Niagara stays on the host.
 
 Verify the [ZIP checksum](SHA256SUMS), extract to a new folder and read OPEN-FIRST.txt before running scripts. Follow your IT policy. This pilot needs validation on Windows Docker Desktop and licensed Niagara. Never import a test file into a customer station or connect it to equipment.
 

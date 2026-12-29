@@ -18,7 +18,7 @@ def test_doctor_reports_image(capsys, monkeypatch):
     monkeypatch.delenv("PYBOG_TOOLCHAIN_IMAGE", raising=False)
     code = main(["doctor"])
     out = capsys.readouterr().out
-    assert "pybog-toolchain:dev" in out
+    assert "ghcr.io/bbartling/pybog-toolchain@sha256:" in out
     assert "latest" not in out
     assert code in (0, 1)
 
