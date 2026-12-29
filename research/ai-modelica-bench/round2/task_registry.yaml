@@ -1,0 +1,84 @@
+# Authoritative Round 2 task metadata (class paths, URLs, filenames).
+# REPORT.md and CONTESTANT_BRIEF tables must match this file.
+schema: ai-modelica-bench-round2-registry/1
+buildings_version: "14.0.0"
+buildings_git_tag: v14.0.0
+lbl_help_base: https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help
+github_base: https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0
+
+tasks:
+  - id: T1
+    block: DuctStaticTrimRespond
+    title: Duct static pressure trim and respond
+    g36_class: Buildings.Controls.OBC.ASHRAE.G36.Generic.TrimAndRespond
+    g36_validation: Buildings.Controls.OBC.ASHRAE.G36.Generic.Validation.TrimAndRespond
+    wrapper: reference/AIBenchR2/DuctStaticTrimRespond.mo
+    spec: tasks/T1_duct_static_trim_respond.md
+    seed: "0xA1B2001"
+    lbl_help_url: https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help/Buildings_Controls_OBC_ASHRAE_G36_Generic_TrimAndRespond.html
+    github_source_url: https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0/Buildings/Controls/OBC/ASHRAE/G36/Generic/TrimAndRespond.mo
+
+  - id: T2
+    block: ZoneSupplyTemperature
+    title: Single-zone VAV supply air temperature reset
+    g36_class: Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.SupplyTemperature
+    g36_validation: Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.Validation.SupplyTemperature
+    wrapper: reference/AIBenchR2/ZoneSupplyTemperature.mo
+    spec: tasks/T2_zone_supply_temperature.md
+    seed: "0xA1B2002"
+    lbl_help_url: https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help/Buildings_Controls_OBC_ASHRAE_G36_AHUs_SingleZone_VAV_SetPoints_SupplyTemperature.html
+    github_source_url: https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0/Buildings/Controls/OBC/ASHRAE/G36/AHUs/SingleZone/VAV/SetPoints/SupplyTemperature.mo
+
+  - id: T3
+    block: SetpointTimeSuppression
+    title: Setpoint-change time suppression after heating/cooling requests
+    g36_class: Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression
+    g36_validation: Buildings.Controls.OBC.ASHRAE.G36.Generic.Validation.TimeSuppressionNegativeStartTime
+    wrapper: reference/AIBenchR2/SetpointTimeSuppression.mo
+    spec: tasks/T3_setpoint_time_suppression.md
+    seed: "0xA1B2003"
+    lbl_help_url: https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help/Buildings_Controls_OBC_ASHRAE_G36_Generic_TimeSuppression.html
+    github_source_url: https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0/Buildings/Controls/OBC/ASHRAE/G36/Generic/TimeSuppression.mo
+
+  - id: T4
+    block: EconomizerDamperEnable
+    title: Multi-zone VAV economizer enable and damper limits
+    g36_class: Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Enable
+    g36_validation: Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Validation.Enable_TOut_hOut
+    wrapper: reference/AIBenchR2/EconomizerDamperEnable.mo
+    spec: tasks/T4_economizer_damper_enable.md
+    seed: "0xA1B2004"
+    lbl_help_url: https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help/Buildings_Controls_OBC_ASHRAE_G36_AHUs_MultiZone_VAV_Economizers_Subsequences_Enable.html
+    github_source_url: https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0/Buildings/Controls/OBC/ASHRAE/G36/AHUs/MultiZone/VAV/Economizers/Subsequences/Enable.mo
+
+  - id: T5
+    block: ChillerStageUp
+    title: Chilled-water plant chiller stage-up command
+    g36_class: Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Up
+    g36_validation: Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Validation.Up
+    wrapper: reference/AIBenchR2/ChillerStageUp.mo
+    spec: tasks/T5_chiller_stage_up.md
+    seed: "0xA1B2005"
+    lbl_help_url: https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help/Buildings_Controls_OBC_ASHRAE_G36_Plants_Chillers_Staging_SetPoints_Subsequences_Up.html
+    github_source_url: https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0/Buildings/Controls/OBC/ASHRAE/G36/Plants/Chillers/Staging/SetPoints/Subsequences/Up.mo
+
+  - id: T6
+    block: EconomizerOutdoorAirCutoff
+    title: ASHRAE 90.1 economizer outdoor-air dry-bulb cutoff temperature
+    g36_class: Buildings.Controls.OBC.ASHRAE.G36.Generic.AirEconomizerHighLimits
+    g36_validation: Buildings.Controls.OBC.ASHRAE.G36.Generic.Validation.AirEconomizerHighLimits
+    wrapper: reference/AIBenchR2/EconomizerOutdoorAirCutoff.mo
+    spec: tasks/T6_economizer_outdoor_air_cutoff.md
+    seed: "0xA1B2006"
+    lbl_help_url: https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help/Buildings_Controls_OBC_ASHRAE_G36_Generic_AirEconomizerHighLimits.html
+    github_source_url: https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0/Buildings/Controls/OBC/ASHRAE/G36/Generic/AirEconomizerHighLimits.mo
+
+  - id: T7
+    block: LeadLagPumps
+    title: Lead/lag pump rotation with fault failover (novel)
+    g36_class: null
+    g36_validation: null
+    wrapper: reference/AIBenchR2/LeadLagPumps.mo
+    wrapper_notes: reference/AIBenchR2/LeadLagPumps.md
+    spec: tasks/T7_lead_lag_pumps.md
+    seed: "0xA1B2007"
