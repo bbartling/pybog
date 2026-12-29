@@ -8,7 +8,7 @@
 ./maintainer/issue-triage-0.4.1/apply_triage.sh
 ```
 
-After [#153](https://github.com/bbartling/pybog/pull/153)–[#155](https://github.com/bbartling/pybog/pull/155) merge, uncomment the `gh issue close` lines in that script (or close manually).
+After [#153](https://github.com/bbartling/pybog/pull/153)–[#159](https://github.com/bbartling/pybog/pull/159) merge (stack order: 153→159), uncomment the `gh issue close` lines in that script for #124/#125/#133 (or close manually).
 
 ## Issue | action | reason
 
@@ -38,3 +38,7 @@ After [#153](https://github.com/bbartling/pybog/pull/153)–[#155](https://githu
 | [#153](https://github.com/bbartling/pybog/pull/153) | Open (CI green) | #124 |
 | [#154](https://github.com/bbartling/pybog/pull/154) | Open (CI green) | #125 |
 | [#155](https://github.com/bbartling/pybog/pull/155) | Open (CI green) | #133 |
+| [#156](https://github.com/bbartling/pybog/pull/156) | Open (CI pending) | #140 (fidelity summary / effective params) |
+| [#157](https://github.com/bbartling/pybog/pull/157) | Open (CI pending) | #126 (bench ref cache) |
+| [#158](https://github.com/bbartling/pybog/pull/158) | Open (CI pending) | #136 (toolchain manifest / `image_reference`) |
+| [#159](https://github.com/bbartling/pybog/pull/159) | Open (CI near green) | #139 (typed per-output requirements) |
