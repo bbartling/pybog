@@ -1,0 +1,3 @@
+**Landed:** `engineering.build_sequence` orchestration (OMC check/compile/simulate, CDL compliance, CXF, bog generation, offline validation); provenance in build output; **`--delivery` fail-closed** when reference simulation or functional testing is not PASS ([#152](https://github.com/bbartling/pybog/pull/152)).
+
+**Still open:** enumerated negative fixtures with structured diagnostics; CXF-without-source exploratory labeling audit; full evidence hash manifest as in #135 acceptance list.

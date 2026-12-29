@@ -1,0 +1,3 @@
+**Landed:** `AGENTS.md`, `docs/ai-agent-workflow.md`, and CLI messaging default to Modelica CDL + `pybog build`; hand-wired Python is last-resort with human consent; `--delivery` marks exploratory output unverified ([#152](https://github.com/bbartling/pybog/pull/152)).
+
+**Still open:** full natural-language→hysteresis published walkthrough; explicit extension qualification registry; legacy Python path labeled in every example entrypoint.

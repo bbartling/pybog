@@ -1,0 +1,20 @@
+Part of #135. Make the compiler environment reproducible rather than depending on a workstation's globally installed Modelica packages.
+
+## Version profiles (initial proposal backed by upstream evidence)
+- Default continuity profile: Buildings **v14.0.0**, commit `ad48324b74e9751e2e49dac5ef4cdb546755a2` (existing PyBog pin); its package metadata requires Modelica Standard Library **4.1.0**; LBNL's v14 release lists **OpenModelica 1.26.3** among tested tools. Use that compiler version as the initial candidate, not whatever is newest. Existing modelica-json pin `9f6ec3d` (resolve full SHA), but verify exact current CXF/validation flags against that revision.
+- Separate Standard 231 normative reference profile: ASHRAE points to Buildings **12.1.0**, which declares MSL **4.0.0**. Qualify and pin its compatible OMC and parser revisions independently; do not claim that every v14 feature is normative Standard 231. Distinguish Modelica language version, MSL release, Buildings release, ASHRAE edition and compiler binary version.
+- No automatic fetching newer libraries at build time. Maintain a machine-readable lock with versions, commit SHAs, checksums/image digest, Python/Node/npm dependency locks, toolchain profile and licenses.
+
+## GHCR design
+Create `Dockerfile`, build workflow and documented `ghcr.io/bbartling/pybog-toolchain` image (proposed name). Build from a qualified official OpenModelica image/tag pinned by digest. Upstream images provide OMC but do not bundle all libraries; install exact MSL, Buildings and modelica-json with controlled paths, validate resolution, and bundle the matched PyBog wheel. Use multi-stage builds/caching if useful, preserve compiler runtime and build tools needed for simulation, then execute untrusted source in a non-root isolated container. Do not bundle proprietary Niagara runtime, credentials, or customer data.
+
+## Acceptance criteria
+- [x] CI records full OMC version, MSL/Buildings loaded paths and versions, parser SHA and PyBog release; mismatch fails, rather than silently selecting an installed library.
+- [x] Fresh container builds and runs a CDL hysteresis example end to end (OMC check + simulate, CXF, strict lowering and archive) without runtime network access or preinstalled host packages.
+- [ ] CI exercises malformed source, wrong library version and unsupported target; failures are nonzero, structured, and yield no qualified archive.
+- [ ] Build/run on Linux amd64; document tested ARM64/Windows Docker Desktop support separately, do not promise untested platforms. Windows PowerShell path/volume example; native toolchain can match the same lock.
+- [ ] Pin dependency/base digests; release workflow publishes immutable version/digest, OCI source/version/revision labels, SBOM and provenance where supported, least-privilege `GITHUB_TOKEN` permissions. No floating latest in verified builds; confirm package visibility/public pull by digest on a fresh runner. Version PyBog and toolchain independently but record compatibility.
+- [ ] Build-stage dependency acquisition separate from offline run; no Docker socket, host credentials, broad host mounts, privileged container or arbitrary network in agent-driven build. Enforce resource/time limits and writable output only.
+- [ ] Document release tag sequencing, image size, cache behavior, licenses and hash/semantic reproducibility (timestamps and zip metadata may need normalizing; do not require byte-identical FMUs across platforms unless verified).
+
+Sources: [existing PyBog pins](https://github.com/bbartling/pybog/blob/develop/tools/cxf/pins.json), [Buildings v14 release](https://github.com/lbl-srg/modelica-buildings/releases/tag/v14.0.0), [v14 package](https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0/Buildings/package.mo), [v12.1.0 package](https://github.com/lbl-srg/modelica-buildings/blob/v12.1.0/Buildings/package.mo), [ASHRAE 231](https://data.ashrae.org/standard231/), [OpenModelica Docker images](https://openmodelica.org/download/docker/), [GitHub container publishing](https://docs.github.com/en/actions/use-cases-and-examples/publishing-packages/publishing-docker-images).
