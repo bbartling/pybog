@@ -127,6 +127,23 @@ def _arr(*xs):
     return ModelicaArray(xs)
 
 
+def _step_range(lo: int, step: int, hi: int) -> ModelicaArray:
+    if step == 0:
+        raise ValueError("zero step in for-loop range")
+    out: list[int] = []
+    if step > 0:
+        value = lo
+        while value <= hi:
+            out.append(value)
+            value += step
+    else:
+        value = lo
+        while value >= hi:
+            out.append(value)
+            value += step
+    return ModelicaArray(out)
+
+
 def _fill(v, *dims):
     if not dims:
         return v
@@ -172,6 +189,7 @@ FUNCS: dict[str, Any] = {
     "vector": ModelicaArray,
     "transpose": lambda m: ModelicaArray(ModelicaArray(r) for r in zip(*m, strict=True)),
     "_arr": _arr,
+    "_step_range": _step_range,
     "_pick": lambda v, j: v[j] if isinstance(v, list) else v,
 }
 
@@ -428,13 +446,21 @@ class Flattener:
             out = self.render(fl["expression"])
             for idx in fl["for_loop"]:
                 rng = idx.get("range")
-                if not isinstance(rng, str) or rng.count(":") != 1:
+                if not isinstance(rng, str):
                     raise Unresolved(f"unsupported for-loop range {rng!r}")
-                lo, hi = rng.split(":")
-                out = (
-                    f"_arr(*[{out} for {idx['name']} in "
-                    f"range(int({self._text(lo)}), int({self._text(hi)})+1)])"
-                )
+                parts = rng.split(":")
+                if len(parts) == 2:
+                    lo, hi = parts
+                    iterator = f"range(int({self._text(lo)}), int({self._text(hi)})+1)"
+                elif len(parts) == 3:
+                    lo, step, hi = parts
+                    iterator = (
+                        f"_step_range(int({self._text(lo)}), int({self._text(step)}), "
+                        f"int({self._text(hi)}))"
+                    )
+                else:
+                    raise Unresolved(f"unsupported for-loop range {rng!r}")
+                out = f"_arr(*[{out} for {idx['name']} in {iterator}])"
             return out
         raise Unresolved("unknown expression node " + ",".join(e.keys()))
 
