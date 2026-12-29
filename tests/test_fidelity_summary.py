@@ -6,8 +6,6 @@ from argparse import Namespace
 from pathlib import Path
 from unittest import mock
 
-import pytest
-
 from bog_builder import cli, engineering
 
 
