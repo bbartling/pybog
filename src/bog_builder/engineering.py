@@ -51,6 +51,19 @@ def load_lock() -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def release_manifest_paths() -> list[Path]:
+    """``pybog-toolchain.json`` locations (repo checkout or current working directory)."""
+    root = Path(__file__).resolve().parents[2]
+    return [root / "pybog-toolchain.json", Path.cwd() / "pybog-toolchain.json"]
+
+
+def load_release_manifest() -> dict[str, Any] | None:
+    for path in release_manifest_paths():
+        if path.is_file():
+            return json.loads(path.read_text(encoding="utf-8"))
+    return None
+
+
 def image_reference(lock: dict[str, Any] | None = None) -> str:
     """Image for this run. A published digest must be set explicitly."""
     lock = lock or load_lock()
@@ -61,9 +74,13 @@ def image_reference(lock: dict[str, Any] | None = None) -> str:
         ):
             raise ValueError("Set PYBOG_TOOLCHAIN_IMAGE to a pinned digest or pybog-toolchain:dev")
         return override
-    # The host wheel is assembled after the compiler image has been published.
-    if __version__ == "0.4.0" and not in_toolchain():
-        return "ghcr.io/bbartling/pybog-toolchain@sha256:0eb0fb3b0d2888a52e5c9b6ea5b1f804b6d32dd3186d84cfcf2ff4314b4f9584"
+    if not in_toolchain():
+        manifest = load_release_manifest()
+        if manifest:
+            image = manifest.get("image", "")
+            digest = manifest.get("image_digest", "")
+            if image and digest:
+                return f"{image}@{digest}"
     return "pybog-toolchain:dev"
 
 
@@ -218,10 +235,6 @@ def _libraries(profile: str) -> Path:
         "Modelica libraries for this profile are not installed. "
         "Run the command inside the toolchain image, or set PYBOG_PROFILE_ROOT."
     )
-
-
-def _msl_version(profile: str) -> str:
-    return load_lock()["profiles"][profile]["libraries"]["Modelica"]["version"]
 
 
 def _run(args: list[str], *, cwd: Path | None = None, env: dict[str, str] | None = None):
