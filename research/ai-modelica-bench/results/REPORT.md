@@ -1,8 +1,8 @@
-# Can frontier coding agents author deployable ASHRAE CDL for Niagara?
+# AI CDL benchmark — full report
 
 ## What we did
 
-Three proprietary coding agents (Grok 4.7, Claude Opus 5.6, Gemini 4 Neon) each implemented six HVAC supervisory-control tasks as Modelica CDL composite blocks (`AIBench.*`). We scored **attempt_0** (first submission) and **final** (after OpenModelica feedback) on the pinned Linux pybog toolchain: static check, CDL validation, harness simulation, CSV comparison to reference logic, commissioning `.bog` export, and per-instance Niagara mapping fidelity. **n = 1** trajectory per model×task; tables are descriptive pass counts, not hypothesis tests.
+Three coding agents (**Grok 4.7**, **Claude Opus 5.6**, **Gemini 4 Neon**) each implemented six HVAC control tasks as Modelica CDL blocks (`AIBench.*`). We scored **attempt_0** (first submission) and **final** (after compiler feedback) on pybog’s pinned Linux toolchain: compile, CDL validation, harness simulation, CSV comparison to reference logic, commissioning `.bog` export, and whether CDL blocks map to stock Niagara `kitControl`. One solution path per model per task; tables are descriptive counts only.
 
 ```mermaid
 flowchart LR
@@ -134,7 +134,9 @@ Every contestant received [tasks/CONTESTANT_BRIEF.md](../tasks/CONTESTANT_BRIEF.
 
 ---
 
-## What the AI produced (T1 `CoolingEnable`)
+## T1 code samples
+
+<a id="t1-code-samples"></a>
 
 All three finalists used `Reals.Hysteresis` with the specified thresholds; wording and annotations differ.
 
@@ -199,41 +201,13 @@ Before the aggregate table: each row is one model×task attempt (18 contestant *
 
 ## Figures
 
-![Stage funnel (final attempts)](figures/funnel_final.png)
+![Tasks passed per model at each check](figures/model_pass_by_stage.png)
 
-**Funnel (final):** Pass rate across 18 final rows. Compile and CDL stay at 100%; export and mapping stages remove most remaining candidates.
+For each model’s **final** code: how many of the six tasks passed **Compiles** (S1+S2), **Simulates** (S3), **Matches reference** (S4), and **Exports to Niagara** (S5+S6).
 
-![Stage funnel (attempt_0)](figures/funnel_attempt_0.png)
+![Task T3 duct static setpoint — AI vs reference](figures/trajectory_T3.png)
 
-**Funnel (attempt_0):** Same breakdown for first submissions; repair mostly affects S3 (simulation) rather than S4–S6.
-
-![Model × task heatmap (final)](figures/heatmap.png)
-
-**Heatmap:** Fraction of S1–S6 passed per model and task on **final** code. T6 fails simulation for every model.
-
-![Niagara mapping tier stack](figures/exportability_stacked.png)
-
-**Exportability:** Summed CDL instance counts by mapping tier (exact / approximate / simulation-only / unsupported) across final tasks.
-
-![T3 duct static setpoint trajectories](figures/trajectory_T3.png)
-
-**T3 trajectories:** Reference vs each stored contestant CSV for `ySet`. Large separations indicate spec interpretation differences (trim timing, respond rules).
-
-![T5 chiller stage trajectories](figures/trajectory_T5.png)
-
-**T5 trajectories:** Reference vs contestant `ySta`. Staging overlap and hold semantics drive disagreement.
-
-![S4 behavioral error CDF](figures/error_cdf.png)
-
-**Error CDF:** Empirical CDF of behavioral error proxy; failures cluster at 1.0.
-
-![Repair iterations vs S4 pass rate](figures/cost_vs_accuracy.png)
-
-**Effort vs accuracy:** Total `repair_iterations` per model (token cost not logged) versus fraction of tasks passing S4 on **final** submissions.
-
-![Repair iterations by model](figures/repair_iterations.png)
-
-**Repair count:** Sum of per-task `repair_iterations` from each model’s `log.json` files.
+Task T3 output `ySet` (Pa) over simulation time (seconds). Black = reference; dashed = each agent’s final run.
 
 ---
 
@@ -275,7 +249,7 @@ Before the aggregate table: each row is one model×task attempt (18 contestant *
 - Public G36/CDL corpora overlap task motifs (training leakage unknown).
 - Single repair trace per model; no inter-run variance.
 - S5–S6 are headless policy checks, not live Niagara station parse tests.
-- Legacy “offline” labels mean **simulation-only** mapping; see `docs/cdl-kitcontrol-glossary.md`.
+- Legacy “offline” labels mean **simulation-only** mapping; see [cdl-kitcontrol-glossary.md](../../docs/cdl-kitcontrol-glossary.md).
 
 ## How to reproduce
 
@@ -336,4 +310,4 @@ Inside Docker without a host OpenModelica install, run `score.py` from the same 
 | T6 | grok-4.7/attempt_0 | pass | pass | fail | not_run | not_run | not_run |
 | T6 | grok-4.7/final | pass | pass | fail | not_run | not_run | not_run |
 
-Per-model summaries: [models/](models/).
+Per-model summaries: [grok-4.7.md](models/grok-4.7.md), [claude-opus-5-6.md](models/claude-opus-5-6.md), [gemini-4-neon.md](models/gemini-4-neon.md).

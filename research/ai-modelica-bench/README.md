@@ -1,128 +1,95 @@
-# Can AI write ASHRAE CDL for Niagara?
+# AI CDL benchmark
 
-**What we did.** We asked three frontier coding agents (Grok 4.7, Claude Opus 5.6, Gemini 4 Neon) to implement six HVAC supervisory-control sequences as Modelica CDL blocks in package `AIBench`. Each agent received the same written brief and per-task specs, produced a one-shot (`attempt_0`) and a repaired `final`, then we scored every file on the **pinned pybog OpenModelica toolchain**: compile, CDL validation, bench simulation, behavioral match to a reference implementation, commissioning `.bog` export, and whether every CDL instance maps to stock Niagara `kitControl`.
+**What we did.** Three commercial coding agents (**Grok 4.7**, **Claude Opus 5.6**, **Gemini 4 Neon** — the models we ran in Cursor Cloud Agents) each had to write six HVAC control sequences as Modelica [CDL](https://obc.lbl.gov/specification/cdl.html) blocks (`AIBench` package). Every agent got the same written brief plus six task specs, submitted a first draft (`attempt_0`) and a revised `final` after OpenModelica errors, then we scored the `final` files on pybog’s pinned Linux toolchain: compile, simulate against a test harness, compare outputs to our reference logic, and try exporting a Niagara `.bog`.
 
 ```mermaid
 flowchart LR
   spec["Task spec<br/>tasks/T*.md"]
-  ai["AI writes<br/>Modelica CDL"]
-  s1["S1 OpenModelica<br/>checkModel"]
-  s2["S2 CDL validate<br/>modelica-json"]
-  s3["S3 simulate<br/>bench harness"]
-  s4["S4 behavior<br/>vs reference CSV"]
-  s5["S5 pybog<br/>.bog export"]
-  s6["S6 Niagara<br/>mappable?"]
-  spec --> ai --> s1 --> s2 --> s3 --> s4 --> s5 --> s6
+  ai["Coding agent<br/>writes .mo CDL"]
+  s1["Compiles"]
+  s2["Simulates"]
+  s3["Matches<br/>reference"]
+  s4["Exports to<br/>Niagara"]
+  spec --> ai --> s1 --> s2 --> s3 --> s4
 ```
 
-**Full report (methods, prompts, score table, findings):** [results/REPORT.md](results/REPORT.md)
+**Full report:** [results/REPORT.md](results/REPORT.md) (every score, task quotes, code samples, reproduction).
 
-## Results at a glance
+## Results (two charts)
 
-| Model | Final: S4 behavior | Final: S5 export | Final: S6 exportability |
-|-------|-------------------|------------------|------------------------|
-| claude-opus-5-6 | 3/6 tasks | 3/6 | 3/6 |
-| grok-4.7 | 3/6 | 2/6 | 2/6 |
-| gemini-4-neon | 3/6 | 2/6 | 2/6 |
+![Tasks passed per model at each check](results/figures/model_pass_by_stage.png)
 
-All models pass **S1–S2** on every task; the funnel tightens on **simulation-only** CDL blocks that validate in Modelica but fail commissioning export.
+Each bar is how many of the **six tasks** that model’s **final** code passed. “Compiles” means OpenModelica and CDL validation both succeeded; “Exports to Niagara” means commissioning `.bog` export and stock `kitControl` mapping both succeeded.
 
-![Stage pass rates on final submissions](results/figures/funnel_final.png)
+![Task T3 — AI vs reference duct static setpoint](results/figures/trajectory_T3.png)
 
-*Funnel:* fraction of 18 model×task **final** rows passing each stage. Syntax and CDL validation stay at 100%; export stages drop sharply.
+Example behavioral check: task **T3** (duct static trim and respond). The black line is our reference; dashed lines are the three agents’ final simulations. Spread means the agents interpreted the written spec differently even when the code compiled.
 
-![Pass fraction per model and task (final)](results/figures/heatmap.png)
+| Model | Matches reference (6 tasks) | Exports to Niagara (6 tasks) |
+|-------|----------------------------|------------------------------|
+| claude-opus-5-6 | 3 | 3 |
+| grok-4.7 | 3 | 2 |
+| gemini-4-neon | 3 | 2 |
 
-*Heatmap:* green = all six stages pass for that task; red = early failure. T6 simulation (S3) fails for every model.
+## The six tests (tasks T1–T6)
 
-![CDL instance mapping tiers summed over final tasks](results/figures/exportability_stacked.png)
+Shared agent instruction: [tasks/CONTESTANT_BRIEF.md](tasks/CONTESTANT_BRIEF.md). The table links the exact spec files the models read.
 
-*Exportability:* stacked counts of **exact**, **approximate**, **simulation-only**, and **unsupported** CDL instances in finalists (stage S6).
+| Task | Plain English | Spec | Inputs → outputs |
+|------|---------------|------|------------------|
+| **T1** | Enable cooling from outdoor air with hysteresis | [T1_cooling_enable.md](tasks/T1_cooling_enable.md) | `TOut` (K) → `yEna` |
+| **T2** | Pump on/off with minimum run times | [T2_pump_min_on_off.md](tasks/T2_pump_min_on_off.md) | `uReq` → `yPum` |
+| **T3** | Duct static pressure trim & respond (G36-style) | [T3_duct_static_trim_respond.md](tasks/T3_duct_static_trim_respond.md) | `uDevSta`, `nReq` → `ySet` (Pa) |
+| **T4** | Supply-air temperature reset vs OAT and demand | [T4_supply_air_temp_reset.md](tasks/T4_supply_air_temp_reset.md) | `TOut`, `uCooDem` → `TSupSet` (K) |
+| **T5** | Two-chiller staging vs plant load | [T5_chiller_staging2.md](tasks/T5_chiller_staging2.md) | `uPlr`, `uEna` → `ySta` (0–2) |
+| **T6** | Lead/lag pump rotation (no library template) | [T6_lead_lag_pumps.md](tasks/T6_lead_lag_pumps.md) | `uEna`, faults → `yPum1`, `yPum2` |
 
-![Duct static setpoint trajectories (T3)](results/figures/trajectory_T3.png)
-
-*T3:* reference vs contestant `ySet` (Pa). Divergent timing/trim logic shows up as separation even when compile passes.
-
-![Chiller stage trajectories (T5)](results/figures/trajectory_T5.png)
-
-*T5:* reference vs contestant `ySta`. Staging hold semantics differ across models.
-
-![Behavioral error proxy CDF](results/figures/error_cdf.png)
-
-*Error CDF:* distribution of S4 error proxy (1 − discrete agreement or NRMSE). Failures pile at 1.0.
-
-![Repair iterations vs S4 pass rate](results/figures/cost_vs_accuracy.png)
-
-*Effort vs accuracy:* x = total `repair_iterations` from `log.json` (token cost was not logged); y = fraction of tasks passing S4 on **final** code.
-
-## Tasks T1–T6 (what agents were asked to build)
-
-Standard orchestration prompt: [tasks/CONTESTANT_BRIEF.md](tasks/CONTESTANT_BRIEF.md). Behavior and I/O below are quoted from the committed specs.
-
-| Task | HVAC sequence | Spec | Class | Inputs → outputs |
-|------|---------------|------|-------|------------------|
-| **T1** | Outdoor-air cooling enable with hysteresis | [T1_cooling_enable.md](tasks/T1_cooling_enable.md) | `CoolingEnable` | `TOut` (K) → `yEna` |
-| **T2** | Pump command with min on/off | [T2_pump_min_on_off.md](tasks/T2_pump_min_on_off.md) | `PumpMinOnOff` | `uReq` → `yPum` |
-| **T3** | G36 duct static trim & respond | [T3_duct_static_trim_respond.md](tasks/T3_duct_static_trim_respond.md) | `DuctStaticTrimRespond` | `uDevSta`, `nReq` → `ySet` (Pa) |
-| **T4** | Supply-air temperature reset | [T4_supply_air_temp_reset.md](tasks/T4_supply_air_temp_reset.md) | `SupplyAirTempReset` | `TOut`, `uCooDem` → `TSupSet` (K) |
-| **T5** | Two-stage chiller staging | [T5_chiller_staging2.md](tasks/T5_chiller_staging2.md) | `ChillerStaging2` | `uPlr`, `uEna` → `ySta` (0–2) |
-| **T6** | Lead/lag pump rotation (novel) | [T6_lead_lag_pumps.md](tasks/T6_lead_lag_pumps.md) | `LeadLagPumps` | `uEna`, `uFau1`, `uFau2` → `yPum1`, `yPum2` |
-
-**T1 behavior (excerpt from spec):**
+**T1 spec excerpt (what models were told):**
 
 > Set `yEna = true` when `TOut > 291.15` K. Set `yEna = false` when `TOut < 289.15` K. Hold previous value between 289.15 K and 291.15 K.
 
-## Contestant submissions
+[YAML machine-readable I/O](tasks/T1.yaml) for each task: `tasks/T1.yaml` … `tasks/T6.yaml`.
 
-Frozen trees (unchanged from standalone agent PRs):
+## What the agents submitted
 
-| Model | Summary | Final `.mo` files |
-|-------|---------|-------------------|
-| grok-4.7 | [SUMMARY.md](submissions/grok-4.7/SUMMARY.md) | `submissions/grok-4.7/T*/final/*.mo` |
-| claude-opus-5-6 | [SUMMARY.md](submissions/claude-opus-5-6/SUMMARY.md) | `submissions/claude-opus-5-6/T*/final/*.mo` |
-| gemini-4-neon | [SUMMARY.md](submissions/gemini-4-neon/SUMMARY.md) | `submissions/gemini-4-neon/T*/final/*.mo` |
+| Model | Notes | Files |
+|-------|-------|-------|
+| grok-4.7 | [SUMMARY.md](submissions/grok-4.7/SUMMARY.md) | [submissions/grok-4.7/](submissions/grok-4.7/) |
+| claude-opus-5-6 | [SUMMARY.md](submissions/claude-opus-5-6/SUMMARY.md) | [submissions/claude-opus-5-6/](submissions/claude-opus-5-6/) |
+| gemini-4-neon | [SUMMARY.md](submissions/gemini-4-neon/SUMMARY.md) | [submissions/gemini-4-neon/](submissions/gemini-4-neon/) |
 
-Example final paths:
+Example finals: [grok T1](submissions/grok-4.7/T1/final/CoolingEnable.mo) · [Claude T3](submissions/claude-opus-5-6/T3/final/DuctStaticTrimRespond.mo) · [Gemini T6](submissions/gemini-4-neon/T6/final/LeadLagPumps.mo).
 
-- [grok-4.7/T1/final/CoolingEnable.mo](submissions/grok-4.7/T1/final/CoolingEnable.mo)
-- [claude-opus-5-6/T3/final/DuctStaticTrimRespond.mo](submissions/claude-opus-5-6/T3/final/DuctStaticTrimRespond.mo)
-- [gemini-4-neon/T6/final/LeadLagPumps.mo](submissions/gemini-4-neon/T6/final/LeadLagPumps.mo)
+T1 code excerpts side by side: [results/REPORT.md — T1 samples](results/REPORT.md#t1-code-samples).
 
-Side-by-side excerpts for **T1** are in [results/REPORT.md#what-the-ai-produced-t1-coolingenable](results/REPORT.md#what-the-ai-produced-t1-coolingenable).
+## Scoring stages (technical names S1–S6)
 
-## Scoring stages (plain language)
-
-| Stage | Meaning |
-|-------|---------|
-| **S1** | OpenModelica accepts the Modelica class (`checkModel`). |
-| **S2** | CDL rules pass after CXF translation (`modelica-json` validation). |
-| **S3** | The generated bench model simulates and writes a CSV time series. |
-| **S4** | Contestant CSV matches the reference within per-task tolerances. |
-| **S5** | `pybog` writes a commissioning-policy `.bog` that headless BogCheck accepts. |
-| **S6** | Every CDL block instance is **exact** or **approximate** Niagara mapping—not **simulation-only** / unsupported under commissioning import. |
+| Plain language | Stage | Meaning |
+|----------------|-------|---------|
+| Compiles | S1 + S2 | OpenModelica `checkModel` and CDL validation |
+| Simulates | S3 | Harness model runs and produces a CSV |
+| Matches reference | S4 | CSV within tolerances vs reference (`bench/metrics.py`) |
+| Exports to Niagara | S5 + S6 | Commissioning `.bog` written **and** CDL blocks map to stock `kitControl` (not simulation-only) |
 
 ## How to reproduce
 
-Pinned image: `ghcr.io/bbartling/pybog-toolchain@sha256:0eb0fb3b0d2888a52e5c9b6ea5b1f804b6d32dd3186d84cfcf2ff4314b4f9584` (OpenModelica 1.26.3, Buildings 14.0.0).
+Toolchain image: `ghcr.io/bbartling/pybog-toolchain@sha256:0eb0fb3b0d2888a52e5c9b6ea5b1f804b6d32dd3186d84cfcf2ff4314b4f9584`.
 
 ```bash
 export PYBOG_IN_TOOLCHAIN=1
 cd research/ai-modelica-bench
 python3 bench/score.py --submissions submissions --reference reference
-python3 bench/report.py    # figures only; curated REPORT.md
+python3 bench/report.py
 ```
 
-Scores: `results/scores.json`, `results/scores.csv`. Without native OpenModelica, run `score.py` inside the toolchain container ([docs/toolchain.md](../../docs/toolchain.md)).
+See [docs/toolchain.md](../../docs/toolchain.md) to run `score.py` inside Docker. Outputs: `results/scores.json`, `results/figures/`.
 
-## Repository layout
+## Layout
 
 | Path | Purpose |
 |------|---------|
-| `tasks/` | Specs, YAML I/O, [CONTESTANT_BRIEF.md](tasks/CONTESTANT_BRIEF.md) |
-| `reference/AIBench/` | Reference Modelica blocks |
-| `submissions/` | Agent outputs (`attempt_0/`, `final/`, `log.json`) |
-| `bench/score.py` | Six-stage scorer |
-| `bench/report.py` | Regenerate `results/figures/` |
+| `tasks/` | Specs and [CONTESTANT_BRIEF.md](tasks/CONTESTANT_BRIEF.md) |
+| `reference/AIBench/` | Reference Modelica |
+| `submissions/` | Agent `attempt_0/` / `final/` trees |
+| `bench/score.py` / `bench/report.py` | Score and refresh the two public charts |
 | `results/REPORT.md` | Full write-up |
-
-Do not commit site-identifying metadata. Reference models are not contestant submissions.

@@ -1,6 +1,6 @@
 # Standard instruction given to each coding agent
 
-Each contestant (Grok 4.7, Claude Opus 5.6, Gemini 4 Neon) received the same brief, plus the per-task spec files linked below.
+Each contestant (Grok 4.7, Claude Opus 5.6, Gemini 4 Neon — coding agents run in Cursor) received the same brief, plus the per-task spec files linked below.
 
 > You are participating in the **PyBog AI Modelica/CDL benchmark**. For each task **T1–T6**:
 >
