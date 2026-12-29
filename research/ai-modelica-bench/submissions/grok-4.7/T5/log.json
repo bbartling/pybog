@@ -1,0 +1,11 @@
+{
+  "model": "AIBench.ChillerStaging2",
+  "task": "T5",
+  "repair_iterations": 2,
+  "compiler_available": true,
+  "compiler_errors_seen": [
+    "Purely discrete algebraic loops cannot be solved by iterative processes"
+  ],
+  "wall_minutes": 14,
+  "notes": "attempt_0 passed checkModel but translateModel failed on a discrete algebraic loop. final adds Pre blocks on the hold latch and hold timer. Simulation staged 0/1/2 with 900 s persistence and reset on disable."
+}

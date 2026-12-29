@@ -86,6 +86,30 @@ def test_every_cdl_import_gets_a_dev_note(policy: str, tmp_path: Path) -> None:
     assert "StringWritable" not in xml
 
 
+def test_dev_note_links_glossary_and_simulation_only_wording() -> None:
+    from bog_builder.cdl.export_policy import Fidelity
+    from bog_builder.cdl.mapping import CDL_PACKAGE
+
+    doc = {
+        "name": "tog",
+        "blocks": [
+            {
+                "id": "tog1",
+                "class": CDL_PACKAGE + "Logical.Toggle",
+                "parameters": {},
+            }
+        ],
+        "connections": [],
+        "inputs": [],
+        "outputs": [{"name": "y", "type": "boolean"}],
+    }
+    note = import_cdl_json(doc, policy="exploratory").get_text_note()
+    assert "cdl-kitcontrol-glossary.md" in note
+    assert "simulation-only" in note.lower()
+    diags = import_cdl_json(doc, policy="exploratory", dev_note=False).export_diagnostics
+    assert any(d.fidelity == Fidelity.SIMULATION_ONLY for d in diags)
+
+
 def test_time_suppression_stand_in_says_approximation() -> None:
     doc = json.loads((SOURCES / "importer_fixtures" / "time_suppression.json").read_text(encoding="utf-8"))
     note = import_cdl_json(doc).get_text_note()

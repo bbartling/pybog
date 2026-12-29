@@ -235,12 +235,17 @@ def render(rows: list[dict]) -> str:
         "Modelica Buildings Library v14.0.0 (every class file outside its "
         "`Interfaces`, `Types`, `Constants`, `Validation` and `BaseClasses` packages).",
         "",
+        "Human-oriented definitions: [cdl-kitcontrol-glossary.md](cdl-kitcontrol-glossary.md). "
+        "Do not confuse table kind **offline only** with a Niagara station that is "
+        "disconnected from live HVAC.",
+        "",
         "- **Kind**: *exact* means the same output for the same inputs; *approximate* "
         "means a stock lowering with a documented difference (see the note, and "
         "[export-policy.md](export-policy.md) for which differences block a "
-        "`commissioning` export); *offline only* means there is no stock block and "
-        "the archive cannot be saved; *not mapped* means the importer stops with an "
-        "error that names the class.",
+        "`commissioning` export); *offline only* (**simulation-only** in chat) means "
+        "there is no stock `kitControl` block—the CDL runs only in Modelica/pybog "
+        "simulation and the archive cannot be saved; *not mapped* means the importer "
+        "stops with an error that names the class.",
         "- **kitControl blocks**: *no block* means nothing is written for the class: "
         "its connections are rewired, or (`Utilities.Assert`) dropped.",
         "- **Proving bog**: the elementary example under `examples/cdl_bogs/` that "

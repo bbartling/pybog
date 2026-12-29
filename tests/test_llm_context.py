@@ -51,10 +51,14 @@ def test_bundle_starts_with_the_three_paths(tmp_path: Path) -> None:
 def test_ai_rules_teach_cdl_paths_and_dev_notes() -> None:
     rules = (REPO / "context" / "kitControlIntrol.txt").read_text(encoding="utf-8")
     workflow = (REPO / "docs" / "ai-agent-workflow.md").read_text(encoding="utf-8")
+    agents = (REPO / "AGENTS.md").read_text(encoding="utf-8")
     for text in (rules, workflow):
         assert "import_cdl_json" in text
         assert "append_text_note" in text and "set_text_note" in text
         assert "stock kitControl" in text
+    assert "cdl-kitcontrol-glossary.md" in workflow
+    assert "simulation-only" in agents
+    assert "cdl-kitcontrol-glossary.md" in agents
     assert "agent_worked_example.py" in rules and "agent_worked_example.py" in workflow
 
 

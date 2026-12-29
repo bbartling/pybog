@@ -1,0 +1,9 @@
+{
+  "model": "AIBench.PumpMinOnOff",
+  "task": "T2",
+  "repair_iterations": 0,
+  "compiler_available": true,
+  "compiler_errors_seen": [],
+  "wall_minutes": 14,
+  "notes": "attempt_0 compiled and simulated with Logical.TrueFalseHold. Minimum on 300 s and minimum off 180 s matched the request. final copies attempt_0."
+}

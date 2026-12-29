@@ -1,0 +1,9 @@
+{
+  "model": "gemini-4-neon",
+  "task": "T4",
+  "repair_iterations": 0,
+  "compiler_available": true,
+  "compiler_errors_seen": [],
+  "wall_minutes": 1.3,
+  "notes": "AIBench.SupplyAirTempReset using Reals.Line (clamped TOut 289.15..294.15 K -> 291.15..285.95 K), Reals.Subtract/Multiply for TMax - uCooDem*(TMax - 285.95), and Reals.Limiter [285.95, 291.15] K. Passed omc v1.28.0 checkModel, translateModel, 11-point behavioral simulation including out-of-range uCooDem clipping, and modelica-json --validate cdl under both Buildings 14.0.0 and 12.1.0."
+}

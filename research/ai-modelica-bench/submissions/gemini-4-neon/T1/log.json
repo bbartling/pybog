@@ -1,0 +1,9 @@
+{
+  "model": "gemini-4-neon",
+  "task": "T1",
+  "repair_iterations": 0,
+  "compiler_available": true,
+  "compiler_errors_seen": [],
+  "wall_minutes": 1.0,
+  "notes": "AIBench.CoolingEnable using Reals.Hysteresis (uLow=289.15 K, uHigh=291.15 K, pre_y_start=false). Passed omc v1.28.0 checkModel, translateModel, behavioral simulations (deadband transitions, boundaries, high-init), and modelica-json --validate cdl under both Buildings 14.0.0 and 12.1.0."
+}
