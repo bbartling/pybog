@@ -326,14 +326,15 @@ def _run_engineering(args: argparse.Namespace) -> int:
     print(json.dumps(report["stages"], indent=2))
     cxf_path = (report.get("cxf") or {}).get("cxf")
     if cxf_path:
+        effective = dict(report.get("parameters") or {})
+        for key, value in dict(args.param).items():
+            effective.setdefault(key, value)
         try:
-            document = cxf_to_cdl_document(
-                Path(cxf_path), parameters=dict(args.param)
-            )
+            document = cxf_to_cdl_document(Path(cxf_path), parameters=effective)
             summary = engineering.cdl_instance_mapping_summary(document)
             print(engineering.format_cdl_mapping_fidelity_summary(summary))
-        except (KeyError, TypeError, ValueError, OSError):
-            pass
+        except (KeyError, TypeError, ValueError, OSError) as exc:
+            print(f"pybog: could not summarize CDL fidelity: {exc}", file=sys.stderr)
     delivery = args.command == "build" and args.delivery
     if not engineering.required_gates_passed(report, delivery=delivery):
         mode = report.get("build_mode", "exploratory")
