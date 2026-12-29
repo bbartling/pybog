@@ -135,6 +135,39 @@ def _as_number(value: str) -> float:
     return number
 
 
+def resolve_engineering_trace_outputs(
+    output_specs: list[str],
+    *,
+    driver: str,
+    controller_outputs: frozenset[str],
+    controller_inputs: frozenset[str],
+    csv_columns: frozenset[str],
+) -> tuple[list[str], str | None]:
+    """Map requirement outputs to ``driver.short`` trace columns from compiler metadata."""
+    resolved: list[str] = []
+    for spec in output_specs:
+        if "." in spec:
+            prefix, short = spec.rsplit(".", 1)
+        else:
+            prefix, short = "", spec
+        if prefix and prefix != driver:
+            return [], f"output {spec!r} is not under driver instance {driver!r}"
+        if short in controller_inputs and short not in controller_outputs:
+            return [], f"output {spec!r} names a controller input, not an output"
+        if short not in controller_outputs:
+            return [], f"output {spec!r} is not a public controller output"
+        canonical = f"{driver}.{short}"
+        if canonical not in csv_columns:
+            return [], f"trace has no column {canonical}"
+        aliases = [col for col in csv_columns if col == short or col.endswith(f".{short}")]
+        if len(aliases) > 1:
+            return [], f"ambiguous trace columns for {short!r}: {sorted(aliases)}"
+        if spec in csv_columns and spec != canonical:
+            return [], f"compare {canonical}, not unrelated column {spec!r}"
+        resolved.append(canonical)
+    return resolved, None
+
+
 def _input_columns(requirements: dict[str, Any]) -> list[str]:
     names = []
     for name in requirements.get("observe", []):
@@ -162,6 +195,10 @@ def check_trace(
     output_column: str,
     *,
     tolerance: float = 1e-6,
+    engineering_mode: bool = False,
+    driver: str = "seq",
+    controller_outputs: frozenset[str] | None = None,
+    controller_inputs: frozenset[str] | None = None,
 ) -> dict[str, Any]:
     with csv_path.open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
@@ -171,7 +208,26 @@ def check_trace(
             name.rsplit(".", 1)[-1] for name in (requirements.get("outputs") or [output_column])
         ]
         requirements.setdefault("expected_name", requirements["expected_names"][0])
-    outputs = requirements.get("outputs") or [output_column]
+    output_specs = list(requirements.get("outputs") or [output_column])
+    outputs = output_specs
+    if engineering_mode:
+        if controller_outputs is None or controller_inputs is None:
+            return {
+                "status": "FAIL",
+                "diagnostics": "engineering trace check missing controller connector metadata",
+                "failures": [],
+            }
+        header = frozenset(rows[0]) if rows else frozenset()
+        resolved, err = resolve_engineering_trace_outputs(
+            output_specs,
+            driver=driver,
+            controller_outputs=controller_outputs,
+            controller_inputs=controller_inputs,
+            csv_columns=header,
+        )
+        if err:
+            return {"status": "FAIL", "diagnostics": err, "failures": []}
+        outputs = resolved
     if not rows or "time" not in rows[0] or any(name not in rows[0] for name in outputs):
         missing = next((name for name in outputs if not rows or name not in rows[0]), output_column)
         return {
