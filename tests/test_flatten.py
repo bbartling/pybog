@@ -71,6 +71,38 @@ def test_flattened_document_imports(flattener: Flattener, tmp_path: Path) -> Non
     assert "Flattened" not in builder.get_text_note()  # provenance is added by the sweep tool
 
 
+@pytest.mark.parametrize(
+    ("rng", "expected"),
+    [
+        ("10:-2:2", [10, 8, 6, 4, 2]),
+        ("1:3:7", [1, 4, 7]),
+        ("5:2:8", [5, 7]),
+        ("1:2:3", [1, 3]),
+    ],
+)
+def test_step_for_loop_range(flattener: Flattener, rng: str, expected: list[int]) -> None:
+    expr = {
+        "for_loop": {
+            "expression": "i",
+            "for_loop": [{"name": "i", "range": rng}],
+        }
+    }
+    assert list(flattener.evaluate(expr, {})) == expected
+
+
+def test_zero_step_for_loop_rejected(flattener: Flattener) -> None:
+    from bog_builder.cdl.flatten import Unresolved
+
+    expr = {
+        "for_loop": {
+            "expression": "i",
+            "for_loop": [{"name": "i", "range": "1:0:3"}],
+        }
+    }
+    with pytest.raises((Unresolved, ValueError)):
+        flattener.evaluate(expr, {})
+
+
 def test_multi_iterator_array_constructor(flattener: Flattener) -> None:
     # {i + 10*j for i in 1:2, j in 1:3}: the last iterator is the outer dimension.
     expr = {
