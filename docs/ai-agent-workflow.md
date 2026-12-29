@@ -13,8 +13,11 @@ pybog doctor
 pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo \
   -o build/exhaust-fan \
   --requirements examples/cdl_bogs/making_cdl/requirements/exhaust_fan_enable.json \
-  --check-model examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnableCheck.mo
+  --check-model examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnableCheck.mo \
+  --delivery
 ```
+
+Use **`--delivery`** when the build is meant for a technician handoff: it requires PASS on independent functional testing and the reference simulation. Omit `--delivery` only for exploratory iteration (report `build_mode` is `exploratory` / unverified).
 
 On Windows, the same build can be started with `toolchain\windows\Invoke-PyBog.ps1`. Docker Desktop runs the Linux toolchain. Niagara Workbench stays on the Windows host. A missing compiler, a failed requirement, or an unsupported Niagara mapping stops the build. The agent does not replace that failure with a hand-wired Python sheet and call it verified.
 
