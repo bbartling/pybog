@@ -17,9 +17,9 @@
 | [#159](https://github.com/bbartling/pybog/pull/159) | **Closed** (duplicate of #156 squash) | #139 typed requirements |
 | [#161](https://github.com/bbartling/pybog/pull/161) | **Merged** | AI bench Round 2 (research) |
 | [#162](https://github.com/bbartling/pybog/pull/162) | **Merged** | Release **0.4.1** on `develop` (`2030f30`) |
-| [#166](https://github.com/bbartling/pybog/pull/166) | **Open** | GHCR digest pin for 0.4.1 (after Toolchain) |
+| [#166](https://github.com/bbartling/pybog/pull/166) | **Merged** | GHCR digest pin for 0.4.1 |
 
-**`develop` after #162:** `2030f30876bd007085daef344b1c2776a104f67a`.
+**`develop` after #166:** `b405f81` — `0.4.1` + digest `sha256:2b5e5feb…be9f3e`.
 
 ## Issue | action | reason
 
