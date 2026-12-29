@@ -86,6 +86,7 @@ cover/
 # ...but Modelica sources are .mo too
 !tests/fixtures/**/*.mo
 !examples/**/*.mo
+!research/ai-modelica-bench/**/*.mo
 *.pot
 
 # Django stuff:
