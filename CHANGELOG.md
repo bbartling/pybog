@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- **`pybog build`:** prints a plain-language CDL kitControl fidelity summary (approximate and **simulation-only** block classes; see `docs/cdl-kitcontrol-glossary.md`) after the stage report when CXF translation succeeded.
+- **`pybog build`:** prints a plain-language CDL kitControl fidelity summary (approximate and **simulation-only** block classes; see `docs/cdl-kitcontrol-glossary.md`) after the stage report when CXF translation succeeded. using effective build parameters from the validation report (not only CLI `--param`).
 - **Glossary and DevNote wording:** `docs/cdl-kitcontrol-glossary.md` defines exact / approximate / simulation-only and station vs headless validation. DevNotes and agent docs use **simulation-only** instead of ambiguous “offline” when speaking to humans.
 - **Agent docs:** Modelica CDL + `pybog build` is the mandatory default; hand-wired `BogFolderBuilder` Python is a last resort after CDL iteration, with human consent.
 
