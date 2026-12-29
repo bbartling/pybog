@@ -123,7 +123,7 @@ jobs:
             --lock toolchain/lock.json \
             --revision "${GITHUB_SHA}" \
             --digest "${digest}" \
-            --package-version 0.3.1 \
+            --package-version 0.4.0 \
             -o pybog-toolchain.json
       - name: Upload the host release manifest
         uses: actions/upload-artifact@v4

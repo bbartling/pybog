@@ -8,9 +8,9 @@ PyBog translates Modelica Control Description Language (CDL) into a `.bog` file 
 
 [PyPI](https://pypi.org/project/pybog/) · [Windows setup](docs/toolchain.md) · [Agent instructions](AGENTS.md) · [Discord](https://discord.gg/qjT3w9y3pu)
 
-## Test the 0.4.0 preview
+## Try PyBog 0.4.0
 
-[Download the Niagara test pack](https://raw.githubusercontent.com/bbartling/pybog/develop/pilot/PyBog-ExhaustFan-Bench.zip) for a licensed Windows bench, or [try the Windows compiler](https://raw.githubusercontent.com/bbartling/pybog/develop/pilot/PyBog-Windows-Preview.zip) with Docker Desktop. Extract the ZIP and open **OPEN-FIRST.txt**. [Send feedback](pilot/README.md) without a GitHub account.
+[Download the Niagara test pack](https://raw.githubusercontent.com/bbartling/pybog/develop/pilot/PyBog-ExhaustFan-Bench.zip) for a licensed Windows bench, or [try the Windows compiler](https://raw.githubusercontent.com/bbartling/pybog/develop/pilot/PyBog-Windows.zip) with Docker Desktop. Extract the ZIP and open **OPEN-FIRST.txt**. [Send feedback](pilot/README.md) without a GitHub account.
 
 ## Try an exhaust fan
 

@@ -12,7 +12,7 @@ Status is recorded from commands that were run. `NOT RUN` is not a pass.
 
 - `pytest -q`: 1311 passed, 14 skipped.
 - `ruff check src tests toolchain validation run_all_examples.py run_all_playgrounds.py`: passed.
-- Package version remains 0.3.1.
+- The development baseline reported 0.3.1. The Modelica-first release is 0.4.0.
 
 ## Issues
 
