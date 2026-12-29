@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import os
 import re
@@ -39,6 +40,17 @@ STAGES = (
 )
 TASK_IDS = ("T1", "T2", "T3", "T4", "T5", "T6")
 SKIP_COMPILER = "skipped: no compiler"
+
+
+def _reference_source_hash(reference_root: Path, task: str) -> str:
+    block = BLOCK[task]
+    ref_mo = reference_root / "AIBench" / f"{block}.mo"
+    return hashlib.sha256(ref_mo.read_bytes()).hexdigest() if ref_mo.is_file() else ""
+
+
+def reference_trajectory_cache_key(reference_root: Path, task: str) -> str:
+    """Cache key for reference CSV trajectories; changes when the reference block changes."""
+    return f"{task}:{_reference_source_hash(reference_root, task)}"
 
 
 def compiler_available() -> bool:
@@ -118,7 +130,7 @@ def score_one(
     source: Path,
     reference_root: Path,
     work: Path,
-    ref_csv_cache: dict[str, Path],
+    ref_csv_cache: dict[str, Path],  # keyed by reference_trajectory_cache_key
     results_root: Path | None = None,
 ) -> dict[str, object]:
     block = BLOCK[task]
@@ -219,9 +231,10 @@ def score_one(
         if results_root is not None
         else None
     )
-    if task not in ref_csv_cache or not ref_csv_cache[task].is_file():
+    cache_key = reference_trajectory_cache_key(reference_root, task)
+    if cache_key not in ref_csv_cache or not ref_csv_cache[cache_key].is_file():
         if ref_traj_file is not None and ref_traj_file.is_file():
-            ref_csv_cache[task] = ref_traj_file
+            ref_csv_cache[cache_key] = ref_traj_file
         else:
             ref_mo = reference_root / "AIBench" / f"{block}.mo"
             _prepare_modelica_tree(ref_mo, work / "ref_tree", reference_root)
@@ -241,14 +254,14 @@ def score_one(
                 row["stages"]["S4_behavior"] = _stage_results("fail", "reference sim failed")
                 _mark_remaining_not_run(row, "S4_behavior")
                 return row
-            ref_csv_cache[task] = Path(ref_sim["result"])
+            ref_csv_cache[cache_key] = Path(ref_sim["result"])
             if ref_traj_file is not None:
                 ref_traj_file.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(ref_csv_cache[task], ref_traj_file)
-                ref_csv_cache[task] = ref_traj_file
+                shutil.copy2(ref_csv_cache[cache_key], ref_traj_file)
+                ref_csv_cache[cache_key] = ref_traj_file
 
     tol = TASK_TOLERANCES[task]
-    behavior = evaluate_task(task, ref_csv_cache[task], test_csv, tol)
+    behavior = evaluate_task(task, ref_csv_cache[cache_key], test_csv, tol)
     row["stages"]["S4_behavior"] = _stage_results(
         "pass" if behavior["passed"] else "fail",
         json.dumps(behavior["metrics"]),
