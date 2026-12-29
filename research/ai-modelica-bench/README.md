@@ -1,46 +1,21 @@
-# AI Modelica / CDL benchmark
+# AI CDL benchmark
 
-Research harness for scoring coding agents on HVAC sequences in **OpenModelica CDL** (`AIBench` package) through compile, CDL validation, simulation, behavioral equivalence, and **pybog** export.
+Three coding agents (Grok 4.7, Claude Opus 5.6, Gemini 4 Neon) each had to write **six HVAC control sequences** in Modelica CDL; every **final** `.mo` file was checked against a reference implementation (compile, simulate, match behavior, export to Niagara).
 
-## Layout
+**[Full report — task table, scores, charts](results/REPORT.md)**
 
-| Path | Purpose |
-|------|---------|
-| `tasks/` | Task specs (interface + tolerances) |
-| `reference/AIBench/` | Gold Modelica blocks (verified in `pybog-toolchain` image) |
-| `submissions/<model-id>/` | Contestant trees (`attempt_0/`, `final/`, `log.json`) |
-| `bench/score.py` | Five-stage funnel scorer |
-| `bench/report.py` | Figures + `results/REPORT.md` |
-| `results/` | `scores.csv`, `scores.json`, `figures/` |
+| What | Where |
+|------|--------|
+| Task specs agents read | [tasks/CONTESTANT_BRIEF.md](tasks/CONTESTANT_BRIEF.md), [tasks/T1_cooling_enable.md](tasks/T1_cooling_enable.md) … [T6_lead_lag_pumps.md](tasks/T6_lead_lag_pumps.md) |
+| Reference Modelica | [reference/AIBench/](reference/AIBench/) |
+| Agent submissions | [submissions/](submissions/) |
+| Scores | [results/scores.json](results/scores.json) |
 
-## Run (Linux + Docker)
-
-Pin the same digest as PyBog 0.4.0 (`pybog doctor`), then:
+**Reproduce** (pinned [toolchain](https://github.com/bbartling/pybog/blob/develop/docs/toolchain.md)):
 
 ```bash
-export PYBOG_TOOLCHAIN_IMAGE=ghcr.io/bbartling/pybog-toolchain@sha256:0eb0fb3b0d2888a52e5c9b6ea5b1f804b6d32dd3186d84cfcf2ff4314b4f9584
-docker pull "$PYBOG_TOOLCHAIN_IMAGE"
-docker run --rm --network none \
-  -v "$PWD/../../..:/repo:ro" \
-  -v "$PWD/results:/results:rw" \
-  -e PYBOG_IN_TOOLCHAIN=1 \
-  -w /repo/research/ai-modelica-bench \
-  "$PYBOG_TOOLCHAIN_IMAGE" \
-  python3 bench/score.py --results /results
-docker run --rm \
-  -v "$PWD/results:/results:rw" \
-  -w /results \
-  "$PYBOG_TOOLCHAIN_IMAGE" \
-  python3 -c "import matplotlib; import bench.report"  # or use host Python
-python3 bench/report.py --results results
+export PYBOG_IN_TOOLCHAIN=1
+cd research/ai-modelica-bench
+python3 bench/score.py --submissions submissions --reference reference
+python3 bench/report.py
 ```
-
-Without OpenModelica, stages are marked `skipped: no compiler`.
-
-## Add a contestant
-
-1. Create `submissions/<model-id>/T<n>/{attempt_0,final}/<BlockName>.mo` under package `AIBench` with the task I/O from `tasks/`.
-2. Optional `log.json`: `{model, task, repair_iterations, compiler_available, notes}` (+ cost fields for future charts).
-3. Run `bench/score.py` and `bench/report.py`.
-
-Do not commit proprietary site metadata. Reference solutions are not contestant submissions.
