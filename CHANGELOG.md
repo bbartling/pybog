@@ -6,23 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+## [0.4.1] - 2026-12-29
+
+Engineering-review patch on 0.4.0. **`pybog build --delivery`** requires PASS on reference simulation and functional testing.
+
 ### Fixed
 
-- **Workbench batch:** require a source inventory, refuse duplicate output stems and missing directories, and write per-archive receipts (#125).
-- **Timer normalization:** bare `Logical.Timer` sources are not coerced to `.y`; elapsed numeric output stays distinct from Boolean `passed` (#124).
-- **Functional testing:** engineering builds resolve requirement outputs to the driver instance and controller public outputs from OpenModelica metadata, rejecting unrelated or ambiguous CSV columns (#139).
-- **`pybog build --delivery`:** handoff builds require PASS on reference simulation and functional testing; exploratory builds stay available and are labeled unverified (#138, #139, #140).
+- **Workbench batch:** source inventory, duplicate-stem refusal, per-archive receipts ([#153](https://github.com/bbartling/pybog/pull/153), #125).
+- **Timer normalization:** keep `Logical.Timer.y` distinct from bare boolean wiring ([#154](https://github.com/bbartling/pybog/pull/154), #124).
+- **CDL flatten:** inclusive integer ``a:s:b`` step ranges in comprehensions ([#155](https://github.com/bbartling/pybog/pull/155), #133).
+- **Functional testing:** resolve requirement trace columns from driver/controller metadata ([#151](https://github.com/bbartling/pybog/pull/151), #139).
+- **AI Modelica bench:** reference trajectory cache keys hash reference block source ([#157](https://github.com/bbartling/pybog/pull/157)).
 
 ### Changed
 
-- **`pybog build`:** prints a plain-language CDL kitControl fidelity summary (approximate and **simulation-only** block classes; see `docs/cdl-kitcontrol-glossary.md`) after the stage report when CXF translation succeeded. using effective build parameters from the validation report (not only CLI `--param`).
-- **Glossary and DevNote wording:** `docs/cdl-kitcontrol-glossary.md` defines exact / approximate / simulation-only and station vs headless validation. DevNotes and agent docs use **simulation-only** instead of ambiguous “offline” when speaking to humans.
-- **Agent docs:** Modelica CDL + `pybog build` is the mandatory default; hand-wired `BogFolderBuilder` Python is a last resort after CDL iteration, with human consent.
+- **`pybog build --delivery`:** exploratory builds stay labeled unverified until delivery gates pass ([#152](https://github.com/bbartling/pybog/pull/152), #138–#140).
+- **CDL kitControl fidelity summary:** plain-language approximate and **simulation-only** classes (see `docs/cdl-kitcontrol-glossary.md`) using effective parameters from the validation report ([#156](https://github.com/bbartling/pybog/pull/156), #140).
+- **Host toolchain:** `image_reference()` reads `pybog-toolchain.json` on the host; README status **beta** ([#158](https://github.com/bbartling/pybog/pull/158)).
 
 ### Added
 
-- **Requirement outputs:** each output may be a string column name or an object with per-output `kind`/`type`, `unit`, `tolerance`, and a unique `expected_key` in cases (strings keep file-level defaults). Part of #139.
-- **`research/ai-modelica-bench/`:** multi-model CDL benchmark harness, contestant submissions, S6 exportability scoring, results and REPORT.
+- **Typed requirement outputs:** per-output `kind`/`type`, `unit`, `tolerance`, and unique `expected_key`; string outputs stay backward compatible ([#159](https://github.com/bbartling/pybog/pull/159), #139).
+
+### Docs / research
+
+- **AI Modelica/CDL benchmark Round 2:** official Buildings G36 ground-truth tasks, Grok contestant runs, and [`round2/REPORT.md`](research/ai-modelica-bench/round2/REPORT.md) ([#161](https://github.com/bbartling/pybog/pull/161)).
 
 ## [0.4.0] - 2026-12-28
 

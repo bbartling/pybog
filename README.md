@@ -6,9 +6,9 @@
 
 PyBog translates Modelica Control Description Language (CDL) into a `.bog` file built with stock Niagara `kitControl` blocks. No custom Niagara module is required.
 
-[Downloads](https://github.com/bbartling/pybog/releases/tag/v0.4.0) · [PyPI](https://pypi.org/project/pybog/) · [Windows setup](docs/toolchain.md) · [Agent instructions](AGENTS.md) · [Discord](https://discord.gg/qjT3w9y3pu)
+[Downloads](https://github.com/bbartling/pybog/releases/tag/v0.4.1) · [PyPI](https://pypi.org/project/pybog/) · [Windows setup](docs/toolchain.md) · [Agent instructions](AGENTS.md) · [Discord](https://discord.gg/qjT3w9y3pu)
 
-## Try PyBog 0.4.0
+## Try PyBog 0.4.1
 
 > Claude, use PyBog to model a two-chiller plant. Calculate cooling load from chilled-water flow and supply and return temperatures. Request the lag chiller above 85% of lead capacity for 10 minutes and release it below 60% for 15 minutes. Use a PID loop to control tower fan speed to a 78 °F condenser water supply setpoint. Ask me for missing design details, simulate a load ramp up and down, and flag any logic PyBog can’t export to Niagara.
 
