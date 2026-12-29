@@ -12,7 +12,11 @@ PyBog translates Modelica Control Description Language (CDL) into a `.bog` file 
 
 > Claude, use PyBog to model a two-chiller plant. Calculate cooling load from chilled-water flow and supply and return temperatures. Request the lag chiller above 85% of lead capacity for 10 minutes and release it below 60% for 15 minutes. Use a PID loop to control tower fan speed to a 78 °F condenser water supply setpoint. Ask me for missing design details, simulate a load ramp up and down, and flag any logic PyBog can’t export to Niagara.
 
-Claude builds the sequence from Control Description Language (CDL) blocks in a Modelica file (`.mo`) and writes independent test cases on your Windows laptop. It pulls the prebuilt PyBog image from **GitHub Container Registry (GHCR)** and runs OpenModelica, CDL validation and simulation in Docker Desktop. PyBog maps supported CDL logic to Niagara blocks and checks the `.bog` offline. If a required mapping is missing, the build stops without publishing a file. Open a successful build in licensed Niagara Workbench.
+[Control Description Language (CDL)](https://obc.lbl.gov/specification/cdl.html) is a vendor-independent way to describe building controls with connected blocks, standardized in ASHRAE 231.
+
+1. **Write the sequence.** Claude or another coding agent connects CDL blocks in a Modelica file (`.mo`) and writes independent test cases. If one block can’t express a function, the agent can combine several. For example, a comparison and an on-delay timer can detect 10 minutes above 85% load.
+2. **Run PyBog.** The agent pulls the prebuilt image from **GitHub Container Registry (GHCR)** and runs `pybog build` in Docker Desktop. PyBog uses OpenModelica to compile and simulate the sequence, compares the results with the test cases, and validates the CDL.
+3. **Review the wiresheet.** PyBog maps supported CDL blocks to Niagara `kitControl` blocks and checks the `.bog` offline. If a required mapping is missing, PyBog stops without publishing the file. Open a successful build in licensed Niagara Workbench on Windows.
 
 ![A technician asks Claude for chiller logic. Claude and PyBog check the model, then the technician opens a sample hysteresis wiresheet in Niagara Workbench.](https://raw.githubusercontent.com/bbartling/pybog/develop/docs/media/pybog-flow.gif)
 
