@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Requirement outputs:** each output may be a string column name or an object with per-output `kind`/`type`, `unit`, `tolerance`, and a unique `expected_key` in cases (strings keep file-level defaults). Part of #139.
 - **`research/ai-modelica-bench/`:** multi-model CDL benchmark harness, contestant submissions, S6 exportability scoring, results and REPORT.
 
 ## [0.4.0] - 2026-12-28
