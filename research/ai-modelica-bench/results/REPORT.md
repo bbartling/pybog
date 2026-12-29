@@ -1,5 +1,7 @@
 # AI CDL benchmark — report
 
+**Round 2** (official Buildings G36 references): [../round2/REPORT.md](../round2/REPORT.md)
+
 Each of three coding agents (**Grok 4.7**, **Claude Opus 5.6**, **Gemini 4 Neon**) was given **six HVAC control sequences** to implement as Modelica [CDL](https://obc.lbl.gov/specification/cdl.html) blocks in package `AIBench`. Each **final** submission was scored against a confirmed-working **reference** implementation: compile and validate CDL, run a timed simulation harness, compare outputs to the reference, then attempt a commissioning Niagara `.bog` export with stock `kitControl` mapping.
 
 Scores below use each model’s **`final`** folder only (after compiler-feedback edits). **Pass** / **Fail** per model means pass or fail on that check for that task.

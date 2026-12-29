@@ -44,6 +44,8 @@ docker run --rm --network none --user "$(id -u):$(id -g)" \
 
 Inside the container, `simulate_references.py` copies `reference/`, generates each `AIBenchR2.T*n*Bench` model ([`bench/driver_gen_r2.py`](bench/driver_gen_r2.py)), simulates with OpenModelica 1.26.3, and writes CSVs plus [`results/reference_manifest.json`](results/reference_manifest.json) (wrapper hashes and image digest).
 
+**Results:** [REPORT.md](REPORT.md) · [scores.json](results/scores.json)
+
 Phase 2 scoring (after submissions land):
 
 ```bash
