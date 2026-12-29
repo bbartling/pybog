@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+### Fixed
+
+- **Functional testing:** engineering builds resolve requirement outputs to the driver instance and controller public outputs from OpenModelica metadata, rejecting unrelated or ambiguous CSV columns (#139).
+
 ### Changed
 
 - **`pybog build`:** prints a plain-language CDL kitControl fidelity summary (approximate and **simulation-only** block classes; see `docs/cdl-kitcontrol-glossary.md`) after the stage report when CXF translation succeeded.

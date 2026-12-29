@@ -278,6 +278,27 @@ def _parameter_script(class_name: str, parameters: dict[str, Any] | None) -> str
     return "".join(lines)
 
 
+_CONNECTOR_CAUSALITY = re.compile(
+    r'<ScalarVariable\s+name="([^"]+)"[^>]*\scausality="(input|output)"',
+    re.I,
+)
+
+
+def controller_connectors_from_init(work: Path, class_name: str) -> dict[str, frozenset[str]]:
+    """Public controller connectors from a translateModel ``*_init.xml``."""
+    path = work / f"{class_name}_init.xml"
+    if not path.is_file():
+        return {"inputs": frozenset(), "outputs": frozenset()}
+    inputs: set[str] = set()
+    outputs: set[str] = set()
+    for match in _CONNECTOR_CAUSALITY.finditer(path.read_text(encoding="utf-8", errors="replace")):
+        name, causality = match.group(1), match.group(2).lower()
+        if "." in name:
+            continue
+        (outputs if causality == "output" else inputs).add(name)
+    return {"inputs": frozenset(inputs), "outputs": frozenset(outputs)}
+
+
 def _compiled_parameters(work: Path, class_name: str) -> dict[str, float]:
     path = work / f"{class_name}_init.xml"
     if not path.is_file():
@@ -817,10 +838,15 @@ def _build_into(
             _stage(report, "functional_testing", FAIL)
             _write_report(output, report)
             return report
+        connectors = controller_connectors_from_init(work, name)
         checked_trace = check_trace(
             spec,
             Path(simulated["result"]),
             spec.get("output", "seq.yFan"),
+            engineering_mode=True,
+            driver=driver,
+            controller_outputs=connectors["outputs"],
+            controller_inputs=connectors["inputs"],
         )
         _stage(report, "functional_testing", checked_trace["status"])
         report["requirements"] = {
