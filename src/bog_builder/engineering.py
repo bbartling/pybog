@@ -634,10 +634,13 @@ def build_sequence(
     intervals: int = 20,
     requirements: Path | None = None,
     check_model_path: Path | None = None,
+    delivery: bool = False,
 ) -> dict[str, Any]:
     source = source.resolve()
     output = output.resolve()
     name = discover_class(source, class_name)
+    if delivery and requirements is None:
+        raise ValueError("delivery builds require --requirements and --check-model")
     if requirements is not None:
         from .requirements import load_requirements
 
@@ -673,6 +676,7 @@ def build_sequence(
             intervals=intervals,
             requirements=requirements,
             check_model_path=check_model_path,
+            delivery=delivery,
         )
         _publish_build(staging, output, report)
     except Exception:
@@ -682,7 +686,7 @@ def build_sequence(
 
 
 def _publish_build(staging: Path, output: Path, report: dict[str, Any]) -> None:
-    if not required_gates_passed(report):
+    if not required_gates_passed(report, delivery=report.get("build_mode") == "delivery"):
         niagara = staging / "niagara"
         if niagara.exists():
             shutil.rmtree(niagara)
@@ -728,6 +732,7 @@ def _build_into(
     intervals: int,
     requirements: Path | None,
     check_model_path: Path | None,
+    delivery: bool = False,
 ) -> dict[str, Any]:
     output.mkdir(parents=True, exist_ok=True)
     source_dir = output / "source"
@@ -755,6 +760,7 @@ def _build_into(
         "class": name,
         "profile": _profile(),
         "pybog": __version__,
+        "build_mode": "delivery" if delivery else "exploratory",
         "stages": {
             "openmodelica_syntax": NOT_RUN,
             "modelica_compilation": NOT_RUN,
@@ -942,7 +948,7 @@ def _write_report(output: Path, report: dict[str, Any]) -> None:
     )
 
 
-def required_gates_passed(report: dict[str, Any]) -> bool:
+def required_gates_passed(report: dict[str, Any], *, delivery: bool = False) -> bool:
     stages = report["stages"]
     needed = (
         "openmodelica_syntax",
@@ -952,10 +958,16 @@ def required_gates_passed(report: dict[str, Any]) -> bool:
         "bog_generation",
         "offline_graph_validation",
     )
-    if stages.get("functional_testing") not in (None, NOT_RUN, PASS):
-        return False
-    if stages.get("reference_simulation") == FAIL:
-        return False
+    if delivery:
+        if stages.get("reference_simulation") != PASS:
+            return False
+        if stages.get("functional_testing") != PASS:
+            return False
+    else:
+        if stages.get("functional_testing") not in (None, NOT_RUN, PASS):
+            return False
+        if stages.get("reference_simulation") == FAIL:
+            return False
     return all(stages[name] == PASS for name in needed)
 
 

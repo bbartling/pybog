@@ -120,6 +120,11 @@ def _build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="Modelica model that drives the sequence for the requirement check",
     )
+    build.add_argument(
+        "--delivery",
+        action="store_true",
+        help="handoff build for technicians: require PASS on reference simulation and functional testing",
+    )
     validate = sub.add_parser("validate", help="offline structural check of a .bog archive")
     validate.add_argument("archive", type=Path)
     report = sub.add_parser("report", help="print the engineering report from a build directory")
@@ -302,6 +307,9 @@ def _run_engineering(args: argparse.Namespace) -> int:
             return 1
         return 0
     try:
+        if args.delivery and not args.requirements:
+            print("pybog: --delivery requires --requirements and --check-model", file=sys.stderr)
+            return 2
         report = engineering.build_sequence(
             args.source,
             args.output,
@@ -310,6 +318,7 @@ def _run_engineering(args: argparse.Namespace) -> int:
             simulate=args.simulate,
             requirements=args.requirements,
             check_model_path=args.check_model,
+            delivery=args.delivery,
         )
     except (FileExistsError, ValueError) as exc:
         print(f"pybog: {exc}", file=sys.stderr)
@@ -325,9 +334,18 @@ def _run_engineering(args: argparse.Namespace) -> int:
             print(engineering.format_cdl_mapping_fidelity_summary(summary))
         except (KeyError, TypeError, ValueError, OSError):
             pass
-    if not engineering.required_gates_passed(report):
-        print(f"pybog: engineering build failed; see {args.output / 'reports' / 'validation.json'}", file=sys.stderr)
+    delivery = args.command == "build" and args.delivery
+    if not engineering.required_gates_passed(report, delivery=delivery):
+        mode = report.get("build_mode", "exploratory")
+        print(
+            f"pybog: {mode} build failed; see {args.output / 'reports' / 'validation.json'}",
+            file=sys.stderr,
+        )
         return 1
+    if delivery:
+        print("pybog: delivery build passed all verification gates")
+    else:
+        print("pybog: exploratory build (unverified for handoff until delivery gates pass)")
     print(f"Wrote {args.output}")
     return 0
 
