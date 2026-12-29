@@ -1,0 +1,8 @@
+task,attempt,S1_check,S2_cdl,S3_simulate,S4_behavior,S5_export
+T1,reference,pass,pass,pass,pass,pass
+T2,reference,pass,pass,pass,pass,fail
+T3,reference,pass,pass,pass,pass,fail
+T4,reference,pass,pass,pass,pass,pass
+T5,reference,pass,pass,pass,pass,fail
+T6,reference,pass,pass,pass,pass,fail
+T1,_example/attempt_0,pass,pass,fail,skipped: no compiler,skipped: no compiler

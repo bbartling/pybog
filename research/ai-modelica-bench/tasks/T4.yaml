@@ -1,0 +1,10 @@
+id: T4
+class: AIBench.SupplyAirTempReset
+inputs:
+  - {name: TOut, type: Real, unit: K}
+  - {name: uCooDem, type: Real, min: 0, max: 1}
+outputs: [{name: TSupSet, type: Real, unit: K}]
+bench: AIBench.T4SupplyAirTempResetBench
+stop_time_s: 7200
+intervals: 720
+spec: T4_supply_air_temp_reset.md

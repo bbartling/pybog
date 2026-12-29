@@ -1,0 +1,191 @@
+[
+  {
+    "task": "T1",
+    "attempt": "reference",
+    "class": "AIBench.CoolingEnable",
+    "stages": {
+      "S1_check": {
+        "status": "pass",
+        "detail": "ldings14:/tmp/aibench-3oteusas/modelica (uses-annotation may be wrong).\n\"\n\n\n\"\"\n\n\n\"\"\n\ntrue\n\"[/tmp/aibench-3oteusas/modelica/AIBench/package.order:0:0-0:0:readonly] Warning: The package.order file does not list all .mo files and directories (containing package.mo) present in its directory.\nMissing names are:\n\tT1CoolingEnableBench\n\"\ntrue\n\"\"\n\"Check of AIBench.CoolingEnable completed successfully.\nClass AIBench.CoolingEnable has 4 equation(s) and 4 variable(s).\n2 of these are trivial equation(s).\"\n\"\""
+      },
+      "S2_cdl": {
+        "status": "pass",
+        "detail": ""
+      },
+      "S3_simulate": {
+        "status": "pass",
+        "detail": "rows=1270"
+      },
+      "S4_behavior": {
+        "status": "pass",
+        "detail": "{\"yEna\": {\"agreement\": 1.0, \"edge_timing_s\": 0.0}}"
+      },
+      "S5_export": {
+        "status": "pass",
+        "detail": ""
+      }
+    }
+  },
+  {
+    "task": "T2",
+    "attempt": "reference",
+    "class": "AIBench.PumpMinOnOff",
+    "stages": {
+      "S1_check": {
+        "status": "pass",
+        "detail": "buildings14:/tmp/aibench-ko0bv3g8/modelica (uses-annotation may be wrong).\n\"\n\n\n\"\"\n\n\n\"\"\n\ntrue\n\"[/tmp/aibench-ko0bv3g8/modelica/AIBench/package.order:0:0-0:0:readonly] Warning: The package.order file does not list all .mo files and directories (containing package.mo) present in its directory.\nMissing names are:\n\tT2PumpMinOnOffBench\n\"\ntrue\n\"\"\n\"Check of AIBench.PumpMinOnOff completed successfully.\nClass AIBench.PumpMinOnOff has 8 equation(s) and 8 variable(s).\n2 of these are trivial equation(s).\"\n\"\""
+      },
+      "S2_cdl": {
+        "status": "pass",
+        "detail": ""
+      },
+      "S3_simulate": {
+        "status": "pass",
+        "detail": "rows=437"
+      },
+      "S4_behavior": {
+        "status": "pass",
+        "detail": "{\"yPum\": {\"agreement\": 1.0, \"edge_timing_s\": 0.0}}"
+      },
+      "S5_export": {
+        "status": "fail",
+        "detail": "Commissioning export rejected; the archive would not behave like the offline CDL result:\n  - [BLOCKING] hold (TrueFalseHold -> kitControl:Or + 5 helper block(s)): dropped_parameter: start-up hold is not demonstrated: CDL opens a hold window at time zero (pre(y) = u); a OneShot fires on a false-to-tr"
+      }
+    }
+  },
+  {
+    "task": "T3",
+    "attempt": "reference",
+    "class": "AIBench.DuctStaticTrimRespond",
+    "stages": {
+      "S1_check": {
+        "status": "pass",
+        "detail": "x/modelica (uses-annotation may be wrong).\n\"\n\n\n\"\"\n\n\n\"\"\n\ntrue\n\"[/tmp/aibench-_g131lgx/modelica/AIBench/package.order:0:0-0:0:readonly] Warning: The package.order file does not list all .mo files and directories (containing package.mo) present in its directory.\nMissing names are:\n\tT3DuctStaticTrimRespondBench\n\"\ntrue\n\"\"\n\"Check of AIBench.DuctStaticTrimRespond completed successfully.\nClass AIBench.DuctStaticTrimRespond has 118 equation(s) and 118 variable(s).\n79 of these are trivial equation(s).\"\n\"\""
+      },
+      "S2_cdl": {
+        "status": "pass",
+        "detail": ""
+      },
+      "S3_simulate": {
+        "status": "pass",
+        "detail": "rows=1257"
+      },
+      "S4_behavior": {
+        "status": "pass",
+        "detail": "{\"ySet\": {\"nrmse\": 0.0, \"max_abs\": 0.0}}"
+      },
+      "S5_export": {
+        "status": "fail",
+        "detail": "Commissioning export rejected; the archive would not behave like the offline CDL result:\n  - [BLOCKING] tr__samTri (SampleTrigger -> kitControl:OneShot + 1 helper block(s)): offline_substitute: archive carries kitControl:OneShot, kitControl:MultiVibrator; offline results come from cdlSim:SampleTrigg"
+      }
+    }
+  },
+  {
+    "task": "T4",
+    "attempt": "reference",
+    "class": "AIBench.SupplyAirTempReset",
+    "stages": {
+      "S1_check": {
+        "status": "pass",
+        "detail": "nch-rn1iv6vr/modelica (uses-annotation may be wrong).\n\"\n\n\n\"\"\n\n\n\"\"\n\ntrue\n\"[/tmp/aibench-rn1iv6vr/modelica/AIBench/package.order:0:0-0:0:readonly] Warning: The package.order file does not list all .mo files and directories (containing package.mo) present in its directory.\nMissing names are:\n\tT4SupplyAirTempResetBench\n\"\ntrue\n\"\"\n\"Check of AIBench.SupplyAirTempReset completed successfully.\nClass AIBench.SupplyAirTempReset has 27 equation(s) and 27 variable(s).\n17 of these are trivial equation(s).\"\n\"\""
+      },
+      "S2_cdl": {
+        "status": "pass",
+        "detail": ""
+      },
+      "S3_simulate": {
+        "status": "pass",
+        "detail": "rows=950"
+      },
+      "S4_behavior": {
+        "status": "pass",
+        "detail": "{\"TSupSet\": {\"nrmse\": 0.0, \"max_abs\": 0.0}}"
+      },
+      "S5_export": {
+        "status": "pass",
+        "detail": ""
+      }
+    }
+  },
+  {
+    "task": "T5",
+    "attempt": "reference",
+    "class": "AIBench.ChillerStaging2",
+    "stages": {
+      "S1_check": {
+        "status": "pass",
+        "detail": ":/tmp/aibench-pi6ej3y8/modelica (uses-annotation may be wrong).\n\"\n\n\n\"\"\n\n\n\"\"\n\ntrue\n\"[/tmp/aibench-pi6ej3y8/modelica/AIBench/package.order:0:0-0:0:readonly] Warning: The package.order file does not list all .mo files and directories (containing package.mo) present in its directory.\nMissing names are:\n\tT5ChillerStaging2Bench\n\"\ntrue\n\"\"\n\"Check of AIBench.ChillerStaging2 completed successfully.\nClass AIBench.ChillerStaging2 has 19 equation(s) and 19 variable(s).\n8 of these are trivial equation(s).\"\n\"\""
+      },
+      "S2_cdl": {
+        "status": "pass",
+        "detail": ""
+      },
+      "S3_simulate": {
+        "status": "pass",
+        "detail": "rows=1686"
+      },
+      "S4_behavior": {
+        "status": "pass",
+        "detail": "{\"ySta\": {\"agreement\": 1.0, \"edge_timing_s\": 0.0}}"
+      },
+      "S5_export": {
+        "status": "fail",
+        "detail": "Commissioning export rejected; the archive would not behave like the offline CDL result:\n  - [BLOCKING] st (Stage -> cdlSim:Stage): simulation_only: no stock Niagara block for cdlSim:Stage; offline replay only\nUse policy='exploratory' to emit anyway and review builder.export_diagnostics."
+      }
+    }
+  },
+  {
+    "task": "T6",
+    "attempt": "reference",
+    "class": "AIBench.LeadLagPumps",
+    "stages": {
+      "S1_check": {
+        "status": "pass",
+        "detail": "ldings14:/tmp/aibench-3nm9ahh3/modelica (uses-annotation may be wrong).\n\"\n\n\n\"\"\n\n\n\"\"\n\ntrue\n\"[/tmp/aibench-3nm9ahh3/modelica/AIBench/package.order:0:0-0:0:readonly] Warning: The package.order file does not list all .mo files and directories (containing package.mo) present in its directory.\nMissing names are:\n\tT6LeadLagPumpsBench\n\"\ntrue\n\"\"\n\"Check of AIBench.LeadLagPumps completed successfully.\nClass AIBench.LeadLagPumps has 56 equation(s) and 56 variable(s).\n35 of these are trivial equation(s).\"\n\"\""
+      },
+      "S2_cdl": {
+        "status": "pass",
+        "detail": ""
+      },
+      "S3_simulate": {
+        "status": "pass",
+        "detail": "rows=144"
+      },
+      "S4_behavior": {
+        "status": "pass",
+        "detail": "{\"yPum1\": {\"agreement\": 1.0, \"edge_timing_s\": 0.0}, \"yPum2\": {\"agreement\": 1.0, \"edge_timing_s\": 0.0}}"
+      },
+      "S5_export": {
+        "status": "fail",
+        "detail": "Commissioning export rejected; the archive would not behave like the offline CDL result:\n  - [BLOCKING] mod2 (Modulo -> kitControl:Modulus): undemonstrated: CDL mod(u1, u2) takes the sign of u2; the kitControl guide documents Modulus as the remainder of inA / inB for integer inputs and does not give"
+      }
+    }
+  },
+  {
+    "task": "T1",
+    "attempt": "_example/attempt_0",
+    "class": "AIBench.CoolingEnable",
+    "stages": {
+      "S1_check": {
+        "status": "pass",
+        "detail": "ldings14:/tmp/aibench-5k4blp4k/modelica (uses-annotation may be wrong).\n\"\n\n\n\"\"\n\n\n\"\"\n\ntrue\n\"[/tmp/aibench-5k4blp4k/modelica/AIBench/package.order:0:0-0:0:readonly] Warning: The package.order file does not list all .mo files and directories (containing package.mo) present in its directory.\nMissing names are:\n\tT1CoolingEnableBench\n\"\ntrue\n\"\"\n\"Check of AIBench.CoolingEnable completed successfully.\nClass AIBench.CoolingEnable has 4 equation(s) and 4 variable(s).\n2 of these are trivial equation(s).\"\n\"\""
+      },
+      "S2_cdl": {
+        "status": "pass",
+        "detail": ""
+      },
+      "S3_simulate": {
+        "status": "fail",
+        "detail": "rows=0"
+      },
+      "S4_behavior": {
+        "status": "skipped: no compiler",
+        "detail": ""
+      },
+      "S5_export": {
+        "status": "skipped: no compiler",
+        "detail": ""
+      }
+    }
+  }
+]
