@@ -65,6 +65,7 @@ I am confident in T1 and T4, which follow directly from the task text. T2, T5 an
 
 Known limits:
 
+- T3 needs `delTim` to be at least `samplePeriod`, as it is with the specified 600 s and 120 s. With a shorter delay, a fan that restarts before the next time step can briefly show the setpoint from before the stop. An automated review of the pull request raised this. I recorded it here and left the model unchanged, so the submission stays my own work.
 - The T6 pump swap is instantaneous, with no overlap or delay between pumps. An intermittent fault on the lead pump would swap the pumps each time, because there is no fault lockout.
 - The T5 thresholds have no deadband, as specified, so a noisy load signal near a threshold restarts the 900 s count.
 - The connections have no graphical line annotations, so a Modelica editor shows the blocks without drawn wires.
