@@ -115,5 +115,3 @@ with open("PyMadeAddr.bog", "w", encoding="utf-8") as f:
 - **Default values** — `out` and `fallback` are complex properties with nested `value` and `status`.
 - **Handles** — `h="1"` on components; links reference `h:1` in `sourceOrd`.
 - **`wsAnnotation`** — wire-sheet coordinates; the builder computes these using a hierarchical data-flow layout.
-
-The same subtract sheet appears as frame 3 of the README flow GIF (`docs/media/pybog-flow.gif`).
