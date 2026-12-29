@@ -47,7 +47,9 @@ def test_dockerfile_uses_locked_base_and_parser():
     assert "org.opencontainers.image.revision" in dockerfile
     workflow = (ROOT / ".github" / "workflows" / "toolchain.yml").read_text(encoding="utf-8")
     assert "PYBOG_REVISION=${GITHUB_SHA}" in workflow
-    assert "refs/heads/develop" in workflow
+    assert 'docker push "${image}:sha-${GITHUB_SHA}"' in workflow
+    for tag in ("dev", "latest"):
+        assert f":{tag}" not in workflow
     lockfile = (ROOT / "toolchain" / "modelica-json.package-lock.json").read_bytes()
     assert hashlib.sha256(lockfile).hexdigest() == LOCK["modelica_json"]["npm_lockfile_sha256"]
     packaged = json.loads((ROOT / "src" / "bog_builder" / "toolchain_lock.json").read_text(encoding="utf-8"))

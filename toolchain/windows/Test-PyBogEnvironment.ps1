@@ -108,7 +108,7 @@ $report = [ordered]@{
   note = "This report does not install Docker, reset WSL, or start Niagara."
 }
 
-if (-not $NoFile) { $report | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 $OutFile }
+if (-not $NoFile) { $report | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 -LiteralPath $OutFile -ErrorAction Stop }
 $report | ConvertTo-Json -Depth 4
 if (-not $dockerReady -or -not $linuxContainers) { exit 2 }
 exit 0

@@ -12,7 +12,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-if ($Image -match ":latest$" -and -not $AllowMovingTag) {
+if ($Image -cnotmatch "^[^@ ]+@sha256:[0-9a-f]{64}$" -and -not $AllowMovingTag) {
   Write-Error "Refusing to pull latest. Pass a digest, or set -AllowMovingTag for a development pull."
   exit 2
 }

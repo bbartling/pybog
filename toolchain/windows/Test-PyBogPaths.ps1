@@ -23,6 +23,12 @@ Set-Content -LiteralPath $source -Value "block FanEnable end FanEnable;" -Encodi
 $external = Join-Path $root "external out"
 New-Item -ItemType Directory -Force -Path $external | Out-Null
 
+New-Item -ItemType Directory -Path (Join-Path $project "build") | Out-Null
+$implicit = & (Join-Path $here "Invoke-PyBog.ps1") -Project $project -PlanOnly build $source
+$implicitPlan = $implicit | ConvertFrom-Json
+if ($implicitPlan.arguments[0] -ne "build" -or $implicitPlan.arguments[1] -ne "/work/models/Fan Enable.mo") {
+  throw "Implicit output changed the command or source"
+}
 $plan = & (Join-Path $here "Invoke-PyBog.ps1") -Project $project -PlanOnly build $source -o (Join-Path $project "runs/fan")
 $parsed = $plan | ConvertFrom-Json
 $mappedSource = @($parsed.arguments) | Where-Object { $_ -like "/work/*" } | Select-Object -First 1

@@ -279,7 +279,7 @@ def _compiled_parameters(work: Path, class_name: str) -> dict[str, float]:
         stripped = line.strip()
         if stripped.startswith('name = "'):
             name = stripped.split('"', 2)[1]
-        elif name and 'start="' in stripped and stripped.startswith("<Real"):
+        elif name and 'start="' in stripped and stripped.startswith(("<Real", "<Integer")):
             found[name] = float(stripped.split('start="', 1)[1].split('"', 1)[0])
             name = None
         elif stripped.startswith("</ScalarVariable>"):

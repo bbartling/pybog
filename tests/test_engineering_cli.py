@@ -14,7 +14,8 @@ def test_discover_class_and_source_root():
     assert source_root(EXAMPLE, "PyBogExamples.ExhaustFanEnable") == EXAMPLE.parents[1]
 
 
-def test_doctor_reports_image(capsys):
+def test_doctor_reports_image(capsys, monkeypatch):
+    monkeypatch.delenv("PYBOG_TOOLCHAIN_IMAGE", raising=False)
     code = main(["doctor"])
     out = capsys.readouterr().out
     assert "pybog-toolchain:dev" in out

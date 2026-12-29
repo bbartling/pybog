@@ -64,6 +64,7 @@ def generate_test_pack(archives: list[Path], output: Path) -> dict:
             "Run pybog generate-test-pack inside that image."
         )
 
+    parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix="pybog-pack-", dir=parent))
     try:
         bog_dir = staging / "bogs"

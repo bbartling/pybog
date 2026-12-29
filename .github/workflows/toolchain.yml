@@ -113,12 +113,7 @@ jobs:
           docker run --rm --network none -e PYBOG_PROFILE=standard231 pybog-toolchain:ci
           docker tag pybog-toolchain:ci "${image}:sha-${GITHUB_SHA}"
           docker push "${image}:sha-${GITHUB_SHA}"
-          if [ "${GITHUB_REF}" = "refs/heads/develop" ]; then
-            docker tag pybog-toolchain:ci "${image}:dev"
-            docker push "${image}:dev"
-            docker tag pybog-toolchain:ci "${image}:latest"
-            docker push "${image}:latest"
-          fi
+          # Tester images are addressed by commit and digest only.
           docker buildx imagetools inspect "${image}:sha-${GITHUB_SHA}"
       - uses: actions/checkout@v5
       - name: Write the host release manifest from the published digest

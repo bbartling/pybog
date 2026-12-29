@@ -34,7 +34,7 @@ The image runs as user `pybog` (uid 10001). It contains no Niagara runtime, lice
 
 The container is the last step. Write or generate the Modelica source first. Then pull the image and run the build inside it. The container already contains OpenModelica, the libraries, modelica-json, and PyBog.
 
-Feature-branch builds publish `ghcr.io/bbartling/pybog-toolchain:sha-<commit>` only. `latest` and `dev` move only when `develop` publishes. Engineering runs should use a digest.
+All branch builds, including `develop`, publish only `ghcr.io/bbartling/pybog-toolchain:sha-<commit>`. No moving tags are updated. Engineering runs should use a digest.
 
 ```bash
 docker pull ghcr.io/bbartling/pybog-toolchain@sha256:<digest>

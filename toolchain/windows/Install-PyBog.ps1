@@ -31,6 +31,13 @@ if (-not $AuthorizeInstall) {
   exit 2
 }
 
+if ((Get-Command docker -ErrorAction SilentlyContinue) -or
+    (Test-Path -LiteralPath "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe") -or
+    (Test-Path -LiteralPath "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe")) {
+  Write-Output "Docker is installed. Start Docker Desktop and select Linux containers, then retry."
+  exit 2
+}
+
 $winget = Get-Command winget -ErrorAction SilentlyContinue
 if (-not $winget) {
   Write-Output "winget is not available. Ask IT to install Docker Desktop from the official installer."

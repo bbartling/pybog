@@ -9,8 +9,9 @@
   This script does not pull latest and does not start Niagara.
   -PlanOnly prints the mounts and mapped arguments and does not start Docker.
 #>
+[CmdletBinding(PositionalBinding = $false)]
 param(
-  [Parameter(Mandatory = $true)][string]$Project,
+  [Parameter(Mandatory = $true, Position = 0)][string]$Project,
   [switch]$PlanOnly,
   # PowerShell treats -o as ambiguous with the common parameters -OutVariable and -OutBuffer.
   [Alias("Output")]
@@ -88,6 +89,10 @@ if ($outputIndex -lt 0) { $outputIndex = [array]::IndexOf($PybogArgs, "--output"
 $mapped = @()
 for ($i = 0; $i -lt $PybogArgs.Count; $i++) {
   $arg = $PybogArgs[$i]
+  if ($i -eq 0 -or $arg.StartsWith("-") -or $PybogArgs[$i - 1] -in @("--param","--class","--backend","--intervals","--stop-time")) {
+    $mapped += $arg
+    continue
+  }
   $mappedArg = Convert-ToContainerPath -PathText $arg -ProjectRoot $projectPath
   $isOutput = ($outputIndex -ge 0 -and $i -eq ($outputIndex + 1))
   # An output directory may sit outside the project and is remapped below.
