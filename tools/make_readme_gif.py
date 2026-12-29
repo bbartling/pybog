@@ -332,6 +332,50 @@ def fan(x, y, t):
     circle(x, y, 12, Y)
 
 
+def pump(x, y, index, lift):
+    """End-suction pump with a flanged discharge and a finned motor."""
+    paint, shade, gleam = (
+        ("#da4939", "#963131", "#ff9472"),
+        ("#237abc", "#165087", "#71c4f3"),
+    )[index]
+    steel, silver = "#506776", "#c1d5dc"
+    # The arms wave out of phase while the original springy knees do the work.
+    for side in (-1, 1):
+        hand = (x + side * 101, y + 15 - 69 * lift)
+        line((x + 42 * side, y + 8), (x + 90 * side, y - 7), hand, w=5)
+        circle(*hand, 7, Y, INK, 3)
+        line((x + 18 * side, y + 36), (x + 42 * side, y + 66), (x + 28 * side, 447), w=6)
+        foot = x + side * 36
+        box(foot - 16, 440, foot + 16, 455, steel, 7, INK, 3)
+        line((foot - 12, 451), (foot + 12, 451), c=Y, w=2)
+    # Cast motor, terminal box and fan shroud.
+    box(x + 6, y - 36, x + 67, y + 30, steel, 10)
+    box(x + 52, y - 31, x + 78, y + 24, steel, 9)
+    box(x + 24, y - 51, x + 53, y - 34, silver, 4, INK, 3)
+    for k in range(5):
+        v = y - 26 + k * 11
+        line((x + 21, v), (x + 60, v), c=silver, w=3)
+        line((x + 65, v + 2), (x + 71, v + 2), w=2)
+    # Volute, outlet flange, faceplate and bolts.
+    u = x - 19
+    box(u - 39, y - 76, u - 6, y, paint, 5)
+    line((u - 32, y - 70), (u - 32, y - 43), c=gleam, w=4)
+    box(u - 50, y - 83, u + 5, y - 69, steel, 4, INK, 3)
+    line((u - 43, y - 78), (u - 2, y - 78), c=silver, w=3)
+    circle(u, y, 58, shade)
+    circle(u - 2, y - 3, 53, paint, None)
+    arc(u, y, 51, 182, 290, 4, gleam)
+    circle(u, y, 42, steel, INK, 3)
+    for j in range(8):
+        a = j * pi / 4
+        circle(u + 47 * cos(a), y + 47 * sin(a), 4, silver, INK, 2)
+    face(u, y, 37)
+    box(x + 19, y + 19, x + 70, y + 44, INK, 5)
+    txt(x + 44, y + 31, f"P-{index + 1}", 16, W, 1, "mm")
+    if lift > 0.92:
+        burst(x + 56, y - 56, 4)
+
+
 def plant(t):
     start()
     tag("MEANWHILE, IN THE CARTOON PLANT…")
@@ -346,24 +390,10 @@ def plant(t):
             line(
                 *[(x - 34 + 34 * j + 6 * sin(t * 0.4 + k), 117 - k * 5) for k in range(7)], c=T, w=3
             )
-    for i, x in enumerate((168, 385)):
+    for i, x in enumerate((153, 394)):
         h = abs(sin(t * 0.22 + i * pi / 2))
         y = 345 - 63 * h
-        for a in [-1, 1]:
-            line(
-                (x + 20 * a, y + 31),
-                (x + 43 * a, y + 66),
-                (x + 28 * a, 450),
-                (x + 47 * a, 450),
-                w=6,
-            )
-            line((x + 47 * a, y), (x + 74 * a, y - 21), (x + 87 * a, y + 15 - 69 * h), w=5)
-        box(x - 17, y - 82, x + 62, y - 44, Y, 6)
-        circle(x, y, 58, Y)
-        face(x - 4, y, 42)
-        txt(x - 9, y + 88, "P-" + str(i + 1), 19, INK, 1, "mm")
-        if h > 0.92:
-            burst(x + 61, y - 78, 4)
+        pump(x, y, i, h)
     box(75, 99, 485, 161, W, 27)
     txt(280, 129, "We’re pumped!", 40, INK, 0, "mm")
     txt(480, 498, "PyBog    /    Bench test before field use.", 26, T, 0, "mm")
@@ -401,7 +431,7 @@ if __name__ == "__main__":
     for i, j in enumerate([29, 49, 57, 84, 95, 111, 131, 143]):
         board.paste(frames[j].resize((480, 270)), (i % 2 * 480, i // 2 * 270))
 
-    pal = board.quantize(192)
+    pal = board.quantize(192, method=Image.Quantize.MAXCOVERAGE)
     out = [a.quantize(palette=pal, dither=Image.Dither.NONE) for a in frames]
     out[0].save(
         MEDIA / "pybog-flow.gif",
