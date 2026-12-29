@@ -4,6 +4,15 @@ All notable changes to pybog are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-28
+
+### Modelica-first engineering
+
+- Author HVAC sequences in Modelica CDL. Run OpenModelica checks, code generation, independent simulation cases, CDL validation, CXF translation and offline Niagara archive inspection.
+- Use the prebuilt Linux compiler from GitHub Container Registry through Docker Desktop. The Windows launchers keep licensed Niagara on the host. Existing Python and CXF workflows remain available.
+- Generate a standalone test pack with archive hashes, BogCheck sources, a human inspection guide and a Markdown feedback form.
+- Unsupported controller mappings can stop export. A successful build does not certify Niagara behavior. Windows Docker Desktop, licensed decode and station operation still need field-independent bench verification.
+
 ## [0.3.1] - 2026-12-14
 
 Documentation and commissioning guardrails from the 0.3.0 review.

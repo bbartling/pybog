@@ -1,0 +1,133 @@
+name: Toolchain image
+
+on:
+  push:
+    paths:
+      - "toolchain/**"
+      - "src/**"
+      - "tools/bogcheck/**"
+      - "examples/cdl_bogs/making_cdl/**"
+      - "pyproject.toml"
+      - "README.md"
+      - "LICENSE"
+      - "LICENSE-modelica-buildings.html"
+      - "MANIFEST.in"
+      - ".dockerignore"
+      - ".github/workflows/toolchain.yml"
+  pull_request:
+    paths:
+      - "toolchain/**"
+      - "src/**"
+      - "tools/bogcheck/**"
+      - "examples/cdl_bogs/making_cdl/**"
+      - "pyproject.toml"
+      - "README.md"
+      - "LICENSE"
+      - "LICENSE-modelica-buildings.html"
+      - "MANIFEST.in"
+      - ".dockerignore"
+      - ".github/workflows/toolchain.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: toolchain-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lock:
+    name: toolchain lock
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: pip install -e ".[dev]"
+      - run: ruff check toolchain tests/test_toolchain_lock.py
+      - run: pytest -q tests/test_toolchain_lock.py
+
+  image:
+    name: build and offline smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    needs: lock
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build image
+        run: docker build --build-arg "PYBOG_REVISION=${GITHUB_SHA}" -f toolchain/Dockerfile -t pybog-toolchain:ci .
+      - name: Record image size
+        run: docker image inspect pybog-toolchain:ci --format '{{.Size}}'
+      - name: Offline smoke, default profile
+        run: docker run --rm --network none pybog-toolchain:ci
+      - name: Offline smoke, Standard 231 profile
+        run: docker run --rm --network none -e PYBOG_PROFILE=standard231 pybog-toolchain:ci
+      - name: Toolchain versions
+        run: docker run --rm --network none pybog-toolchain:ci python3 /opt/pybog/verify.py
+      - name: Software inventory
+        run: docker run --rm --network none pybog-toolchain:ci python3 /opt/pybog/sbom.py > pybog-toolchain-sbom.json
+      - name: Upload software inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: pybog-toolchain-sbom
+          path: pybog-toolchain-sbom.json
+          if-no-files-found: error
+      - name: Save the tested image
+        if: github.event_name == 'push'
+        run: docker save pybog-toolchain:ci -o pybog-toolchain-ci.tar
+      - name: Upload the tested image
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pybog-toolchain-ci
+          path: pybog-toolchain-ci.tar
+          retention-days: 2
+          if-no-files-found: error
+
+  publish:
+    name: publish development image
+    if: github.event_name == 'push'
+    needs: image
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pybog-toolchain-ci
+      - name: Load the tested image
+        run: docker load -i pybog-toolchain-ci.tar
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Smoke and push the tested image
+        run: |
+          image=ghcr.io/bbartling/pybog-toolchain
+          docker run --rm --network none pybog-toolchain:ci
+          docker run --rm --network none -e PYBOG_PROFILE=standard231 pybog-toolchain:ci
+          docker tag pybog-toolchain:ci "${image}:sha-${GITHUB_SHA}"
+          docker push "${image}:sha-${GITHUB_SHA}"
+          # Tester images are addressed by commit and digest only.
+          docker buildx imagetools inspect "${image}:sha-${GITHUB_SHA}"
+      - uses: actions/checkout@v5
+      - name: Write the host release manifest from the published digest
+        run: |
+          digest=$(docker buildx imagetools inspect "ghcr.io/bbartling/pybog-toolchain:sha-${GITHUB_SHA}" --format '{{.Manifest.Digest}}')
+          python3 toolchain/release_manifest.py \
+            --lock toolchain/lock.json \
+            --revision "${GITHUB_SHA}" \
+            --digest "${digest}" \
+            --package-version 0.4.0 \
+            -o pybog-toolchain.json
+      - name: Upload the host release manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: pybog-toolchain-manifest
+          path: pybog-toolchain.json
+          if-no-files-found: error

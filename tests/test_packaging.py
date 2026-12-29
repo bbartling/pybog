@@ -36,7 +36,7 @@ REPOSITORY_ONLY_MODULES = (
 )
 
 #: Everything in the wheel that is not Python source.
-WHEEL_DATA_FILES = {"bog_builder/cdl/cdl_class_docs.json"}
+WHEEL_DATA_FILES = {"bog_builder/cdl/cdl_class_docs.json", "bog_builder/toolchain_lock.json"}
 
 SDIST_TOP_LEVEL = {
     "CHANGELOG.md",

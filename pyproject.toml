@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pybog"
-version = "0.3.1"
+version = "0.4.0"
 description = "Translate CDL (ASHRAE 231) control sequences into Niagara .bog wire sheets built from stock kitControl blocks."
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.10"
@@ -48,7 +48,7 @@ pybog = "bog_builder.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-bog_builder = ["cdl/*.json"]
+bog_builder = ["cdl/*.json", "toolchain_lock.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

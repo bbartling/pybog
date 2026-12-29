@@ -1,6 +1,11 @@
 # Agent instructions (PyBog)
 
+For a technician requesting a wiresheet, follow [the Windows build workflow](docs/agent-build.md). For a tester, read [the pilot instructions](docs/pilot-agent.md).
 Primary API and workflow rules for coding agents live in **`context/kitControlIntrol.txt`** and **`docs/ai-agent-workflow.md`**.
+
+The pinned OpenModelica, library, and modelica-json environment is [`docs/toolchain.md`](docs/toolchain.md). A toolchain smoke pass is not Niagara validation.
+
+Engineering builds start from Modelica CDL. Inspect the local environment first (`pybog doctor`, or `toolchain/windows/Test-PyBogEnvironment.ps1`). Author a reviewable `.mo` sequence and an independent requirement file. Then run `pybog build` with `--requirements` and `--check-model`. The build records OpenModelica syntax, `translateModel` compilation, CDL validation, the requirement trace, CXF export, and offline archive checks as separate stages. `checkModel` is not compilation, and a commissioning-policy export is not commissioning approval. A failed build keeps diagnostics and does not publish a `.bog`. Host runs use `pybog-toolchain:dev` or `PYBOG_TOOLCHAIN_IMAGE` set to a digest. They do not fall back to `latest`. Windows launchers are in [`toolchain/windows`](toolchain/windows). Niagara stays on the Windows host. BogCheck decode is not station runtime. Ask before any live station check. If a requested sequence has no qualified Niagara mapping, keep it as a Modelica simulation result and do not present a `.bog` as qualified.
 
 **Validating `.bog` files (required reading after generating archives):** [`docs/station-parse-check.md`](docs/station-parse-check.md) — validation ladder and **optional live station parse check** (human conversation only). BogCheck / headless decode: [`docs/headless-validation.md`](docs/headless-validation.md).
 

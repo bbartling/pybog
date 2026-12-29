@@ -1,5 +1,21 @@
 # Conversational agent workflow
 
+Engineering work starts from Modelica CDL. A technician can ask for a sequence in ordinary language. The agent inspects the local environment, writes a reviewable `.mo` file and an independent requirement file, and runs `pybog build`. The technician does not need to operate OpenModelica, modelica-json, or the CXF importer. The source, requirements, and engineering report stay available for review.
+
+```bash
+pybog doctor
+pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo \
+  -o build/exhaust-fan \
+  --requirements examples/cdl_bogs/making_cdl/requirements/exhaust_fan_enable.json \
+  --check-model examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnableCheck.mo
+```
+
+On Windows, the same build can be started with `toolchain\windows\Invoke-PyBog.ps1`. Docker Desktop runs the Linux toolchain. Niagara Workbench stays on the Windows host. A missing compiler, a failed requirement, or an unsupported Niagara mapping stops the build. The agent does not replace that failure with a hand-wired Python sheet and call it verified.
+
+The older import paths below remain available for library work and legacy files. They are not the engineering build.
+
+Requirement files for the worked sequences are in `examples/cdl_bogs/making_cdl/requirements/`. An economizer enable, a cooling-only VAV damper, and the official single-zone return-fan subsequence have passed that engineering build on linux/amd64. `FanProofAlarm` can be simulated, and commissioning export refuses it because `Logical.Proof` has no stock Niagara block. Do not present that sequence as a qualified archive. Official Guideline 36 economizer enable and the full VAV controllers stay unqualified where the commissioning policy rejects a block.
+
 You can prototype wire sheets by uploading this repository to a coding agent (e.g. ChatGPT Agent mode), describing the control sequence in natural language, and iterating until a valid `.bog` is produced.
 
 After a `.bog` is generated, follow the validation ladder in **[station-parse-check.md](station-parse-check.md)**. The optional **live station parse check** is always a conversation with the human (Workbench paste or permitted `station.exe` on a throwaway station)—never automatic on production.

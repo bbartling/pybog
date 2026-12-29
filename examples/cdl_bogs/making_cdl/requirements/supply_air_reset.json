@@ -1,0 +1,22 @@
+{
+  "id": "supply-air-reset",
+  "class": "PyBogExamples.SupplyAirReset",
+  "check_class": "PyBogExamples.SupplyAirResetCheck",
+  "description": "Supply setpoint is 65 degF at or below 0 degF outdoor, 55 degF at or above 60 degF outdoor, and linear between those points.",
+  "parameters": {"TOaLow": 0, "TSupWarm": 65, "TOaHigh": 60, "TSupCool": 55},
+  "stop_time": 5,
+  "intervals": 50,
+  "output": "seq.TSupSp",
+  "output_kind": "real",
+  "output_tolerance": 0.05,
+  "observe": ["seq.TOa"],
+  "input_tolerance": 0.01,
+  "driver": "seq",
+  "cases": [
+    {"time": 0.5, "TOa": -10, "TSupSp": 65},
+    {"time": 1.5, "TOa": 0, "TSupSp": 65},
+    {"time": 2.5, "TOa": 30, "TSupSp": 60},
+    {"time": 3.5, "TOa": 60, "TSupSp": 55},
+    {"time": 4.5, "TOa": 80, "TSupSp": 55}
+  ]
+}

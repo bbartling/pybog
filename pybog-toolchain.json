@@ -1,0 +1,14 @@
+{
+  "schema": "pybog-release-manifest/1",
+  "package_version": "0.4.0",
+  "toolchain_version": "0.1.0",
+  "revision": "d8a972c0201d0a9dede83fa6e24c7ed55c138e6f",
+  "image": "ghcr.io/bbartling/pybog-toolchain",
+  "image_digest": "sha256:0eb0fb3b0d2888a52e5c9b6ea5b1f804b6d32dd3186d84cfcf2ff4314b4f9584",
+  "platform": "linux/amd64",
+  "lock_sha256": "4f21d7de654fd9d09b9e0fda7ec730239905b0fd0a447464211f9d3fe55a35ff",
+  "profiles": [
+    "buildings14",
+    "standard231"
+  ]
+}
