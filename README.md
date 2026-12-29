@@ -25,11 +25,9 @@ PyBog translates Modelica Control Description Language (CDL) into a `.bog` file 
 
 ## Can AI write CDL?
 
-Three frontier coding agents competed on six HVAC tasks (trim/respond, staging, lead/lag pumps, and more). Scoring on the pinned OpenModelica toolchain shows a sharp funnel: syntax and simulation often pass while **commissioning Niagara export** fails when models use valid but **simulation-only** CDL blocks (no stock `kitControl` on any Niagara station). Full methods, score tables, and figures: [research/ai-modelica-bench/REPORT.md](research/ai-modelica-bench/REPORT.md).
+Three frontier coding agents competed on six HVAC tasks (trim/respond, staging, lead/lag pumps, and more). Scoring on the pinned OpenModelica toolchain shows a sharp funnel: syntax and simulation often pass while **commissioning Niagara export** fails when models use valid but **simulation-only** CDL blocks (no stock `kitControl` on any Niagara station). **Benchmark landing page** (tasks, prompts, figures, reproduction): [research/ai-modelica-bench/README.md](research/ai-modelica-bench/README.md). Full report: [research/ai-modelica-bench/results/REPORT.md](research/ai-modelica-bench/results/REPORT.md).
 
 ![Stage funnel (final attempts)](research/ai-modelica-bench/results/figures/funnel_final.png)
-
-![T3 setpoint trajectories](research/ai-modelica-bench/results/figures/trajectory_T3.png)
 
 **Coverage** · [132 CDL classes reviewed](https://github.com/bbartling/pybog/blob/develop/docs/kitcontrol-coverage.md) · [Mapping differences](https://github.com/bbartling/pybog/blob/develop/docs/approximate-65.md) · [Export policy](docs/export-policy.md)
 

@@ -123,6 +123,50 @@ def repair_chart(figdir: Path, submissions_root: Path) -> None:
     plt.close(fig)
 
 
+def cost_vs_accuracy_chart(rows: list[dict], figdir: Path, submissions_root: Path) -> None:
+    """Repair iterations (effort proxy) vs mean final S4 pass fraction per model."""
+    models = sorted(
+        {str(r["attempt"]).split("/")[0] for r in rows if "/" in str(r["attempt"])}
+    )
+    repairs: dict[str, int] = {}
+    for model_dir in submissions_root.iterdir():
+        if not model_dir.is_dir() or model_dir.name.startswith("_"):
+            continue
+        total = 0
+        for log in model_dir.glob("T*/log.json"):
+            data = json.loads(log.read_text(encoding="utf-8"))
+            total += int(data.get("repair_iterations", 0))
+        if any(model_dir.glob("T*/log.json")):
+            repairs[model_dir.name] = total
+    names: list[str] = []
+    accuracy: list[float] = []
+    effort: list[int] = []
+    for model in models:
+        finals = [r for r in rows if str(r["attempt"]) == f"{model}/final"]
+        if not finals:
+            continue
+        acc = sum(_passed(r["stages"]["S4_behavior"]["status"]) for r in finals) / len(
+            finals
+        )
+        names.append(model)
+        accuracy.append(acc)
+        effort.append(repairs.get(model, 0))
+    if not names:
+        return
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.scatter(effort, accuracy, s=120, c="#2c6b9e")
+    for x, y, label in zip(effort, accuracy, names, strict=True):
+        ax.annotate(label, (x, y), textcoords="offset points", xytext=(6, 4), fontsize=8)
+    ax.set_xlabel("Σ repair_iterations (from log.json)")
+    ax.set_ylabel("Final S4 pass fraction (tasks)")
+    ax.set_ylim(-0.05, 1.05)
+    ax.set_title("Agent effort proxy vs behavioral accuracy")
+    fig.tight_layout()
+    fig.savefig(figdir / "cost_vs_accuracy.png", dpi=300)
+    fig.savefig(figdir / "cost_vs_accuracy.svg")
+    plt.close(fig)
+
+
 def exportability_bars(rows: list[dict], figdir: Path) -> None:
     models = sorted(
         {str(r["attempt"]).split("/")[0] for r in rows if r.get("exportability")}
@@ -474,6 +518,11 @@ def main() -> int:
     parser.add_argument("--scores", type=Path, default=BENCH / "results" / "scores.json")
     parser.add_argument("--submissions", type=Path, default=BENCH / "submissions")
     parser.add_argument("--results", type=Path, default=BENCH / "results")
+    parser.add_argument(
+        "--write-report",
+        action="store_true",
+        help="Regenerate results/REPORT.md from template (default: figures only)",
+    )
     args = parser.parse_args()
 
     rows = load_scores(args.scores)
@@ -483,13 +532,17 @@ def main() -> int:
     funnel_chart(rows, figdir)
     heatmap(rows, figdir)
     repair_chart(figdir, args.submissions)
+    cost_vs_accuracy_chart(rows, figdir, args.submissions)
     exportability_bars(rows, figdir)
     trajectory_overlays(args.results, figdir)
     error_cdf(rows, figdir)
     model_summary_pages(rows, args.results)
     lock = BENCH.parents[1] / "src" / "bog_builder" / "toolchain_lock.json"
-    write_report(rows, args.results / "REPORT.md", lock)
-    print(f"Wrote figures under {figdir} and {args.results / 'REPORT.md'}")
+    if args.write_report:
+        write_report(rows, args.results / "REPORT.md", lock)
+        print(f"Wrote figures under {figdir} and {args.results / 'REPORT.md'}")
+    else:
+        print(f"Wrote figures under {figdir} (curated REPORT.md unchanged; pass --write-report to overwrite)")
     return 0
 
 
