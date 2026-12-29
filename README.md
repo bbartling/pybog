@@ -21,7 +21,7 @@ PyBog translates Modelica Control Description Language (CDL) into a `.bog` file 
 ![A technician asks Claude for chiller logic. Claude and PyBog check the model, then the technician opens a sample hysteresis wiresheet in Niagara Workbench.](https://raw.githubusercontent.com/bbartling/pybog/develop/docs/media/pybog-flow.gif)
 
 > [!NOTE]
-> **PyBog is in alpha. Testers wanted!** On an isolated Niagara bench, watch **Platform → Application Director** for errors during `.bog` import and station startup. Check the wiresheet for missing or misrouted links and confirm the logic matches your sequence. [Testing and feedback guide](docs/bench-pilot.md)
+> **PyBog is in beta. Testers wanted!** On an isolated Niagara bench, watch **Platform → Application Director** for errors during `.bog` import and station startup. Check the wiresheet for missing or misrouted links and confirm the logic matches your sequence. [Testing and feedback guide](docs/bench-pilot.md)
 
 Research: [AI CDL benchmark](research/ai-modelica-bench/README.md) · **Coverage** · [132 CDL classes reviewed](https://github.com/bbartling/pybog/blob/develop/docs/kitcontrol-coverage.md) · [Mapping differences](https://github.com/bbartling/pybog/blob/develop/docs/approximate-65.md) · [Export policy](docs/export-policy.md)
 
