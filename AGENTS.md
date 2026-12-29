@@ -3,9 +3,21 @@
 For a technician requesting a wiresheet, follow [the Windows build workflow](docs/agent-build.md). For a tester, read [the pilot instructions](docs/pilot-agent.md).
 Primary API and workflow rules for coding agents live in **`context/kitControlIntrol.txt`** and **`docs/ai-agent-workflow.md`**.
 
+## Default workflow (mandatory)
+
+1. **Always first:** Modelica CDL (`.mo`) + `pybog build` (requirements / check model when used).
+2. **Revising a `.bog`:** keep iterating in CDL—prefer exact/approximate-mapped blocks, change structure; read DevNote / fidelity before edits.
+3. **Last resort:** only if repeated CDL revisions still fail to produce a workable `.bog` for the human, or the logic cannot be expressed in CDL, the agent may **propose** hand-wired `BogFolderBuilder` Python. State why and the tradeoff (not traceable to or simulated from the CDL source; loses the CDL fidelity record). Use it only after the human agrees.
+
+The Python builder stays for tests, the CDL importer, and maintainer examples—not step one for HVAC sequences.
+
 The pinned OpenModelica, library, and modelica-json environment is [`docs/toolchain.md`](docs/toolchain.md). A toolchain smoke pass is not Niagara validation.
 
 Engineering builds start from Modelica CDL. Inspect the local environment first (`pybog doctor`, or `toolchain/windows/Test-PyBogEnvironment.ps1`). Author a reviewable `.mo` sequence and an independent requirement file. Then run `pybog build` with `--requirements` and `--check-model`. The build records OpenModelica syntax, `translateModel` compilation, CDL validation, the requirement trace, CXF export, and offline archive checks as separate stages. `checkModel` is not compilation, and a commissioning-policy export is not commissioning approval. A failed build keeps diagnostics and does not publish a `.bog`. Host runs use `pybog-toolchain:dev` or `PYBOG_TOOLCHAIN_IMAGE` set to a digest. They do not fall back to `latest`. Windows launchers are in [`toolchain/windows`](toolchain/windows). Niagara stays on the Windows host. BogCheck decode is not station runtime. Ask before any live station check. If a requested sequence has no qualified Niagara mapping, keep it as a Modelica simulation result and do not present a `.bog` as qualified.
+
+**Niagara export goal:** Read [`docs/cdl-kitcontrol-glossary.md`](docs/cdl-kitcontrol-glossary.md) and [`docs/kitcontrol-coverage.md`](docs/kitcontrol-coverage.md). Prefer CDL blocks with **exact** or **approximate** stock kitControl mappings. Avoid **simulation-only** classes (coverage table: *offline only*; for example `Reals.IntegratorWithReset`, `Logical.TimerAccumulating`, `Logical.Toggle`, `Logical.Proof`) when the human asked for a deployable wiresheet—those blocks run in Modelica/pybog simulation but have **no** stock Niagara equivalent on **any** station (laptop/soft station or JACE). Do not say “offline block” to humans without that distinction. After `pybog build`, repeat **approximate** and **simulation-only** classes using glossary wording (build fidelity summary + DevNote).
+
+**Revising an existing `.bog` in chat:** Read the wire-sheet **DevNote** text block first. To refresh detail, re-run `pybog convert` / `pybog build` on the source CXF or CDL-JSON and inspect `export_diagnostics` (or the commissioning error list). Tell the human which blocks are approximate or simulation-only before proposing logic changes.
 
 **Validating `.bog` files (required reading after generating archives):** [`docs/station-parse-check.md`](docs/station-parse-check.md) — validation ladder and **optional live station parse check** (human conversation only). BogCheck / headless decode: [`docs/headless-validation.md`](docs/headless-validation.md).
 

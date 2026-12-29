@@ -1,0 +1,9 @@
+{
+  "model": "gemini-4-neon",
+  "task": "T3",
+  "repair_iterations": 0,
+  "compiler_available": true,
+  "compiler_errors_seen": [],
+  "wall_minutes": 2.8,
+  "notes": "AIBench.DuctStaticTrimRespond composed from CDL elementary blocks: Logical.TrueDelay (600 s, delayOnInit=true), self-resetting Logical.Timer (120 s) with Logical.Pre, Reals.IntegratorWithReset (u=0, y_start=125 Pa) to hold setpoint state without a Real algebraic loop, and Reals.Limiter (25..375 Pa). Passed omc v1.28.0 checkModel, translateModel, behavioral simulations (delay, trim, respond, +32 Pa cap, clamping, reset on uDevSta=false, simultaneous-step drop), and modelica-json --validate cdl under both Buildings 14.0.0 and 12.1.0."
+}

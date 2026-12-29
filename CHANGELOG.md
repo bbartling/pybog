@@ -4,6 +4,18 @@ All notable changes to pybog are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+
+- **`pybog build`:** prints a plain-language CDL kitControl fidelity summary (approximate and **simulation-only** block classes; see `docs/cdl-kitcontrol-glossary.md`) after the stage report when CXF translation succeeded.
+- **Glossary and DevNote wording:** `docs/cdl-kitcontrol-glossary.md` defines exact / approximate / simulation-only and station vs headless validation. DevNotes and agent docs use **simulation-only** instead of ambiguous “offline” when speaking to humans.
+- **Agent docs:** Modelica CDL + `pybog build` is the mandatory default; hand-wired `BogFolderBuilder` Python is a last resort after CDL iteration, with human consent.
+
+### Added
+
+- **`research/ai-modelica-bench/`:** multi-model CDL benchmark harness, contestant submissions, S6 exportability scoring, results and REPORT.
+
 ## [0.4.0] - 2026-12-28
 
 ### Modelica-first engineering

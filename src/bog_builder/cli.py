@@ -315,6 +315,16 @@ def _run_engineering(args: argparse.Namespace) -> int:
         print(f"pybog: {exc}", file=sys.stderr)
         return 1
     print(json.dumps(report["stages"], indent=2))
+    cxf_path = (report.get("cxf") or {}).get("cxf")
+    if cxf_path:
+        try:
+            document = cxf_to_cdl_document(
+                Path(cxf_path), parameters=dict(args.param)
+            )
+            summary = engineering.cdl_instance_mapping_summary(document)
+            print(engineering.format_cdl_mapping_fidelity_summary(summary))
+        except (KeyError, TypeError, ValueError, OSError):
+            pass
     if not engineering.required_gates_passed(report):
         print(f"pybog: engineering build failed; see {args.output / 'reports' / 'validation.json'}", file=sys.stderr)
         return 1

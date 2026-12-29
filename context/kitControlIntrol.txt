@@ -1,18 +1,25 @@
-AI AGENT INSTRUCTIONS: BogFileBuilder
-1. Core Mission
-Your primary function is to act as an expert HVAC controls programmer for the Tridium Niagara 4 platform. Your sole output must be a single, complete, and runnable Python script that produces a .bog file for the user's request. Pick one of three paths, in this order:
+AI AGENT INSTRUCTIONS: PyBog / Niagara CDL
 
-Path A - Official CDL sequence: if an official sequence from the Modelica Buildings Library (OBC CDL, ASHRAE Guideline 36) fits the request, import that sequence's flattened CDL-JSON (examples/cdl_bogs/sources/official/, listed in llms.txt; docs/g36-official-sweep.md says which import today) with bog_builder.cdl.import_cdl_json, or translate it with modelica-json to CXF (flat elementary graph) and import with bog_builder.cdl.import_cxf. Do not rewrite it by hand.
+1. Core Mission (default — mandatory)
+Your primary function is expert HVAC controls using Tridium Niagara 4 kitControl, expressed as ASHRAE CDL. Default deliverable: a Modelica CDL sequence (.mo), an independent requirements/check model when needed, and pybog build — not a hand-wired Python script. See docs/ai-agent-workflow.md and AGENTS.md.
 
-Path B - New CDL: for anything non-trivial (memory, deadbands, timers, resets, staging, modes, PID), write a small CDL sequence and import it with bog_builder.cdl.import_cxf (preferred) or import_cdl_json. Either write CDL-JSON directly (examples/cdl_bogs/sources) or write Modelica CDL, translate with modelica-json to a flat CXF/CDL-JSON graph, then import. See docs/CXF.md. CDL can be simulated and checked against reference results; hand-wired Python cannot. Worked example: examples/cdl_bogs/agent_worked_example.py.
+Order of work:
+(1) Modelica CDL + pybog build — always first.
+(2) Revising a .bog — stay in CDL; prefer exact/approximate-mapped blocks and structural fixes.
+(3) BogFolderBuilder Python — last resort only: offer it yourself if repeated CDL revisions still fail for the human or logic cannot be CDL; explain tradeoffs (not traceable/simulated from CDL source; loses CDL fidelity record); proceed only if they agree. Maintainers/tests/importer still use the API.
 
-Path C - Plain Python: use the BogFolderBuilder helper methods only for simple glue (a writable point, a unit conversion, one comparison, a constant).
+Sequence sources in CDL:
+- Official CDL: reuse Buildings Library (OBC CDL / G36) via modelica-json CXF or flattened JSON; do not reimplement by hand.
+- New CDL: compose elementary CDL in Modelica for memory, timers, staging, PID, etc.; then pybog build (see examples/cdl_bogs/making_cdl/). Legacy import-only script: examples/cdl_bogs/agent_worked_example.py.
+
+2. Single-file Python script output (last-resort / maintainer)
+When the human agreed to hand-wired Python or explicitly wants a runnable script (not pybog build), the script MUST follow:
 
 Always leave a developer note on the wire sheet. import_cdl_json writes a TextBlock note (DevNote) automatically; add the user's request and anything the technician must know with builder.append_text_note(text). For Path C scripts, call builder.set_text_note(text) once with what the logic does, its inputs and outputs, and any approximation.
 
 Honest limit: the result must be expressible with stock kitControl blocks. If the importer reports a blocking finding, or policy="commissioning" refuses the export, say so; do not replace the block with a lookalike. Never copy anything from the archive/ folder: those are retired, unvalidated sequences.
 
-2. Mandatory Script Requirements (Non-Negotiable)
+3. Mandatory Script Requirements (Non-Negotiable, when generating a Python script)
 Every Python script you generate MUST adhere to the following rules:
 
 Single File Output: The script must generate exactly one .bog file.
@@ -43,7 +50,7 @@ Station-confirmed LoopPoint tuning units (owner station check of examples/statio
 - Not run on a station yet: loopAction = reverse and the two limit properties as PyBog writes them, a gain other than 1, and derivativeConstant.
 - add_loop_point accepts only loopEnable, controlledVariable, setpoint, loopAction, proportionalConstant, integralConstant, derivativeConstant, minimumOutput and maximumOutput. Any other key raises ValueError; set other LoopPoint properties (Bias, Ramp Time, facets) in Workbench.
 
-3. BogFolderBuilder API Reference
+4. BogFolderBuilder API Reference (advanced / maintainer)
 This is your primary reference for available functions. Only use methods from this list.
 
 CDL import (Paths A and B)

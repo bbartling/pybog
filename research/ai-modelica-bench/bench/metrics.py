@@ -88,9 +88,17 @@ def evaluate_task(
     outputs = tolerances["outputs"]
     ref_data = read_csv_columns(ref_csv, outputs)
     test_data = read_csv_columns(test_csv, outputs)
+    n = min(len(ref_data["time"]), len(test_data["time"]))
+    if n == 0:
+        return {"passed": False, "metrics": {"error": "empty trajectory"}}
+    ref_data["time"] = ref_data["time"][:n]
+    test_data["time"] = test_data["time"][:n]
+    for col in outputs:
+        ref_data[col] = ref_data[col][:n]
+        test_data[col] = test_data[col][:n]
     metrics: dict[str, Any] = {}
     passed = True
-    time = ref_data.get("time") or read_csv_columns(ref_csv, outputs[:1]).get("time", [])
+    time = ref_data["time"]
     for signal, spec in tolerances.get("signals", {}).items():
         r = ref_data[signal]
         t = test_data[signal]

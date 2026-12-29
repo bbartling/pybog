@@ -1,0 +1,9 @@
+{
+  "model": "AIBench.DuctStaticTrimRespond",
+  "task": "T3",
+  "repair_iterations": 5,
+  "compiler_available": true,
+  "compiler_errors_seen": [],
+  "wall_minutes": 14,
+  "notes": "attempt_0 compiled, but TriggeredSampler feedback drove the setpoint to the rails in one sample. final uses a 120 s clock after the 600 s delay, UnitDelay for the previous setpoint, ignore-2 trim/respond, 32 Pa respond cap, and 25-375 Pa limits. First update occurs on the first 120 s clock after the delay."
+}

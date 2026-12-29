@@ -24,6 +24,12 @@ from . import __version__
 from .bog_inspect import inspect_bog_archive
 from .cdl import CommissioningExportError, cxf_to_cdl_document, import_cdl_json
 from .cdl.export_policy import blocking
+from .cdl.human_terms import (
+    all_exact_stock_line,
+    approximate_classes_line,
+    simulation_only_classes_line,
+)
+from .cdl.mapping import MappingKind, lookup_cdl_mapping
 
 PASS = "PASS"
 FAIL = "FAIL"
@@ -506,6 +512,50 @@ def translate_cxf(source: Path, work: Path, class_name: str | None = None) -> di
             validated.stdout + validated.stderr + result.stdout + result.stderr
         ).strip(),
     }
+
+
+def cdl_instance_mapping_summary(document: dict[str, Any]) -> dict[str, Any]:
+    """Count CDL block instances by kitControl mapping tier (for human-facing build notes)."""
+    tiers = {"exact": 0, "approximate": 0, "offline_only": 0, "unsupported": 0}
+    approximate: list[str] = []
+    offline_only: list[str] = []
+    for block in document.get("blocks") or []:
+        cls = block.get("class", "")
+        row = lookup_cdl_mapping(cls)
+        if row is None or not row.supported:
+            tiers["unsupported"] += 1
+            continue
+        if row.offline_only:
+            tiers["offline_only"] += 1
+            if cls not in offline_only:
+                offline_only.append(cls)
+        elif row.kind == MappingKind.EXACT:
+            tiers["exact"] += 1
+        else:
+            tiers["approximate"] += 1
+            if cls not in approximate:
+                approximate.append(cls)
+    return {
+        "tiers": tiers,
+        "approximate_classes": sorted(approximate),
+        "offline_only_classes": sorted(offline_only),
+    }
+
+
+def format_cdl_mapping_fidelity_summary(summary: dict[str, Any]) -> str:
+    """Stdout summary after ``pybog build`` (plain language; see ``cdl-kitcontrol-glossary``)."""
+    approx = summary.get("approximate_classes") or []
+    offline = summary.get("offline_only_classes") or []
+    lines: list[str] = []
+    if offline:
+        lines.append(simulation_only_classes_line(offline))
+    if approx:
+        lines.append(approximate_classes_line(approx))
+    if not lines:
+        return all_exact_stock_line()
+    return "CDL kitControl fidelity (see docs/cdl-kitcontrol-glossary.md):\n" + "\n".join(
+        f"  - {line}" for line in lines
+    )
 
 
 def export_bog(cxf: Path, archive: Path, parameters: dict[str, Any]) -> dict[str, Any]:

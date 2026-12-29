@@ -21,6 +21,13 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from .export_policy import Fidelity
+from .human_terms import (
+    APPROXIMATE_DEFINITION,
+    GLOSSARY_DOC,
+    SIMULATION_ONLY_DEFINITION,
+    fidelity_label_for_export_diagnostic,
+)
 from .mapping import lookup_cdl_mapping
 
 _DOCS = Path(__file__).with_name("cdl_class_docs.json")
@@ -130,22 +137,40 @@ def _fidelity_lines(diagnostics, policy: str) -> list[str]:
         for d in diagnostics
         if d.niagara_target == "no block"
     ]
+    header = [
+        f"Terminology: see {GLOSSARY_DOC} (exact / approximate / simulation-only; "
+        "station vs headless validation).",
+    ]
     if not non_stock:
-        return ["Export: every block is a stock kitControl block that the offline "
-                "replay evaluates directly (no known stand-ins)."] + dropped
+        return header + [
+            "Export: every block is exact stock kitControl (no known stand-ins). "
+            "Headless pybog replay uses the same stock graph.",
+        ] + dropped
     blocking = [d for d in non_stock if d.blocking]
-    lines: list[str] = dropped
+    lines: list[str] = header + dropped
     if blocking:
         lines.append(
-            "APPROXIMATION: this wire sheet is NOT equivalent to the CDL sequence. "
-            f"{len(blocking)} block(s) are stock stand-ins or drop behavior; a "
-            "commissioning export refuses this sequence."
+            "APPROXIMATION: this wire sheet is NOT equivalent to the CDL sequence on a "
+            "Niagara station. "
+            f"{len(blocking)} block(s) use stock stand-ins, simulation-only blocks, or "
+            "drop behavior; a commissioning export refuses this sequence."
         )
     for d in non_stock:
         tag = "Stand-in" if d.blocking else "Note"
+        label = fidelity_label_for_export_diagnostic(d.fidelity.value)
+        extra = ""
+        if d.fidelity == Fidelity.SIMULATION_ONLY:
+            extra = f" {SIMULATION_ONLY_DEFINITION}"
+        elif d.fidelity in (
+            Fidelity.OFFLINE_SUBSTITUTE,
+            Fidelity.INITIAL_CONDITION,
+            Fidelity.UNDEMONSTRATED,
+            Fidelity.DROPPED_PARAMETER,
+        ):
+            extra = f" {APPROXIMATE_DEFINITION}"
         lines.append(
-            f"- {tag}: {d.block_id} ({short_class(d.cdl_class)}) is exported as "
-            f"{d.niagara_target} [{d.fidelity.value}]. {_sentence(d.message)}"
+            f"- {tag}: {d.block_id} ({short_class(d.cdl_class)}) — {label}. "
+            f"Exported target: {d.niagara_target}.{extra} {_sentence(d.message)}"
         )
     return lines
 
@@ -181,4 +206,7 @@ def build_dev_note(document: dict[str, Any], diagnostics, policy: str) -> str:
     ]
     lines += _fidelity_lines(diagnostics, policy)
     # Simulator-only type names never appear in a saved archive, not even as text.
-    return _SIM_TYPE.sub(lambda m: f"offline CDL {m.group(1)} model", "\n".join(lines))
+    return _SIM_TYPE.sub(
+        lambda m: f"simulation-only CDL {m.group(1)} model",
+        "\n".join(lines),
+    )

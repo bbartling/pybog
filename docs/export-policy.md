@@ -1,11 +1,13 @@
-﻿# Export policy: offline CDL behavior vs deployed Niagara behavior
+﻿# Export policy: pybog simulation vs deployed Niagara behavior
+
+Plain-language terms for technicians: [cdl-kitcontrol-glossary.md](cdl-kitcontrol-glossary.md).
 
 PyBog does two separate things with a CDL sequence:
 
 1. It writes a `.bog` made of stock Niagara blocks (`kitControl`, `control`, `sch`).
-2. It replays the sequence offline in Python to compare against reference traces.
+2. It replays the sequence in **pybog’s Python CDL simulator** (and OpenModelica upstream) to compare against reference traces.
 
-These are not always the same behavior. For some blocks the archive holds a stock stand-in while the offline replay runs the official CDL algorithm. A green offline result for those blocks says nothing about the station. The export policy makes that difference visible per block before an archive is delivered.
+These are not always the same behavior. For some blocks the archive holds a stock stand-in while the simulator runs the official CDL algorithm. A green simulator result for those blocks says nothing about a **Niagara station** (including a laptop or soft station). The export policy makes that difference visible per block before an archive is delivered.
 
 ## Policies
 
