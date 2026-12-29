@@ -1,5 +1,7 @@
 # AI CDL benchmark
 
+**Round 2** (G36 library ground truth): [round2/REPORT.md](round2/REPORT.md)
+
 Three coding agents (Grok 4.7, Claude Opus 5.6, Gemini 4 Neon) each had to write **six HVAC control sequences** in Modelica CDL; every **final** `.mo` file was checked against a reference implementation (compile, simulate, match behavior, export to Niagara).
 
 **[Full report — task table, scores, charts](results/REPORT.md)**

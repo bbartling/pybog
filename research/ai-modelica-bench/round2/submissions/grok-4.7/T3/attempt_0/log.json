@@ -1,0 +1,19 @@
+{
+  "model_id": "grok-4.7",
+  "task": "T3",
+  "class": "AIBenchR2.SetpointTimeSuppression",
+  "attempt": "attempt_0",
+  "repair_iterations": 0,
+  "compiler_invoked": true,
+  "toolchain": "ghcr.io/bbartling/pybog-toolchain@sha256:0eb0fb3b0d2888a52e5c9b6ea5b1f804b6d32dd3186d84cfcf2ff4314b4f9584",
+  "openmodelica": "1.26.3",
+  "buildings": "14.0.0",
+  "checkModel": "PASS with 68 equations and 69 variables",
+  "translateModel": "FAIL",
+  "cdl_validate": "PASS",
+  "compiler_messages": [
+    "Error: Too few equations, under-determined system. The model has 66 equation(s) and 67 variable(s).",
+    "Warning: Variable timSup.u does not have any remaining equation to be solved in."
+  ],
+  "notes": "Unconnected Logical.Latch.clr on latCha left the model under-determined."
+}
