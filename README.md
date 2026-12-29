@@ -14,7 +14,7 @@ PyBog translates Modelica Control Description Language (CDL) into a `.bog` file 
 
 Claude builds the sequence from Control Description Language (CDL) blocks in a Modelica file (`.mo`) and writes independent test cases on your Windows laptop. It pulls the prebuilt PyBog image from **GitHub Container Registry (GHCR)** and runs OpenModelica, CDL validation and simulation in Docker Desktop. PyBog maps supported CDL logic to Niagara blocks and checks the `.bog` offline. If a required mapping is missing, the build stops without publishing a file. Open a successful build in licensed Niagara Workbench.
 
-![Illustrated laptop workflow from a Claude prompt through Docker checks to a real Workbench hysteresis example](https://raw.githubusercontent.com/bbartling/pybog/develop/docs/media/pybog-flow.gif)
+![A technician asks Claude for chiller logic. Claude and PyBog check the model, then the technician opens a sample hysteresis wiresheet in Niagara Workbench.](https://raw.githubusercontent.com/bbartling/pybog/develop/docs/media/pybog-flow.gif)
 
 **Bench testing** · Verify each file in an isolated Niagara station before field use. [Technician guide](docs/bench-pilot.md)
 

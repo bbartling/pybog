@@ -1,185 +1,413 @@
-"""Render the illustrated README walkthrough with Pillow and DejaVu fonts."""
+"""Render the README cartoon with Pillow, DejaVu Sans Bold, DejaVu Sans Mono
+and Caveat Bold. Set PYBOG_CAVEAT_FONT to the Caveat Bold TTF path if needed.
+The wiresheet is an existing bench example, not a plant qualification.
+"""
 
+import os
 from functools import lru_cache
+from math import cos, pi, sin
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+INK = "#172d36"
+P = "#fff6df"
+W = "#fffefa"
+T = "#008778"
+M = "#92e3c0"
+Y = "#ffca4b"
+R = "#ff764b"
+B = "#9cdaed"
+G = "#d3e5da"
 MEDIA = Path(__file__).resolve().parents[1] / "docs/media"
-shot = Image.open(MEDIA / "src/hysteresis-workbench.png").convert("RGB").crop((0, 0, 1024, 304))
-white, muted, mint, blue, orange = "#f5f8fc", "#aac0d4", "#66e6bb", "#85c8ff", "#ffae84"
-ink, pane = "#101c2b", "#1b3045"
-frames, delays = [], []
-
-
-@lru_cache
-def font(size, style):
-    return ImageFont.truetype("DejaVuSans" + style + ".ttf", size)
-
-
-def scene(stage, step):
-    im = Image.new("RGB", (1120, 640), "#0b1523")
-    d = ImageDraw.Draw(im)
-
-    def box(x, y, w, h, c, r=10):
-        d.rounded_rectangle((x, y, x + w, y + h), r, fill=c)
-
-    def label(x, y, s, size=20, c=white, style=""):
-        d.text((x, y), s, font=font(size, style), fill=c, anchor="lt")
-
-    def strong(x, y, s, n=20, c=white):
-        label(x, y, s, n, c, "-Bold")
-
-    def code(x, y, s, c=white, n=21):
-        label(x, y, s, n, c, "Mono")
-
-    def tick(x, y):
-        d.ellipse((x, y, x + 26, y + 26), fill=mint)
-        d.line([(x + 6, y + 13), (x + 11, y + 18), (x + 20, y + 8)], fill=ink, width=3)
-
-    strong(39, 28, "PyBog", 28, mint)
-    for i, name in enumerate(["Prompt", "Modelica", "Docker", "Archive", "Workbench"]):
-        x = 212 + i * 174
-        label(x, 32, name, 19, white if i == stage else muted, "-Bold" if i == stage else "")
-        box(x, 64, 155, 4, mint if i <= stage else pane, 2)
-    box(65, 92, 990, 496, "#94a8bc", 23)
-    box(67, 94, 986, 492, "#060b12", 22)
-    box(555, 100, 10, 6, pane, 3)
-    box(82, 113, 956, 455, ink, 7)
-    d.polygon(
-        [(65, 585), (1055, 585), (1103, 599), (1086, 610), (34, 610), (17, 599)], fill="#8194ac"
-    )
-    d.polygon([(65, 585), (1055, 585), (1103, 599), (17, 599)], fill="#d2deea")
-    box(475, 586, 170, 7, "#8498ac", 3)
-    box(82, 113, 956, 51, pane, 5)
-    strong(
-        108,
-        129,
-        [
-            "Claude   /   Plant controls",
-            "Claude   /   LagRequest.mo",
-            "Docker Desktop   /   PyBog",
-            "PyBog   /   Build output",
-            "Niagara Workbench   /   Wire Sheet",
-        ][stage],
-        20,
-    )
-    label(839, 130, "Illustrated demo" if stage != 4 else "Bench capture", 16, muted)
-    if stage == 0:
-        strong(136, 205, "Technician", 19, orange)
-        box(135, 242, 850, 165, "#273a4e", 18)
-        for k, line in enumerate(
-            [
-                "Stage a second chiller from plant load.",
-                "Start with the 85% on / 60% off thresholds.",
-                "Test the deadband before adding timers.",
-            ]
-        ):
-            if step >= k:
-                label(163, 263 + k * 45, line, 26)
-        if step >= 3:
-            strong(136, 444, "Claude", 19, orange)
-            label(136, 479, "I’ll model the load thresholds in Modelica CDL.", 25)
-    if stage == 1:
-        label(125, 190, "Lag chiller request    /    threshold logic only", 20, mint)
-        for k, line in enumerate(
-            [
-                "block LagRequest",
-                "  Buildings.Controls.OBC.CDL.Interfaces.RealInput loadPct;",
-                "  Buildings.Controls.OBC.CDL.Interfaces.BooleanOutput lag;",
-                "  Buildings.Controls.OBC.CDL.Reals.Hysteresis hys(",
-                "    uLow=60, uHigh=85);",
-                "equation",
-                "  connect(loadPct, hys.u);",
-                "  connect(hys.y, lag);",
-                "end LagRequest;",
-            ]
-        ):
-            if k <= step:
-                code(123, 236 + k * 34, str(k + 1), muted)
-                code(
-                    168,
-                    236 + k * 34,
-                    line,
-                    orange if k in (0, 5, 8) else mint if k in (3, 4) else white,
-                )
-    if stage == 2:
-        box(131, 196, 860, 337, "#245383", 18)
-        box(133, 198, 856, 333, "#10253b", 17)
-        strong(167, 224, "PyBog", 29, blue)
-        code(359, 230, "ghcr.io/bbartling/pybog-toolchain", muted, 19)
-        for k, item in enumerate(
-            [
-                "OpenModelica syntax and compilation",
-                "CDL validation",
-                "Simulation against expected outputs",
-                "CXF export and Niagara block mapping",
-                "Offline archive inspection",
-            ]
-        ):
-            y = 279 + k * 47
-            if step > k:
-                tick(169, y)
-            else:
-                d.ellipse((169, y, 195, y + 26), outline=blue if step == k else pane, width=3)
-            label(216, y + 2, item, 22, white if step >= k else muted)
-    if stage == 3:
-        label(141, 216, "WINDOWS    /    DOCUMENTS    /    PYBOG", 18, muted, "-Bold")
-        box(138, 264, 842, 122, pane, 14)
-        box(164, 283, 92, 84, mint)
-        strong(175, 314, ".bog", 25, ink)
-        strong(285, 307, "LagRequest.bog", 34)
-        if step:
-            strong(140, 434, "Next, open the file in Workbench.", 28, mint)
-            label(140, 485, "The technician reviews the wiresheet on an isolated bench.", 21)
-    if stage == 4:
-        strong(109, 191, "Hysteresis example", 26)
-        label(435, 196, "Reference capture from the existing bench", 19, muted)
-        im.paste(shot.resize((956, 284), Image.Resampling.LANCZOS), (82, 243))
-        label(109, 538, "Separate example showing the threshold logic only", 17, mint)
-    return im
-
-
-def add(im, ms):
-    frames.append(im)
-    delays.append(ms)
-
-
-for stage, timing in enumerate(
-    [[330, 420, 1800, 1900], [160] * 8 + [2800], [550] * 5 + [1500], [850, 1750], [1650]]
-):
-    for step, ms in enumerate(timing):
-        im = scene(stage, step)
-        if stage == 2 and step == 0:
-            for inset in [20, 40, 60]:
-                add(im.crop((inset, inset * 5 // 4, 1120 - inset, 640)).resize(im.size), 90)
-        if stage == 2:
-            im = im.crop((80, 100, 1040, 640)).resize(im.size)
-        add(im, ms)
-# Hold the full-width bench capture for readers on smaller displays.
-detail = Image.new("RGB", (1120, 640), ink)
-draw = ImageDraw.Draw(detail)
-draw.text((38, 39), "Niagara Workbench", font=font(28, "-Bold"), fill=mint)
-draw.text((38, 86), "Hysteresis   /   Reference wiresheet", font=font(25, ""), fill=white)
-detail.paste(shot.resize((1120, 333), Image.Resampling.LANCZOS), (0, 151))
-for x, title, caption in [
-    (38, "01   Compare", "Low and high limits"),
-    (412, "02   Hold", "Remember the last state"),
-    (823, "03   Output", "Boolean command"),
-]:
-    draw.text((x, 519), title, font=font(23, "-Bold"), fill=mint)
-    draw.text((x, 560), caption, font=font(21, ""), fill=white)
-add(detail, 4800)
-palette = Image.new("RGB", (560, 320 * 5))
-for n, i in enumerate([3, 12, 21, 23, -1]):
-    palette.paste(frames[i].resize((560, 320)), (0, 320 * n))
-palette = palette.quantize(192)
-out = [im.quantize(palette=palette, dither=Image.Dither.NONE) for im in frames]
-out[0].save(
-    MEDIA / "pybog-flow.gif",
-    save_all=True,
-    append_images=out[1:],
-    duration=delays,
-    loop=0,
-    optimize=False,
+shot = (
+    Image.open(MEDIA / "src/hysteresis-workbench.png").crop((0, 0, 1024, 290)).resize((1920, 544))
 )
+
+
+def xy(p):
+    return tuple(int(a * 2) for a in p)
+
+
+def line(*p, c=INK, w=5):
+    d.line([xy(a) for a in p], fill=c, width=w * 2, joint="curve")
+    for x, y in (p[0], p[-1]):
+        circle(x, y, w / 2, c, None, 0)
+
+
+def circle(x, y, r, f=P, o=INK, w=4):
+    d.ellipse(xy((x - r, y - r, x + r, y + r)), fill=f, outline=o, width=w * 2)
+
+
+def box(x, y, a, b, f=W, r=12, o=INK, w=4):
+    d.rounded_rectangle(xy((x, y, a, b)), radius=r * 2, fill=f, outline=o, width=w * 2)
+
+
+def poly(p, f, o=INK, w=4):
+    d.polygon([xy(a) for a in p], fill=f)
+    if o:
+        line(*p, p[0], w=w, c=o)
+
+
+@lru_cache(None)
+def font(n, k):
+    return ImageFont.truetype(
+        [
+            os.getenv("PYBOG_CAVEAT_FONT", "Caveat-Bold.ttf"),
+            "DejaVuSans-Bold.ttf",
+            "DejaVuSansMono.ttf",
+        ][k],
+        n * 2,
+    )
+
+
+def txt(x, y, s, n=32, c=INK, k=0, anc="lm"):
+    d.text(xy((x, y)), s, fill=c, font=font(n, k), anchor=anc)
+
+
+def arc(x, y, r, a, b, w=4, c=INK):
+    d.arc(xy((x - r, y - r, x + r, y + r)), a, b, c, width=w * 2)
+
+
+def start():
+    global im, d
+    im = Image.new("RGB", (1920, 1080), P)
+    d = ImageDraw.Draw(im)
+    for x in range(0, 961, 32):
+        for y in range(0, 541, 32):
+            circle(x, y, 1, "#e6dbc0", None, 0)
+
+
+def tag(s):
+    box(24, 20, 154, 64, INK, 22)
+    txt(89, 41, "PyBog", 24, Y, 1, "mm")
+    txt(175, 42, s, 20, INK, 1)
+
+
+def face(x, y, r=44):
+    circle(x, y, r, W)
+    for i in [-1, 1]:
+        circle(x + 10 + i * 11, y, 3, INK, None)
+    arc(x + 11, y + 2, 14, 12, 155, 3)
+
+
+def burst(x, y, t):
+    for j in range(3):
+        a = -1.25 + j * 0.53
+        line(
+            (x + cos(a) * 12, y + sin(a) * 12),
+            (x + cos(a) * (28 + t), y + sin(a) * (28 + t)),
+            c=R,
+            w=5,
+        )
+
+
+def desk(t, end=False):
+    start()
+    tag("")
+    line((60, 503), (915, 503), w=4)
+    box(322, 337, 349, 502, T, 7)
+    box(839, 337, 866, 502, T, 7)
+    box(278, 320, 907, 346, Y, 8)
+    # Straight-backed technician with both boots planted beside the desk
+    h = sin(t * 0.6) * 1.6
+    for j in [-1, 1]:
+        x = 196 + j * 35
+        line((196, 348), (x, 478), w=9)
+        box(x - 13, 474, x + 33, 501, INK, 10)
+        line((x - 6, 493), (x + 26, 493), w=3, c=Y)
+    line((196, 205), (196, 355), w=10)
+    line((196, 240), (264, 276), (374, 287 + 6 * sin(t * 1.65)), w=7)
+    circle(374, 287 + 6 * sin(t * 1.65), 9, W)
+    box(163, 222, 229, 353, Y, 14)
+    box(166, 299, 226, 316, W, 1, None)
+    line((197, 226), (197, 349), w=3)
+    circle(197, 161 + h, 58, W)
+    arc(215, 180 + h, 17, 26, 151, 4)
+    arc(195, 148 + h, 62, 178, 360, 6)
+    arc(195, 148 + h, 58, 180, 360, 56, Y)
+    box(126, 133 + h, 275, 152 + h, Y, 8)
+    line((183, 101 + h), (183, 129 + h), w=5)
+    for x in (194, 233):
+        circle(x, 171 + h, 17, None, INK, 3)
+        circle(x + 5, 171 + h, 4, INK, None)
+    line((210, 171 + h), (217, 171 + h), w=3)
+    line((182, 244), (242, 295), (334, 287 - 6 * sin(t * 1.65)), w=8)
+    circle(334, 287 - 6 * sin(t * 1.65), 10, W)
+    if not end and t % 6 < 3:
+        txt(285, 240, "tap tap", 23, T)
+    global im, d
+    bg = im
+    im = Image.new("RGBA", bg.size)
+    d = ImageDraw.Draw(im)
+    box(312, 442, 776, 459, INK)
+    box(390, 239, 778, 450, INK, 19)
+    box(405, 251, 763, 428, W, 6, None)
+    if not end:
+        txt(437, 278, "Claude", 27, INK, 1)
+        txt(437, 316, "Stage a second chiller."[: int(t * 1.6)], 27)
+        if t > 15:
+            txt(437, 347, "85% on, 60% off."[: int((t - 15) * 2)], 27)
+        box(434, 371, 728, 404, M, 14, None)
+        txt(447, 387, "PyBog   /   Modelica CDL", 17, INK, 1)
+    else:
+        txt(426, 276, "Niagara Workbench", 19, INK, 1)
+        box(426, 302, 737, 407, G, 6, None)
+        if t < 16:
+            x = 840 - 17 * t
+            y = 377 - 4 * t
+            box(x - 64, y - 29, x + 36, y + 16, Y, 9)
+            txt(x - 55, y - 7, ".bog", 23, INK, 1)
+            poly([(x, y), (x + 6, y + 31), (x + 13, y + 21), (x + 28, y + 20)], W, INK, 3)
+        else:
+            im.paste(shot.resize((620, 176)), (854, 619))
+            burst(780, 275, t % 6)
+    box(800, 384, 860, 458, R, 12)
+    arc(863, 419, 21, -90, 90, 6)
+    for j in range(2):
+        line(*[(816 + j * 21 + 5 * sin(t * 0.3 + k), 369 - k * 5) for k in range(8)], c=T, w=3)
+    bg.paste(im, (0, -276), im)
+    im = bg
+    d = ImageDraw.Draw(im)
+    box(291, 15, 908, 99, W, 35)
+    poly([(328, 94), (264, 117), (379, 94)], W, None)
+    line((328, 98), (264, 117), (379, 98), w=4)
+    txt(
+        601,
+        56,
+        "Let’s open it in Workbench!" if end else "Hey Claude, I need a chiller sequence!",
+        35 if not end else 39,
+        INK,
+        0,
+        "mm",
+    )
+
+
+def window(title, sub):
+    start()
+    tag(title)
+    box(64, 99, 910, 501, INK, 20)
+    box(56, 89, 902, 493, W, 20)
+    for j, c in enumerate([R, Y, M]):
+        circle(91 + j * 26, 120, 8, c, INK, 2)
+    txt(184, 120, sub, 22, INK, 1)
+    line((58, 151), (899, 151), w=3)
+
+
+def source(t):
+    window("CLAUDE WRITES MODELICA", "LagRequest.mo    /    threshold logic")
+    box(67, 160, 891, 482, INK, 10, None)
+    lines = [
+        "block LagRequest",
+        "  Buildings.Controls.OBC.CDL.Interfaces.RealInput loadPct;",
+        "  Buildings.Controls.OBC.CDL.Interfaces.BooleanOutput lag;",
+        "  Buildings.Controls.OBC.CDL.Reals.Hysteresis hys(",
+        "    uLow=60, uHigh=85);",
+        "equation",
+        "  connect(loadPct, hys.u);",
+        "  connect(hys.y, lag);",
+        "end LagRequest;",
+    ]
+    for i, s in enumerate(lines):
+        if i > t:
+            break
+        txt(86, 188 + i * 33, str(i + 1), 18, B, 2)
+        txt(
+            123,
+            188 + i * 33,
+            s + ("|" if i == t else ""),
+            20,
+            Y if i in [0, 5, 8] else M if i in [3, 4] else W,
+            2,
+        )
+
+
+def helpers(t):
+    start()
+    tag("INSIDE THE LAPTOP")
+    box(45, 87, 916, 482, INK, 28)
+    box(56, 98, 905, 467, W, 20)
+    poly([(46, 483), (916, 483), (950, 509), (914, 518), (46, 518), (10, 509)], G)
+    box(412, 490, 546, 503, INK, 6)
+    # Claude is an orange pencil. PyBog is a toolbox.
+    y = 322 + 5 * sin(t * 0.44)
+    for x in (154, 202):
+        line((x, y + 34), (x, 400), (x + 13, 400), w=6)
+    box(139, y - 99, 217, y + 50, R, 13)
+    poly([(139, y - 87), (178, y - 138), (217, y - 87)], Y)
+    poly([(166, y - 122), (178, y - 138), (190, y - 122)], INK)
+    box(139, y + 16, 217, y + 33, G, 3)
+    for x in (171, 198):
+        circle(x, y - 53, 5, INK)
+    arc(185, y - 45, 17, 12, 167)
+    line((139, y - 14), (108, y + 6), (127, y + 27), w=5)
+    line((217, y - 15), (250, y - 3), (273, y - 16), w=5)
+    circle(274, y - 16, 8, W)
+    txt(178, 433, "Claude", 25, INK, 1, "mm")
+    v = 323 + 4 * cos(t * 0.43)
+    box(728, v - 73, 808, v - 20, Y, 10)
+    box(682, v - 50, 854, v + 53, T, 14)
+    box(682, v - 50, 854, v - 15, M, 8)
+    for x in [702, 810]:
+        box(x, v - 24, x + 22, v - 6, Y, 4)
+    for x in [742, 782]:
+        circle(x, v + 8, 5, W, None)
+    arc(763, v + 12, 18, 10, 165, 4, W)
+    for x in [721, 811]:
+        line((x, v + 54), (x, 400), (x + 12, 400), w=6)
+    line((682, v + 10), (651, v + 24), (633, v - 11), w=6)
+    circle(633, v - 11, 9, W)
+    line((854, v + 8), (872, v - 9), (860, v - 55), w=6)
+    circle(860, v - 55, 10, W)
+    txt(767, 433, "PyBog", 25, INK, 1, "mm")
+    if t < 14 or t >= 39:
+        sending = t < 14
+        left = 86 if sending else 347
+        box(left, 116, left + 518, 179, P, 23)
+        x = left + 92 if sending else left + 417
+        poly([(x - 12, 175), (x + 10, 197), (x + 17, 175)], P, None)
+        line((x - 12, 178), (x + 10, 197), (x + 17, 178), w=3)
+        txt(
+            left + 259,
+            146,
+            "PyBog, check my chiller logic?" if sending else "Chill. I’ve got your .bog!",
+            34,
+            INK,
+            0,
+            "mm",
+        )
+        p = min(1, max(0, (t - 2 if sending else t - 40) / 10))
+        p = (1 - cos(p * pi)) / 2
+        if not sending:
+            p = 1 - p
+        x = 333 + 245 * p
+        h = 302 - 69 * sin(p * pi)
+        box(x - 49, h - 49, x + 49, h + 52, Y if not sending else B, 10)
+        txt(x, h + 5, ".mo" if sending else ".bog", 29, INK, 1, "mm")
+        if p in (0, 1):
+            burst(x + 48, h - 42, 3)
+    else:
+        txt(480, 152, "Claude + PyBog", 37, T, 1, "mm")
+        box(300, 198, 616, 428, P, 15)
+        box(394, 186, 520, 211, Y, 7)
+        for j, name in enumerate(
+            [
+                "Compile Modelica",
+                "Check CDL",
+                "Simulate loads",
+                "Map Niagara blocks",
+                "Inspect archive",
+            ]
+        ):
+            k = 242 + j * 39
+            circle(327, k, 13, M if t >= 16 + j * 5 else W, INK, 3)
+            if t >= 16 + j * 5:
+                line((320, k), (326, k + 6), (335, k - 6), w=3)
+            txt(351, k, name, 21, INK, 1)
+        txt(481, 448, "Illustrated build", 15, T, 1, "mm")
+
+
+def wire():
+    start()
+    tag("NIAGARA WORKBENCH")
+    txt(928, 42, "Hysteresis example", 29, T, 0, "rm")
+    box(0, 109, 960, 396, W, 0)
+    im.paste(shot, (0, 224))
+    for j, s in enumerate(["Compare", "Hold state", "Output"]):
+        x = [190, 612, 863][j]
+        txt(x, 465, s, 34, INK, 0, "mm")
+        line((x, 438), (x, 409), c=T, w=4)
+        line((x - 8, 418), (x, 408), (x + 8, 418), c=T, w=4)
+
+
+def fan(x, y, t):
+    circle(x, y, 63, W)
+    for j in range(4):
+        a = t * 0.28 + pi * j / 2
+
+        def p(u, v, a=a):
+            return (x + u * cos(a) - v * sin(a), y + u * sin(a) + v * cos(a))
+
+        poly([p(5, -3), p(38, -17), p(50, -11), p(48, 5), p(6, 6)], M, INK, 3)
+    circle(x, y, 12, Y)
+
+
+def plant(t):
+    start()
+    tag("MEANWHILE, IN THE CARTOON PLANT…")
+    line((88, 456), (879, 456), w=4)
+    for x in (631, 807):
+        poly([(x - 49, 171), (x + 49, 171), (x + 74, 416), (x - 74, 416)], B)
+        box(x - 79, 413, x + 79, 452, T)
+        for k in range(6):
+            line((x - 42, 279 + k * 18), (x + 42, 279 + k * 18), w=4)
+        fan(x, 192, t)
+        for j in range(3):
+            line(
+                *[(x - 34 + 34 * j + 6 * sin(t * 0.4 + k), 117 - k * 5) for k in range(7)], c=T, w=3
+            )
+    for i, x in enumerate((168, 385)):
+        h = abs(sin(t * 0.22 + i * pi / 2))
+        y = 345 - 63 * h
+        for a in [-1, 1]:
+            line(
+                (x + 20 * a, y + 31),
+                (x + 43 * a, y + 66),
+                (x + 28 * a, 450),
+                (x + 47 * a, 450),
+                w=6,
+            )
+            line((x + 47 * a, y), (x + 74 * a, y - 21), (x + 87 * a, y + 15 - 69 * h), w=5)
+        box(x - 17, y - 82, x + 62, y - 44, Y, 6)
+        circle(x, y, 58, Y)
+        face(x - 4, y, 42)
+        txt(x - 9, y + 88, "P-" + str(i + 1), 19, INK, 1, "mm")
+        if h > 0.92:
+            burst(x + 61, y - 78, 4)
+    box(75, 99, 485, 161, W, 27)
+    txt(280, 129, "We’re pumped!", 40, INK, 0, "mm")
+    txt(480, 498, "PyBog    /    Bench test before field use.", 26, T, 0, "mm")
+
+
+if __name__ == "__main__":
+    frames = []
+    times = []
+
+    def add(ms=80, frame=None):
+        frames.append((im if frame is None else frame).resize((960, 540), Image.Resampling.LANCZOS))
+        times.append(ms)
+
+    for t in range(32):
+        desk(t)
+        add()
+    for j in range(1, 10):
+        f = (1 - cos(j * pi / 9)) / 2
+        add(60, im.crop(xy((399 * f, 104 * f, 960 - 192 * f, 540 - 228 * f))))
+    for t in range(9):
+        source(t)
+        add(200 if t != 8 else 2250)
+    for t in range(53):
+        helpers(t)
+        add(800 if t in [1, 51] else 120)
+    for t in range(28):
+        desk(t, True)
+        add()
+    wire()
+    add(4300)
+    for t in range(48):
+        plant(t)
+        add()
+    board = Image.new("RGB", (960, 1080))
+    for i, j in enumerate([29, 49, 57, 84, 95, 111, 131, 143]):
+        board.paste(frames[j].resize((480, 270)), (i % 2 * 480, i // 2 * 270))
+
+    pal = board.quantize(192)
+    out = [a.quantize(palette=pal, dither=Image.Dither.NONE) for a in frames]
+    out[0].save(
+        MEDIA / "pybog-flow.gif",
+        save_all=True,
+        append_images=out[1:],
+        duration=times,
+        loop=0,
+        optimize=False,
+    )
