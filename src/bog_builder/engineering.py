@@ -50,14 +50,16 @@ def image_reference(lock: dict[str, Any] | None = None) -> str:
     lock = lock or load_lock()
     override = os.environ.get("PYBOG_TOOLCHAIN_IMAGE", "").strip()
     if override:
+        if override != "pybog-toolchain:dev" and not re.fullmatch(
+            r"[^@\s]+@sha256:[0-9a-f]{64}", override
+        ):
+            raise ValueError("Set PYBOG_TOOLCHAIN_IMAGE to a pinned digest or pybog-toolchain:dev")
         return override
     return "pybog-toolchain:dev"
 
 
 def image_digest(image: str) -> str:
-    inspected = _run(
-        ["docker", "image", "inspect", image, "--format", "{{index .RepoDigests 0}}"]
-    )
+    inspected = _run(["docker", "image", "inspect", image, "--format", "{{index .RepoDigests 0}}"])
     text = inspected.stdout.strip()
     if inspected.returncode == 0 and "@sha256:" in text:
         return text.split("@", 1)[1]
@@ -68,9 +70,10 @@ def image_digest(image: str) -> str:
 
 
 def image_present(image: str) -> bool:
-    return shutil.which("docker") is not None and _run(
-        ["docker", "image", "inspect", image]
-    ).returncode == 0
+    return (
+        shutil.which("docker") is not None
+        and _run(["docker", "image", "inspect", image]).returncode == 0
+    )
 
 
 def in_toolchain() -> bool:
@@ -88,8 +91,10 @@ def discover_class(source: Path, explicit: str | None = None) -> str:
     if declared is None:
         raise ValueError(f"{source}: no Modelica class declaration found")
     name = f"{within.group(1)}.{declared.group(1)}" if within else declared.group(1)
-    if explicit and explicit != name and not (
-        "." not in explicit and name.rsplit(".", 1)[-1] == explicit
+    if (
+        explicit
+        and explicit != name
+        and not ("." not in explicit and name.rsplit(".", 1)[-1] == explicit)
     ):
         raise ValueError(f"{source} declares {name}, not {explicit}")
     return name
@@ -97,6 +102,8 @@ def discover_class(source: Path, explicit: str | None = None) -> str:
 
 def driver_instantiates(text: str, class_name: str, driver: str) -> bool:
     """True when the driver declares this class, not merely the same short name."""
+    # Fast preflight only. The simulation also queries the compiler for the resolved type.
+    text = re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"', " ", text, flags=re.S)
     short = class_name.rsplit(".", 1)[-1]
     package = class_name.rsplit(".", 1)[0] if "." in class_name else ""
     within = _WITHIN.search(text)
@@ -106,13 +113,21 @@ def driver_instantiates(text: str, class_name: str, driver: str) -> bool:
     )
     for match in pattern.finditer(text):
         qualifier = match.group("qual")
-        if qualifier == class_name or (qualifier and f"{qualifier}.{short}" == class_name):
+        if qualifier and f"{qualifier}.{short}" == class_name:
             return True
         if qualifier == package and package:
             return True
         if qualifier is None and (not package or driver_package == package):
             return True
     return False
+
+
+def _copy_once(source: Path, target: Path) -> None:
+    if target.exists():
+        if target.read_bytes() != source.read_bytes():
+            raise ValueError(f"conflicting Modelica sources for {target.name}")
+        return
+    shutil.copy2(source, target)
 
 
 def _snapshot_model(source: Path, class_name: str, destination: Path) -> Path:
@@ -126,15 +141,15 @@ def _snapshot_model(source: Path, class_name: str, destination: Path) -> Path:
     # build does not duplicate the installed Buildings tree.
     if libraries is not None and _under(source.resolve(), libraries):
         target = destination / source.name
-        shutil.copy2(source, target)
+        _copy_once(source, target)
         return target
     root = source_root(source, class_name)
     if root == source.parent:
         target = destination / source.name
-        shutil.copy2(source, target)
+        _copy_once(source, target)
         package = source.parent / "package.mo"
-        if package.is_file() and not (destination / "package.mo").exists():
-            shutil.copy2(package, destination / "package.mo")
+        if package.is_file():
+            _copy_once(package, destination / "package.mo")
         return target
     package_dir = source.parent
     for item in package_dir.glob("*.mo"):
@@ -142,14 +157,14 @@ def _snapshot_model(source: Path, class_name: str, destination: Path) -> Path:
             continue
         target = destination / item.relative_to(root)
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(item, target)
+        _copy_once(item, target)
     cursor = package_dir.parent
     while cursor != root and _under(cursor, root):
         package = cursor / "package.mo"
         if package.is_file():
             target = destination / package.relative_to(root)
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(package, target)
+            _copy_once(package, target)
         cursor = cursor.parent
     return destination / source.relative_to(root)
 
@@ -211,12 +226,25 @@ def _omc(script: str, work: Path) -> subprocess.CompletedProcess:
 
 
 def _load_script(libraries: Path, profile: str, extra: Path) -> str:
-    buildings = libraries / "Buildings" / "package.mo"
-    return (
-        f'setModelicaPath("{libraries}:{extra}");\n'
-        f'loadModel(Modelica, {{"{_msl_version(profile)}"}}); getErrorString();\n'
-        f'loadFile("{buildings}"); getErrorString();\n'
-    )
+    expected = load_lock()["profiles"][profile]["libraries"]
+    files = {
+        "Complex": "Complex.mo",
+        "ModelicaServices": "ModelicaServices/package.mo",
+        "Modelica": "Modelica/package.mo",
+        "Buildings": "Buildings/package.mo",
+    }
+    script = f'setModelicaPath("{libraries}:{extra}");\n'
+    for package, filename in files.items():
+        version = expected.get(package, expected["Modelica"])["version"]
+        script += (
+            f'if not loadFile("{libraries / filename}") then print("PYBOG_LOAD_FAILED {package}"); end if; getErrorString();\n'
+            f'if getVersion({package}) <> "{version}" then print("PYBOG_LOAD_FAILED {package} version"); end if;\n'
+        )
+    return script
+
+
+def _omc_clean(output: str) -> bool:
+    return "PYBOG_LOAD_FAILED" not in output and "Error:" not in output
 
 
 def _parameter_script(class_name: str, parameters: dict[str, Any] | None) -> str:
@@ -226,7 +254,11 @@ def _parameter_script(class_name: str, parameters: dict[str, Any] | None) -> str
     for key, value in parameters.items():
         if not _PARAM_NAME.fullmatch(key) or "." in key:
             raise ValueError(f"unsupported parameter name {key}")
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(float(value))
+        ):
             raise ValueError(f"parameter {key} must be a finite number")
         lines.append(
             f"if not setParameterValue({class_name}, {key}, {value}) then\n"
@@ -278,6 +310,7 @@ def check_model(
     ok = (
         result.returncode == 0
         and "completed successfully" in output
+        and _omc_clean(output)
         and "PYBOG_PARAMETER_FAILED" not in output
     )
     return {
@@ -338,16 +371,21 @@ def compile_model(
         result.returncode == 0
         and generated.is_file()
         and not mismatches
+        and _omc_clean(output)
         and "PYBOG_PARAMETER_FAILED" not in output
     )
     diagnostics = output.strip()
     if mismatches:
-        diagnostics = (diagnostics + "\ncompiled parameters do not match: " + ", ".join(mismatches)).strip()
+        diagnostics = (
+            diagnostics + "\ncompiled parameters do not match: " + ", ".join(mismatches)
+        ).strip()
     return {
         "status": PASS if ok else FAIL,
         "class": class_name,
         "parameters": parameters or {},
-        "compiled_parameters": {key: compiled[key] for key in (parameters or {}) if key in compiled},
+        "compiled_parameters": {
+            key: compiled[key] for key in (parameters or {}) if key in compiled
+        },
         "generated": str(generated) if generated.is_file() else None,
         "diagnostics": diagnostics,
     }
@@ -362,6 +400,7 @@ def simulate_model(
     intervals: int,
     parameters: dict[str, Any] | None = None,
     parameter_prefix: str = "",
+    expected_controller: str | None = None,
 ) -> dict[str, Any]:
     profile = _profile()
     libraries = _libraries(profile)
@@ -373,6 +412,7 @@ def simulate_model(
         _load_script(libraries, profile, root)
         + load_package
         + f'loadFile("{source}"); getErrorString();\n'
+        + (f"getComponents({class_name}); getErrorString();\n" if expected_controller else "")
         + f"simulate({class_name}, stopTime={stop_time}, numberOfIntervals={intervals}, "
         + f'outputFormat="csv", fileNamePrefix="{prefix}"'
         + _override_clause(parameters, parameter_prefix)
@@ -382,6 +422,14 @@ def simulate_model(
     output = result.stdout + result.stderr
     csv_path = work / f"{prefix}_res.csv"
     ok = result.returncode == 0 and "finished successfully" in output and csv_path.is_file()
+    ok = ok and _omc_clean(output)
+    if expected_controller:
+        components = re.findall(r"\{([\w.]+),\s*(\w+),", re.sub(r'"(?:\\.|[^"\\])*"', "", output))
+        if [typ for typ, instance in components if instance == parameter_prefix] != [
+            expected_controller
+        ]:
+            ok = False
+            output += f"\nDriver does not resolve {parameter_prefix} to {expected_controller}"
     rows = 0
     if csv_path.is_file():
         rows = max(0, len(csv_path.read_text(encoding="utf-8").splitlines()) - 1)
@@ -451,7 +499,9 @@ def translate_cxf(source: Path, work: Path, class_name: str | None = None) -> di
         "cxf_status": PASS if cxf_ok else FAIL,
         "cxf": str(cxf) if cxf.is_file() else None,
         "cxf_dir": str(out / "cxf"),
-        "diagnostics": (validated.stdout + validated.stderr + result.stdout + result.stderr).strip(),
+        "diagnostics": (
+            validated.stdout + validated.stderr + result.stdout + result.stderr
+        ).strip(),
     }
 
 
@@ -614,11 +664,17 @@ def _build_into(
     work = output / "intermediate"
     work.mkdir(parents=True, exist_ok=True)
     modelica_dir = work / "modelica"
+    selected_hash = sha256_file(source)
     source = _snapshot_model(source, name, modelica_dir)
     if check_model_path is not None and check_model_path.is_file():
         check_model_path = _snapshot_model(
             check_model_path, discover_class(check_model_path), modelica_dir
         )
+    if (
+        sha256_file(source) != selected_hash
+        or sha256_file(source_dir / source.name) != selected_hash
+    ):
+        raise ValueError("selected controller changed while copying")
     report: dict[str, Any] = {
         "source": str(source),
         "source_sha256": sha256_file(source),
@@ -641,6 +697,9 @@ def _build_into(
     }
     spec = None
     if requirements is not None:
+        frozen = source_dir / requirements.name
+        _copy_once(requirements, frozen)
+        requirements = frozen
         from .requirements import load_requirements
 
         spec = load_requirements(requirements)
@@ -654,7 +713,6 @@ def _build_into(
                 raise ValueError(f"parameter {key} differs between requirements and --param")
             merged[key] = value
         parameters = merged
-        shutil.copy2(requirements, source_dir / requirements.name)
     report["parameters"] = parameters or {}
 
     checked = check_model(source, name, work, parameters)
@@ -695,6 +753,7 @@ def _build_into(
             intervals=int(spec.get("intervals", intervals)),
             parameters=parameters,
             parameter_prefix=driver,
+            expected_controller=name,
         )
         report["parameters"] = parameters
         _stage(report, "reference_simulation", simulated["status"])
@@ -793,11 +852,15 @@ def _write_report(output: Path, report: dict[str, Any]) -> None:
         "profile": report["profile"],
         "pybog": report["pybog"],
         "archive_sha256": report.get("bog", {}).get("sha256"),
-        "image": os.environ.get("PYBOG_TOOLCHAIN_IMAGE", image_reference() if in_toolchain() else ""),
+        "image": os.environ.get(
+            "PYBOG_TOOLCHAIN_IMAGE", image_reference() if in_toolchain() else ""
+        ),
         "image_digest": os.environ.get("PYBOG_TOOLCHAIN_DIGEST", ""),
         "parameters": report.get("parameters", {}),
     }
-    (output / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
+    (output / "provenance.json").write_text(
+        json.dumps(provenance, indent=2) + "\n", encoding="utf-8"
+    )
 
 
 def required_gates_passed(report: dict[str, Any]) -> bool:
@@ -849,55 +912,32 @@ def plan_container_paths(
     mounted read-only at ``/work``. The output location is mounted writable.
     """
     cwd = (cwd or Path.cwd()).resolve()
-    # The project stays read-only. A nested bind can still be writable.
-    # If the output parent is the project root, that root has to be writable.
     volumes = [f"{cwd}:/work:ro"]
     mapped: dict[Path, str] = {}
-    roots: dict[Path, str] = {}
-
-    def mount_external(root: Path, writable: bool) -> str:
-        root = root.resolve()
-        if root not in roots:
-            dest = f"/pybog/m{len(roots) + 1}/{root.name}"
-            roots[root] = dest
-            mode = "rw" if writable else "ro"
-            volumes.append(f"{root}:{dest}:{mode}")
-        elif writable:
-            dest = roots[root]
-            volumes[:] = [
-                item if not item.startswith(f"{root}:") else f"{root}:{dest}:rw"
-                for item in volumes
-            ]
-        return roots[root]
-
-    def map_one(path: Path, mount_root: Path | None) -> str:
+    for path, _ in inputs:
         resolved = _resolved(path)
-        if _under(resolved, cwd):
-            relative = resolved.relative_to(cwd)
-            return "/work" if str(relative) == "." else "/work/" + relative.as_posix()
-        root = (mount_root or (resolved if resolved.is_dir() else resolved.parent)).resolve()
-        dest_root = mount_external(root, writable=False)
-        if resolved == root:
-            return dest_root
-        return dest_root + "/" + resolved.relative_to(root).as_posix()
-
-    for path, mount_root in inputs:
-        mapped[path] = map_one(path, mount_root)
+        if not _under(resolved, cwd):
+            raise ValueError("input outside project directory")
+        mapped[path] = "/work/" + resolved.relative_to(cwd).as_posix()
 
     if output is not None:
+        if output.is_symlink() or (output_must_be_new and output.exists()):
+            raise ValueError("choose a fresh output directory")
         output_parent = output.parent
         output_parent.mkdir(parents=True, exist_ok=True)
         parent = output_parent.resolve()
         if parent == cwd:
-            volumes[0] = f"{cwd}:/work:rw"
-            mapped[output] = "/work/" + output.name
+            raise ValueError("use a dedicated output parent such as runs/build")
+        elif any(_under(_resolved(path), parent) for path, _ in inputs) or _under(cwd, parent):
+            raise ValueError("output parent would expose input files for writing")
         elif _under(parent, cwd):
             relative = parent.relative_to(cwd).as_posix()
             destination = "/work/" + relative
             volumes.append(f"{parent}:{destination}:rw")
             mapped[output] = destination + "/" + output.name
         else:
-            parent_mapped = mount_external(parent, writable=True)
+            parent_mapped = f"/pybog/m1/{parent.name}"
+            volumes.append(f"{parent}:{parent_mapped}:rw")
             mapped[output] = parent_mapped.rstrip("/") + "/" + output.name
     return mapped, volumes
 

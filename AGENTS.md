@@ -1,5 +1,6 @@
 # Agent instructions (PyBog)
 
+For a technician requesting a wiresheet, follow [the Windows build workflow](docs/agent-build.md). For a tester, read [the pilot instructions](docs/pilot-agent.md).
 Primary API and workflow rules for coding agents live in **`context/kitControlIntrol.txt`** and **`docs/ai-agent-workflow.md`**.
 
 The pinned OpenModelica, library, and modelica-json environment is [`docs/toolchain.md`](docs/toolchain.md). A toolchain smoke pass is not Niagara validation.

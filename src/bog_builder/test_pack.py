@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import tempfile
+import uuid
 from pathlib import Path
 
 from . import __version__
@@ -74,16 +76,53 @@ def generate_test_pack(archives: list[Path], output: Path) -> dict:
         shutil.copytree(IMAGE_BOGCHECK, staging / "bogcheck")
         shutil.copy2(IMAGE_SCRIPT, staging / "Test-PyBogNiagara.ps1")
         manifest = {
+            "pack_id": uuid.uuid4().hex,
+            "image_digest": os.environ.get("PYBOG_TOOLCHAIN_DIGEST", ""),
             "pybog": __version__,
             "archives": records,
             "niagara_bogcheck": "NOT RUN",
             "niagara_runtime": "NOT RUN",
             "note": "This pack was generated without Niagara. BogCheck and station checks are not run.",
         }
-        (staging / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        (staging / "manifest.json").write_text(
+            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+        )
         lines = [f"{item['sha256']}  {item['file']}" for item in records]
         (staging / "checksums.sha256").write_text("\n".join(lines) + "\n", encoding="utf-8")
         (staging / "README.md").write_text(_README, encoding="utf-8")
+        for name, target in [("bench-pilot.md", "START-HERE.md"), ("pilot-agent.md", "AGENTS.md")]:
+            guide = IMAGE_SCRIPT.with_name(name)
+            if guide.is_file():
+                shutil.copy2(guide, staging / target)
+        lines = [
+            "# PyBog bench feedback",
+            "",
+            f"Pack ID {manifest['pack_id']}",
+            f"PyBog {__version__}",
+            f"Image digest {manifest['image_digest'] or 'unknown'}",
+            "",
+            "Windows / Workbench / Niagara runtime versions",
+            "",
+        ]
+        for record in records:
+            lines.extend(
+                [
+                    f"## {Path(record['file']).name}",
+                    f"SHA-256 {record['sha256']}",
+                    "",
+                    "- Steps to reproduce",
+                    "- BogCheck decode and failure category — NOT RUN",
+                    "- Wiresheet appearance and wiring — NOT RUN",
+                    "- Application Director during import and startup — NOT RUN",
+                    "- Simulated inputs, expected and observed outputs — NOT RUN",
+                    "- Minimal redacted error or suggestion",
+                    "",
+                ]
+            )
+        lines.append(
+            "Review before sending. Exclude customer details, paths, full logs and credentials."
+        )
+        (staging / "FEEDBACK.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
         staging.rename(destination)
     except Exception:
         shutil.rmtree(staging, ignore_errors=True)
@@ -113,6 +152,6 @@ and BogCheck decodes that same set. `niagara_runtime` stays `NOT RUN`.
 A decode pass is not a station result.
 
 `failure_kind` distinguishes `missing_niagara`, `missing_dependencies`,
-`manifest_mismatch`, `timeout`, and `decode_failure`. Return the report to the
-maintainer. It records runtime versions and archive digests, not site names.
+`manifest_mismatch`, `timeout`, and `decode_failure`. See START-HERE.md and send only a reviewed
+FEEDBACK.md. The raw report includes local paths and must stay private.
 """

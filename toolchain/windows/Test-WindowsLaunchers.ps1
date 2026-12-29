@@ -26,12 +26,14 @@ try {
     exit 1
   }
 
+  Remove-Item -LiteralPath (Join-Path $work "pybog-environment.json")
   & (Join-Path $root "toolchain/windows/Install-PyBog.ps1")
   $code = $LASTEXITCODE
   if ($code -ne 0 -and $code -ne 2) {
     Write-Error "unauthorized install exited $code"
     exit 1
   }
+  if (Test-Path (Join-Path $work "pybog-environment.json")) { throw "Install wrote an environment report" }
   if (Test-Path (Join-Path $work "pybog-install-state.json")) {
     Write-Error "unauthorized install wrote pybog-install-state.json"
     exit 1

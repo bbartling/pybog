@@ -36,10 +36,10 @@ $stdin = Join-Path $OutDir 'empty-stdin.txt'
 $outLog = Join-Path $OutDir 'bogcheck-out.txt'
 $errLog = Join-Path $OutDir 'bogcheck-err.txt'
 $p = Start-Process -FilePath $nre -ArgumentList @(
-  "-@Xbootclasspath/a:$launchJar",
-  "-@Djava.security.policy=$(& $u $policyFile)",
+  ('"' + "-@Xbootclasspath/a:$launchJar" + '"'),
+  ('"' + "-@Djava.security.policy=$(& $u $policyFile)" + '"'),
   '-@Djava.awt.headless=true',
-  'bogcheck.Launch', $bogcheckJar, $Target
+  'bogcheck.Launch', ('"' + $bogcheckJar + '"'), ('"' + $Target + '"')
 ) -RedirectStandardInput $stdin -RedirectStandardError $errLog -RedirectStandardOutput $outLog -PassThru -WindowStyle Hidden
 $deadline = (Get-Date).AddSeconds($TimeoutSec)
 $timedOut = $false
