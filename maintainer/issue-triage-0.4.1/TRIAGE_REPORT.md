@@ -1,44 +1,50 @@
-# PyBog open-issue triage (pre–0.4.1)
+# PyBog issue triage (pre–0.4.1) — owner runbook
 
-**Base:** `develop` @ `3f96d73` (includes [#151](https://github.com/bbartling/pybog/pull/151), [#152](https://github.com/bbartling/pybog/pull/152)).
+**Do not merge this folder into `develop`.** Use this document only; run `gh` as **bbartling**.
 
-**Apply on GitHub:** Cloud Agent token cannot write issues (`403`). Run as **bbartling**:
+**Engineering-review PRs (final numbering):**
 
-```bash
-./maintainer/issue-triage-0.4.1/apply_triage.sh
-```
+| PR | Status | Closes / narrows |
+|----|--------|------------------|
+| [#151](https://github.com/bbartling/pybog/pull/151) | Merged | #139 trace columns |
+| [#152](https://github.com/bbartling/pybog/pull/152) | Merged | #138/#139/#140 `--delivery` |
+| [#153](https://github.com/bbartling/pybog/pull/153) | Merged | #124 Workbench batch |
+| [#156](https://github.com/bbartling/pybog/pull/156) | Merged (owner) | #140 fidelity summary / effective params |
+| [#159](https://github.com/bbartling/pybog/pull/159) | Merged (owner) | #139 typed requirements |
+| [#154](https://github.com/bbartling/pybog/pull/154) | Merge after rebase | #125 Timer `.y` |
+| [#155](https://github.com/bbartling/pybog/pull/155) | Merge after rebase | #133 flatten `a:s:b` |
+| [#157](https://github.com/bbartling/pybog/pull/157) | Merge after rebase | #126 bench cache |
+| [#158](https://github.com/bbartling/pybog/pull/158) | Merge after rebase | #136 host `pybog-toolchain.json` |
 
-After [#153](https://github.com/bbartling/pybog/pull/153)–[#159](https://github.com/bbartling/pybog/pull/159) merge (stack order: 153→159), uncomment the `gh issue close` lines in that script for #124/#125/#133 (or close manually).
+**Head SHAs to merge (rebased 2026-12-29):** see agent report for current `gh pr view` — branch tips: `#154` `cb777f3`, `#155` `0248610`, `#157` `6af4d15`, `#158` `b020069`.
 
 ## Issue | action | reason
 
 | Issue | Action | Reason |
 |------:|--------|--------|
-| **#78** | Close as superseded | 0.3.0 roadmap replaced by #135 + children; station/PID → #127, replay → #126 |
-| **#80** | Label `deferred`, keep open | Python emitter is optional output target, not verified Modelica-first pipeline |
-| **#117** | Label `deferred`, keep open | WASM target is out-of-band until a Niagara-relevant profile exists |
-| **#124** | Comment; close after #153 | Workbench massive batch false-green fixed in [#153](https://github.com/bbartling/pybog/pull/153) |
-| **#125** | Comment; close after #154 | Timer `.y` vs bare input fixed in [#154](https://github.com/bbartling/pybog/pull/154) |
-| **#126** | Comment + body footer | Direct CXF corpus/replay drift; #78 §9 migrated |
-| **#127** | Comment + body footer | Coverage ledger; #78 §2–3 station/PID tasks migrated |
-| **#133** | Comment; close after #155 | `a:s:b` flatten ranges in [#155](https://github.com/bbartling/pybog/pull/155) |
-| **#135** | Comment + checklist edit | Parent; links #136–#140 evidence (0.4.0 + #151/#152 partial) |
-| **#136** | Comment + checklist edit | GHCR lock shipped 0.4.0; Standard 231 profile + negatives remain |
-| **#137** | Comment + checklist edit | doctor/bootstrap/build shipped; wheel-outside-checkout CI remains |
-| **#138** | Comment + checklist edit | Engineering pipeline + `--delivery` [#152]; negative fixture catalog open |
-| **#139** | Comment + checklist edit | Trace columns [#151], delivery gates [#152]; **Niagara equivalence stays open** |
-| **#140** | Comment + checklist edit | Agent docs Modelica-first; full NL walkthrough + extensions open |
+| **#78** | `gh issue close 78 --reason "not planned"` + comment: superseded by #135/#127/#126 | 0.3.0 roadmap |
+| **#80** | `gh label create deferred` (if needed), `gh issue edit 80 --add-label deferred` | Python emitter deferred |
+| **#117** | same `deferred` label | WASM deferred |
+| **#124** | Close with link to **#153** | Workbench batch |
+| **#125** | Close with link to **#154** | Timer normalization |
+| **#133** | Close with link to **#155** | Flatten step ranges |
+| **#126** | Comment: replay/CXF scope; link **#157** | Corpus + cache |
+| **#127** | Comment: station/PID tasks migrated from #78 | Coverage ledger |
+| **#135** | Comment + edit checklist (#136–#140 evidence) | Parent |
+| **#136–#140** | Comment + check items landed via #151–#159 | Architecture children |
+| **#139** | **Keep open** — Niagara station equivalence | Licensed bench |
 
-## Fix PR map (engineering review)
+### #78 close comment (paste)
 
-| PR | Merged | Issue(s) |
-|----|--------|----------|
-| [#151](https://github.com/bbartling/pybog/pull/151) | Yes | #139 (trace columns) |
-| [#152](https://github.com/bbartling/pybog/pull/152) | Yes | #138, #139, #140 (`--delivery`) |
-| [#153](https://github.com/bbartling/pybog/pull/153) | Open (CI green) | #124 |
-| [#154](https://github.com/bbartling/pybog/pull/154) | Open (CI green) | #125 |
-| [#155](https://github.com/bbartling/pybog/pull/155) | Open (CI green) | #133 |
-| [#156](https://github.com/bbartling/pybog/pull/156) | Open (CI pending) | #140 (fidelity summary / effective params) |
-| [#157](https://github.com/bbartling/pybog/pull/157) | Open (CI pending) | #126 (bench ref cache) |
-| [#158](https://github.com/bbartling/pybog/pull/158) | Open (CI pending) | #136 (toolchain manifest / `image_reference`) |
-| [#159](https://github.com/bbartling/pybog/pull/159) | Open (CI near green) | #139 (typed per-output requirements) |
+```
+Superseded after 0.4.0 engineering review. Station/PID → #127. Replay/CXF → #126. Pipeline → #135 (#136–#140). Merged: #151, #152, #153, #156, #159.
+```
+
+### After #154–#158 merge
+
+```bash
+gh issue close 125 --comment "Fixed by https://github.com/bbartling/pybog/pull/154"
+gh issue close 133 --comment "Fixed by https://github.com/bbartling/pybog/pull/155"
+```
+
+(#124 close with #153 if not already done.)

@@ -1,1 +1,0 @@
-**Resolution note:** do **not** close until [#153](https://github.com/bbartling/pybog/pull/153) merges to `develop`. After merge, close linking that PR and drop the open checklist items about dropped-build false greens.
