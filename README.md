@@ -6,21 +6,15 @@
 
 PyBog translates Modelica Control Description Language (CDL) into a `.bog` file built with stock Niagara `kitControl` blocks. No custom Niagara module is required.
 
-[PyPI](https://pypi.org/project/pybog/) · [Windows setup](docs/toolchain.md) · [Agent instructions](AGENTS.md) · [Discord](https://discord.gg/qjT3w9y3pu)
+[Downloads](https://github.com/bbartling/pybog/releases/tag/v0.4.0) · [PyPI](https://pypi.org/project/pybog/) · [Windows setup](docs/toolchain.md) · [Agent instructions](AGENTS.md) · [Discord](https://discord.gg/qjT3w9y3pu)
 
 ## Try PyBog 0.4.0
 
-[Download the Niagara test pack](https://raw.githubusercontent.com/bbartling/pybog/develop/pilot/PyBog-ExhaustFan-Bench.zip) for a licensed Windows bench, or [try the Windows compiler](https://raw.githubusercontent.com/bbartling/pybog/develop/pilot/PyBog-Windows.zip) with Docker Desktop. Extract the ZIP and open **OPEN-FIRST.txt**. [Send feedback](pilot/README.md) without a GitHub account.
+> Claude, use PyBog to model a two-chiller plant. Calculate cooling load from chilled-water flow and supply and return temperatures. Request the lag chiller above 85% of lead capacity for 10 minutes and release it below 60% for 15 minutes. Use a PID loop to control tower fan speed to a 78 °F condenser water supply setpoint. Ask me for missing design details, simulate a load ramp up and down, and flag any logic PyBog can’t export to Niagara.
 
-## Try an exhaust fan
+Claude builds the sequence from Control Description Language (CDL) blocks in a Modelica file (`.mo`) and writes independent test cases on your Windows laptop. It pulls the prebuilt PyBog image from **GitHub Container Registry (GHCR)** and runs OpenModelica, CDL validation and simulation in Docker Desktop. PyBog maps supported CDL logic to Niagara blocks and checks the `.bog` offline. If a required mapping is missing, the build stops without publishing a file. Open a successful build in licensed Niagara Workbench.
 
-Give a coding agent with access to this project the following request.
-
-> Use PyBog to run an exhaust fan only when occupied. Start above 78 °F, stop below 76 °F, and hold the previous state in between. Test the sequence and return the Niagara file.
-
-The agent writes the Modelica source and runs the checks in Docker. **GitHub Container Registry (GHCR)** hosts the prebuilt image with PyBog, OpenModelica, and the CDL libraries. Workbench stays on Windows.
-
-![Hysteresis logic and the resulting Workbench wiresheet](https://raw.githubusercontent.com/bbartling/pybog/develop/docs/media/pybog-flow.gif)
+![Illustrated laptop workflow from a Claude prompt through Docker checks to a real Workbench hysteresis example](https://raw.githubusercontent.com/bbartling/pybog/develop/docs/media/pybog-flow.gif)
 
 **Bench testing** · Verify each file in an isolated Niagara station before field use. [Technician guide](docs/bench-pilot.md)
 

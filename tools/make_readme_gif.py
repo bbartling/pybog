@@ -1,157 +1,185 @@
-"""Render the README animation. Run with Python and Pillow 10.1 or newer.
+"""Render the illustrated README walkthrough with Pillow and DejaVu fonts."""
 
-The trace comes from the deadband cassette. The Workbench still is the owner's
-lockstep_hys, pre_y_start=false bench capture, cropped to the connected blocks.
-"""
 from functools import lru_cache
-import json
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path(__file__).resolve().parents[1]
-MEDIA = ROOT / "docs/media"
-SIZE = (1080, 560)
-PAPER = "#F4F1E8"
-INK = "#172A29"
-MUTED = "#53645E"
-RULE = "#C9CEC3"
-TEAL = "#006657"
-MINT = "#ACF1CF"
-ORANGE = "#FF9D59"
-WHITE = "#FFFFFF"
-FONT_FILES = {
-    "display": ("segoeuib.ttf", "DejaVuSans-Bold.ttf"),
-    "text": ("segoeui.ttf", "DejaVuSans.ttf"),
-    "mono": ("consola.ttf", "DejaVuSansMono.ttf"),
-}
-TITLES = ("", "Compile the wire sheet.",
-          "Open it in Workbench.", "Follow the feedback loop.")
-STAGES = ("Modelica CDL", "pybog convert", "Workbench", "Wire detail")
+MEDIA = Path(__file__).resolve().parents[1] / "docs/media"
+shot = Image.open(MEDIA / "src/hysteresis-workbench.png").convert("RGB").crop((0, 0, 1024, 304))
+white, muted, mint, blue, orange = "#f5f8fc", "#aac0d4", "#66e6bb", "#85c8ff", "#ffae84"
+ink, pane = "#101c2b", "#1b3045"
+frames, delays = [], []
 
 
 @lru_cache
-def font(size, face):
-    for name in FONT_FILES[face]:
-        try:
-            return ImageFont.truetype(name, size)
-        except OSError:
-            continue
-    return ImageFont.load_default(size=size)
+def font(size, style):
+    return ImageFont.truetype("DejaVuSans" + style + ".ttf", size)
 
 
-def label(draw, x, y, text, size=20, color=INK, face="text", anchor="lt"):
-    draw.text((x, y), text, fill=color, font=font(size, face), anchor=anchor)
-
-
-def base(stage):
-    im = Image.new("RGB", SIZE, PAPER)
+def scene(stage, step):
+    im = Image.new("RGB", (1120, 640), "#0b1523")
     d = ImageDraw.Draw(im)
-    # A switching signal doubles as the wordmark's icon.
-    d.rounded_rectangle((36, 24, 75, 63), radius=9, fill=TEAL)
-    d.line([(43, 49), (52, 49), (52, 37), (65, 37), (65, 44)], fill=MINT, width=3)
-    label(d, 86, 26, "PyBog", 31, face="display")
-    label(d, 1044, 34, "CONTROL SEQUENCES   /   HYSTERESIS", 19, MUTED, "mono", "rt")
-    d.line((36, 79, 1044, 79), fill=RULE, width=1)
-    label(d, 36, 99, TITLES[stage], 55, face="display")
-    for i, name in enumerate(STAGES):
-        x = 36 + i * 255
-        d.rectangle((x, 493, x+241, 496), fill=TEAL if i == stage else RULE)
-        label(d, x, 511, f"0{i+1}", 18, TEAL if i == stage else MUTED, "mono")
-        label(d, x+35, 507, name, 22, TEAL if i == stage else MUTED,
-              "display" if i == stage else "text")
+
+    def box(x, y, w, h, c, r=10):
+        d.rounded_rectangle((x, y, x + w, y + h), r, fill=c)
+
+    def label(x, y, s, size=20, c=white, style=""):
+        d.text((x, y), s, font=font(size, style), fill=c, anchor="lt")
+
+    def strong(x, y, s, n=20, c=white):
+        label(x, y, s, n, c, "-Bold")
+
+    def code(x, y, s, c=white, n=21):
+        label(x, y, s, n, c, "Mono")
+
+    def tick(x, y):
+        d.ellipse((x, y, x + 26, y + 26), fill=mint)
+        d.line([(x + 6, y + 13), (x + 11, y + 18), (x + 20, y + 8)], fill=ink, width=3)
+
+    strong(39, 28, "PyBog", 28, mint)
+    for i, name in enumerate(["Prompt", "Modelica", "Docker", "Archive", "Workbench"]):
+        x = 212 + i * 174
+        label(x, 32, name, 19, white if i == stage else muted, "-Bold" if i == stage else "")
+        box(x, 64, 155, 4, mint if i <= stage else pane, 2)
+    box(65, 92, 990, 496, "#94a8bc", 23)
+    box(67, 94, 986, 492, "#060b12", 22)
+    box(555, 100, 10, 6, pane, 3)
+    box(82, 113, 956, 455, ink, 7)
+    d.polygon(
+        [(65, 585), (1055, 585), (1103, 599), (1086, 610), (34, 610), (17, 599)], fill="#8194ac"
+    )
+    d.polygon([(65, 585), (1055, 585), (1103, 599), (17, 599)], fill="#d2deea")
+    box(475, 586, 170, 7, "#8498ac", 3)
+    box(82, 113, 956, 51, pane, 5)
+    strong(
+        108,
+        129,
+        [
+            "Claude   /   Plant controls",
+            "Claude   /   LagRequest.mo",
+            "Docker Desktop   /   PyBog",
+            "PyBog   /   Build output",
+            "Niagara Workbench   /   Wire Sheet",
+        ][stage],
+        20,
+    )
+    label(839, 130, "Illustrated demo" if stage != 4 else "Bench capture", 16, muted)
+    if stage == 0:
+        strong(136, 205, "Technician", 19, orange)
+        box(135, 242, 850, 165, "#273a4e", 18)
+        for k, line in enumerate(
+            [
+                "Stage a second chiller from plant load.",
+                "Start with the 85% on / 60% off thresholds.",
+                "Test the deadband before adding timers.",
+            ]
+        ):
+            if step >= k:
+                label(163, 263 + k * 45, line, 26)
+        if step >= 3:
+            strong(136, 444, "Claude", 19, orange)
+            label(136, 479, "I’ll model the load thresholds in Modelica CDL.", 25)
+    if stage == 1:
+        label(125, 190, "Lag chiller request    /    threshold logic only", 20, mint)
+        for k, line in enumerate(
+            [
+                "block LagRequest",
+                "  Buildings.Controls.OBC.CDL.Interfaces.RealInput loadPct;",
+                "  Buildings.Controls.OBC.CDL.Interfaces.BooleanOutput lag;",
+                "  Buildings.Controls.OBC.CDL.Reals.Hysteresis hys(",
+                "    uLow=60, uHigh=85);",
+                "equation",
+                "  connect(loadPct, hys.u);",
+                "  connect(hys.y, lag);",
+                "end LagRequest;",
+            ]
+        ):
+            if k <= step:
+                code(123, 236 + k * 34, str(k + 1), muted)
+                code(
+                    168,
+                    236 + k * 34,
+                    line,
+                    orange if k in (0, 5, 8) else mint if k in (3, 4) else white,
+                )
+    if stage == 2:
+        box(131, 196, 860, 337, "#245383", 18)
+        box(133, 198, 856, 333, "#10253b", 17)
+        strong(167, 224, "PyBog", 29, blue)
+        code(359, 230, "ghcr.io/bbartling/pybog-toolchain", muted, 19)
+        for k, item in enumerate(
+            [
+                "OpenModelica syntax and compilation",
+                "CDL validation",
+                "Simulation against expected outputs",
+                "CXF export and Niagara block mapping",
+                "Offline archive inspection",
+            ]
+        ):
+            y = 279 + k * 47
+            if step > k:
+                tick(169, y)
+            else:
+                d.ellipse((169, y, 195, y + 26), outline=blue if step == k else pane, width=3)
+            label(216, y + 2, item, 22, white if step >= k else muted)
+    if stage == 3:
+        label(141, 216, "WINDOWS    /    DOCUMENTS    /    PYBOG", 18, muted, "-Bold")
+        box(138, 264, 842, 122, pane, 14)
+        box(164, 283, 92, 84, mint)
+        strong(175, 314, ".bog", 25, ink)
+        strong(285, 307, "LagRequest.bog", 34)
+        if step:
+            strong(140, 434, "Next, open the file in Workbench.", 28, mint)
+            label(140, 485, "The technician reviews the wiresheet on an isolated bench.", 21)
+    if stage == 4:
+        strong(109, 191, "Hysteresis example", 26)
+        label(435, 196, "Reference capture from the existing bench", 19, muted)
+        im.paste(shot.resize((956, 284), Image.Resampling.LANCZOS), (82, 243))
+        label(109, 538, "Separate example showing the threshold logic only", 17, mint)
     return im
 
 
-def panel(d):
-    d.rounded_rectangle((36, 179, 1044, 464), radius=15, fill=INK)
+def add(im, ms):
+    frames.append(im)
+    delays.append(ms)
 
 
-def source(trace, selected=None):
-    im = base(0)
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((36, 99, 1044, 464), radius=15, fill=INK)
-    label(d, 65, 132, "MODELICA CDL", 19, ORANGE, "mono")
-    label(d, 61, 183, "Turn CDL into", 60, PAPER, "display")
-    label(d, 61, 249, "a wire sheet.", 60, MINT, "display")
-    label(d, 66, 354, "CDL.Reals.Hysteresis h(", 22, PAPER, "mono")
-    label(d, 66, 385, "  uLow=1.0, uHigh=2.0);", 22, PAPER, "mono")
-    d.line((517, 134, 517, 429), fill=MUTED)
-    label(d, 552, 147, "Hysteresis", 31, WHITE, "display")
-    label(d, 553, 196, "Input signal  /  u", 20, MINT)
-    left, right = 553, 949
-    x = lambda i: round(left + i*(right-left)/(len(trace)-1))
-    y = lambda v: round(410 - 53*v)
-    for v, name in ((1, "LOW"), (2, "HIGH")):
-        d.line((left, y(v), right, y(v)), fill=MUTED)
-        label(d, right+9, y(v)-7, name, 16, MINT, "mono")
-    points = [(x(i), y(row["inputs"]["u"])) for i, row in enumerate(trace)]
-    if len(points) > 1:
-        d.line(points, fill=ORANGE, width=4, joint="curve")
-    for px, py in points:
-        d.ellipse((px-4, py-4, px+4, py+4), fill=ORANGE)
-    if selected is not None:
-        px, py = points[selected]
-        d.ellipse((px-10, py-10, px+10, py+10), outline=ORANGE, width=2)
-    label(d, left, 415, "0 s", 16, PAPER, "mono")
-    label(d, right, 415, f"{trace[-1]['t']} s", 16, PAPER, "mono", "rt")
-    return im
-
-
-def convert(show_result):
-    im = base(1)
-    d = ImageDraw.Draw(im)
-    panel(d)
-    label(d, 66, 211, "TERMINAL", 17, MINT, "mono")
-    label(d, 67, 265, "$", 32, ORANGE, "mono")
-    label(d, 106, 265, "pybog convert deadband.json -o deadband.bog", 31, WHITE, "mono")
-    if show_result:
-        label(d, 106, 321, "Wrote deadband.bog (1 CDL block(s))", 24, MINT, "mono")
-    d.line((67, 383, 1012, 383), fill=MUTED)
-    label(d, 67, 402, "Normalized CDL-JSON input", 21, PAPER)
-    label(d, 1012, 402, "Niagara archive output", 21, PAPER, anchor="rt")
-    return im
-
-
-def workbench():
-    im = base(2)
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((36, 178, 1044, 467), radius=8, fill=WHITE, outline=RULE)
-    # Preserve the real diagram and values. Remove only blank grid and the note.
-    with Image.open(MEDIA / "src/hysteresis-workbench.png") as shot:
-        crop = shot.crop((8, 16, 1018, 304)).convert("RGB")
-        crop.thumbnail((978, 280), Image.Resampling.LANCZOS)
-        im.paste(crop, ((SIZE[0]-crop.width)//2, 182))
-    return im
-
-
-def wire_detail():
-    im = base(3)
-    d = ImageDraw.Draw(im)
-    panel(d)
-    label(d, 65, 207, "WORKBENCH   /   HYSTERESIS", 19, MINT, "mono")
-    label(d, 65, 260, "Above 2, the output turns on.", 29, WHITE, "display")
-    label(d, 65, 314, "At 1.5, it holds the previous state.", 24, PAPER)
-    label(d, 65, 352, "Below 1, it turns off.", 24, PAPER)
-    with Image.open(MEDIA / "src/hysteresis-workbench.png") as shot:
-        # Both branches and their return wire, from the same Workbench capture.
-        crop = shot.crop((621, 11, 871, 213)).convert("RGB")
-        crop = crop.resize((315, 255), Image.Resampling.LANCZOS)
-        im.paste(crop, (700, 194))
-    return im
-
-
-def main():
-    cassette = ROOT / "validation/cxf_parity/deadband.lockstep.json"
-    trace = json.loads(cassette.read_text(encoding="utf-8"))["steps"]
-    # The full trace is the poster for README viewers that disable animation.
-    sequence = [(source(trace), 1800), (source(trace, 3), 650), (source(trace, 6), 650),
-                (convert(False), 650),
-                (convert(True), 2200), (workbench(), 4600), (wire_detail(), 3600)]
-    frames = [im.quantize(colors=192, method=Image.Quantize.MEDIANCUT) for im, _ in sequence]
-    frames[0].save(MEDIA / "pybog-flow.gif", save_all=True, append_images=frames[1:],
-                   duration=[ms for _, ms in sequence], loop=0, optimize=True, disposal=1)
-
-
-if __name__ == "__main__":
-    main()
+for stage, timing in enumerate(
+    [[330, 420, 1800, 1900], [160] * 8 + [2800], [550] * 5 + [1500], [850, 1750], [1650]]
+):
+    for step, ms in enumerate(timing):
+        im = scene(stage, step)
+        if stage == 2 and step == 0:
+            for inset in [20, 40, 60]:
+                add(im.crop((inset, inset * 5 // 4, 1120 - inset, 640)).resize(im.size), 90)
+        if stage == 2:
+            im = im.crop((80, 100, 1040, 640)).resize(im.size)
+        add(im, ms)
+# Hold the full-width bench capture for readers on smaller displays.
+detail = Image.new("RGB", (1120, 640), ink)
+draw = ImageDraw.Draw(detail)
+draw.text((38, 39), "Niagara Workbench", font=font(28, "-Bold"), fill=mint)
+draw.text((38, 86), "Hysteresis   /   Reference wiresheet", font=font(25, ""), fill=white)
+detail.paste(shot.resize((1120, 333), Image.Resampling.LANCZOS), (0, 151))
+for x, title, caption in [
+    (38, "01   Compare", "Low and high limits"),
+    (412, "02   Hold", "Remember the last state"),
+    (823, "03   Output", "Boolean command"),
+]:
+    draw.text((x, 519), title, font=font(23, "-Bold"), fill=mint)
+    draw.text((x, 560), caption, font=font(21, ""), fill=white)
+add(detail, 4800)
+palette = Image.new("RGB", (560, 320 * 5))
+for n, i in enumerate([3, 12, 21, 23, -1]):
+    palette.paste(frames[i].resize((560, 320)), (0, 320 * n))
+palette = palette.quantize(192)
+out = [im.quantize(palette=palette, dither=Image.Dither.NONE) for im in frames]
+out[0].save(
+    MEDIA / "pybog-flow.gif",
+    save_all=True,
+    append_images=out[1:],
+    duration=delays,
+    loop=0,
+    optimize=False,
+)
