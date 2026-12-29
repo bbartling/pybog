@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from bog_builder import engineering
-from bog_builder.cdl import cxf_to_cdl_document
 
 
-def test_fidelity_summary_lists_offline_only_blocks(tmp_path: Path) -> None:
+def test_fidelity_summary_lists_offline_only_blocks() -> None:
     document = {
         "blocks": [
             {
