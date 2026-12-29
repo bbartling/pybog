@@ -1,0 +1,9 @@
+{
+  "model_id": "grok-4.7",
+  "task": "T3",
+  "class": "AIBenchR2.SetpointTimeSuppression",
+  "attempt": "attempt_0",
+  "repair_iterations": 0,
+  "compiler_invoked": false,
+  "notes": "Written before the first compiler run."
+}
