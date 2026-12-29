@@ -38,18 +38,20 @@ Feature-branch builds publish `ghcr.io/bbartling/pybog-toolchain:sha-<commit>` o
 
 ```bash
 docker pull ghcr.io/bbartling/pybog-toolchain@sha256:<digest>
+mkdir -p runs
 docker run --rm --network none \
-  -v "$PWD:/work" -w /work \
+  -v "$PWD:/work:ro" -v "$PWD/runs:/work/runs:rw" -w /work \
   ghcr.io/bbartling/pybog-toolchain@sha256:<digest> \
-  pybog build MySequence.mo -o build
+  pybog build MySequence.mo -o runs/build
 ```
 
 Windows PowerShell, from the project directory:
 
 ```powershell
 $env:PYBOG_TOOLCHAIN_IMAGE = "ghcr.io/bbartling/pybog-toolchain@sha256:<digest>"
+docker pull $env:PYBOG_TOOLCHAIN_IMAGE
 powershell -File toolchain\windows\Test-PyBogEnvironment.ps1
-powershell -File toolchain\windows\Invoke-PyBog.ps1 -Project . build MySequence.mo --output build
+powershell -File toolchain\windows\Invoke-PyBog.ps1 -Project . build MySequence.mo -o runs/build
 ```
 
 `Install-PyBog.ps1` does not install Docker unless `-AuthorizeInstall` is set. It never resets WSL or installs Niagara.
@@ -57,17 +59,18 @@ powershell -File toolchain\windows\Invoke-PyBog.ps1 -Project . build MySequence.
 After the build, the same image can write the Niagara test pack:
 
 ```bash
+mkdir -p runs
 docker run --rm --network none \
-  -v "$PWD:/work" -w /work \
+  -v "$PWD:/work:ro" -v "$PWD/runs:/work/runs:rw" -w /work \
   ghcr.io/bbartling/pybog-toolchain@sha256:<digest> \
-  pybog generate-test-pack build/niagara/MySequence.bog -o test-pack
+  pybog generate-test-pack runs/build/niagara/MySequence.bog -o runs/test-pack
 ```
 
 A host `pybog` install uses `pybog-toolchain:dev` unless `PYBOG_TOOLCHAIN_IMAGE` is set. It does not fall back to `latest`.
 
 ```bash
 pybog doctor
-pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo -o build
+pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo -o runs/build
 ```
 
 The Windows launcher mounts the project read-only and mounts only the output parent writable. PowerShell treats `-o` as ambiguous, so the launcher accepts `-o` and `--output`.
@@ -76,7 +79,7 @@ The Windows launcher mounts the project read-only and mounts only the output par
 
 ```bash
 pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo \
-  -o build \
+  -o runs/build \
   --requirements examples/cdl_bogs/making_cdl/requirements/exhaust_fan_enable.json \
   --check-model examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnableCheck.mo
 ```

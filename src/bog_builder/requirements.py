@@ -183,21 +183,11 @@ def check_trace(
     observed = _input_columns(requirements)
     column_for = {}
     for name in observed:
-        if name in rows[0]:
-            column_for[name] = name
+        exact = name if "." in name else f"{requirements.get('driver', 'seq')}.{name}"
+        if exact in rows[0]:
+            column_for[name] = exact
             continue
-        short = name.rsplit(".", 1)[-1]
-        match = next(
-            (column for column in rows[0] if column == short or column.endswith("." + short)),
-            None,
-        )
-        if match is None:
-            return {
-                "status": "FAIL",
-                "diagnostics": f"{csv_path} has no column {name}",
-                "failures": [],
-            }
-        column_for[name] = match
+        return {"status": "FAIL", "diagnostics": f"{csv_path} has no exact column {name}", "failures": []}
     kind = requirements.get("output_kind", "boolean")
     output_tolerance = float(requirements.get("output_tolerance", 0.01))
     for case in requirements["cases"]:

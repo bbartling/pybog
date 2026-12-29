@@ -313,17 +313,19 @@ def test_container_paths_map_under_cwd_and_outside(tmp_path: Path):
     requirements = outside / "req.json"
     requirements.write_text("{}", encoding="utf-8")
     output = project / "runs" / "build"
+    with pytest.raises(ValueError, match="outside project"):
+        plan_container_paths([(requirements, outside)], output, cwd=project)
     mapped, volumes = plan_container_paths(
-        [(source, project), (requirements, outside)],
+        [(source, project)],
         output,
         cwd=project,
     )
     assert mapped[source] == "/work/Seq.mo"
-    assert mapped[requirements] == "/pybog/m1/outside/req.json"
     assert mapped[output] == "/work/runs/build"
     assert f"{project}:/work:ro" in volumes
     assert f"{project / 'runs'}:/work/runs:rw" in volumes
-    assert any(item.endswith(":/pybog/m1/outside:ro") for item in volumes)
+    _, volumes = plan_container_paths([(source, project)], outside / "result", cwd=project)
+    assert volumes == [f"{project}:/work:ro", f"{outside}:/pybog/m1/outside:rw"]
 
 
 def test_modelica_services_mismatch_is_reported(tmp_path: Path, monkeypatch):

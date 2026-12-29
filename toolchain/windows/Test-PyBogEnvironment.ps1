@@ -7,7 +7,8 @@
   Writes pybog-environment.json in the current directory unless -OutFile is set.
 #>
 param(
-  [string]$OutFile = "pybog-environment.json"
+  [string]$OutFile = "pybog-environment.json",
+  [switch]$NoFile
 )
 
 $ErrorActionPreference = "Continue"
@@ -107,7 +108,7 @@ $report = [ordered]@{
   note = "This report does not install Docker, reset WSL, or start Niagara."
 }
 
-$report | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 $OutFile
+if (-not $NoFile) { $report | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 $OutFile }
 $report | ConvertTo-Json -Depth 4
 if (-not $dockerReady -or -not $linuxContainers) { exit 2 }
 exit 0

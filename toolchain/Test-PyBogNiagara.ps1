@@ -77,7 +77,9 @@ try {
       Write-Report
       exit 1
     }
-    $listed[(Split-Path $file -Leaf)] = $true
+    $leaf = Split-Path $file -Leaf
+    if ($listed.ContainsKey($leaf) -or $item.file -ne "bogs/$leaf") { throw "Invalid archive entry" }
+    $listed[$leaf] = $true
   }
 
   $bogDir = Join-Path $TestPack "bogs"
@@ -166,8 +168,15 @@ try {
     exit 1
   }
   $logText = Get-Content $log -Raw
+  $decoded = @{}
+  foreach ($entry in [regex]::Matches($logText, '(?m)^PASS[ \t]+([^\r\n]+)\r?\n[ \t]+sha256=([a-fA-F0-9]{64})[ \t]*\r?$')) {
+    $leaf = Split-Path $entry.Groups[1].Value.Trim() -Leaf
+    if ($decoded.ContainsKey($leaf)) { throw "Repeated decoder result" }
+    $decoded[$leaf] = $entry.Groups[2].Value
+  }
+  if ($decoded.Count -ne $files) { throw "Incomplete decode records" }
   foreach ($item in $manifest.archives) {
-    if ($logText -notmatch [regex]::Escape($item.sha256)) {
+    if ($decoded[(Split-Path $item.file -Leaf)] -ne $item.sha256) {
       $report.niagara_bogcheck = "FAIL"
       $report.reason = "BogCheck log has no digest for $($item.file)"
       Write-Report

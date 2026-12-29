@@ -1,71 +1,25 @@
-![pybog](https://raw.githubusercontent.com/bbartling/pybog/develop/pybog_image.png)
+![PyBog](https://raw.githubusercontent.com/bbartling/pybog/develop/pybog_image.png)
 
-# pybog
+# PyBog
 
-Translate CDL control sequences (ASHRAE Standard 231) into Niagara `.bog` wire sheets.
-Stock `kitControl` blocks only — no custom Niagara module. Where stock cannot match CDL,
-pybog reports the difference and can refuse to write the file.
+**Turn an HVAC sequence of operation into a Niagara wiresheet.**
 
-- **Input:** CXF (JSON-LD from [modelica-json](https://github.com/lbl-srg/modelica-json)) or CDL-JSON.
-- **Output:** one folder of linked Niagara blocks, plus a wire-sheet note of inputs, outputs, and stand-ins.
-- **Policies:** `exploratory` writes and lists differences; `commissioning` refuses known mismatches.
-- **Coverage:** 132 Buildings v14 elementary classes accounted for — see the [65-class tracker](https://github.com/bbartling/pybog/blob/develop/docs/approximate-65.md) and [full table](https://github.com/bbartling/pybog/blob/develop/docs/kitcontrol-coverage.md).
+PyBog translates Modelica Control Description Language (CDL) into a `.bog` file built with stock Niagara `kitControl` blocks. No custom Niagara module is required.
 
-## Where to look
+[PyPI](https://pypi.org/project/pybog/) · [Windows setup](docs/toolchain.md) · [Agent instructions](AGENTS.md) · [Discord](https://discord.gg/qjT3w9y3pu)
 
-| | |
-|---|---|
-| Install / CLI | [PyPI](https://pypi.org/project/pybog/) · `pip install pybog` |
-| CXF and Modelica → `.bog` | [CXF.md](https://github.com/bbartling/pybog/blob/develop/docs/CXF.md) · [making-cdl.md](https://github.com/bbartling/pybog/blob/develop/docs/making-cdl.md) |
-| What is mapped | [kitcontrol-coverage.md](https://github.com/bbartling/pybog/blob/develop/docs/kitcontrol-coverage.md) · [approximate-65.md](https://github.com/bbartling/pybog/blob/develop/docs/approximate-65.md) |
-| Export findings | [export-policy.md](https://github.com/bbartling/pybog/blob/develop/docs/export-policy.md) · [disclaimer](https://github.com/bbartling/pybog/blob/develop/docs/disclaimer.md) |
-| Hand-built sheets | [builder tutorial](https://github.com/bbartling/pybog/blob/develop/docs/builder-tutorial.md) |
-| Agents | [AGENTS.md](https://github.com/bbartling/pybog/blob/develop/AGENTS.md) · [CONTRIBUTING.md](https://github.com/bbartling/pybog/blob/develop/CONTRIBUTING.md) |
+## Try an exhaust fan
 
-## Quick start
+Give a coding agent with access to this project the following request.
 
-```bash
-pip install pybog
-```
+> Use PyBog to run an exhaust fan only when occupied. Start above 78 °F, stop below 76 °F, and hold the previous state in between. Test the sequence and return the Niagara file.
 
-Python 3.10+. With modelica-json, the Modelica Buildings Library, and the folder that holds your package on `MODELICAPATH`:
+The agent writes the Modelica source and runs the checks in Docker. **GitHub Container Registry (GHCR)** hosts the prebuilt image with PyBog, OpenModelica, and the CDL libraries. Workbench stays on Windows.
 
-```bash
-node modelica-json/app.js -i MyPackage/MySequence.mo -o cxf --elementary -d out
-pybog convert out/cxf/MyPackage/MySequence.jsonld -o my_sequence.bog
-```
+![Hysteresis logic and the resulting Workbench wiresheet](https://raw.githubusercontent.com/bbartling/pybog/develop/docs/media/pybog-flow.gif)
 
-```python
-from bog_builder.cdl import import_cxf
-import json
+**Bench testing** · Verify each file in an isolated Niagara station before field use. [Technician guide](docs/bench-pilot.md)
 
-builder = import_cxf(json.load(open("out/cxf/MyPackage/MySequence.jsonld")))
-builder.save("my_sequence.bog")
-```
+**Coverage** · [132 CDL classes reviewed](https://github.com/bbartling/pybog/blob/develop/docs/kitcontrol-coverage.md) · [Mapping differences](https://github.com/bbartling/pybog/blob/develop/docs/approximate-65.md) · [Export policy](docs/export-policy.md)
 
-Use `--policy commissioning` to refuse sequences with known differences from CDL. An accepted
-archive can still differ in ways not yet found — validate on a station before deployment.
-Use `--param NAME=VALUE` for sequence parameters with no default.
-
-![A CDL hysteresis block compiled with pybog convert, the resulting Niagara Workbench wire sheet, and a close-up of its feedback loop.](https://raw.githubusercontent.com/bbartling/pybog/develop/docs/media/pybog-flow.gif)
-
-Try the [hysteresis example](https://github.com/bbartling/pybog/blob/develop/docs/media/src/deadband.json) or [inspect its Workbench wire sheet](https://github.com/bbartling/pybog/blob/develop/docs/media/src/hysteresis-workbench.png).
-
-Before loading a generated `.bog` onto a live station or JACE, run your own Application Director check.
-BogCheck (headless decode) is not a station test — see [station-parse-check.md](https://github.com/bbartling/pybog/blob/develop/docs/station-parse-check.md).
-
-## Development
-
-```bash
-git clone https://github.com/bbartling/pybog.git
-cd pybog
-pip install -e ".[dev]"
-pytest -q
-```
-
-## Support
-
-Questions: [Discord](https://discord.gg/qjT3w9y3pu).
-
-MIT license. See [LICENSE](https://github.com/bbartling/pybog/blob/develop/LICENSE), [CHANGELOG.md](https://github.com/bbartling/pybog/blob/develop/CHANGELOG.md), and
-[LICENSE-modelica-buildings.html](https://github.com/bbartling/pybog/blob/develop/LICENSE-modelica-buildings.html) for bundled CDL class descriptions.
+[Python and CXF](docs/CXF.md) · [MIT license](LICENSE) · [Third-party notices](LICENSE-modelica-buildings.html)

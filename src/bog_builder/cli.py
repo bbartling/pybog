@@ -22,6 +22,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -106,7 +107,7 @@ def _build_parser() -> argparse.ArgumentParser:
     simulate.add_argument("--intervals", type=int, default=20)
     build = sub.add_parser("build", help="check, translate, and export a commissioning .bog")
     _add_source_args(build)
-    build.add_argument("-o", "--output", type=Path, default=Path("build"))
+    build.add_argument("-o", "--output", type=Path, default=Path("runs/build"))
     build.add_argument("--param", action="append", type=_parameter, default=[], metavar="NAME=VALUE")
     build.add_argument(
         "--simulate",
@@ -128,7 +129,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="write a Niagara test pack from .bog archives; does not run Niagara",
     )
     pack.add_argument("archives", nargs="+", type=Path)
-    pack.add_argument("-o", "--output", type=Path, default=Path("test-pack"))
+    pack.add_argument("-o", "--output", type=Path, default=Path("packs/test-pack"))
     return parser
 
 
@@ -278,9 +279,8 @@ def _run_engineering(args: argparse.Namespace) -> int:
     except ValueError as exc:
         print(f"pybog: {exc}", file=sys.stderr)
         return 2
-    work = Path.cwd() / ".pybog-work"
     if args.command != "build":
-        work.mkdir(parents=True, exist_ok=True)
+        work = Path(tempfile.mkdtemp(prefix="pybog-command-"))
     if args.command == "check":
         result = engineering.check_model(args.source.resolve(), class_name, work)
         print(json.dumps({"class": class_name, "status": result["status"]}, indent=2))
@@ -397,6 +397,14 @@ def _validate(archive: Path) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    try:
+        return _dispatch(argv)
+    except (ValueError, OSError) as exc:
+        print(f"pybog: {exc}", file=sys.stderr)
+        return 2
+
+
+def _dispatch(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     if args.command == "convert":
         return _convert(args)

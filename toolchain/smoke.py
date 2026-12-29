@@ -30,18 +30,17 @@ def omc(script: str, work: Path) -> str:
     mos.write_text(script, encoding="utf-8")
     result = run(["omc", str(mos)], cwd=work)
     output = result.stdout + result.stderr
-    if result.returncode != 0:
+    if result.returncode != 0 or "PYBOG_LOAD_FAILED" in output or "Error:" in output:
         raise SystemExit(output)
     return output
 
 
 def load_script(extra_path: Path) -> str:
-    msl = "4.0.0" if PROFILE == "standard231" else "4.1.0"
+    from bog_builder.engineering import _load_script
+
     return (
-        f'setModelicaPath("{LIBRARIES}:{extra_path}");\n'
-        f'loadModel(Modelica, {{"{msl}"}}); getErrorString();\n'
-        f'loadFile("{LIBRARIES / "Buildings" / "package.mo"}"); getErrorString();\n'
-        "loadModel(PyBogExamples); getErrorString();\n"
+        _load_script(LIBRARIES, PROFILE, extra_path)
+        + "loadModel(PyBogExamples); getErrorString();\n"
     )
 
 
@@ -80,7 +79,7 @@ def main() -> None:
         simulated = omc(
             load_script(source_root)
             + "simulate(Buildings.Controls.OBC.CDL.Reals.Validation.Hysteresis, "
-            "stopTime=1.0, numberOfIntervals=20, outputFormat=\"csv\", "
+            'stopTime=1.0, numberOfIntervals=20, outputFormat="csv", '
             'fileNamePrefix="hys"); getErrorString();\n',
             work,
         )

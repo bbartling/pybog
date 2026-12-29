@@ -12,7 +12,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-& (Join-Path $here "Test-PyBogEnvironment.ps1") -OutFile "pybog-environment.json"
+& (Join-Path $here "Test-PyBogEnvironment.ps1") -NoFile
 $ready = ($LASTEXITCODE -eq 0)
 
 if ($ready) {
@@ -39,7 +39,7 @@ if (-not $winget) {
 
 @{ authorized = $true; started = (Get-Date).ToString("o") } | ConvertTo-Json | Set-Content -Encoding utf8 $statePath
 Write-Output "Installing Docker Desktop with winget. Accept the Docker agreement if prompted."
-& winget install --id Docker.DockerDesktop --exact --accept-package-agreements --accept-source-agreements
+& winget install --id Docker.DockerDesktop --exact
 if ($LASTEXITCODE -ne 0) {
   Write-Output "Docker Desktop installation did not finish. A restart or IT approval may be required."
   exit 2
