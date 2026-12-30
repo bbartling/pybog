@@ -6,14 +6,19 @@
 
 PyBog translates Modelica Control Description Language (CDL) into a `.bog` file built with stock Niagara `kitControl` blocks. No custom Niagara module is required.
 
-Documentation: [bbartling.github.io/pybog](https://bbartling.github.io/pybog/) · [PyPI](https://pypi.org/project/pybog/) · [Agent instructions](AGENTS.md) · [Discord](https://discord.gg/qjT3w9y3pu)
+Documentation: [bbartling.github.io/pybog](https://bbartling.github.io/pybog/) · [Agent instructions](AGENTS.md) · [Discord](https://discord.gg/qjT3w9y3pu)
 
 ## For coding agents
 
-1. **Install** the package: `pip install pybog`
-2. **Pull** the pinned compiler image (digest in [`pybog-toolchain.json`](pybog-toolchain.json); see [toolchain.md](docs/toolchain.md)) and run builds in Docker Desktop on Windows or directly on Linux.
-3. **Point** your agent at this repository (`AGENTS.md`, `docs/ai-agent-workflow.md`, `context/kitControlIntrol.txt`).
-4. **Describe** the control sequence in plain language; the agent authors Modelica CDL (`.mo`), requirement cases, and runs `pybog build`.
+1. **Pull** the pinned toolchain image (digest in [`pybog-toolchain.json`](pybog-toolchain.json)). It contains OpenModelica, the Modelica Buildings Library, PyBog and BogCheck, so nothing else needs installing. Run it in Docker Desktop on Windows or directly on Linux:
+
+   ```bash
+   docker run --rm -v "$PWD:/work" -w /work ghcr.io/bbartling/pybog-toolchain@sha256:2b5e5feb9dc5505d9c6df446d4575f177154cedad3f484733b45b719f5be9f3e pybog build MySequence.mo -o runs/build
+   ```
+
+2. **Point** your agent at this repository (`AGENTS.md`, `docs/ai-agent-workflow.md`, `context/kitControlIntrol.txt`). Builds run inside the container so every `.mo` is compiled against the real library.
+3. **Describe** the control sequence in plain language; the agent authors Modelica CDL (`.mo`), requirement cases, and runs `pybog build`.
+4. **Review** the result and ask for revisions; the agent rebuilds in the container, or makes a quick direct edit for trivial tweaks and tells you it did.
 5. **Validate** offline (BogCheck decode on a licensed host when available). For optional live station parse checks, follow [station-parse-check.md](docs/station-parse-check.md) on a human-named throwaway station only.
 
 [Control Description Language (CDL)](https://obc.lbl.gov/specification/cdl.html) is a vendor-independent way to describe building controls with connected blocks, standardized in ASHRAE 231.
