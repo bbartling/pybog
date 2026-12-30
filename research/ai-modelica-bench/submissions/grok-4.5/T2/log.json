@@ -1,0 +1,12 @@
+{
+  "model_id": "grok-4.5",
+  "task": "T2",
+  "class": "AIBench.ZoneSupplyTemperature",
+  "repair_iterations": 0,
+  "attempt_0_checkModel": true,
+  "final_checkModel": true,
+  "compiler": "OpenModelica 1.26.3",
+  "buildings": "14.0.0",
+  "toolchain_image": "ghcr.io/bbartling/pybog-toolchain@sha256:0eb0fb3b0d2888a52e5c9b6ea5b1f804b6d32dd3186d84cfcf2ff4314b4f9584",
+  "notes": "attempt_0 passed checkModel on first try; final identical to attempt_0; no repair iteration used."
+}

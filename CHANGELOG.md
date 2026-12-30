@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- AI Modelica benchmark consolidated into a single study directly under `research/ai-modelica-bench/`; report now explains the reference implementations and scoring in plain language.
 - README and agent docs describe PyPI + pinned GHCR toolchain workflow for coding agents (no pilot download bundles).
 - `docs/cxf-input.md` trimmed; examples use `ZoneCoolingThermostat` CXF fixtures.
 
@@ -42,7 +43,7 @@ Engineering-review patch on 0.4.0. **`pybog build --delivery`** requires PASS on
 
 ### Docs / research
 
-- **AI Modelica/CDL benchmark Round 2:** official Buildings G36 ground-truth tasks, Grok contestant runs, and [`round2/REPORT.md`](research/ai-modelica-bench/round2/REPORT.md) ([#161](https://github.com/bbartling/pybog/pull/161)).
+- **AI Modelica/CDL benchmark Round 2:** official Buildings G36 ground-truth tasks, Grok contestant runs, and [`round2/REPORT.md`](research/ai-modelica-bench/README.md) ([#161](https://github.com/bbartling/pybog/pull/161)).
 
 ## [0.4.0] - 2026-12-28
 
