@@ -10,11 +10,13 @@ Documentation: [bbartling.github.io/pybog](https://bbartling.github.io/pybog/) Â
 
 ## For coding agents
 
-1. **Pull** the pinned toolchain image (digest in [`pybog-toolchain.json`](pybog-toolchain.json)). It contains OpenModelica, the Modelica Buildings Library, PyBog and BogCheck, so nothing else needs installing. Run it in Docker Desktop on Windows or directly on Linux:
+1. **Pull** the toolchain image. It contains OpenModelica, the Modelica Buildings Library, PyBog and BogCheck, so nothing else needs installing. Run it in Docker Desktop on Windows or directly on Linux:
 
    ```bash
-   docker run --rm -v "$PWD:/work" -w /work ghcr.io/bbartling/pybog-toolchain@sha256:2b5e5feb9dc5505d9c6df446d4575f177154cedad3f484733b45b719f5be9f3e pybog build MySequence.mo -o runs/build
+   docker run --rm -v "$PWD:/work" -w /work ghcr.io/bbartling/pybog-toolchain:latest pybog build MySequence.mo -o runs/build
    ```
+
+   For a reproducible build, such as a benchmark or a release, use the exact digest recorded in [`pybog-toolchain.json`](pybog-toolchain.json) instead of `latest`.
 
 2. **Point** your agent at this repository (`AGENTS.md`, `docs/ai-agent-workflow.md`, `context/kitControlIntrol.txt`). Builds run inside the container so every `.mo` is compiled against the real library.
 3. **Describe** the control sequence in plain language; the agent authors Modelica CDL (`.mo`), requirement cases, and runs `pybog build`.

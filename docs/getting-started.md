@@ -7,11 +7,11 @@ nav_order: 2
 
 ## Toolchain image
 
-Everything runs in one Linux container with OpenModelica, Buildings Library v14.0.0, modelica-json, PyBog and BogCheck. Use the digest recorded in `pybog-toolchain.json`, never a moving tag:
+Everything runs in one Linux container with OpenModelica, Buildings Library v14.0.0, modelica-json, PyBog and BogCheck. Pull `latest`; for reproducible builds use the digest recorded in `pybog-toolchain.json`:
 
 ```bash
-docker pull ghcr.io/bbartling/pybog-toolchain@sha256:2b5e5feb9dc5505d9c6df446d4575f177154cedad3f484733b45b719f5be9f3e
-docker run --rm -v "$PWD:/work" -w /work ghcr.io/bbartling/pybog-toolchain@sha256:2b5e5feb9dc5505d9c6df446d4575f177154cedad3f484733b45b719f5be9f3e pybog doctor
+docker pull ghcr.io/bbartling/pybog-toolchain:latest
+docker run --rm -v "$PWD:/work" -w /work ghcr.io/bbartling/pybog-toolchain:latest pybog doctor
 ```
 
 Coding agents build inside this container by default, so each `.mo` is compiled against the real library.
