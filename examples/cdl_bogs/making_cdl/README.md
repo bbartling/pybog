@@ -1,6 +1,6 @@
 # Making CDL: worked example
 
-A new CDL block written for [docs/making-cdl.md](../../../docs/making-cdl.md): zone
+A new CDL block written for [https://bbartling.github.io/pybog/writing-cdl.html](../../../https://bbartling.github.io/pybog/writing-cdl.html): zone
 cooling with a 76/78 degF deadband (`ZoneCoolingThermostat`).
 
 - `PyBogExamples/ZoneCoolingThermostat.mo`: the CDL block (Modelica).

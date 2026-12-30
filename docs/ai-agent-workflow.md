@@ -34,14 +34,14 @@ After a `.bog` is generated, follow the validation ladder in **[station-parse-ch
 An agent picks one of three paths for each request, in this order:
 
 1. **Official CDL sequence.** If an official sequence from the Modelica Buildings Library (OBC CDL, ASHRAE Guideline 36) fits, import its flattened CDL-JSON from `examples/cdl_bogs/sources/official/` with `bog_builder.cdl.import_cdl_json`. [g36-official-sweep.md](g36-official-sweep.md) lists which sequences import today. Alternatively translate with [modelica-json](https://github.com/lbl-srg/modelica-json) to CXF (`-o cxf --elementary`) and import with `import_cxf`. Do not re-implement it by hand.
-2. **New CDL.** For anything non-trivial (memory, deadbands, timers, resets, staging, modes, PID), write a small CDL sequence and import it. Prefer Modelica/CDL → modelica-json CXF → `import_cxf`. CDL-JSON in the format of `examples/cdl_bogs/sources/` is a secondary path via `import_cdl_json`. CDL can be simulated and compared with reference results; hand-wired Python cannot. See [CXF.md](CXF.md).
+2. **New CDL.** For anything non-trivial (memory, deadbands, timers, resets, staging, modes, PID), write a small CDL sequence and import it. Prefer Modelica/CDL → modelica-json CXF → `import_cxf`. CDL-JSON in the format of `examples/cdl_bogs/sources/` is a secondary path via `import_cdl_json`. CDL can be simulated and compared with reference results; hand-wired Python cannot. See [cxf-input.md](cxf-input.md).
 3. **Plain Python (last resort).** See step 3 above. When used: simple glue only unless the human accepted a larger hand-wired sheet.
 
 Every wire sheet gets a developer note, a `b:WsTextBlock` named `DevNote`. `import_cdl_json` writes it automatically (what the sequence does, its inputs and outputs, how each block maps to kitControl, and any approximation). The agent adds the original request and anything a technician must know with `builder.append_text_note(text)`. A plain-Python script calls `builder.set_text_note(text)` once.
 
 **The honest limit:** the logic has to fit stock kitControl blocks. When the importer reports a blocking finding, or `policy="commissioning"` refuses the export, the agent says so and stops. It does not swap in a lookalike block.
 
-When the human’s goal is a Niagara `.bog`, read [`cdl-kitcontrol-glossary.md`](cdl-kitcontrol-glossary.md) and [`kitcontrol-coverage.md`](kitcontrol-coverage.md) while choosing CDL blocks. Prefer **exact** or **approximate** mappings. **Simulation-only** blocks (coverage table: *offline only*) may pass Modelica simulation but have no stock `kitControl` block—they will not behave as designed on **any** Niagara station. Do not use “offline” alone in chat; a disconnected laptop station is not what “simulation-only” means. After `pybog build`, repeat **approximate** and **simulation-only** classes using glossary wording (end-of-build fidelity summary and DevNote).
+When the human’s goal is a Niagara `.bog`, read [`kitcontrol/glossary.md`](kitcontrol/glossary.md) and [`kitcontrol/index.md`](kitcontrol/index.md) while choosing CDL blocks. Prefer **exact** or **approximate** mappings. **Simulation-only** blocks (coverage table: *offline only*) may pass Modelica simulation but have no stock `kitControl` block—they will not behave as designed on **any** Niagara station. Do not use “offline” alone in chat; a disconnected laptop station is not what “simulation-only” means. After `pybog build`, repeat **approximate** and **simulation-only** classes using glossary wording (end-of-build fidelity summary and DevNote).
 
 If the human asks you to change an existing generated `.bog`, read its **DevNote** on the wiresheet (or decode the archive) and/or re-import the source with `policy="exploratory"` to list `export_diagnostics` before you edit. State approximate and simulation-only blocks explicitly first.
 
@@ -90,7 +90,7 @@ flowchart TD
 - **Validate in Workbench** after download; adjust links or priorities as needed.
 - Regenerate [LLM context bundles](llm-context.md) if you add examples the agent should see.
 
-For local, reproducible builds, prefer editable install + pytest as in [installation-and-examples.md](installation-and-examples.md).
+For local, reproducible builds, prefer editable install + pytest as in [getting-started.md](getting-started.md).
 ## Four verdicts every generated archive needs
 
 A green Python run is not a station pass. Treat these as separate results and do not let one stand in for another:

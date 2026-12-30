@@ -1,0 +1,85 @@
+name: Docs (GitHub Pages)
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "docs/**"
+      - "README.md"
+      - "AGENTS.md"
+      - "CHANGELOG.md"
+      - "tools/kitcontrol_coverage.py"
+      - "tools/kitcontrol_site.py"
+      - "scripts/check_pages.py"
+      - "scripts/check_links.py"
+      - ".github/workflows/docs-pages.yml"
+  pull_request:
+    paths:
+      - "docs/**"
+      - "README.md"
+      - "tools/kitcontrol_coverage.py"
+      - "tools/kitcontrol_site.py"
+      - "scripts/**"
+      - ".github/workflows/docs-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: docs-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Install PyBog for kitcontrol site generator
+        run: pip install -e .
+
+      - name: Generated kitControl reference is current
+        run: python tools/kitcontrol_coverage.py --check
+
+      - name: Source docs guardrails and links
+        run: |
+          python3 scripts/check_pages.py
+          python3 scripts/check_links.py
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: docs
+
+      - name: Jekyll build
+        run: bundle exec jekyll build --trace --strict_front_matter
+        working-directory: docs
+        env:
+          JEKYLL_ENV: production
+
+      - name: Verify site output
+        run: test -f _site/index.html && test -f _site/getting-started.html && test -f _site/kitcontrol/index.html
+        working-directory: docs
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/_site
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

@@ -4,7 +4,7 @@
 
 **Scope:** This document defines a **validation ladder** and an **optional, human-in-the-loop** “live station parse check.” Nothing here runs automatically in CI. The live check is always a **conversation** with the human who owns Workbench and the station.
 
-Related: [headless-validation.md](headless-validation.md), [station_checks README](../examples/station_checks/README.md), [`AGENTS.md`](../AGENTS.md).
+Related: [https://bbartling.github.io/pybog/build-verification.html](https://bbartling.github.io/pybog/build-verification.html), [station_checks README](../examples/station_checks/README.md), [`AGENTS.md`](../AGENTS.md).
 
 ---
 
@@ -149,4 +149,4 @@ If you do not have Workbench/Niagara locally, we skip this step (unavailable, no
 | This doc + human chat | Step 4 |
 | `examples/station_checks/README.md` | Record timing/behavior results after live or Workbench observation |
 
-See also [Lessons from the first station import](headless-validation.md#lessons-from-the-first-station-import).
+See also [Lessons from the first station import](https://bbartling.github.io/pybog/build-verification.html#lessons-from-the-first-station-import).

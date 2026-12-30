@@ -25,7 +25,7 @@ Some documents and examples are generated, and tests fail when they are stale. R
 
 | File | Command |
 | --- | --- |
-| `docs/kitcontrol-coverage.md` | `python tools/kitcontrol_coverage.py` |
+| `docs/kitcontrol/` (site reference) | `python tools/kitcontrol_coverage.py` |
 | `docs/g36-official-sweep.md` | `python tools/g36_official/sweep.py report` |
 | `context/llms.txt`, `context/llms-full.txt` | `python tools/generate_llm_docs.py --examples examples --output context` |
 
@@ -50,4 +50,4 @@ The old kitControl guide PDF was removed from the tree; it remains in git histor
 4. Add an elementary example under `examples/cdl_bogs/sources/elementary/` and a test under `tests/cdl/`.
 5. Regenerate the coverage table.
 
-[docs/making-cdl.md](docs/making-cdl.md) walks a new CDL sequence from Modelica to a `.bog`.
+[https://bbartling.github.io/pybog/writing-cdl.html](https://bbartling.github.io/pybog/writing-cdl.html) walks a new CDL sequence from Modelica to a `.bog`.

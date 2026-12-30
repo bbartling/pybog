@@ -9,4 +9,4 @@ Headless archive decode for `.bog` files under a licensed Niagara 4 install.
 
 Output: one `PASS`/`FAIL` line per archive followed by `sha256=<digest>`, a `RUNTIME baja=<version> java=<version>` line, and a final `SUMMARY files=N passed=N failed=N`.
 
-This checks that an archive decodes in the real runtime. It does not start a station, run logic, or say anything about timing; see [docs/headless-validation.md](../../docs/headless-validation.md).
+This checks that an archive decodes in the real runtime. It does not start a station, run logic, or say anything about timing; see [https://bbartling.github.io/pybog/build-verification.html](../../https://bbartling.github.io/pybog/build-verification.html).

@@ -280,7 +280,7 @@ def test_repository_tracks_no_pdf() -> None:
 
 
 def test_documents_do_not_point_at_a_removed_guide_copy() -> None:
-    for rel in ("docs/kitcontrol-components.md", "tools/kitcontrol_coverage.py"):
+    for rel in ("docs/kitcontrol/index.md", "tools/kitcontrol_coverage.py"):
         assert "docKitControl" not in (REPO / rel).read_text(encoding="utf-8"), rel
 
 

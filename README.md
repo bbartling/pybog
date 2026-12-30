@@ -6,7 +6,7 @@
 
 PyBog translates Modelica Control Description Language (CDL) into a `.bog` file built with stock Niagara `kitControl` blocks. No custom Niagara module is required.
 
-[PyPI](https://pypi.org/project/pybog/) · [Toolchain (GHCR)](docs/toolchain.md) · [Agent instructions](AGENTS.md) · [Discord](https://discord.gg/qjT3w9y3pu)
+Documentation: [bbartling.github.io/pybog](https://bbartling.github.io/pybog/) · [PyPI](https://pypi.org/project/pybog/) · [Agent instructions](AGENTS.md) · [Discord](https://discord.gg/qjT3w9y3pu)
 
 ## For coding agents
 
@@ -23,6 +23,6 @@ PyBog translates Modelica Control Description Language (CDL) into a `.bog` file 
 > [!NOTE]
 > **PyBog is in beta.** A successful `pybog build` and BogCheck PASS mean the archive **decodes**; station runtime still needs your own verification when you care about deployment.
 
-Research: [AI CDL benchmark](research/ai-modelica-bench/README.md) · [kitControl coverage](docs/kitcontrol-coverage.md) · [Mapping differences](docs/approximate-65.md) · [Export policy](docs/export-policy.md)
+Research: [AI bench round 2 report](research/ai-modelica-bench/round2/REPORT.md). kitControl mappings and export policy are on the [documentation site](https://bbartling.github.io/pybog/).
 
-[CXF input](docs/CXF.md) · [MIT license](LICENSE) · [Third-party notices](LICENSE-modelica-buildings.html)
+[MIT license](LICENSE) · [Third-party notices](LICENSE-modelica-buildings.html)

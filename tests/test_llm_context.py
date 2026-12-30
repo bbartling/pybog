@@ -58,9 +58,9 @@ def test_ai_rules_teach_cdl_paths_and_dev_notes() -> None:
         assert "import_cdl_json" in text
         assert "append_text_note" in text and "set_text_note" in text
         assert "stock kitControl" in text
-    assert "cdl-kitcontrol-glossary.md" in workflow
+    assert "kitcontrol/glossary.md" in workflow
     assert "simulation-only" in agents
-    assert "cdl-kitcontrol-glossary.md" in agents
+    assert "kitcontrol/glossary.md" in agents
     assert "making_cdl" in rules and "making_cdl" in workflow
 
 
