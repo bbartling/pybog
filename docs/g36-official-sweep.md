@@ -12,7 +12,7 @@ Source: Modelica Buildings Library v14.0.0 (ad48324b), `Buildings.Controls.OBC.A
 | Exploratory archive saved (stock types only) | 144 |
 | Commissioning import passes | 67 |
 
-`exploratory` writes an archive with stock stand-ins named in the wire-sheet note; `commissioning` refuses any sequence with a known difference from the CDL reference (see [export-policy.md](export-policy.md)). A passing import is an archive-level result only: it does not show station behavior.
+`exploratory` writes an archive with stock stand-ins named in the wire-sheet note; `commissioning` refuses any sequence with a known difference from the CDL reference (see [Build & verification](https://bbartling.github.io/pybog/build-verification.html)). A passing import is an archive-level result only: it does not show station behavior.
 
 ## What blocks commissioning
 
