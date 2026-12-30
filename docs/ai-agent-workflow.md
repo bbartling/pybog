@@ -10,10 +10,10 @@ Engineering work starts from Modelica CDL. A technician can ask for a sequence i
 
 ```bash
 pybog doctor
-pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo \
-  -o build/exhaust-fan \
-  --requirements examples/cdl_bogs/making_cdl/requirements/exhaust_fan_enable.json \
-  --check-model examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnableCheck.mo \
+pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ZoneCoolingThermostat.mo \
+  -o build/zone-cooling \
+  --requirements examples/cdl_bogs/making_cdl/requirements/zone_cooling_thermostat.json \
+  --check-model examples/cdl_bogs/making_cdl/PyBogExamples/ZoneCoolingThermostatCheck.mo \
   --delivery
 ```
 
@@ -39,48 +39,15 @@ An agent picks one of three paths for each request, in this order:
 
 Every wire sheet gets a developer note, a `b:WsTextBlock` named `DevNote`. `import_cdl_json` writes it automatically (what the sequence does, its inputs and outputs, how each block maps to kitControl, and any approximation). The agent adds the original request and anything a technician must know with `builder.append_text_note(text)`. A plain-Python script calls `builder.set_text_note(text)` once.
 
-**The honest limit:** the logic has to fit stock kitControl blocks. When the importer reports a blocking finding, or `policy="commissioning"` refuses the export, the agent says so and stops. It does not swap in a lookalike block. Nothing under `archive/` is used: those are retired, unvalidated hand-written sequences.
+**The honest limit:** the logic has to fit stock kitControl blocks. When the importer reports a blocking finding, or `policy="commissioning"` refuses the export, the agent says so and stops. It does not swap in a lookalike block.
 
 When the human’s goal is a Niagara `.bog`, read [`cdl-kitcontrol-glossary.md`](cdl-kitcontrol-glossary.md) and [`kitcontrol-coverage.md`](kitcontrol-coverage.md) while choosing CDL blocks. Prefer **exact** or **approximate** mappings. **Simulation-only** blocks (coverage table: *offline only*) may pass Modelica simulation but have no stock `kitControl` block—they will not behave as designed on **any** Niagara station. Do not use “offline” alone in chat; a disconnected laptop station is not what “simulation-only” means. After `pybog build`, repeat **approximate** and **simulation-only** classes using glossary wording (end-of-build fidelity summary and DevNote).
 
 If the human asks you to change an existing generated `.bog`, read its **DevNote** on the wiresheet (or decode the archive) and/or re-import the source with `policy="exploratory"` to list `export_diagnostics` before you edit. State approximate and simulation-only blocks explicitly first.
 
-## Worked example: plain English to CDL to `.bog`
+## Worked example
 
-Request: *"Run the exhaust fan when the space is occupied and the space temperature is high. Start it above 78 degF and stop it below 76 degF so it does not short-cycle."*
-
-The deadband has memory, so this is path 2. The agent writes the CDL as two blocks: `Reals.Hysteresis` (`uLow=76`, `uHigh=78`) on the zone temperature, and `Logical.And` with the occupancy input.
-
-```python
-from bog_builder.cdl import import_cdl_json
-
-CDL = "Buildings.Controls.OBC.CDL"
-doc = {
-    "name": "exhaust_fan_enable",
-    "inputs": [
-        {"name": "TZon", "type": "real", "default": 74.0},
-        {"name": "uOcc", "type": "boolean", "default": False},
-    ],
-    "outputs": [{"name": "yFan", "type": "boolean"}],
-    "blocks": [
-        {"id": "hysTZon", "class": f"{CDL}.Reals.Hysteresis",
-         "parameters": {"uLow": 76.0, "uHigh": 78.0}},
-        {"id": "andOcc", "class": f"{CDL}.Logical.And", "parameters": {}},
-    ],
-    "connections": [
-        {"from": "TZon", "to": "hysTZon.u"},
-        {"from": "hysTZon", "to": "andOcc.u1"},
-        {"from": "uOcc", "to": "andOcc.u2"},
-        {"from": "andOcc", "to": "yFan"},
-    ],
-}
-builder = import_cdl_json(doc, policy="commissioning")  # refuses known blocking differences
-builder.append_text_note("Request: run the exhaust fan when occupied and warm "
-                         "(on above 78 degF, off below 76 degF).")
-builder.save("exhaust_fan_enable.bog")
-```
-
-The full script is [`examples/cdl_bogs/agent_worked_example.py`](../examples/cdl_bogs/agent_worked_example.py), and the test suite builds it on every run. Open the `.bog` in Workbench and the `DevNote` text block explains the sheet.
+The committed Modelica + requirements path is [`examples/cdl_bogs/making_cdl/`](../examples/cdl_bogs/making_cdl/README.md) (`ZoneCoolingThermostat` deadband). `tests/test_making_cdl.py` checks flatten, CXF, and archive parity in CI. Use the `pybog build` command above with that `.mo` file and matching requirement/check models.
 
 ## Typical flow
 

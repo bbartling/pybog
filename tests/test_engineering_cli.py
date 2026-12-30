@@ -6,12 +6,12 @@ from bog_builder.cli import main
 from bog_builder.engineering import discover_class, source_root
 
 REPO = Path(__file__).resolve().parents[1]
-EXAMPLE = REPO / "examples" / "cdl_bogs" / "making_cdl" / "PyBogExamples" / "ExhaustFanEnable.mo"
+EXAMPLE = REPO / "examples" / "cdl_bogs" / "making_cdl" / "PyBogExamples" / "ZoneCoolingThermostat.mo"
 
 
 def test_discover_class_and_source_root():
-    assert discover_class(EXAMPLE) == "PyBogExamples.ExhaustFanEnable"
-    assert source_root(EXAMPLE, "PyBogExamples.ExhaustFanEnable") == EXAMPLE.parents[1]
+    assert discover_class(EXAMPLE) == "PyBogExamples.ZoneCoolingThermostat"
+    assert source_root(EXAMPLE, "PyBogExamples.ZoneCoolingThermostat") == EXAMPLE.parents[1]
 
 
 def test_doctor_reports_image(capsys, monkeypatch):

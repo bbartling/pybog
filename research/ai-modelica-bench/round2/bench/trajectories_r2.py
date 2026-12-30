@@ -134,3 +134,13 @@ def t7_lead_lag(stop: float = 1200.0) -> tuple[
         [(0.0, False), (400.0, False), (700.0, True), (900.0, False), (stop, False)],
         [(0.0, False), (500.0, True), (600.0, False), (stop, False)],
     )
+
+
+def to_reals_table(points: list[tuple[float, float]]) -> str:
+    rows = ";".join(f"{t},{v}" for t, v in points)
+    return f"table=[{rows}]"
+
+
+def to_logical_table(points: list[tuple[float, bool]]) -> str:
+    rows = ";".join(f"{t},{1 if v else 0}" for t, v in points)
+    return f"table=[{rows}]"

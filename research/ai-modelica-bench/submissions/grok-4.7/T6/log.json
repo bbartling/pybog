@@ -1,9 +1,0 @@
-{
-  "model": "AIBench.LeadLagPumps",
-  "task": "T6",
-  "repair_iterations": 0,
-  "compiler_available": true,
-  "compiler_errors_seen": [],
-  "wall_minutes": 14,
-  "notes": "attempt_0 compiled and simulated. One healthy pump ran, lead fault switched immediately, both faults stopped both pumps, and lead rotated after 604800 s of enabled runtime. final copies attempt_0."
-}

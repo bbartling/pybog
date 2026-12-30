@@ -1,17 +1,16 @@
 # Making CDL: worked example
 
-A new CDL block written for [docs/making-cdl.md](../../../docs/making-cdl.md):
-run an exhaust fan when the space is occupied and warm, with a 76/78 degF
-deadband so it does not short-cycle.
+A new CDL block written for [docs/making-cdl.md](../../../docs/making-cdl.md): zone
+cooling with a 76/78 degF deadband (`ZoneCoolingThermostat`).
 
-- `PyBogExamples/ExhaustFanEnable.mo`: the CDL block (Modelica).
+- `PyBogExamples/ZoneCoolingThermostat.mo`: the CDL block (Modelica).
 - `modelica_json/`: `modelica-json -o json` output for it and the CDL classes it uses
   (Modelica Buildings Library v14.0.0, modelica-json 9f6ec3d). The absolute source
   path modelica-json records is removed; `checksum` is the MD5 of the `.mo` file.
 - `cxf/`: `modelica-json -o cxf --elementary -p` output for the block, from the same
   versions. `pybog convert` reads it directly.
-- `../sources/making_cdl/exhaust_fan_enable.json`: the flattened document that
-  `examples/cdl_bogs/build_cdl_bogs.py` turns into `making_cdl/exhaust_fan_enable.bog`.
+- `../sources/making_cdl/zone_cooling_thermostat.json`: the flattened document that
+  `examples/cdl_bogs/build_cdl_bogs.py` turns into `making_cdl/zone_cooling_thermostat.bog`.
 
 `tests/test_making_cdl.py` checks in CI that the JSON matches the `.mo` file, that
 flattening it gives the committed document, that the document imports under the
@@ -30,7 +29,7 @@ runtime stay `NOT RUN`.
 
 These sequences wrote a commissioning archive on the local linux/amd64 image:
 
-- `ExhaustFanEnable`, `ZoneCoolingThermostat`, `HeatCoolInterlock`
+- `ZoneCoolingThermostat`, `HeatCoolInterlock`
 - `SupplyAirReset`, `FanStartDelay`, `OccupiedCoolingSetpoint`
 - `EconomizerEnable`, `VavCoolingDamper`
 - the official Buildings class `Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.ReturnFan`
@@ -38,5 +37,4 @@ These sequences wrote a commissioning archive on the local linux/amd64 image:
 `FanProofAlarm` uses `Logical.Proof`. Its requirement cases passed in simulation,
 and commissioning export refused the archive because `cdlSim:Proof` has no stock
 Niagara block. The official Guideline 36 economizer enable subsequences stay
-blocked by `Logical.TrueFalseHold`. The full Guideline 36 VAV controllers are
-not qualified for commissioning export.
+unqualified where the commissioning policy rejects a block.

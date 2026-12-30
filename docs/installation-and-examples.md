@@ -64,6 +64,6 @@ CDL-generated examples:
 python examples/cdl_bogs/build_cdl_bogs.py
 ```
 
-See [examples/cdl_bogs/](../examples/cdl_bogs/README.md) for CDL-generated sequences, and [examples/](../examples/) and [playgrounds/](../playgrounds/) for single-block kitControl primitives (PID, schedules, lead/lag, linear reset, math). Retired hand-written sequences are in [archive/](../archive/README.md), unmaintained.
+See [examples/cdl_bogs/](../examples/cdl_bogs/README.md) for CDL-generated sequences, and [examples/](../examples/) and [playgrounds/](../playgrounds/) for single-block kitControl primitives (PID, schedules, lead/lag, linear reset, math).
 
 Pull requests that add CDL sequences or kitControl primitives are welcome; large refactors are easier to review with a short heads-up in the PR description.

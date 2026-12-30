@@ -53,6 +53,7 @@ def test_failed_library_load_never_passes():
     assert not e._omc_clean("PYBOG_LOAD_FAILED Buildings")
 
 
-def test_embedded_driver_guides():
-    for filename in ["bench-pilot.md", "pilot-agent.md"]:
-        assert (Path(__file__).parents[1] / "docs" / filename).exists()
+def test_agent_and_station_parse_docs_exist():
+    root = Path(__file__).parents[1]
+    assert (root / "AGENTS.md").is_file()
+    assert (root / "docs" / "station-parse-check.md").is_file()

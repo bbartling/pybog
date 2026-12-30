@@ -49,7 +49,7 @@ RUN python3 -m venv /opt/pybog/venv \
     && rm -rf /tmp/pybog-src
 
 COPY tools/bogcheck /opt/pybog/bogcheck
-COPY docs/bench-pilot.md docs/pilot-agent.md /opt/pybog/
+COPY AGENTS.md docs/station-parse-check.md /opt/pybog/
 COPY toolchain/Test-PyBogNiagara.ps1 toolchain/verify.py toolchain/smoke.py toolchain/sbom.py toolchain/entrypoint.sh /opt/pybog/
 COPY toolchain/examples /opt/pybog/examples
 COPY examples/cdl_bogs/making_cdl/PyBogExamples /opt/pybog/examples/PyBogExamples

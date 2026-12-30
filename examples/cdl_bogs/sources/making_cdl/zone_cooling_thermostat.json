@@ -1,0 +1,37 @@
+{
+ "name": "ZoneCoolingThermostat",
+ "inputs": [
+  {
+   "name": "TZon",
+   "type": "real"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "yCool",
+   "type": "boolean"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "hys",
+   "class": "Buildings.Controls.OBC.CDL.Reals.Hysteresis",
+   "parameters": {
+    "uLow": 76,
+    "uHigh": 78,
+    "pre_y_start": false
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "TZon",
+   "to": "hys.u"
+  },
+  {
+   "from": "hys.y",
+   "to": "yCool"
+  }
+ ],
+ "cdl_class": "PyBogExamples.ZoneCoolingThermostat"
+}

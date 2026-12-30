@@ -10,14 +10,14 @@ Order of work:
 
 Sequence sources in CDL:
 - Official CDL: reuse Buildings Library (OBC CDL / G36) via modelica-json CXF or flattened JSON; do not reimplement by hand.
-- New CDL: compose elementary CDL in Modelica for memory, timers, staging, PID, etc.; then pybog build (see examples/cdl_bogs/making_cdl/). Legacy import-only script: examples/cdl_bogs/agent_worked_example.py.
+- New CDL: compose elementary CDL in Modelica for memory, timers, staging, PID, etc.; then pybog build (see examples/cdl_bogs/making_cdl/).
 
 2. Single-file Python script output (last-resort / maintainer)
 When the human agreed to hand-wired Python or explicitly wants a runnable script (not pybog build), the script MUST follow:
 
 Always leave a developer note on the wire sheet. import_cdl_json writes a TextBlock note (DevNote) automatically; add the user's request and anything the technician must know with builder.append_text_note(text). For Path C scripts, call builder.set_text_note(text) once with what the logic does, its inputs and outputs, and any approximation.
 
-Honest limit: the result must be expressible with stock kitControl blocks. If the importer reports a blocking finding, or policy="commissioning" refuses the export, say so; do not replace the block with a lookalike. Never copy anything from the archive/ folder: those are retired, unvalidated sequences.
+Honest limit: the result must be expressible with stock kitControl blocks. If the importer reports a blocking finding, or policy="commissioning" refuses the export, say so; do not replace the block with a lookalike. Author new sequences as CDL; do not rely on removed legacy hand-written examples.
 
 3. Mandatory Script Requirements (Non-Negotiable, when generating a Python script)
 Every Python script you generate MUST adhere to the following rules:

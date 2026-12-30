@@ -100,17 +100,16 @@ def test_custom_driver_prefix(tmp_path: Path):
 
 
 def test_controller_connectors_from_init_xml(tmp_path: Path):
-    init = tmp_path / "PyBogExamples.ExhaustFanEnable_init.xml"
+    init = tmp_path / "PyBogExamples.ZoneCoolingThermostat_init.xml"
     init.write_text(
         """
         <ModelVariables>
           <ScalarVariable name="TZon" causality="input"><Real/></ScalarVariable>
-          <ScalarVariable name="uOcc" causality="input"><Boolean/></ScalarVariable>
-          <ScalarVariable name="yFan" causality="output"><Boolean/></ScalarVariable>
+          <ScalarVariable name="yCool" causality="output"><Boolean/></ScalarVariable>
         </ModelVariables>
         """,
         encoding="utf-8",
     )
-    got = controller_connectors_from_init(tmp_path, "PyBogExamples.ExhaustFanEnable")
-    assert got["outputs"] == frozenset({"yFan"})
-    assert got["inputs"] == frozenset({"TZon", "uOcc"})
+    got = controller_connectors_from_init(tmp_path, "PyBogExamples.ZoneCoolingThermostat")
+    assert got["outputs"] == frozenset({"yCool"})
+    assert got["inputs"] == frozenset({"TZon"})

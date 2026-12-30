@@ -1,9 +1,0 @@
-{
-  "model": "gemini-4-neon",
-  "task": "T2",
-  "repair_iterations": 0,
-  "compiler_available": true,
-  "compiler_errors_seen": [],
-  "wall_minutes": 1.2,
-  "notes": "AIBench.PumpMinOnOff using Logical.TrueFalseHold (trueHoldDuration=300 s, falseHoldDuration=180 s). Passed omc v1.28.0 checkModel, translateModel, behavioral simulations (min-on/min-off enforcement, glitches, init-true/init-false), and modelica-json --validate cdl under both Buildings 14.0.0 and 12.1.0."
-}
