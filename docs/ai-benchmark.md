@@ -9,6 +9,6 @@ PyBog maintains a Modelica CDL benchmark for coding agents. Round 2 uses officia
 
 The authoritative report lives in the repository (not edited through this site):
 
-[AI Modelica bench round 2 report](https://github.com/bbartling/pybog/blob/develop/research/ai-modelica-bench/round2/REPORT.md)
+[AI Modelica bench round 2 report](https://github.com/bbartling/pybog/blob/develop/research/ai-modelica-bench/README.md)
 
-Round 2 landing instructions are in `research/ai-modelica-bench/round2/README.md`. Older round 1 material was removed from the default branch.
+Contestant instructions are in `research/ai-modelica-bench/AGENTS.md`. Older round 1 material was removed from the default branch.
