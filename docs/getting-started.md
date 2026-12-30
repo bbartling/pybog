@@ -5,24 +5,16 @@ nav_order: 2
 
 # Getting started
 
-## Install
-
-```bash
-pip install pybog
-```
-
-The package targets Python 3.10 and newer. Release artifacts and the pinned compiler digest are on the [GitHub releases](https://github.com/bbartling/pybog/releases) page.
-
 ## Toolchain image
 
-Engineering builds use a Linux container with OpenModelica, Buildings Library v14.0.0, modelica-json, and PyBog. On a workstation with Docker:
+Everything runs in one Linux container with OpenModelica, Buildings Library v14.0.0, modelica-json, PyBog and BogCheck. Use the digest recorded in `pybog-toolchain.json`, never a moving tag:
 
 ```bash
-pybog bootstrap
-pybog doctor
+docker pull ghcr.io/bbartling/pybog-toolchain@sha256:2b5e5feb9dc5505d9c6df446d4575f177154cedad3f484733b45b719f5be9f3e
+docker run --rm -v "$PWD:/work" -w /work ghcr.io/bbartling/pybog-toolchain@sha256:2b5e5feb9dc5505d9c6df446d4575f177154cedad3f484733b45b719f5be9f3e pybog doctor
 ```
 
-`bootstrap` pulls the digest recorded in `pybog-toolchain.json`. Development may use a locally built `pybog-toolchain:dev` image; production handoffs should use the pinned digest, not a moving tag.
+Coding agents run every build and every revision inside this container, so each `.mo` is compiled against the real library.
 
 ## Point your coding agent
 
@@ -44,3 +36,7 @@ pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ZoneCoolingThermostat.mo 
 ```
 
 See [Toolchain](toolchain.html) for Windows launchers and container mounts.
+
+## Python package (optional)
+
+PyBog is also published on PyPI (`pip install pybog`, Python 3.10+) for people who want to call it as a library or run `pybog station-check` on a Windows host next to Workbench. It cannot compile Modelica on its own; engineering builds still use the container.
