@@ -1,0 +1,10 @@
+{
+  "model_id": "grok-4.7",
+  "task": "T5",
+  "class": "AIBench.ChillerStageUp",
+  "attempt": "final",
+  "repair_iterations": 0,
+  "attempt_0_compiled": true,
+  "final_compiled": true,
+  "notes": "final is identical to attempt_0."
+}

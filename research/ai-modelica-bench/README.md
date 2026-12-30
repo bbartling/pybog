@@ -2,13 +2,29 @@
 
 ## Abstract
 
-This benchmark tests whether a coding AI agent can turn a written HVAC control sequence into a Modelica Control Description Language (CDL) block that compiles and behaves like the official ASHRAE Guideline 36 (G36) implementation in Modelica Buildings Library 14.0.0, or like a hand-written reference. PyBog translates CDL into Niagara kitControl `.bog` wire sheets, so incorrect control logic matters even when the block compiles. Other models can be tested with the [contestant instructions](AGENTS.md).
+This study tests whether a coding AI agent can turn a written HVAC control sequence into a Modelica Control Description Language (CDL) block that both compiles and controls equipment as intended. PyBog translates CDL into Niagara kitControl `.bog` wire sheets, so a block that compiles with the wrong control logic could otherwise reach a building controller. Three Grok models wrote blocks for seven control tasks, and each final block was simulated and compared with a reference.
+
+## Source of truth
+
+For T1 through T6, the reference is the official implementation of ASHRAE Guideline 36 (G36) in the Modelica Buildings Library 14.0.0, developed by Lawrence Berkeley National Laboratory. Guideline 36 describes standardized control sequences for HVAC systems. Each reference test wraps the corresponding library block, with fixed parameters, in a small interface that the agent's block also uses.
+
+| Task | Reference model |
+|---|---|
+| T1 Duct static pressure reset | `Buildings.Controls.OBC.ASHRAE.G36.Generic.TrimAndRespond` |
+| T2 Supply air temperature reset | `Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.SupplyTemperature` |
+| T3 Suppression after a setpoint change | `Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression` |
+| T4 Economizer damper limits | `Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Enable` |
+| T5 Chiller stage-up | `Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Up` |
+| T6 Economizer cutoff | `Buildings.Controls.OBC.ASHRAE.G36.Generic.AirEconomizerHighLimits` |
+| T7 Lead/lag pumps | Hand-written CDL, because G36 has no equivalent block |
+
+We simulated each reference with the same pinned toolchain used for the agents: OpenModelica 1.26.3 and Buildings 14.0.0 in a GitHub Container Registry (GHCR) image pinned by digest. The reference and all agent submissions received identical input signals. The recorded [reference trajectories](results/trajectories/reference/) are the traces against which every submission is scored.
 
 ## Method
 
 ### Tasks
 
-Agents receive these [task descriptions](round2/tasks/).
+Agents receive these [task descriptions](tasks/).
 
 - **T1, duct static pressure reset.** Lower duct pressure when zones are satisfied; raise it when several zones need more pressure.
 - **T2, supply air temperature reset.** Set supply air temperatures for a single-zone air handler from its heating and cooling demands.
@@ -20,11 +36,15 @@ Agents receive these [task descriptions](round2/tasks/).
 
 ### Rules
 
-Agents may use only elementary CDL blocks. They may not read the benchmark's `reference/` folder or the Buildings G36 package. Each first version is committed as `attempt_0` before any compiler run. The agent then uses OpenModelica 1.26.3 and Buildings 14.0.0 in a GitHub Container Registry (GHCR) image pinned by digest. One repair per task is allowed, using only compiler and CDL feedback; the result is saved as `final`. Without a repair, `final` copies `attempt_0`.
+Agents build each block only from elementary CDL blocks. They may not read the reference folder or the Buildings G36 package. Before running any compiler, the agent commits its first version as `attempt_0`. It then checks the block with the pinned toolchain. If the compiler or CDL validator reports an error, the agent may make one repair to that task. The resulting block is saved as `final`.
 
-### Scoring
+### How scoring works
 
-The final block must pass an OpenModelica model check, CDL validation, and simulation. Reference and agent blocks receive the same fixed, stepwise inputs. Output is recorded every 10 simulated seconds and at events. Simulations last 3 hours (T1), 2 hours (T2, T4), 90 minutes (T3), 4 hours (T5), 60 seconds (T6), or 20 minutes (T7), where the weekly pump rotation is shortened to 120 seconds.
+Before comparing behavior, the scorer checks that the final block passes an OpenModelica model check, is valid CDL, and simulates successfully. It then applies the same input signals to the reference and to the agent's block and samples both outputs over time. Analog outputs, such as temperatures, pressures, and damper limits, must stay within an error band around the reference. On/off outputs must agree for nearly all samples and must switch at nearly the same times. A task passes only if every one of its outputs passes, and the pass rate is the number of tasks passed divided by seven.
+
+Output is recorded every 10 simulated seconds and at events. Simulations last 3 hours (T1), 2 hours (T2, T4), 90 minutes (T3), 4 hours (T5), 60 seconds (T6), or 20 minutes (T7), where the weekly pump rotation is shortened to 120 seconds.
+
+### Formal definition
 
 The scorer pairs rows by position over the first $M$ rows, the length of the shorter output file. For output $j$, $y_{j,k}$ is the reference value, $\hat{y}_{j,k}$ the agent's value, and $S_j$ a fixed normalization span. Analog outputs use normalized root-mean-square and maximum errors:
 
@@ -74,38 +94,46 @@ p_i = q_i \prod_{j \in J_i} c_{ij},
 R = \frac{1}{N}\sum_{i=1}^{N} p_i.
 $$
 
-Export to `.bog` is recorded separately and does not affect the pass rate. See [round2/bench](round2/bench/) for the implementation.
+Export to `.bog` is recorded separately and does not affect the pass rate. See [bench](bench/) for the implementation.
 
 ## Results
 
-Behavioral results are shown for the final blocks in the [submissions](round2/submissions/). Claude 5.6 and OpenAI Astra 6.3 have not been run.
+Behavioral results are shown for the final blocks in the [submissions](submissions/). Claude 5.6, OpenAI Astra 6.3, and Gemini have not been run.
 
-| Task | grok-4.5 | grok-4.6 | grok-4.7 | Claude 5.6 (pending) | OpenAI Astra 6.3 (pending) |
-|---|:---:|:---:|:---:|:---:|:---:|
-| T1 Duct static pressure reset | Pass | Pass | Fail | — | — |
-| T2 Supply air temperature reset | Pass | Fail | Fail | — | — |
-| T3 Suppression after a setpoint change | Pass | Pass | Fail | — | — |
-| T4 Economizer damper limits | Fail | Fail | Fail | — | — |
-| T5 Chiller stage-up | Pass | Pass | Pass | — | — |
-| T6 Economizer cutoff | Pass | Pass | Pass | — | — |
-| T7 Lead/lag pumps | Fail | Fail | Fail | — | — |
-| Pass rate | 71% (5/7) | 57% (4/7) | 29% (2/7) | — | — |
+| Task | grok-4.5 | grok-4.6 | grok-4.7 | Claude 5.6 (pending) | OpenAI Astra 6.3 (pending) | Gemini (latest) (pending) |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| T1 Duct static pressure reset | Pass | Pass | Fail | — | — | — |
+| T2 Supply air temperature reset | Pass | Fail | Fail | — | — | — |
+| T3 Suppression after a setpoint change | Pass | Pass | Fail | — | — | — |
+| T4 Economizer damper limits | Fail | Fail | Fail | — | — | — |
+| T5 Chiller stage-up | Pass | Pass | Pass | — | — | — |
+| T6 Economizer cutoff | Pass | Pass | Pass | — | — | — |
+| T7 Lead/lag pumps | Fail | Fail | Fail | — | — | — |
+| Pass rate | 71% (5/7) | 57% (4/7) | 29% (2/7) | — | — | — |
 
 ![Percentage of seven tasks matching the reference, by model](figures/pass_rate.png)
 
-The agents' logs report that 20 of 21 first versions compiled (7/7 for Grok 4.5, 7/7 for Grok 4.6, 6/7 for Grok 4.7). All 21 final blocks passed the model check, CDL validation, and simulation, but only 11 passed the behavior test. Each passing trajectory matched exactly.
+### What the failures mean
+
+The agents' logs show that 20 of 21 first versions compiled: all seven for Grok 4.5 and Grok 4.6, and six for Grok 4.7. Grok 4.7 corrected its remaining compilation error using the compiler's feedback, so all 21 final blocks compiled and simulated. The ten failures recorded by the scorer occurred after compilation: each block ran, but its recorded output did not meet the criteria for matching the reference sequence.
+
+In this test, the agent cannot see the reference or its simulated output, so it cannot recognize and correct a behavioral error. In normal engineering work, an engineer would simulate the block, identify where its behavior departs from the intended sequence, and ask the agent to correct it.
 
 ## Discussion
 
-Grok 4.5 failed only T4 and T7. Grok 4.6 additionally failed T2, where its heating and economizer setpoint differed by up to 7.5 K while its cooling setpoint was correct. Grok 4.7 made the same T2 error, began trimming duct pressure 120 seconds early in T1, and ignored the second setpoint change in T3. Its single repair, connecting an open latch input in T3, fixed translation but not this behavior.
+Grok 4.5 failed only T4 and T7. Grok 4.6 additionally failed T2, where its heating and economizer setpoint differed by up to 7.5 K while its cooling setpoint was correct. Grok 4.7 made the same T2 error, began trimming duct pressure 120 seconds early in T1, and ignored the second setpoint change in T3.
 
-T4 and T7 should be reviewed before ranking models. In the recorded T4 reference, the outdoor air damper limit was 15% with outdoor air below the 18 °C cutoff and 100% at 20 °C. All three agents produced the conventional opposite response. In T7, all three agents agreed with the reference at every midpoint between the 10-second samples. Their recorded failures are mostly caused by comparing rows by position: different numbers of event rows put the files out of alignment. The agents also omitted a pump switch that the reference made at the final instant.
+T4 and T7 should be reviewed before these results are reused. In the recorded T4 reference, the outdoor air damper limit was 15% with outdoor air below the 18 °C cutoff and 100% at 20 °C. All three agents produced the conventional opposite response. In T7, all three agents agreed with the reference at every midpoint between the 10-second samples. Their recorded failures are mostly caused by comparing rows by position: different numbers of event rows put the files out of alignment. The agents also omitted a pump switch that the reference made at the final instant.
 
-Limitations: seven tasks with one input sequence each, one run per model, and simulation only, with no test on a Niagara station.
+With one run per model on seven tasks, rankings between models are not statistically meaningful; the gap between Grok 4.5 and Grok 4.7 is three tasks. Each task also uses only one input sequence, and no block was tested on a Niagara station.
 
 ## Run settings
 
-The Grok models ran as Cursor cloud agents on December 29, 2026, with each model's default reasoning setting (no effort override), one run per model. Those runs used image digest `sha256:0eb0fb3b…`, recorded in full in the [reference manifest](round2/results/reference_manifest.json). Comparison runs should use the same default reasoning setting or state the setting used, and record `reasoning_effort` and `harness` in each `log.json`.
+The Grok models ran as Cursor cloud agents on December 29, 2026, with each model's default reasoning setting (no effort override), one run per model. Those runs used image digest `sha256:0eb0fb3b…`, recorded in full in the [reference manifest](results/reference_manifest.json). Comparison runs should use the same default reasoning setting or state the setting used, and record `reasoning_effort` and `harness` in each `log.json`.
+
+## Contribute a model
+
+Anyone can test another coding agent on the same seven tasks. Copy the prompt in the [contributor guide](AGENTS.md), run it with any agent, and open a pull request that adds your submission to this research folder. A maintainer will rescore the submissions and add your model as a new column.
 
 ## Reproduce scoring
 
@@ -114,10 +142,10 @@ From the repository root, with Docker and `pip install -e .` ready:
 ```bash
 export PYBOG_TOOLCHAIN_IMAGE="$(python3 -c 'import json; m=json.load(open("pybog-toolchain.json")); print(m["image"]+"@"+m["image_digest"])')"
 docker pull "$PYBOG_TOOLCHAIN_IMAGE"
-cd research/ai-modelica-bench/round2
-python3 bench/score_r2.py --submissions submissions --reference reference
+cd research/ai-modelica-bench
+python3 bench/score.py --submissions submissions --reference reference
 python3 -m pip install -r requirements-bench.txt
-python3 ../figures/make_figures.py
+python3 figures/make_figures.py
 ```
 
 Scoring rewrites `results/scores.json`, `results/scores.csv`, and the saved agent trajectories, so run it without `--model` to keep every model in the report.

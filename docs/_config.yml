@@ -33,7 +33,6 @@ exclude:
   - station-parse-check.md
   - station-behavior-check.md
   - agent-build.md
-  - pilot-agent.md
   - g36-official-sweep.md
   - graph-traversal.md
   - analyzer.md

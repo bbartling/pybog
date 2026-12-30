@@ -1,20 +1,20 @@
-"""AI Modelica bench Round 2 reference trajectory cache keys."""
+"""AI Modelica benchmark reference trajectory cache keys."""
 
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-_ROUND2_BENCH = REPO / "research" / "ai-modelica-bench" / "round2" / "bench"
-if str(_ROUND2_BENCH) not in sys.path:
-    sys.path.insert(0, str(_ROUND2_BENCH))
+_STUDY_BENCH = REPO / "research" / "ai-modelica-bench" / "bench"
+if str(_STUDY_BENCH) not in sys.path:
+    sys.path.insert(0, str(_STUDY_BENCH))
 
 from cache import reference_trajectory_cache_key  # noqa: E402
 
-REFERENCE = REPO / "research" / "ai-modelica-bench" / "round2" / "reference"
+REFERENCE = REPO / "research" / "ai-modelica-bench" / "reference"
 
 
 def test_cache_key_changes_when_reference_source_changes(tmp_path: Path):
-    pkg = tmp_path / "AIBenchR2"
+    pkg = tmp_path / "AIBench"
     pkg.mkdir(parents=True)
     block = pkg / "DuctStaticTrimRespond.mo"
     block.write_text("model DuctStaticTrimRespond\nend DuctStaticTrimRespond;\n", encoding="utf-8")

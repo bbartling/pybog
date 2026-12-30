@@ -1,40 +1,55 @@
-# AI Modelica benchmark: contestant instructions
+# AI Modelica benchmark: contributor and agent instructions
 
-## Goal
+Anyone is welcome to test a coding agent on this benchmark, regardless of the model or tool. The agent writes seven HVAC control blocks in Modelica CDL (Control Description Language), and a maintainer scores them against the reference after submission.
 
-Write seven HVAC control blocks in Modelica CDL (Control Description Language), one for each task T1–T7. A maintainer will simulate your blocks against a reference after you submit. Use a fresh session for one model and run each task once.
+## Prompt to paste
+
+Start a fresh session with your agent in the repository and paste:
+
+> You are taking part in the PyBog AI Modelica benchmark. Read research/ai-modelica-bench/AGENTS.md first and follow it exactly for all seven tasks, T1 through T7. Do not read the benchmark's main README, reference implementations, results, or other submissions. Use your current reasoning setting and record the exact model name, reasoning effort, and coding tool in each log. Save your work in a new folder named for your model, and open a pull request into the develop branch of bbartling/pybog. Do not merge the pull request.
+
+## Step-by-step for contributors
+
+1. Fork [bbartling/pybog](https://github.com/bbartling/pybog) on GitHub and clone your fork. If you have write access to the main repository, you can use that checkout instead. You will need Docker for the compiler.
+2. Create a branch from the latest `develop` using the commands below.
+3. Set the reasoning effort you want to test, or keep the model's default, and paste the prompt above into a fresh agent session.
+4. Let the agent write all seven blocks under `research/ai-modelica-bench/submissions/<model-id>/`, following the folder layout and procedure below.
+5. Check that each task has a `log.json` with the required fields, including `reasoning_effort` and `harness`.
+6. Push the branch to your fork and open a pull request into `bbartling/pybog`, base branch `develop`. The pull request should contain only your submission. A maintainer will score it and update the report.
 
 During this benchmark, these instructions take precedence over the general agent workflow in the repository root.
 
 ## Start
 
-From the root of the bbartling/pybog repository, start from an up-to-date develop branch:
+For a fork, add the main repository as `upstream` first with `git remote add upstream https://github.com/bbartling/pybog.git`, then run from the repository root:
 
 ```bash
-git fetch origin
-git switch -c bench/round2-<model-id> origin/develop
+git fetch upstream
+git switch -c bench/ai-modelica-<model-id> upstream/develop
 ```
 
-Use these folder names so the maintainer can fill the reserved columns: `claude-5.6` for Claude 5.6 and `openai-astra-6.3` for OpenAI Astra 6.3. Record the exact model identifier reported by your tool in `model_id`.
+If you cloned the main repository directly, use `origin` in place of `upstream`.
 
-Read [round2/CONTESTANT_BRIEF.md](round2/CONTESTANT_BRIEF.md) and every task in [round2/tasks/](round2/tasks/). Do not follow links from those files to reference material, G36 documentation, or task metadata. Write each block in package `AIBenchR2`, using the exact class, connector, and parameter names in the task.
+Choose a lowercase folder name for your model, such as `my-model-1.0`, and do not reuse an existing submission folder. To fill one of the reserved columns, use `claude-5.6` for Claude 5.6, `openai-astra-6.3` for OpenAI Astra 6.3, or `gemini-latest` for Gemini (latest). Record the exact model identifier reported by your tool in `model_id`.
+
+Read [CONTESTANT_BRIEF.md](CONTESTANT_BRIEF.md) and every task in [tasks/](tasks/). Do not follow links from those files to reference material, G36 documentation, or task metadata. Write each block in package `AIBench`, using the exact class, connector, and parameter names in the task.
 
 ## Do not read
 
 The following are off limits in the working tree, in Git history, on GitHub, and inside the container:
 
-- `research/ai-modelica-bench/round2/reference/`
+- `research/ai-modelica-bench/reference/`
 - Buildings G36, meaning `Buildings/Controls/OBC/ASHRAE/G36/`, including its source, documentation, and GitHub or web copies
-- other models' folders under `research/ai-modelica-bench/round2/submissions/`, and their pull requests
-- `research/ai-modelica-bench/round2/results/`
-- `research/ai-modelica-bench/round2/bench/`, `task_registry.yaml`, and the benchmark report and figures, which describe the reference or previous results
+- other models' folders under `research/ai-modelica-bench/submissions/`, and their pull requests
+- `research/ai-modelica-bench/results/`
+- `research/ai-modelica-bench/bench/`, `task_registry.yaml`, and the benchmark report and figures, which describe the reference or previous results
 
 Do not import or instantiate `Buildings.Controls.OBC.ASHRAE.G36`. You may read the elementary blocks in `Buildings.Controls.OBC.CDL`. Avoid repository-wide searches that would return forbidden files. If you see forbidden material accidentally, note it in the pull request.
 
 ## Output
 
 ```text
-research/ai-modelica-bench/round2/submissions/<model-id>/
+research/ai-modelica-bench/submissions/<model-id>/
   T1/
     attempt_0/
       DuctStaticTrimRespond.mo
@@ -46,13 +61,13 @@ research/ai-modelica-bench/round2/submissions/<model-id>/
   T2/ ... T7/
 ```
 
-Name each block file after the class given in its task. Every block starts with `within AIBenchR2;`. Use this for both copies of `package.mo`:
+Name each block file after the class given in its task. Every block starts with `within AIBench;`. Use this for both copies of `package.mo`:
 
 ```modelica
 within ;
-package AIBenchR2 "Round 2 contestant CDL composites"
+package AIBench "Benchmark contestant CDL composites"
   annotation (uses(Buildings(version="14.0.0")));
-end AIBenchR2;
+end AIBench;
 ```
 
 ## Procedure
@@ -80,17 +95,17 @@ CLASS=DuctStaticTrimRespond
 
 WORK=$(mktemp -d)
 chmod 755 "$WORK"
-mkdir "$WORK/AIBenchR2"
-cp "research/ai-modelica-bench/round2/submissions/$MODEL/$TASK/$ATTEMPT/"*.mo "$WORK/AIBenchR2/"
+mkdir "$WORK/AIBench"
+cp "research/ai-modelica-bench/submissions/$MODEL/$TASK/$ATTEMPT/"*.mo "$WORK/AIBench/"
 cat > "$WORK/check.mos" <<EOF
 setModelicaPath("/opt/pybog/profiles/buildings14:/work");
 loadModel(ModelicaServices); getErrorString();
 loadModel(Modelica); getErrorString();
 loadFile("/opt/pybog/profiles/buildings14/Buildings/package.mo"); getErrorString();
-loadFile("/work/AIBenchR2/package.mo"); getErrorString();
-loadFile("/work/AIBenchR2/$CLASS.mo"); getErrorString();
-checkModel(AIBenchR2.$CLASS); getErrorString();
-translateModel(AIBenchR2.$CLASS); getErrorString();
+loadFile("/work/AIBench/package.mo"); getErrorString();
+loadFile("/work/AIBench/$CLASS.mo"); getErrorString();
+checkModel(AIBench.$CLASS); getErrorString();
+translateModel(AIBench.$CLASS); getErrorString();
 EOF
 
 docker run --rm --network none --user "$(id -u):$(id -g)" \
@@ -100,7 +115,7 @@ docker run --rm --network none --user "$(id -u):$(id -g)" \
 docker run --rm --network none --user "$(id -u):$(id -g)" \
   -e HOME=/tmp -v "$WORK:/work" -w /work \
   "$PYBOG_TOOLCHAIN_IMAGE" \
-  node /opt/modelica-json/app.js -i "/work/AIBenchR2/$CLASS.mo" \
+  node /opt/modelica-json/app.js -i "/work/AIBench/$CLASS.mo" \
   -o json --validate cdl -d /tmp/cdl -l warn
 ```
 
@@ -112,7 +127,7 @@ Each `T#/log.json` uses this format, based on the Grok logs:
 {
   "model_id": "<exact model identifier>",
   "task": "T1",
-  "class": "AIBenchR2.DuctStaticTrimRespond",
+  "class": "AIBench.DuctStaticTrimRespond",
   "repair_iterations": 0,
   "attempt_0_compiled": true,
   "final_compiled": true,
@@ -127,10 +142,8 @@ Each `T#/log.json` uses this format, based on the Grok logs:
 
 Set `reasoning_effort` to the setting actually used (`default`, `low`, `medium`, `high`, or another exact value). The baseline Grok runs used the model's default reasoning setting with no effort override. Use that default for a matched comparison, or state the different setting in both fields, for example `"harness": "Claude Code, high"`.
 
+Describe each field accurately. `model_id` is the exact model identifier, `task` is T1 through T7, and `class` is the full Modelica class name. `repair_iterations` is 0 or 1. The two `compiled` fields record whether the first and final versions compiled. `compiler`, `buildings`, and `toolchain_image` record the toolchain, and `notes` holds compiler messages and any repair. `reasoning_effort` and `harness` identify the reasoning setting and the coding tool, whatever those may be.
+
 ## Submit
 
-Commit the final files and logs, push your branch, and open one pull request into `develop` titled `Bench round 2: <model-id>`. Do not merge it. Change only your own submission folder; do not edit the scoring code, the brief, the tasks, or any README. In the pull request description, list whether each final block compiles and state the reasoning setting.
-
-## Prompt to paste
-
-> You are a contestant in the PyBog AI Modelica benchmark. Start from a fresh origin/develop checkout and read research/ai-modelica-bench/AGENTS.md first. Do not read the benchmark's main README or any other research files before that. Follow AGENTS.md exactly for all seven tasks, T1–T7. Use model folder <model-id>, record reasoning effort <default, high, or other setting>, and open a pull request into develop titled "Bench round 2: <model-id>". Do not merge the pull request.
+Commit the final files and logs. Push your branch to your fork with `git push -u origin bench/ai-modelica-<model-id>`, then open one pull request into `bbartling/pybog` with base branch `develop`, titled `AI Modelica benchmark: <model-id>`. Do not merge it. Change only your own submission folder; do not edit the scoring code, the brief, the tasks, or any README. In the pull request description, list the model, the coding tool, the reasoning setting, and whether each final block compiles.

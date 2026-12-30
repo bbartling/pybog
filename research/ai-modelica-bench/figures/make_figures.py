@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate the benchmark pass-rate chart from saved round 2 scores."""
+"""Regenerate the benchmark pass-rate chart from saved scores."""
 
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-SCORES = HERE.parent / "round2" / "results" / "scores.json"
+SCORES = HERE.parent / "results" / "scores.json"
 TASKS = [f"T{i}" for i in range(1, 8)]
 MODELS = [
     ("grok-4.5", "Grok 4.5"),
@@ -18,6 +18,7 @@ MODELS = [
     ("grok-4.7", "Grok 4.7"),
     ("claude-5.6", "Claude 5.6"),
     ("openai-astra-6.3", "OpenAI Astra 6.3"),
+    ("gemini-latest", "Gemini (latest)"),
 ]
 
 
@@ -35,10 +36,17 @@ def main() -> None:
         "hatch.color": "#B7BDC2",
         "hatch.linewidth": 0.8,
     })
-    fig, ax = plt.subplots(figsize=(9.2, 4.5), facecolor="white")
+    known = {model for model, _ in MODELS}
+    extra = sorted({
+        r["attempt"].removesuffix("/final")
+        for r in rows
+        if r["attempt"].endswith("/final")
+    } - known)
+    models = MODELS + [(model, model) for model in extra]
+    fig, ax = plt.subplots(figsize=(9.2, 4.5 + 0.6 * (len(models) - 5)), facecolor="white")
     ax.set_facecolor("white")
 
-    for y, (model, _) in enumerate(MODELS):
+    for y, (model, _) in enumerate(models):
         status = [scores.get((t, f"{model}/final")) for t in TASKS]
         if all(s is None for s in status):
             ax.barh(y, 100, height=0.56, color="#F3F4F5", edgecolor="#D5D9DC",
@@ -55,8 +63,8 @@ def main() -> None:
         ax.text(rate + 1.6, y, f"{rate:.0f}%   ({passed} of {len(TASKS)})",
                 ha="left", va="center", fontsize=10.5, zorder=4)
 
-    ax.set_yticks(range(len(MODELS)), [label for _, label in MODELS])
-    ax.set_ylim(len(MODELS) - 0.5, -0.5)
+    ax.set_yticks(range(len(models)), [label for _, label in models])
+    ax.set_ylim(len(models) - 0.5, -0.5)
     ax.set_xlim(0, 100)
     ax.set_xticks(range(0, 101, 20), [f"{v}%" for v in range(0, 101, 20)])
     ax.set_xlabel("Tasks whose final output matches the reference", labelpad=10)
