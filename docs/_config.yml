@@ -31,6 +31,7 @@ exclude:
   - media/**
   - ai-agent-workflow.md
   - station-parse-check.md
+  - station-behavior-check.md
   - agent-build.md
   - pilot-agent.md
   - g36-official-sweep.md

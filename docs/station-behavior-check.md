@@ -1,6 +1,6 @@
 # Live station behavior check (`pybog station-check`)
 
-Related: [station-parse-check.md](station-parse-check.md) (parse/link ladder), GitHub issue [#139](https://github.com/bbartling/pybog/issues/139) (bench equivalence), [headless-validation.md](headless-validation.md).
+Related: [station-parse-check.md](station-parse-check.md) (parse/link ladder), GitHub issue [#139](https://github.com/bbartling/pybog/issues/139) (bench equivalence), and [Build & verification](https://bbartling.github.io/pybog/build-verification.html) on the docs site.
 
 PyBog’s engineering build already runs **independent requirements** against an **OpenModelica reference CSV** (`check_trace`). That proves the CDL and requirement file agree; it does not prove stock Niagara kitControl on a running station matches that reference. **`pybog station-check`** is an optional, human-operated gate: replay the same input timetable on a **throwaway** Workbench station, sample outputs over the station web interface, and compare results with the same requirement and reference metrics.
 

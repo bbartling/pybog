@@ -94,7 +94,9 @@ def main() -> int:
             if not m.get("parent"):
                 errors.append(f"{rel}: nav_exclude only allowed for home or block detail pages")
         if not hidden and not m.get("parent"):
-            tops.append((float(m.get("nav_order", "999")), m.get("title", "")))
+            title = m.get("title", "")
+            if title:
+                tops.append((float(m.get("nav_order", "999")), title))
     got = [t for _, t in sorted(tops)]
     if got != SECTIONS:
         errors.append(f"top nav is {got}, expected {SECTIONS}")
