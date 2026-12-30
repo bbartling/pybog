@@ -1,10 +1,10 @@
-"""Round 2 behavioral tolerances (S4); uses parent metrics.evaluate_task."""
+"""Round 2 behavioral tolerances (S4)."""
 
 from __future__ import annotations
 
 from typing import Any
 
-from bench.metrics import evaluate_task  # parent package
+from metrics import evaluate_task
 
 TASK_TOLERANCES: dict[str, dict[str, Any]] = {
     "T1": {

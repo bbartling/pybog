@@ -19,12 +19,12 @@ $revision = docker image inspect --format '{{index .Config.Labels "org.openconta
 if ($LASTEXITCODE -or $revision -ne $m.revision) { throw 'Image revision mismatch' }
 $base = 'examples/cdl_bogs/making_cdl'
 $run = 'runs/' + [guid]::NewGuid().ToString('n')
-$arguments = @('build', "$base/PyBogExamples/ExhaustFanEnable.mo",
-  '--check-model', "$base/PyBogExamples/ExhaustFanEnableCheck.mo",
-  '--requirements', "$base/requirements/exhaust_fan_enable.json")
+$arguments = @('build', "$base/PyBogExamples/ZoneCoolingThermostat.mo",
+  '--check-model', "$base/PyBogExamples/ZoneCoolingThermostatCheck.mo",
+  '--requirements', "$base/requirements/zone_cooling_thermostat.json")
 .\toolchain\windows\Invoke-PyBog.ps1 -Project $PWD.Path -PybogArgs $arguments -o $run
 if ($LASTEXITCODE) { throw "Build stopped. Review $run/reports/validation.json" }
 Get-ChildItem "$run/niagara" -Filter '*.bog'
 ```
 
-Keep Modelica, simulation, CXF and generation in the container. Only use host Niagara for a separately authorized bench test. See [the technician guide](bench-pilot.md).
+Keep Modelica, simulation, CXF and generation in the container. Optional host Niagara validation follows [station-parse-check.md](station-parse-check.md) with explicit human consent.

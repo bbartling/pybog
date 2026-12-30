@@ -6,8 +6,7 @@ from pathlib import Path
 
 from config import BENCH_META, BLOCK, PACKAGE
 import trajectories_r2 as traj
-
-from bench.driver_gen import _bool_tt, _int_tt, _real_tt  # noqa: E402  (parent ai-modelica-bench)
+from stimulus_tables import bool_tt, int_tt, real_tt
 
 
 def write_bench(task: str, destination: Path) -> Path:
@@ -18,19 +17,19 @@ def write_bench(task: str, destination: Path) -> Path:
 
     if task == "T1":
         dev, nreq = traj.t1_duct_static(float(meta["stop"]))
-        body = _bool_tt("uDevSta_src", dev) + ";\n" + _int_tt("nReq_src", nreq)
+        body = bool_tt("uDevSta_src", dev) + ";\n" + int_tt("nReq_src", nreq)
         connects = "  connect(uDevSta_src.y[1], dut.uDevSta);\n  connect(nReq_src.y[1], dut.nReq);\n"
         dut = f"  {pkg}.{block} dut;\n"
     elif task == "T2":
         uhea, ucoo, thea, tcoo = traj.t2_zone_supply(float(meta["stop"]))
         body = (
-            _real_tt("uHea_src", uhea)
+            real_tt("uHea_src", uhea)
             + ";\n"
-            + _real_tt("uCoo_src", ucoo)
+            + real_tt("uCoo_src", ucoo)
             + ";\n"
-            + _real_tt("THeaSet_src", thea, unit="K")
+            + real_tt("THeaSet_src", thea, unit="K")
             + ";\n"
-            + _real_tt("TCooSet_src", tcoo, unit="K")
+            + real_tt("TCooSet_src", tcoo, unit="K")
         )
         connects = (
             "  connect(uHea_src.y[1], dut.uHea);\n"
@@ -41,7 +40,7 @@ def write_bench(task: str, destination: Path) -> Path:
         dut = f"  {pkg}.{block} dut;\n"
     elif task == "T3":
         tset, tzon = traj.t3_setpoint_suppression(float(meta["stop"]))
-        body = _real_tt("TSet_src", tset, unit="K") + ";\n" + _real_tt("TZon_src", tzon, unit="K")
+        body = real_tt("TSet_src", tset, unit="K") + ";\n" + real_tt("TZon_src", tzon, unit="K")
         connects = "  connect(TSet_src.y[1], dut.TSet);\n  connect(TZon_src.y[1], dut.TZon);\n"
         dut = f"  {pkg}.{block} dut;\n"
     elif task == "T4":
@@ -49,23 +48,23 @@ def write_bench(task: str, destination: Path) -> Path:
             traj.t4_economizer_enable(float(meta["stop"]))
         )
         body = (
-            _real_tt("TOut_src", t_out, unit="K")
+            real_tt("TOut_src", t_out, unit="K")
             + ";\n"
-            + _real_tt("TOutCut_src", t_cut, unit="K")
+            + real_tt("TOutCut_src", t_cut, unit="K")
             + ";\n"
-            + _bool_tt("u1SupFan_src", u_fan)
+            + bool_tt("u1SupFan_src", u_fan)
             + ";\n"
-            + _int_tt("uFreProSta_src", u_fre)
+            + int_tt("uFreProSta_src", u_fre)
             + ";\n"
-            + _real_tt("uOutDam_min_src", u_od_min)
+            + real_tt("uOutDam_min_src", u_od_min)
             + ";\n"
-            + _real_tt("uOutDam_max_src", u_od_max)
+            + real_tt("uOutDam_max_src", u_od_max)
             + ";\n"
-            + _real_tt("uRetDam_max_src", u_rd_max)
+            + real_tt("uRetDam_max_src", u_rd_max)
             + ";\n"
-            + _real_tt("uRetDam_min_src", u_rd_min)
+            + real_tt("uRetDam_min_src", u_rd_min)
             + ";\n"
-            + _real_tt("uRetDamPhy_max_src", u_rd_phy)
+            + real_tt("uRetDamPhy_max_src", u_rd_phy)
         )
         connects = (
             "  connect(TOut_src.y[1], dut.TOut);\n"
@@ -84,23 +83,23 @@ def write_bench(task: str, destination: Path) -> Path:
             float(meta["stop"])
         )
         body = (
-            _bool_tt("uAvaCur_src", u_ava)
+            bool_tt("uAvaCur_src", u_ava)
             + ";\n"
-            + _int_tt("uStage_src", u_stage)
+            + int_tt("uStage_src", u_stage)
             + ";\n"
-            + _real_tt("uOpe_src", u_ope)
+            + real_tt("uOpe_src", u_ope)
             + ";\n"
-            + _real_tt("uStaUp_src", u_sta_up)
+            + real_tt("uStaUp_src", u_sta_up)
             + ";\n"
-            + _real_tt("TChiWatSupSet_src", t_set, unit="K")
+            + real_tt("TChiWatSupSet_src", t_set, unit="K")
             + ";\n"
-            + _real_tt("dpChiWatSet_src", dp_set)
+            + real_tt("dpChiWatSet_src", dp_set)
             + ";\n"
-            + _real_tt("TChiWatSup_src", t_sup, unit="K")
+            + real_tt("TChiWatSup_src", t_sup, unit="K")
             + ";\n"
-            + _real_tt("dpChiWat_src", dp_loc)
+            + real_tt("dpChiWat_src", dp_loc)
             + ";\n"
-            + _bool_tt("uPla_src", u_pla)
+            + bool_tt("uPla_src", u_pla)
         )
         connects = (
             "  connect(uAvaCur_src.y[1], dut.uAvaCur);\n"
@@ -120,7 +119,7 @@ def write_bench(task: str, destination: Path) -> Path:
         dut = f"  {pkg}.{block} dut;\n"
     elif task == "T7":
         ena, f1, f2 = traj.t7_lead_lag(float(meta["stop"]))
-        body = _bool_tt("uEna_src", ena) + ";\n" + _bool_tt("uFau1_src", f1) + ";\n" + _bool_tt("uFau2_src", f2)
+        body = bool_tt("uEna_src", ena) + ";\n" + bool_tt("uFau1_src", f1) + ";\n" + bool_tt("uFau2_src", f2)
         connects = (
             "  connect(uEna_src.y[1], dut.uEna);\n"
             "  connect(uFau1_src.y[1], dut.uFau1);\n"

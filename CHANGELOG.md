@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+### Removed
+
+- `archive/`, `pilot/` (Windows and exhaust-fan bench ZIPs), `docs/bench-pilot.md`, `docs/pilot-agent.md`, and the Windows launchers CI workflow; release ZIP verification test.
+- Exhaust-fan worked example assets (Modelica, CXF, CDL-JSON, requirements); smoke tests and docs use `ZoneCoolingThermostat` instead.
+- AI Modelica bench **round 1** harness, tasks, submissions, and results under `research/ai-modelica-bench/` (round 2 retained; shared bench code lives under `round2/bench/`).
+- `tools/wb_queue/massive_batch_inventory.json` (stale inventory).
+
+### Changed
+
+- README and agent docs describe PyPI + pinned GHCR toolchain workflow for coding agents (no pilot download bundles).
+- `docs/CXF.md` trimmed; examples use `ZoneCoolingThermostat` CXF fixtures.
+
 ## [0.4.1] - 2026-12-29
 
 Engineering-review patch on 0.4.0. **`pybog build --delivery`** requires PASS on reference simulation and functional testing.

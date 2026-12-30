@@ -12,65 +12,26 @@ This is the whole path a control sequence takes in PyBog: CDL in the LBNL Modeli
 
 The official sequences are already converted (steps 1 to 3 below). For logic that is not in the library, write the CDL yourself. This example is committed under [`examples/cdl_bogs/making_cdl/`](../examples/cdl_bogs/making_cdl/README.md) and `tests/test_making_cdl.py` checks it in CI.
 
-The request: *run the exhaust fan when the space is occupied and warm; start above 78 degF and stop below 76 degF so it does not short-cycle.* A deadband has memory, so it is CDL `Reals.Hysteresis`, gated by occupancy with `Logical.And`. Both map to stock kitControl blocks; logic that needs a block with no stock lowering cannot be exported (see [kitcontrol-coverage.md](kitcontrol-coverage.md)).
+The request: *cooling on above 78 degF, off below 76 degF (deadband).* That is CDL `Reals.Hysteresis` on zone temperature (`examples/cdl_bogs/making_cdl/PyBogExamples/ZoneCoolingThermostat.mo`). Logic that needs a block with no stock lowering cannot be exported (see [kitcontrol-coverage.md](kitcontrol-coverage.md)).
 
-**1. Write the block** (`PyBogExamples/ExhaustFanEnable.mo`, next to a one-line `package.mo`):
+**1. Write the block** (`PyBogExamples/ZoneCoolingThermostat.mo`, next to `package.mo`).
 
-```modelica
-within PyBogExamples;
-block ExhaustFanEnable
-  "Run the exhaust fan when the space is occupied and warm, with a deadband"
-  parameter Real TStart=78 "Start the fan above this space temperature (degF)";
-  parameter Real TStop=76 "Stop the fan below this space temperature (degF)";
-  Buildings.Controls.OBC.CDL.Interfaces.RealInput TZon "Space temperature (degF)";
-  Buildings.Controls.OBC.CDL.Interfaces.BooleanInput uOcc "True when the space is occupied";
-  Buildings.Controls.OBC.CDL.Interfaces.BooleanOutput yFan "Exhaust fan command";
-  Buildings.Controls.OBC.CDL.Reals.Hysteresis hys(final uLow=TStop, final uHigh=TStart)
-    "On above TStart, off below TStop";
-  Buildings.Controls.OBC.CDL.Logical.And and2 "Occupied and warm";
-equation
-  connect(TZon, hys.u);
-  connect(hys.y, and2.u1);
-  connect(uOcc, and2.u2);
-  connect(and2.y, yFan);
-end ExhaustFanEnable;
-```
-
-**2. Convert it** with modelica-json (set up as in step 2 below). `MODELICAPATH` needs both the library and the folder that holds `PyBogExamples`:
+**2. Convert** with modelica-json (`MODELICAPATH` = library + `examples/cdl_bogs/making_cdl`):
 
 ```bash
-export MODELICAPATH=$PWD/mbl:$PWD/examples/cdl_bogs/making_cdl     # PowerShell: "$PWD\mbl;$PWD\examples\cdl_bogs\making_cdl"
-node modelica-json/app.js -i examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo -o json -d mj-out
+node modelica-json/app.js -i examples/cdl_bogs/making_cdl/PyBogExamples/ZoneCoolingThermostat.mo -o cxf --elementary -d mj-out
+pybog convert mj-out/cxf/PyBogExamples/ZoneCoolingThermostat.jsonld -o zone_cooling_thermostat.bog --policy commissioning
 ```
 
-This block contains elementary blocks only, so there is also a shorter route: write CXF and convert it directly, skipping steps 3 and 4.
+Committed CXF: `examples/cdl_bogs/making_cdl/cxf/`. See [CXF.md](CXF.md).
+
+**3. Flatten** (JSON path):
 
 ```bash
-node modelica-json/app.js -i examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo -o cxf --elementary -d mj-out
-pybog convert mj-out/cxf/PyBogExamples/ExhaustFanEnable.jsonld -o exhaust_fan_enable.bog --policy commissioning
+python -m bog_builder.cdl.flatten mj-out/json PyBogExamples.ZoneCoolingThermostat -o zone_cooling_thermostat.json
 ```
 
-The CXF file this writes is committed under `examples/cdl_bogs/making_cdl/cxf/`. The CXF importer expands a sequence that contains other sequences from their files in the same directory; a sequence with array instances needs the flattener. See [CXF.md](CXF.md).
-
-**3. Flatten** it to a PyBog CDL-JSON document:
-
-```bash
-python -m bog_builder.cdl.flatten mj-out/json PyBogExamples.ExhaustFanEnable -o exhaust_fan_enable.json
-```
-
-**4. Import, add the request to the dev note, and save:**
-
-```python
-import json
-from bog_builder.cdl import import_cdl_json
-
-doc = json.load(open("exhaust_fan_enable.json"))
-builder = import_cdl_json(doc, policy="commissioning")   # refuses known blocking differences
-builder.append_text_note("REQUEST: run the exhaust fan when occupied and warm (start 78 degF, stop 76 degF).")
-builder.save("exhaust_fan_enable.bog")
-```
-
-The committed copy of the flattened document is `examples/cdl_bogs/sources/making_cdl/exhaust_fan_enable.json`, so the one-command build below also writes `making_cdl/exhaust_fan_enable.bog`. The archive still needs BogCheck and a station check before use.
+**4. Import** with `import_cdl_json` and save. The committed flat document is `examples/cdl_bogs/sources/making_cdl/zone_cooling_thermostat.json`. Archives still need BogCheck and optional station checks before deployment.
 
 ## 1. Get the CDL
 

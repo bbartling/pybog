@@ -7,7 +7,7 @@ docker build -f toolchain/Dockerfile -t pybog-toolchain:dev .
 docker run --rm --network none pybog-toolchain:dev
 ```
 
-The default command checks the lock, checks `PyBogExamples.ExhaustFanEnable` with OpenModelica, simulates the Buildings hysteresis validation model, validates the example as CDL, writes CXF, and writes a commissioning `.bog`. The report marks Niagara BogCheck and station runtime as `NOT RUN`.
+The default command checks the lock, checks `PyBogExamples.ZoneCoolingThermostat` with OpenModelica, simulates the Buildings hysteresis validation model, validates the example as CDL, writes CXF, and writes a commissioning `.bog`. The report marks Niagara BogCheck and station runtime as `NOT RUN`.
 
 Pins are in [`toolchain/lock.json`](../toolchain/lock.json).
 
@@ -66,12 +66,12 @@ docker run --rm --network none \
   pybog generate-test-pack runs/build/niagara/MySequence.bog -o runs/test-pack
 ```
 
-The 0.4.1 wheel and Windows download share a pinned GHCR digest. Run `pybog bootstrap` with Docker running to pull it. Set `PYBOG_TOOLCHAIN_IMAGE=pybog-toolchain:dev` only to test a local build.
+The published wheel and `pybog-toolchain.json` share a pinned GHCR digest. Run `pybog bootstrap` with Docker running to pull it. Set `PYBOG_TOOLCHAIN_IMAGE=pybog-toolchain:dev` only to test a local build.
 
 ```bash
 pybog bootstrap
 pybog doctor
-pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo -o runs/build
+pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ZoneCoolingThermostat.mo -o runs/build
 ```
 
 The Windows launcher mounts the project read-only and mounts only the output parent writable. PowerShell treats `-o` as ambiguous, so the launcher accepts `-o` and `--output`.
@@ -79,8 +79,8 @@ The Windows launcher mounts the project read-only and mounts only the output par
 `pybog build` checks the Modelica source, compiles it with `translateModel`, validates CDL, writes CXF, and writes a commissioning archive only when those gates pass. `checkModel` is not compilation. The same parameter set is applied to the check, the compilation, the requirement simulation, and the export. Simulation runs only with `--simulate` or `--requirements`. A block with unbound inputs fails a bare `--simulate` stage. `--requirements` plus `--check-model` simulates a driver model and compares the trace with the requirement cases, including the recorded input values. A failed requirement writes diagnostics and no archive. Niagara BogCheck and station runtime stay `NOT RUN`.
 
 ```bash
-pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnable.mo \
+pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ZoneCoolingThermostat.mo \
   -o runs/build \
-  --requirements examples/cdl_bogs/making_cdl/requirements/exhaust_fan_enable.json \
-  --check-model examples/cdl_bogs/making_cdl/PyBogExamples/ExhaustFanEnableCheck.mo
+  --requirements examples/cdl_bogs/making_cdl/requirements/zone_cooling_thermostat.json \
+  --check-model examples/cdl_bogs/making_cdl/PyBogExamples/ZoneCoolingThermostatCheck.mo
 ```

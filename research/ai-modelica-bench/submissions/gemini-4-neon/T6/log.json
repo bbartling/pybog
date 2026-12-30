@@ -1,9 +1,0 @@
-{
-  "model": "gemini-4-neon",
-  "task": "T6",
-  "repair_iterations": 0,
-  "compiler_available": true,
-  "compiler_errors_seen": [],
-  "wall_minutes": 2.2,
-  "notes": "AIBench.LeadLagPumps using self-resetting Logical.TimerAccumulating (604800 s) with Logical.Pre driving Logical.Toggle for weekly enabled-runtime lead alternation, plus combinational healthy-pump failover and dual-fault lockout. Passed omc v1.28.0 checkModel, translateModel, 3-rotation/paused-accumulation/fault-failover/dual-fault simulations, and modelica-json --validate cdl under both Buildings 14.0.0 and 12.1.0."
-}

@@ -1,8 +1,0 @@
-id: T2
-class: AIBench.PumpMinOnOff
-inputs: [{name: uReq, type: Boolean}]
-outputs: [{name: yPum, type: Boolean}]
-bench: AIBench.T2PumpMinOnOffBench
-stop_time_s: 3600
-intervals: 360
-spec: T2_pump_min_on_off.md

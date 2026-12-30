@@ -91,7 +91,7 @@ def generate_test_pack(archives: list[Path], output: Path) -> dict:
         lines = [f"{item['sha256']}  {item['file']}" for item in records]
         (staging / "checksums.sha256").write_text("\n".join(lines) + "\n", encoding="utf-8")
         (staging / "README.md").write_text(_README, encoding="utf-8")
-        for name, target in [("bench-pilot.md", "START-HERE.md"), ("pilot-agent.md", "AGENTS.md")]:
+        for name, target in [("station-parse-check.md", "START-HERE.md"), ("AGENTS.md", "AGENTS.md")]:
             guide = IMAGE_SCRIPT.with_name(name)
             if guide.is_file():
                 shutil.copy2(guide, staging / target)

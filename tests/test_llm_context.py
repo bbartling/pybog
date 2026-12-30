@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -59,23 +61,20 @@ def test_ai_rules_teach_cdl_paths_and_dev_notes() -> None:
     assert "cdl-kitcontrol-glossary.md" in workflow
     assert "simulation-only" in agents
     assert "cdl-kitcontrol-glossary.md" in agents
-    assert "agent_worked_example.py" in rules and "agent_worked_example.py" in workflow
+    assert "making_cdl" in rules and "making_cdl" in workflow
 
 
-def test_worked_agent_example_builds_a_commissioning_bog(tmp_path: Path) -> None:
-    import importlib.util
-    import zipfile
+def test_worked_making_cdl_example_builds_a_commissioning_bog(tmp_path: Path) -> None:
+    from bog_builder.cdl import import_cdl_json
 
-    path = REPO / "examples" / "cdl_bogs" / "agent_worked_example.py"
-    spec = importlib.util.spec_from_file_location("agent_worked_example", path)
-    module = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None
-    spec.loader.exec_module(module)
-    out = module.build(tmp_path)
+    flat = REPO / "examples" / "cdl_bogs" / "sources" / "making_cdl" / "zone_cooling_thermostat.json"
+    builder = import_cdl_json(json.loads(flat.read_text(encoding="utf-8")), policy="commissioning")
+    out = tmp_path / "zone_cooling_thermostat.bog"
+    builder.save(out)
     with zipfile.ZipFile(out) as archive:
         xml = archive.read(archive.namelist()[0]).decode("utf-8")
     assert 'n="DevNote"' in xml and "b:WsTextBlock" in xml
-    assert "Request: run the exhaust fan" in xml.replace("&#xa;", " ")
+    assert "ZoneCoolingThermostat" in xml
 
 
 def test_committed_context_matches_generator(tmp_path: Path) -> None:
@@ -88,11 +87,5 @@ def test_committed_context_matches_generator(tmp_path: Path) -> None:
         )
 
 
-def test_archived_sequences_are_not_ai_context() -> None:
-    archived = {p.stem for p in (REPO / "archive").rglob("*.py")}
-    assert archived
-    index = (REPO / "context" / "llms.txt").read_text(encoding="utf-8")
-    full = (REPO / "context" / "llms-full.txt").read_text(encoding="utf-8")
-    for stem in archived:
-        assert f"{stem}.py" not in index
-        assert f"=== FILE: {stem}.py ===" not in full
+def test_repository_has_no_archive_tree() -> None:
+    assert not (REPO / "archive").exists()

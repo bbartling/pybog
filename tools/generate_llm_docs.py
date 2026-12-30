@@ -36,7 +36,7 @@ HEADER = (
     "# Three paths: (a) official CDL sequence, (b) new CDL for anything non-trivial,\n"
     "# (c) plain Python only for simple glue. Every sheet gets a TextBlock dev note\n"
     "# (set_text_note / append_text_note). Logic must fit stock kitControl blocks.\n"
-    "# archive/ is excluded: retired, unvalidated sequences.\n"
+    "# Retired pilot/archive trees are not part of the repository bundle.\n"
 )
 
 #: tools/generate_llm_docs.py -> repository root.

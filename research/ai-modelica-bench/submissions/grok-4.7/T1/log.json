@@ -1,9 +1,0 @@
-{
-  "model": "AIBench.CoolingEnable",
-  "task": "T1",
-  "repair_iterations": 0,
-  "compiler_available": true,
-  "compiler_errors_seen": [],
-  "wall_minutes": 14,
-  "notes": "attempt_0 compiled and simulated. Hysteresis enabled above 291.15 K, held through 290.15 K, and disabled at 288.15 K. final copies attempt_0."
-}

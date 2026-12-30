@@ -1,6 +1,6 @@
 # Round 2 report specification (owner requirements)
 
-Phase 2 produces [`../results/REPORT.md`](../results/REPORT.md). Every sentence in the public report must trace to a file under `round2/` or committed result artifacts. Use this checklist when writing.
+Phase 2 produces [`../REPORT.md`](../REPORT.md). Every sentence in the public report must trace to a file under `round2/` or committed result artifacts. Use this checklist when writing.
 
 ## (1) Contestants: models, dates, attempt policy
 
@@ -77,7 +77,7 @@ export PYBOG_TOOLCHAIN_IMAGE='ghcr.io/bbartling/pybog-toolchain@sha256:<digest-f
 cd research/ai-modelica-bench/round2
 python3 bench/simulate_references.py   # regenerate reference CSVs
 python3 bench/score_r2.py --submissions submissions --reference reference
-python3 bench/report_r2.py             # Phase 2: writes results/REPORT.md
+python3 bench/report_r2.py             # Phase 2: refreshes round2 figures (report text is ../REPORT.md)
 ```
 
 ## Figures and numbers
@@ -88,4 +88,4 @@ python3 bench/report_r2.py             # Phase 2: writes results/REPORT.md
 
 ## Round 1 cross-link
 
-After Phase 2 merge, add one line to [`../../README.md`](../../README.md) pointing to [`../results/REPORT.md`](../results/REPORT.md).
+The landing page [`../../README.md`](../../README.md) links to [`../REPORT.md`](../REPORT.md).
