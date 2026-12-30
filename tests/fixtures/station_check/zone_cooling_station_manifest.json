@@ -1,0 +1,7 @@
+{
+  "parent": "/Config/PyBogBench",
+  "folder_name": "ZoneCoolingThermostat",
+  "settle_seconds": 0.01,
+  "inputs": {"seq.TZon": "TZon/in16"},
+  "outputs": {"seq.yCool": "yCool/out"}
+}

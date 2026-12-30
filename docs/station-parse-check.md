@@ -74,7 +74,11 @@ Use or adapt the [prompt template](#copy-paste-prompt-for-the-human) below. Coll
 3. Human copies **Application Director** output after start / import (including link activation).
 4. Agent greps pasted text for [failure strings](#failure-strings-link-activation) and reports per file and combined import.
 
-### Method (b): Agent runs `station.exe` (human permission only)
+### Method (b): `pybog station-check` on a throwaway bench (human permission only)
+
+**Status: EXPERIMENTAL** — see [station-behavior-check.md](station-behavior-check.md). Replays build I/O over the station web interface and writes machine-readable evidence. Requires `--execute`, `--throwaway-station`, and licensed web/BOX on a **disposable** local station. Default is dry-run only.
+
+### Method (c): Agent runs `station.exe` (human permission only)
 
 **Status: UNTESTED** — no scripted automation in this repository has been proven on all platforms; treat as experimental even with permission.
 
