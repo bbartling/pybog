@@ -24,18 +24,21 @@ def test_flow_gif_is_present() -> None:
 
 
 def test_block_counts_match_the_coverage_table() -> None:
-    kinds = _table("docs/kitcontrol-coverage.md")
-    exact, approximate, offline = kinds["exact"], kinds["approximate"], kinds["offline only"]
-    assert kinds["total"] == exact + approximate + offline + kinds["not mapped"]
-    assert "kitcontrol-coverage.md" in README
-    assert "approximate-65.md" in README
+    kinds = _table("docs/kitcontrol/index.md")
+    exact = kinds["exact"]
+    approximate = kinds["approximate"]
+    simulation = kinds["simulation-only"]
+    unsupported = kinds["unsupported"]
+    total = kinds["total v14 classes"]
+    assert total == exact + approximate + simulation + unsupported
+    assert "bbartling.github.io/pybog" in README
 
 
 def test_guideline_36_docs_are_linked_from_where_to_look() -> None:
     # G36 counts live in the sweep report; README stays short and links coverage.
     steps = _table("docs/g36-official-sweep.md")
     assert steps["G36 block classes"] > 0
-    assert "docs/kitcontrol-coverage.md" in README
+    assert "documentation site" in README or "bbartling.github.io/pybog" in README
 
 
 def test_linked_repository_files_exist() -> None:

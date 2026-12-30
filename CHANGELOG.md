@@ -16,7 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - README and agent docs describe PyPI + pinned GHCR toolchain workflow for coding agents (no pilot download bundles).
-- `docs/CXF.md` trimmed; examples use `ZoneCoolingThermostat` CXF fixtures.
+- `docs/cxf-input.md` trimmed; examples use `ZoneCoolingThermostat` CXF fixtures.
 
 ## [0.4.1] - 2026-12-29
 
@@ -33,7 +33,7 @@ Engineering-review patch on 0.4.0. **`pybog build --delivery`** requires PASS on
 ### Changed
 
 - **`pybog build --delivery`:** exploratory builds stay labeled unverified until delivery gates pass ([#152](https://github.com/bbartling/pybog/pull/152), #138–#140).
-- **CDL kitControl fidelity summary:** plain-language approximate and **simulation-only** classes (see `docs/cdl-kitcontrol-glossary.md`) using effective parameters from the validation report ([#156](https://github.com/bbartling/pybog/pull/156), #140).
+- **CDL kitControl fidelity summary:** plain-language approximate and **simulation-only** classes (see `docs/kitcontrol/glossary.md`) using effective parameters from the validation report ([#156](https://github.com/bbartling/pybog/pull/156), #140).
 - **Host toolchain:** `image_reference()` reads `pybog-toolchain.json` on the host; README status **beta** ([#158](https://github.com/bbartling/pybog/pull/158)).
 
 ### Added
@@ -67,9 +67,9 @@ Documentation and commissioning guardrails from the 0.3.0 review.
 
 - CHANGELOG **#105:** second-pass flatten no longer double-wraps already-quoted ENUM literals (`'ENUM:…'`).
 - CHANGELOG **#122** wording matches checks (required-parameter presence, Limiter ordering and finiteness, MultiSum `k`/`nin`, MatrixGain `K`, finite MultiplyByParameter `k`).
-- **`docs/making-cdl.md`:** Assert, placeholder, and commissioning guidance aligned with the importer.
+- **`https://bbartling.github.io/pybog/writing-cdl.html`:** Assert, placeholder, and commissioning guidance aligned with the importer.
 - **`docs/builder-tutorial.md`:** removed reference to missing `media/src/wiresheet-subtract.png`.
-- **`docs/approximate-65.md`** and **`tools/wb_queue/`** usage examples no longer use maintainer-local absolute paths.
+- **`docs/kitcontrol/index.md`** and **`tools/wb_queue/`** usage examples no longer use maintainer-local absolute paths.
 
 ## [0.3.0] - 2026-12-14
 
@@ -77,7 +77,7 @@ Coverage release after 0.2.1. Of 132 elementary CDL classes, 127 are mapped (39 
 
 ### Added
 
-- README flow GIF (`docs/media/pybog-flow.gif`) shows a CDL hysteresis sequence converted to a Niagara Workbench wire sheet, with a close-up of its feedback loop. Links the [65-class tracker](docs/approximate-65.md).
+- README flow GIF (`docs/media/pybog-flow.gif`) shows a CDL hysteresis sequence converted to a Niagara Workbench wire sheet, with a close-up of its feedback loop. Links the [65-class tracker](docs/kitcontrol/index.md).
 - `Integers.Change` offline lowering (`cdlSim:IntegerChange`) with `y` / `up` / `down` and `pre_u_start` (archive not stock-saveable).
 - `Reals.MovingAverage` offline lowering (`cdlSim:MovingAverage`) over `delta`. The window is the integral of the value held during each step, so a step at the window edge is not included early.
 - `Reals.MatrixGain` stock multiply-add rows for `y = K u` (exact; archive saveable).
@@ -143,12 +143,12 @@ Patch release after the 2026-12-10 Niagara 4.15 Workbench cross-check: activatio
   - `import_cxf` takes the path of a file modelica-json wrote and reads the other files of that directory (`cxf_dir=`, `pybog convert --cxf-dir`): sequences inside the sequence are expanded, `if` conditions are evaluated from the parameters, and constants and enumeration literals are read from their packages. Array instances are refused. (#67)
   - One reader, `cxf_importer.read_cxf`, serves `import_cxf` and the obc parity listing `cxf_graph.cxf_jsonld_to_graph`. The test job imports modelica-json output in both forms (`S231:` and `S231P:`) from `tests/fixtures/cxf_corpus/`; [docs/cxf-corpus.md](docs/cxf-corpus.md) has the result. (#66)
   - `import_cdl_json` reads a flat CDL-JSON document.
-  - Of the 132 elementary block classes in the CDL package of the Modelica Buildings Library v14.0.0, 109 are mapped: 38 lower exactly to stock blocks, 65 lower with a documented difference, and 6 run in the offline simulator only and cannot be saved. The other 23 stop the import with the reason. 12 further names that are not classes of that package are still accepted. The table is in [docs/kitcontrol-coverage.md](docs/kitcontrol-coverage.md).
+  - Of the 132 elementary block classes in the CDL package of the Modelica Buildings Library v14.0.0, 109 are mapped: 38 lower exactly to stock blocks, 65 lower with a documented difference, and 6 run in the offline simulator only and cannot be saved. The other 23 stop the import with the reason. 12 further names that are not classes of that package are still accepted. The table is in [docs/kitcontrol/index.md](docs/kitcontrol/index.md).
   - The registry has one row per v14 class (`CDL_V14_ELEMENTARY_CLASSES`), with the names that are not v14 classes apart in `CDL_ALIAS_MAPPINGS`. `coverage_summary()` reports offline-only and unmapped classes separately, and `unmapped_cdl_classes()` lists the unmapped ones.
   - `Routing.BooleanExtractSignal`, `IntegerExtractSignal`, `RealExtractSignal` and the three `VectorFilter` classes are folded into links. `Utilities.Assert` is accepted and not exported, as in the CXF importer. `Routing.BooleanExtractor` lowers to `kitControl:BooleanSelect`; the select numbering is not station-checked, so it stops a `commissioning` export.
   - `Reals.Ramp` has its `active` input: a `NumericDelay` behind a `NumericSwitch`. It does not restart from `u` when `active` rises, so it stops a `commissioning` export.
-  - Export policies. `exploratory` (the default) writes every mappable block and records the findings on `builder.export_diagnostics`. `commissioning` raises `CommissioningExportError` for any sequence whose archive is known to differ from the CDL. See [docs/export-policy.md](docs/export-policy.md).
-  - The CDL PID blocks are written to `kitControl:LoopPoint` with `proportionalConstant = k / r`, `integralConstant = 60 / Ti` (repeats per minute), Loop Action from `reverseActing` and the output limits from `yMin` and `yMax`. The gain units follow a station check; the lowering still stops a `commissioning` export. See [docs/export-policy.md](docs/export-policy.md#pid).
+  - Export policies. `exploratory` (the default) writes every mappable block and records the findings on `builder.export_diagnostics`. `commissioning` raises `CommissioningExportError` for any sequence whose archive is known to differ from the CDL. See [https://bbartling.github.io/pybog/build-verification.html](https://bbartling.github.io/pybog/build-verification.html).
+  - The CDL PID blocks are written to `kitControl:LoopPoint` with `proportionalConstant = k / r`, `integralConstant = 60 / Ti` (repeats per minute), Loop Action from `reverseActing` and the output limits from `yMin` and `yMax`. The gain units follow a station check; the lowering still stops a `commissioning` export. See [https://bbartling.github.io/pybog/build-verification.html](https://bbartling.github.io/pybog/build-verification.html#pid).
   - `bog_builder.cdl.flatten` turns `modelica-json -o json` output for a composite sequence into the flat document the importer reads.
   - Every imported sequence carries a wire-sheet text note that lists its blocks, inputs, outputs and export findings.
   - Offline simulators (`graph_from_builder`, `timed_graph_from_builder`) replay a built graph for comparison with reference traces.

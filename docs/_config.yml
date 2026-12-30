@@ -1,0 +1,71 @@
+title: PyBog
+description: "Modelica CDL to Niagara kitControl wire sheets."
+theme: just-the-docs
+
+url: https://bbartling.github.io
+baseurl: /pybog
+
+color_scheme: light
+search_enabled: true
+heading_announcement: false
+
+aux_links:
+  GitHub:
+    - //github.com/bbartling/pybog
+  Releases:
+    - //github.com/bbartling/pybog/releases
+
+gh_edit_link: true
+gh_edit_link_text: Edit on GitHub
+gh_edit_repository: https://github.com/bbartling/pybog
+gh_edit_branch: develop
+gh_edit_source: docs
+gh_edit_view_mode: tree
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - .sass-cache
+  - .jekyll-cache
+  - media/**
+  - ai-agent-workflow.md
+  - station-parse-check.md
+  - station-behavior-check.md
+  - agent-build.md
+  - pilot-agent.md
+  - g36-official-sweep.md
+  - graph-traversal.md
+  - analyzer.md
+  - api-reference.md
+  - architecture.md
+  - builder-tutorial.md
+  - community.md
+  - cxf-corpus.md
+  - disclaimer.md
+  - installation-and-examples.md
+  - llm-context.md
+  - making-cdl.md
+  - modelica-first-checklist.md
+  - ROADMAP.md
+  - export-policy.md
+  - headless-validation.md
+  - CXF.md
+  - kitcontrol-coverage.md
+  - CDL_COVERAGE.md
+  - kitcontrol-components.md
+  - approximate-65.md
+  - cdl-kitcontrol-glossary.md
+
+plugins:
+  - jekyll-seo-tag
+  - jekyll-github-metadata
+
+github:
+  repository: bbartling/pybog
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default

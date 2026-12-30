@@ -29,7 +29,7 @@ That import was of the archive as it was before `pid_scaling` was regenerated wi
 
 **Validation ladder (builder → pack pytest → BogCheck → optional live station check):** [docs/station-parse-check.md](../../docs/station-parse-check.md). After you fill the tables below, record whether a live parse check was run and pass/fail/unavailable.
 
-**Why handles matter when importing multiple files:** [Lessons from the first station import](../../docs/headless-validation.md#lessons-from-the-first-station-import) (`docs/headless-validation.md`).
+**Why handles matter when importing multiple files:** [Lessons from the first station import](../../https://bbartling.github.io/pybog/build-verification.html#lessons-from-the-first-station-import) (`https://bbartling.github.io/pybog/build-verification.html`).
 
 **PyBog mapping notes (no station names):**
 

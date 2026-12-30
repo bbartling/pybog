@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write docs/kitcontrol-coverage.md: which kitControl blocks the CDL importer emits.
+"""Generate docs/kitcontrol/ GitHub Pages reference for CDL → kitControl mappings.
 
 The registry has one row per elementary block class of the CDL package of the
 Modelica Buildings Library v14.0.0. For every class the importer lowers, the
@@ -19,6 +19,7 @@ kitControl guide with the CDL classes that use it.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import sys
 from collections import defaultdict
@@ -39,7 +40,6 @@ from bog_builder.cdl.mapping import (  # noqa: E402
 ELEMENTARY = REPO / "examples" / "cdl_bogs" / "sources" / "elementary"
 OFFICIAL = REPO / "examples" / "cdl_bogs" / "sources" / "official"
 CASES = REPO / "validation" / "cases.json"
-DOC = REPO / "docs" / "kitcontrol-coverage.md"
 CDL = "Buildings.Controls.OBC.CDL."
 #: Packages of the CDL package that hold no elementary block classes.
 NOT_BLOCKS = ("Interfaces", "Types", "Validation", "BaseClasses")
@@ -351,7 +351,7 @@ def check_library(buildings: Path) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--check", action="store_true", help="exit 1 if the doc is stale")
+    ap.add_argument("--check", action="store_true", help="exit 1 if generated kitcontrol site is stale")
     ap.add_argument(
         "--buildings",
         type=Path,
@@ -361,15 +361,16 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.buildings:
         return check_library(args.buildings)
-    text = render(collect())
+    site_path = REPO / "tools" / "kitcontrol_site.py"
+    spec = importlib.util.spec_from_file_location("kitcontrol_site", site_path)
+    kitcontrol_site = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(kitcontrol_site)
+
+    rows = collect()
     if args.check:
-        current = DOC.read_text(encoding="utf-8").replace("\r\n", "\n") if DOC.exists() else ""
-        if current != text:
-            print(f"{DOC.relative_to(REPO)} is stale; run python tools/kitcontrol_coverage.py")
-            return 1
-        return 0
-    DOC.write_text(text, encoding="utf-8", newline="\n")
-    print(f"wrote {DOC.relative_to(REPO)}")
+        return kitcontrol_site.check_site(rows)
+    kitcontrol_site.publish_site(rows)
     return 0
 
 

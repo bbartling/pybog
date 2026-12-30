@@ -15,7 +15,7 @@ Every generated bog carries a developer note on the wire sheet (`b:WsTextBlock` 
 
 Each import prints its blocking findings and non-stock notes (`--quiet`: blocking only; stock diagnostics are not printed). `--diagnostics-json FILE` records every finding, blocking or not, for written and rejected sequences.
 
-`--policy commissioning` refuses any sequence with a blocking finding, removes that sequence's archive from an earlier run, and exits non-zero. It refuses known differences only: non-blocking notes (for example the default `TriggeredSampler` initialization rule) still apply, and accepted archives have not been validated on a station. See [export-policy.md](../../docs/export-policy.md).
+`--policy commissioning` refuses any sequence with a blocking finding, removes that sequence's archive from an earlier run, and exits non-zero. It refuses known differences only: non-blocking notes (for example the default `TriggeredSampler` initialization rule) still apply, and accepted archives have not been validated on a station. See [Build & verification](https://bbartling.github.io/pybog/build-verification.html) on the documentation site.
 
 ## Elementary library (`elementary/`)
 
@@ -74,4 +74,4 @@ Small hand-written HVAC sequences that exercise the importer. They are not the o
 | `importer_fixtures/chiller_staging.bog` | Load ÷ capacity clamped to 1–4: fractional capacity demand in chiller-equivalents (250 t / 200 t = 1.25), not a stage count | No ceiling, lead/lag, or stage-up/stage-down policy |
 | `importer_fixtures/boiler_staging.bog` | Heating load staging | Same |
 
-Mapping table and counts: [docs/CDL_COVERAGE.md](../../docs/CDL_COVERAGE.md).
+Mapping table and counts: [docs/kitcontrol/index.md](../../docs/kitcontrol/index.md).

@@ -153,4 +153,4 @@ python -m validation.evidence ingest-bogcheck examples/cdl_bogs $env:TEMP/bogche
 python -m validation.evidence verify examples/cdl_bogs
 ```
 
-See [docs/headless-validation.md](../docs/headless-validation.md) and [docs/export-policy.md](../docs/export-policy.md).
+See [https://bbartling.github.io/pybog/build-verification.html](../https://bbartling.github.io/pybog/build-verification.html) and [https://bbartling.github.io/pybog/build-verification.html](../https://bbartling.github.io/pybog/build-verification.html).

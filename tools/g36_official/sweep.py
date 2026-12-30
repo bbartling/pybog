@@ -194,7 +194,8 @@ def render_report(result: dict) -> str:
         "",
         "`exploratory` writes an archive with stock stand-ins named in the wire-sheet note; "
         "`commissioning` refuses any sequence with a known difference from the CDL reference "
-        "(see [export-policy.md](export-policy.md)). A passing import is an archive-level "
+        "(see [Build & verification](https://bbartling.github.io/pybog/build-verification.html)). "
+        "A passing import is an archive-level "
         "result only: it does not show station behavior.",
         "",
     ]
