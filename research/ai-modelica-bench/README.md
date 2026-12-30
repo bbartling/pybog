@@ -6,17 +6,17 @@ This study tests whether a coding AI agent can turn a written HVAC control seque
 
 ## Source of truth
 
-For T1 through T6, the reference is the official implementation of ASHRAE Guideline 36 (G36) in the Modelica Buildings Library 14.0.0, developed by Lawrence Berkeley National Laboratory. Guideline 36 describes standardized control sequences for HVAC systems. Each reference test wraps the corresponding library block, with fixed parameters, in a small interface that the agent's block also uses.
+For T1 through T6, the reference is the official implementation of ASHRAE Guideline 36 (G36) in the [Modelica Buildings Library 14.0.0](https://github.com/lbl-srg/modelica-buildings/tree/v14.0.0), developed by Lawrence Berkeley National Laboratory. Guideline 36 describes standardized control sequences for HVAC systems. Each reference test wraps the corresponding library block, with fixed parameters, in a small interface that the agent's block also uses.
 
 | Task | Reference model |
 |---|---|
-| T1 Duct static pressure reset | `Buildings.Controls.OBC.ASHRAE.G36.Generic.TrimAndRespond` |
-| T2 Supply air temperature reset | `Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.SupplyTemperature` |
-| T3 Suppression after a setpoint change | `Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression` |
-| T4 Economizer damper limits | `Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Enable` |
-| T5 Chiller stage-up | `Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Up` |
-| T6 Economizer cutoff | `Buildings.Controls.OBC.ASHRAE.G36.Generic.AirEconomizerHighLimits` |
-| T7 Lead/lag pumps | Hand-written CDL, because G36 has no equivalent block |
+| T1 Duct static pressure reset | [`Buildings.Controls.OBC.ASHRAE.G36.Generic.TrimAndRespond`](https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0/Buildings/Controls/OBC/ASHRAE/G36/Generic/TrimAndRespond.mo) |
+| T2 Supply air temperature reset | [`Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.SupplyTemperature`](https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0/Buildings/Controls/OBC/ASHRAE/G36/AHUs/SingleZone/VAV/SetPoints/SupplyTemperature.mo) |
+| T3 Suppression after a setpoint change | [`Buildings.Controls.OBC.ASHRAE.G36.Generic.TimeSuppression`](https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0/Buildings/Controls/OBC/ASHRAE/G36/Generic/TimeSuppression.mo) |
+| T4 Economizer damper limits | [`Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Enable`](https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0/Buildings/Controls/OBC/ASHRAE/G36/AHUs/MultiZone/VAV/Economizers/Subsequences/Enable.mo) |
+| T5 Chiller stage-up | [`Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Up`](https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0/Buildings/Controls/OBC/ASHRAE/G36/Plants/Chillers/Staging/SetPoints/Subsequences/Up.mo) |
+| T6 Economizer cutoff | [`Buildings.Controls.OBC.ASHRAE.G36.Generic.AirEconomizerHighLimits`](https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0/Buildings/Controls/OBC/ASHRAE/G36/Generic/AirEconomizerHighLimits.mo) |
+| T7 Lead/lag pumps | [Hand-written CDL](reference/AIBench/LeadLagPumps.md), because G36 has no equivalent block |
 
 We simulated each reference with the same pinned toolchain used for the agents: OpenModelica 1.26.3 and Buildings 14.0.0 in a GitHub Container Registry (GHCR) image pinned by digest. The reference and all agent submissions received identical input signals. The recorded [reference trajectories](results/trajectories/reference/) are the traces against which every submission is scored.
 
@@ -48,19 +48,19 @@ Output is recorded every 10 simulated seconds and at events. Simulations last 3 
 
 The scorer pairs rows by position over the first $M$ rows, the length of the shorter output file. For output $j$, $y_{j,k}$ is the reference value, $\hat{y}_{j,k}$ the agent's value, and $S_j$ a fixed normalization span. Analog outputs use normalized root-mean-square and maximum errors:
 
-$$
+```math
 \mathrm{NRMSE}_j = \frac{1}{S_j}\sqrt{\frac{1}{M}\sum_{k=1}^{M}\left(y_{j,k}-\hat{y}_{j,k}\right)^2},
 \qquad
 E_j = \max_{1 \le k \le M}\left|y_{j,k}-\hat{y}_{j,k}\right|.
-$$
+```
 
 Discrete outputs use agreement $A_j$ between rounded values and the distance $D_j$ from each reference switching time in $\mathcal{E}_j$ to the nearest agent switching time in $\hat{\mathcal{E}}_j$:
 
-$$
-A_j = \frac{1}{M}\sum_{k=1}^{M}\mathbf{1}\left[\operatorname{round}(y_{j,k}) = \operatorname{round}(\hat{y}_{j,k})\right],
+```math
+A_j = \frac{1}{M}\sum_{k=1}^{M}\mathbf{1}\left[\mathrm{round}(y_{j,k}) = \mathrm{round}(\hat{y}_{j,k})\right],
 \qquad
 D_j = \max_{t \in \mathcal{E}_j} \min_{\hat{t} \in \hat{\mathcal{E}}_j}\left|t-\hat{t}\right|.
-$$
+```
 
 If the reference never switches, $D_j=0$; if the reference switches and the agent's output does not, $D_j=\infty$.
 
@@ -76,7 +76,7 @@ If the reference never switches, $D_j=0$; if the reference switches and the agen
 
 Let $q_i = 1$ if task $i$ passes the model check, CDL validation, and simulation, and $q_i = 0$ otherwise. Each scored output $j \in J_i$ contributes $c_{ij}$, using the limits in the table:
 
-$$
+```math
 c_{ij}=
 \begin{cases}
 \mathbf{1}\left[\mathrm{NRMSE}_{ij}\le\epsilon_{ij}\right]
@@ -84,15 +84,15 @@ c_{ij}=
 \mathbf{1}\left[A_{ij}\ge\alpha_{ij}\right]
 \mathbf{1}\left[D_{ij}\le\tau_{ij}\right] \quad \text{(discrete)}
 \end{cases}
-$$
+```
 
 The task result and the equally weighted pass rate over $N = 7$ tasks are:
 
-$$
+```math
 p_i = q_i \prod_{j \in J_i} c_{ij},
 \qquad
 R = \frac{1}{N}\sum_{i=1}^{N} p_i.
-$$
+```
 
 Export to `.bog` is recorded separately and does not affect the pass rate. See [bench](bench/) for the implementation.
 
