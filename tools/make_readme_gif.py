@@ -434,7 +434,7 @@ if __name__ == "__main__":
     pal = board.quantize(192, method=Image.Quantize.MAXCOVERAGE)
     out = [a.quantize(palette=pal, dither=Image.Dither.NONE) for a in frames]
     out[0].save(
-        MEDIA / "pybog-flow.gif",
+        MEDIA / "pybog-flow-v3.gif",
         save_all=True,
         append_images=out[1:],
         duration=times,
