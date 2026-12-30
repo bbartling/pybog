@@ -20,7 +20,7 @@ Documentation: [bbartling.github.io/pybog](https://bbartling.github.io/pybog/) Â
 
 ![A technician asks Claude for chiller logic. Claude and PyBog check the model, then the technician opens a sample hysteresis wiresheet in Niagara Workbench.](https://raw.githubusercontent.com/bbartling/pybog/develop/docs/media/pybog-flow.gif)
 
-> [!WARNING]
+> [!NOTE]
 > PyBog is in beta, so use it at your own discretion. Your AI agent checks that the .bog file opens cleanly in the Workbench tool, but that is not a field test. Before anything goes near a live HVAC system, open the .bog on a station on your laptop and check three things: Platform â†’ Application Director shows no errors, every wire on the wiresheet is connected, and the control logic behaves correctly when you test it. Only deploy to a live station such as a JACE after rigorous offline testing on your laptop station.
 
 Research: [AI Modelica benchmark report](research/ai-modelica-bench/README.md). kitControl mappings and export policy are on the [documentation site](https://bbartling.github.io/pybog/).
