@@ -16,7 +16,7 @@ For T1 through T6, the reference is the official implementation of ASHRAE Guidel
 | T4 Economizer damper limits | [`Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Economizers.Subsequences.Enable`](https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0/Buildings/Controls/OBC/ASHRAE/G36/AHUs/MultiZone/VAV/Economizers/Subsequences/Enable.mo) |
 | T5 Chiller stage-up | [`Buildings.Controls.OBC.ASHRAE.G36.Plants.Chillers.Staging.SetPoints.Subsequences.Up`](https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0/Buildings/Controls/OBC/ASHRAE/G36/Plants/Chillers/Staging/SetPoints/Subsequences/Up.mo) |
 | T6 Economizer cutoff | [`Buildings.Controls.OBC.ASHRAE.G36.Generic.AirEconomizerHighLimits`](https://github.com/lbl-srg/modelica-buildings/blob/v14.0.0/Buildings/Controls/OBC/ASHRAE/G36/Generic/AirEconomizerHighLimits.mo) |
-| T7 Lead/lag pumps | [Hand-written CDL](reference/AIBench/LeadLagPumps.md), because G36 has no equivalent block |
+| T7 Lead/lag pumps | [Hand-written CDL](reference/AIBench/LeadLagPumps.mo), because G36 has no equivalent block |
 
 We simulated each reference with the same pinned toolchain used for the agents: OpenModelica 1.26.3 and Buildings 14.0.0 in a GitHub Container Registry (GHCR) image pinned by digest. The reference and all agent submissions received identical input signals. The recorded [reference trajectories](results/trajectories/reference/) are the traces against which every submission is scored.
 
