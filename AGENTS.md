@@ -7,7 +7,7 @@ Primary API and workflow rules for coding agents live in **`context/kitControlIn
 
 1. **Always first:** Modelica CDL (`.mo`) + `pybog build` (requirements / check model when used).
 2. **Revising a `.bog`:** keep iterating in CDL—prefer exact/approximate-mapped blocks, change structure; read DevNote / fidelity before edits.
-3. **Last resort:** only if repeated CDL revisions still fail to produce a workable `.bog` for the human, or the logic cannot be expressed in CDL, the agent may **propose** hand-wired `BogFolderBuilder` Python. State why and the tradeoff (not traceable to or simulated from the CDL source; loses the CDL fidelity record). Use it only after the human agrees.
+3. **Fallback:** use the host Python package (`pip install pybog`) and hand-wired `BogFolderBuilder` Python only when (a) no Docker environment is available, (b) the human asks for a small revision that is not worth a full Modelica rebuild, such as renaming a point or changing a setpoint, or (c) repeated CDL revisions still fail or the logic cannot be expressed in CDL. Tell the human which case applies and the tradeoff: the change is not compiled or simulated against the Modelica source and is not traceable to it.
 
 The Python builder stays for tests, the CDL importer, and maintainer examples—not step one for HVAC sequences.
 
