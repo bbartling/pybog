@@ -25,4 +25,4 @@ PyBog translates Modelica Control Description Language (CDL) into a `.bog` file 
 
 Research: [AI CDL benchmark](research/ai-modelica-bench/README.md) · **Coverage** · [132 CDL classes reviewed](https://github.com/bbartling/pybog/blob/develop/docs/kitcontrol-coverage.md) · [Mapping differences](https://github.com/bbartling/pybog/blob/develop/docs/approximate-65.md) · [Export policy](docs/export-policy.md)
 
-[Python and CXF](docs/CXF.md) · [MIT license](LICENSE) · [Third-party notices](LICENSE-modelica-buildings.html)
+[Python and CXF](docs/CXF.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Modelica Buildings license](LICENSE-modelica-buildings.html)

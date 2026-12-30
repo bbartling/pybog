@@ -415,3 +415,131 @@ def check_trace(
         "cases": len(requirements["cases"]),
         "failures": failures,
     }
+
+
+def _row_at_time(rows: list[dict[str, str]], target: float, tolerance: float) -> dict[str, str] | None:
+    matches = []
+    for row in rows:
+        try:
+            sample_time = float(row["time"])
+        except (TypeError, ValueError, KeyError):
+            continue
+        if abs(sample_time - target) <= tolerance:
+            matches.append(row)
+    if len(matches) != 1:
+        return None
+    return matches[0]
+
+
+def compare_output_traces(
+    requirements: dict[str, Any],
+    reference_csv: Path,
+    actual_csv: Path,
+    *,
+    tolerance: float = 1e-6,
+    engineering_mode: bool = False,
+    driver: str = "seq",
+    controller_outputs: frozenset[str] | None = None,
+    controller_inputs: frozenset[str] | None = None,
+) -> dict[str, Any]:
+    """Compare OpenModelica reference and station samples at requirement case times.
+
+    Uses the same per-output kind and tolerance as :func:`check_trace`, but compares
+    two trace files instead of case expected values.
+    """
+    with reference_csv.open(encoding="utf-8", newline="") as handle:
+        ref_rows = list(csv.DictReader(handle))
+    with actual_csv.open(encoding="utf-8", newline="") as handle:
+        act_rows = list(csv.DictReader(handle))
+    requirements = dict(requirements)
+    path = Path("<trace>")
+    if "output_specs" not in requirements and requirements.get("outputs"):
+        try:
+            requirements = validate_requirements(requirements, path)
+        except ValueError:
+            pass
+    output_specs = list(requirements.get("output_specs") or [])
+    if not output_specs:
+        columns = list(requirements.get("outputs") or [requirements.get("output", "seq.y")])
+        default_kind = requirements.get("output_kind", "boolean")
+        default_tol = float(requirements.get("output_tolerance", 0.01))
+        output_specs = [
+            {
+                "column": column,
+                "expected_key": column.rsplit(".", 1)[-1],
+                "kind": default_kind,
+                "tolerance": default_tol,
+            }
+            for column in columns
+        ]
+    ref_columns = [spec["column"] for spec in output_specs]
+    resolved_ref = ref_columns
+    resolved_act = ref_columns
+    if engineering_mode:
+        if controller_outputs is None or controller_inputs is None:
+            return {
+                "status": "FAIL",
+                "diagnostics": "compare traces missing controller connector metadata",
+                "failures": [],
+            }
+        header_ref = frozenset(ref_rows[0]) if ref_rows else frozenset()
+        header_act = frozenset(act_rows[0]) if act_rows else frozenset()
+        resolved_ref, err = resolve_engineering_trace_outputs(
+            ref_columns,
+            driver=driver,
+            controller_outputs=controller_outputs,
+            controller_inputs=controller_inputs,
+            csv_columns=header_ref,
+        )
+        if err:
+            return {"status": "FAIL", "diagnostics": err, "failures": []}
+        resolved_act, err = resolve_engineering_trace_outputs(
+            ref_columns,
+            driver=driver,
+            controller_outputs=controller_outputs,
+            controller_inputs=controller_inputs,
+            csv_columns=header_act,
+        )
+        if err:
+            return {"status": "FAIL", "diagnostics": err, "failures": []}
+    failures: list[dict[str, Any]] = []
+    for case in requirements["cases"]:
+        target = float(case["time"])
+        ref_row = _row_at_time(ref_rows, target, tolerance)
+        act_row = _row_at_time(act_rows, target, tolerance)
+        if ref_row is None:
+            failures.append({"time": target, "reason": "no reference sample at this time"})
+            continue
+        if act_row is None:
+            failures.append({"time": target, "reason": "no station sample at this time"})
+            continue
+        for spec, ref_col, act_col in zip(output_specs, resolved_ref, resolved_act, strict=True):
+            kind = spec["kind"]
+            output_tolerance = float(spec["tolerance"])
+            expected_key = spec["expected_key"]
+            try:
+                if kind == "boolean":
+                    ref_val = _as_bool(ref_row[ref_col])
+                    act_val = _as_bool(act_row[act_col])
+                    matched = ref_val == act_val
+                else:
+                    ref_val = _as_number(ref_row[ref_col])
+                    act_val = _as_number(act_row[act_col])
+                    matched = abs(ref_val - act_val) <= output_tolerance
+            except (TypeError, ValueError, KeyError) as exc:
+                failures.append({"time": target, "output": expected_key, "reason": str(exc)})
+                continue
+            if not matched:
+                failures.append(
+                    {
+                        "time": target,
+                        "output": expected_key,
+                        "reference": ref_val,
+                        "actual": act_val,
+                    }
+                )
+    return {
+        "status": "PASS" if not failures else "FAIL",
+        "cases": len(requirements["cases"]),
+        "failures": failures,
+    }
