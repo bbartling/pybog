@@ -29,7 +29,8 @@ Describe the sequence in plain language. The agent authors a `.mo` file, indepen
 ## Example build
 
 ```bash
-pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ZoneCoolingThermostat.mo \
+docker run --rm -v "$PWD:/work" -w /work ghcr.io/bbartling/pybog-toolchain:latest \
+  pybog build examples/cdl_bogs/making_cdl/PyBogExamples/ZoneCoolingThermostat.mo \
   -o runs/build \
   --requirements examples/cdl_bogs/making_cdl/requirements/zone_cooling_thermostat.json \
   --check-model examples/cdl_bogs/making_cdl/PyBogExamples/ZoneCoolingThermostatCheck.mo
