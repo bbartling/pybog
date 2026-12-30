@@ -14,7 +14,7 @@ docker pull ghcr.io/bbartling/pybog-toolchain@sha256:2b5e5feb9dc5505d9c6df446d45
 docker run --rm -v "$PWD:/work" -w /work ghcr.io/bbartling/pybog-toolchain@sha256:2b5e5feb9dc5505d9c6df446d4575f177154cedad3f484733b45b719f5be9f3e pybog doctor
 ```
 
-Coding agents run every build and every revision inside this container, so each `.mo` is compiled against the real library.
+Coding agents build inside this container by default, so each `.mo` is compiled against the real library.
 
 ## Point your coding agent
 
