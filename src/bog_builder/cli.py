@@ -135,6 +135,51 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     pack.add_argument("archives", nargs="+", type=Path)
     pack.add_argument("-o", "--output", type=Path, default=Path("packs/test-pack"))
+    station_check = sub.add_parser(
+        "station-check",
+        help="replay build I/O on a throwaway Niagara bench and compare traces (optional)",
+    )
+    station_check.add_argument(
+        "--build-dir",
+        type=Path,
+        help="pybog build output directory (fills .bog, requirements, reference CSV paths)",
+    )
+    station_check.add_argument("--bog", type=Path, help="generated .bog archive")
+    station_check.add_argument("--requirements", type=Path, help="requirement manifest JSON")
+    station_check.add_argument("--reference-csv", type=Path, help="OpenModelica reference trajectory CSV")
+    station_check.add_argument(
+        "--manifest",
+        type=Path,
+        help="station I/O mapping JSON (trace columns to slot paths under parent)",
+    )
+    station_check.add_argument(
+        "--throwaway-station",
+        metavar="NAME",
+        help="required for --execute: exact disposable station name (never production or a JACE)",
+    )
+    station_check.add_argument("--host", default=os.environ.get("PYBOG_STATION_HOST", "localhost"))
+    station_check.add_argument(
+        "--port",
+        type=int,
+        default=int(os.environ.get("PYBOG_STATION_WEB_PORT", "443")),
+    )
+    station_check.add_argument(
+        "--verify-tls",
+        action="store_true",
+        help="validate the station HTTPS certificate (default: allow self-signed)",
+    )
+    station_check.add_argument(
+        "--execute",
+        action="store_true",
+        help="connect and run the check (default: dry-run plan only)",
+    )
+    station_check.add_argument(
+        "-o",
+        "--evidence",
+        type=Path,
+        default=Path("station_evidence.json"),
+        help="machine-readable evidence JSON (default: station_evidence.json)",
+    )
     return parser
 
 
@@ -470,7 +515,67 @@ def _dispatch(argv: list[str] | None = None) -> int:
             return 2
         print(report.read_text(encoding="utf-8"), end="")
         return 0
+    if args.command == "station-check":
+        return _station_check(args)
     return _run_engineering(args)
+
+
+def _station_check(args: argparse.Namespace) -> int:
+    from .station.check_runner import StationCheckPlan, resolve_build_artifacts, run_station_check
+
+    dry_run = not args.execute
+    if args.execute and not args.throwaway_station:
+        print(
+            "pybog: --execute requires --throwaway-station naming a disposable bench station",
+            file=sys.stderr,
+        )
+        return 2
+    blocked = ("production", "jace", "prod-")
+    name = (args.throwaway_station or "").casefold()
+    if args.execute and any(token in name for token in blocked):
+        print(
+            "pybog: refused — station name looks like production; use a throwaway bench only",
+            file=sys.stderr,
+        )
+        return 2
+    archive = args.bog
+    requirements = args.requirements
+    reference = args.reference_csv
+    manifest = args.manifest
+    if args.build_dir:
+        resolved_archive, resolved_req, resolved_ref = resolve_build_artifacts(args.build_dir)
+        archive = archive or resolved_archive
+        requirements = requirements or resolved_req
+        reference = reference or resolved_ref
+        manifest = manifest or (args.build_dir / "station_manifest.json")
+    if not archive or not requirements or not reference or not manifest:
+        print(
+            "pybog: need --build-dir or explicit --bog, --requirements, --reference-csv, --manifest",
+            file=sys.stderr,
+        )
+        return 2
+    if not manifest.is_file():
+        print(f"pybog: station manifest not found at {manifest}", file=sys.stderr)
+        return 2
+    plan = StationCheckPlan(
+        throwaway_station=args.throwaway_station or "",
+        host=args.host,
+        port=args.port,
+        verify_tls=args.verify_tls,
+        build_dir=args.build_dir,
+        archive=archive.resolve(),
+        requirements_path=requirements.resolve(),
+        reference_csv=reference.resolve(),
+        manifest_path=manifest.resolve(),
+        evidence_path=args.evidence.resolve(),
+        dry_run=dry_run,
+    )
+    if dry_run:
+        print(json.dumps(plan.summary(), indent=2))
+        return 0
+    evidence = run_station_check(plan, prompt_password=sys.stdin.isatty())
+    print(json.dumps(evidence, indent=2))
+    return 0 if evidence.get("station_behavior_verified") == "PASS" else 1
 
 
 if __name__ == "__main__":  # pragma: no cover
