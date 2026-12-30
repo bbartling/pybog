@@ -13,21 +13,23 @@ from bog_builder.cdl.flatten import Flattener, flatten_class
 
 REPO = Path(__file__).resolve().parents[1]
 HERE = REPO / "examples" / "cdl_bogs" / "making_cdl"
-MO = HERE / "PyBogExamples" / "ExhaustFanEnable.mo"
+MO = HERE / "PyBogExamples" / "ZoneCoolingThermostat.mo"
 MJ = HERE / "modelica_json"
-CXF = HERE / "cxf" / "PyBogExamples" / "ExhaustFanEnable.jsonld"
-FLAT = REPO / "examples" / "cdl_bogs" / "sources" / "making_cdl" / "exhaust_fan_enable.json"
-CLASS = "PyBogExamples.ExhaustFanEnable"
+CXF = HERE / "cxf" / "PyBogExamples" / "ZoneCoolingThermostat.jsonld"
+FLAT = REPO / "examples" / "cdl_bogs" / "sources" / "making_cdl" / "zone_cooling_thermostat.json"
+CLASS = "PyBogExamples.ZoneCoolingThermostat"
 
 
 def test_modelica_json_output_is_from_the_committed_mo_file() -> None:
-    mj = json.loads((MJ / "PyBogExamples" / "ExhaustFanEnable.json").read_text(encoding="utf-8"))
+    mj = json.loads(
+        (MJ / "PyBogExamples" / "ZoneCoolingThermostat.json").read_text(encoding="utf-8")
+    )
     text = MO.read_bytes().replace(b"\r\n", b"\n")
     assert mj["checksum"] == hashlib.md5(text).hexdigest()  # noqa: S324 - modelica-json's own checksum
 
 
 def test_flattening_gives_the_committed_document() -> None:
-    doc, info = flatten_class(Flattener(MJ), CLASS, name="ExhaustFanEnable")
+    doc, info = flatten_class(Flattener(MJ), CLASS, name="ZoneCoolingThermostat")
     committed = json.loads(FLAT.read_text(encoding="utf-8"))
     assert doc == committed
     assert not info["net_problems"]
@@ -38,8 +40,8 @@ def test_flattening_gives_the_committed_document() -> None:
 def test_document_imports_for_commissioning_and_saves(tmp_path: Path) -> None:
     doc = json.loads(FLAT.read_text(encoding="utf-8"))
     builder = import_cdl_json(doc, policy="commissioning")
-    assert "PyBogExamples.ExhaustFanEnable" in builder.get_text_note()
-    out = tmp_path / "exhaust_fan_enable.bog"
+    assert "PyBogExamples.ZoneCoolingThermostat" in builder.get_text_note()
+    out = tmp_path / "zone_cooling_thermostat.bog"
     builder.save(str(out))
     assert_valid_bog(out)
 
@@ -53,7 +55,6 @@ def test_modelica_json_cxf_output_describes_the_same_sequence() -> None:
     assert [(b["path"], b["class"]) for b in from_cxf["blocks"]] == [
         (b["path"], b["class"]) for b in flat["blocks"]
     ]
-    # CXF carries the assignments in the source; the flattener also fills in class defaults.
     by_path = {b["path"]: b["parameters"] for b in flat["blocks"]}
     for block in from_cxf["blocks"]:
         assert block["parameters"].items() <= by_path[block["path"]].items()
@@ -92,4 +93,4 @@ def test_cxf_and_flat_document_build_the_same_wire_sheet(tmp_path: Path) -> None
     assert (components, links) == _wiring(tmp_path / "flat.bog")
     assert components["hys__lo"] == ("kitControl:NumericConst", "76.0")
     assert components["hys__hi"] == ("kitControl:NumericConst", "78.0")
-    assert ("hys__set", "out", "and2", "inA") in links
+    assert ("hys__set", "out", "yCool", "in16") in links

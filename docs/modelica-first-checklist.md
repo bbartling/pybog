@@ -31,7 +31,7 @@ The [release manifest](../pybog-toolchain.json) identifies the compiler used for
 
 ## Known limits found while qualifying the tools
 
-- A top-level elementary CXF class, such as `Buildings.Controls.OBC.CDL.Reals.Hysteresis`, currently converts to an archive with the connectors and no hysteresis blocks. The smoke test uses the composite `ExhaustFanEnable` sequence instead.
+- A top-level elementary CXF class, such as `Buildings.Controls.OBC.CDL.Reals.Hysteresis`, currently converts to an archive with the connectors and no hysteresis blocks. The smoke test uses the composite `ZoneCoolingThermostat` sequence instead.
 - GitHub source archives are checksummed as downloaded on 2026-12-28. If GitHub changes the archive bytes, the image build fails until the checksum is reviewed.
 - linux/amd64 is the platform this image is built for. ARM64 and Windows Docker Desktop are not yet tested.
 - The official Guideline 36 economizer enable subsequences are rejected for commissioning because of `Logical.TrueFalseHold`. The full Guideline 36 VAV controllers are not qualified.

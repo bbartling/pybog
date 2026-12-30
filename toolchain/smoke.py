@@ -16,9 +16,10 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-EXAMPLE = HERE / "examples" / "PyBogExamples" / "ExhaustFanEnable.mo"
+EXAMPLE = HERE / "examples" / "PyBogExamples" / "ZoneCoolingThermostat.mo"
 PROFILE = os.environ.get("PYBOG_PROFILE", "buildings14")
 LIBRARIES = Path("/opt/pybog/profiles") / PROFILE
+CLASS = "PyBogExamples.ZoneCoolingThermostat"
 
 
 def run(args: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess:
@@ -55,22 +56,19 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         source_root = HERE / "examples"
-        checked = omc(
-            load_script(source_root)
-            + "checkModel(PyBogExamples.ExhaustFanEnable); getErrorString();\n",
-            work,
-        )
+        checked = omc(load_script(source_root) + f"checkModel({CLASS}); getErrorString();\n", work)
         if "completed successfully" not in checked:
             print(checked)
             raise SystemExit("checkModel failed")
         report["steps"]["openmodelica_check"] = "PASS"
 
         compiled = omc(
-            load_script(source_root)
-            + "translateModel(PyBogExamples.ExhaustFanEnable); getErrorString();\n",
+            load_script(source_root) + f"translateModel({CLASS}); getErrorString();\n",
             work,
         )
-        generated = work / "PyBogExamples.ExhaustFanEnable.c"
+        generated = work / f"{CLASS.replace('.', '/')}.c".replace("/", "_")
+        # OpenModelica writes PyBogExamples.ZoneCoolingThermostat.c in cwd
+        generated = work / "PyBogExamples.ZoneCoolingThermostat.c"
         if not generated.is_file():
             print(compiled)
             raise SystemExit("translateModel did not compile the example")
@@ -116,13 +114,13 @@ def main() -> None:
             capture_output=True,
             text=True,
         )
-        cxf = cxf_dir / "cxf" / "PyBogExamples" / "ExhaustFanEnable.jsonld"
+        cxf = cxf_dir / "cxf" / "PyBogExamples" / "ZoneCoolingThermostat.jsonld"
         if parsed.returncode != 0 or not cxf.is_file():
             print(parsed.stdout + parsed.stderr)
             raise SystemExit("CDL validation or CXF export failed")
         report["steps"]["cdl_validation_and_cxf"] = "PASS"
 
-        archive = work / "exhaust_fan_enable.bog"
+        archive = work / "zone_cooling_thermostat.bog"
         converted = run(
             [
                 "pybog",

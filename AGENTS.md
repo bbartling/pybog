@@ -1,6 +1,6 @@
 # Agent instructions (PyBog)
 
-For a technician requesting a wiresheet, follow [the Windows build workflow](docs/agent-build.md). For a tester, read [the pilot instructions](docs/pilot-agent.md).
+For a technician requesting a wiresheet, follow [the Windows build workflow](docs/agent-build.md). For optional Niagara validation, read [station-parse-check.md](docs/station-parse-check.md) and ask the human before any live import.
 Primary API and workflow rules for coding agents live in **`context/kitControlIntrol.txt`** and **`docs/ai-agent-workflow.md`**.
 
 ## Default workflow (mandatory)

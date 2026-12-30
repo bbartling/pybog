@@ -11,11 +11,9 @@ import tempfile
 from pathlib import Path
 
 _ROUND2 = Path(__file__).resolve().parents[1]
-_AIM_BENCH = _ROUND2.parent
 _ROUND2_BENCH = Path(__file__).resolve().parent
-for path in (_AIM_BENCH, _ROUND2_BENCH):
-    if str(path) not in sys.path:
-        sys.path.insert(0, str(path))
+if str(_ROUND2_BENCH) not in sys.path:
+    sys.path.insert(0, str(_ROUND2_BENCH))
 
 from config import BENCH_META, BLOCK, PACKAGE, TASK_IDS  # noqa: E402
 from driver_gen_r2 import write_bench  # noqa: E402

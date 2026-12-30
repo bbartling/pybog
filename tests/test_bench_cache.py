@@ -1,27 +1,29 @@
-"""AI Modelica bench reference trajectory cache keys."""
+"""AI Modelica bench Round 2 reference trajectory cache keys."""
 
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-_BENCH = REPO / "research" / "ai-modelica-bench"
-if str(_BENCH) not in sys.path:
-    sys.path.insert(0, str(_BENCH))
+_ROUND2_BENCH = REPO / "research" / "ai-modelica-bench" / "round2" / "bench"
+if str(_ROUND2_BENCH) not in sys.path:
+    sys.path.insert(0, str(_ROUND2_BENCH))
 
-from bench.score import reference_trajectory_cache_key  # noqa: E402
+from cache import reference_trajectory_cache_key  # noqa: E402
 
-REFERENCE = REPO / "research" / "ai-modelica-bench" / "reference"
+REFERENCE = REPO / "research" / "ai-modelica-bench" / "round2" / "reference"
 
 
 def test_cache_key_changes_when_reference_source_changes(tmp_path: Path):
-    ref = tmp_path / "reference"
-    aibench = ref / "AIBench"
-    aibench.mkdir(parents=True)
-    block = aibench / "CoolingEnable.mo"
-    block.write_text("model CoolingEnable\nend CoolingEnable;\n", encoding="utf-8")
-    key_a = reference_trajectory_cache_key(ref, "T1")
-    block.write_text("model CoolingEnable\n  parameter Real k=1;\nend CoolingEnable;\n", encoding="utf-8")
-    key_b = reference_trajectory_cache_key(ref, "T1")
+    pkg = tmp_path / "AIBenchR2"
+    pkg.mkdir(parents=True)
+    block = pkg / "DuctStaticTrimRespond.mo"
+    block.write_text("model DuctStaticTrimRespond\nend DuctStaticTrimRespond;\n", encoding="utf-8")
+    key_a = reference_trajectory_cache_key(tmp_path, "T1")
+    block.write_text(
+        "model DuctStaticTrimRespond\n  parameter Real k=1;\nend DuctStaticTrimRespond;\n",
+        encoding="utf-8",
+    )
+    key_b = reference_trajectory_cache_key(tmp_path, "T1")
     assert key_a != key_b
     assert key_a.startswith("T1:")
     assert key_b.startswith("T1:")

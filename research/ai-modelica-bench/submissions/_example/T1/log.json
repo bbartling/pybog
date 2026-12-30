@@ -1,7 +1,0 @@
-{
-  "model": "_example",
-  "task": "T1",
-  "repair_iterations": 0,
-  "compiler_available": true,
-  "notes": "Deliberately incorrect hysteresis thresholds for end-to-end harness demo."
-}

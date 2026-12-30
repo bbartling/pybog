@@ -1,9 +1,0 @@
-{
-  "model": "gemini-4-neon",
-  "task": "T5",
-  "repair_iterations": 0,
-  "compiler_available": true,
-  "compiler_errors_seen": [],
-  "wall_minutes": 2.6,
-  "notes": "AIBench.ChillerStaging2 using Logical.Latch + Logical.Pre for stage 2 state, stage-gated Logical.TrueDelay (900 s, delayOnInit=true) for uPlr > 0.9 / uPlr < 0.4, explicit 900 s post-change hold timer reset by Logical.Change/Edge, and Integers.Switch for stage 0 when disabled. Passed omc v1.28.0 checkModel, translateModel, multi-cycle/boundary/explicit-hold/init-true simulations, and modelica-json --validate cdl under both Buildings 14.0.0 and 12.1.0."
-}
