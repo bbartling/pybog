@@ -1,23 +1,24 @@
 # AI CDL benchmark
 
-**Round 2** (G36 library ground truth): [round2/REPORT.md](round2/REPORT.md)
+Three Grok models each wrote seven HVAC control sequences in Modelica CDL without seeing the answers. Each sequence was simulated next to the official LBNL Buildings 14.0.0 Guideline 36 block on the same inputs, and passes if its outputs match.
 
-Three coding agents (Grok 4.7, Claude Opus 5.6, Gemini 4 Neon) each had to write **six HVAC control sequences** in Modelica CDL; every **final** `.mo` file was checked against a reference implementation (compile, simulate, match behavior, export to Niagara).
+| Task | Reference | Grok 4.5 | Grok 4.6 | Grok 4.7 |
+|---|---|---|---|---|
+| T1 Duct static trim and respond | [G36 block](https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help/Buildings_Controls_OBC_ASHRAE_G36_Generic_TrimAndRespond.html) | [Pass](round2/submissions/grok-4.5/T1/final/DuctStaticTrimRespond.mo) | [Pass](round2/submissions/grok-4.6/T1/final/DuctStaticTrimRespond.mo) | [Fail](round2/submissions/grok-4.7/T1/final/DuctStaticTrimRespond.mo) |
+| T2 Zone supply air temperature | [G36 block](https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help/Buildings_Controls_OBC_ASHRAE_G36_AHUs_SingleZone_VAV_SetPoints_SupplyTemperature.html) | [Pass](round2/submissions/grok-4.5/T2/final/ZoneSupplyTemperature.mo) | [Fail](round2/submissions/grok-4.6/T2/final/ZoneSupplyTemperature.mo) | [Fail](round2/submissions/grok-4.7/T2/final/ZoneSupplyTemperature.mo) |
+| T3 Setpoint change time suppression | [G36 block](https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help/Buildings_Controls_OBC_ASHRAE_G36_Generic_TimeSuppression.html) | [Pass](round2/submissions/grok-4.5/T3/final/SetpointTimeSuppression.mo) | [Pass](round2/submissions/grok-4.6/T3/final/SetpointTimeSuppression.mo) | [Fail](round2/submissions/grok-4.7/T3/final/SetpointTimeSuppression.mo) |
+| T4 Economizer damper enable | [G36 block](https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help/Buildings_Controls_OBC_ASHRAE_G36_AHUs_MultiZone_VAV_Economizers_Subsequences_Enable.html) | [Fail](round2/submissions/grok-4.5/T4/final/EconomizerDamperEnable.mo) | [Fail](round2/submissions/grok-4.6/T4/final/EconomizerDamperEnable.mo) | [Fail](round2/submissions/grok-4.7/T4/final/EconomizerDamperEnable.mo) |
+| T5 Chiller stage up | [G36 block](https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help/Buildings_Controls_OBC_ASHRAE_G36_Plants_Chillers_Staging_SetPoints_Subsequences_Up.html) | [Pass](round2/submissions/grok-4.5/T5/final/ChillerStageUp.mo) | [Pass](round2/submissions/grok-4.6/T5/final/ChillerStageUp.mo) | [Pass](round2/submissions/grok-4.7/T5/final/ChillerStageUp.mo) |
+| T6 Economizer high limit cutoff | [G36 block](https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help/Buildings_Controls_OBC_ASHRAE_G36_Generic_AirEconomizerHighLimits.html) | [Pass](round2/submissions/grok-4.5/T6/final/EconomizerOutdoorAirCutoff.mo) | [Pass](round2/submissions/grok-4.6/T6/final/EconomizerOutdoorAirCutoff.mo) | [Pass](round2/submissions/grok-4.7/T6/final/EconomizerOutdoorAirCutoff.mo) |
+| T7 Lead/lag pumps (new, no G36 block) | [hand-written](round2/reference/AIBenchR2/LeadLagPumps.mo) | [Fail](round2/submissions/grok-4.5/T7/final/LeadLagPumps.mo) | [Fail](round2/submissions/grok-4.6/T7/final/LeadLagPumps.mo) | [Fail](round2/submissions/grok-4.7/T7/final/LeadLagPumps.mo) |
+| **Pass rate** | | **71%** (5/7) | **57%** (4/7) | **29%** (2/7) |
 
-**[Full report — task table, scores, charts](results/REPORT.md)**
+Each Pass or Fail links to the model's final `.mo` file. Claude and Gemini were not run this round.
 
-| What | Where |
-|------|--------|
-| Task specs agents read | [tasks/CONTESTANT_BRIEF.md](tasks/CONTESTANT_BRIEF.md), [tasks/T1_cooling_enable.md](tasks/T1_cooling_enable.md) … [T6_lead_lag_pumps.md](tasks/T6_lead_lag_pumps.md) |
-| Reference Modelica | [reference/AIBench/](reference/AIBench/) |
-| Agent submissions | [submissions/](submissions/) |
-| Scores | [results/scores.json](results/scores.json) |
+![Pass rate by model](round2/results/figures/model_behavior_pass_pct.png)
 
-**Reproduce** (pinned [toolchain](https://github.com/bbartling/pybog/blob/develop/docs/toolchain.md)):
+## How it was run
 
-```bash
-export PYBOG_IN_TOOLCHAIN=1
-cd research/ai-modelica-bench
-python3 bench/score.py --submissions submissions --reference reference
-python3 bench/report.py
-```
+- The answer key is the official G36 block, wrapped with fixed parameters in [`reference/`](round2/reference/AIBenchR2/). The models never saw that folder or the G36 package.
+- The scorer runs the reference and each model's block in the same test model with identical inputs, then compares outputs over time (analog within tolerance, booleans by agreement and switching time). Code: [`bench/`](round2/bench/).
+- Everything ran in the pinned pybog toolchain image (OpenModelica 1.26.3, Buildings 14.0.0) on 2026-12-29. Raw results: [`scores.json`](round2/results/scores.json).
