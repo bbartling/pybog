@@ -1,3 +1,1 @@
-# AI CDL benchmark, round 2
-
-The report now lives in the [benchmark README](../README.md).
+The benchmark report and reproduction instructions are in the [benchmark README](../README.md).
