@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from pytest import importorskip
+
 REPO = Path(__file__).resolve().parents[1]
 README = (REPO / "README.md").read_text(encoding="utf-8")
 
@@ -20,7 +22,7 @@ def test_icon_comes_before_any_text() -> None:
 
 
 def test_flow_gif_is_present() -> None:
-    assert "docs/media/pybog-flow-v4.gif" in README
+    assert "docs/media/pybog-flow-v5.gif" in README
 
 
 def test_block_counts_match_the_coverage_table() -> None:
@@ -45,3 +47,40 @@ def test_linked_repository_files_exist() -> None:
     absolute = re.findall(r"https://github\.com/bbartling/pybog/blob/develop/([^)#\s]+)", README)
     missing = [link for link in absolute if not (REPO / link).is_file()]
     assert missing == []
+
+
+def test_flow_gif_restores_agent_scenes_and_ends_with_closing_card() -> None:
+    image = importorskip("PIL.Image")
+    media = REPO / "docs/media"
+    gifs = sorted(media.glob("pybog-flow*.gif"))
+    assert [p.name for p in gifs] == ["pybog-flow-v5.gif"]
+    for name in ("claude", "gemini", "codex", "chatgpt", "grok"):
+        with image.open(media / "src/logos" / (name + ".png")) as logo:
+            assert logo.mode == "RGBA"
+            assert logo.getchannel("A").getbbox() is not None
+
+    def close(pixel: tuple[int, ...], expected: tuple[int, ...]) -> bool:
+        return all(abs(a - b) < 35 for a, b in zip(pixel, expected, strict=True))
+
+    with image.open(gifs[0]) as gif:
+        # Claude spark on the opening laptop screen.
+        gif.seek(20)
+        opening = gif.convert("RGB").crop((550, 118, 594, 162))
+        assert sum(close(opening.getpixel((x, y)), (217, 119, 87))
+                   for x in range(opening.width) for y in range(opening.height)) > 100
+
+        agent_frames = []
+        for i in range(gif.n_frames):
+            gif.seek(i)
+            if gif.info.get("duration") == 3600:
+                agent_frames.append(i)
+        assert len(agent_frames) == 1
+        gif.seek(agent_frames[0])
+        agents = gif.convert("RGB")
+        assert close(agents.getpixel((73, 288)), (21, 43, 49))
+        assert close(agents.getpixel((165, 265)), (49, 134, 255))
+
+        gif.seek(gif.n_frames - 1)
+        assert gif.info.get("duration", 0) >= 3000
+        assert close(gif.convert("RGB").getpixel((0, 0)), (23, 45, 54))
+        assert agent_frames[0] < gif.n_frames - 1

@@ -25,7 +25,7 @@ Documentation: [bbartling.github.io/pybog](https://bbartling.github.io/pybog/) Â
 
 [Control Description Language (CDL)](https://obc.lbl.gov/specification/cdl.html) is a vendor-independent way to describe building controls with connected blocks, standardized in ASHRAE 231.
 
-![A technician asks Claude for chiller logic. Claude and PyBog check the model, then the technician opens a sample hysteresis wiresheet in Niagara Workbench.](docs/media/pybog-flow-v4.gif)
+![A technician asks Claude for chiller logic. Claude and PyBog check the model, then the technician opens a sample hysteresis wiresheet in Niagara Workbench.](docs/media/pybog-flow-v5.gif)
 
 > [!NOTE]
 > PyBog is in beta, so use it at your own discretion. Your AI agent checks that the .bog file opens cleanly in the Workbench tool, but that is not a field test. Before anything goes near a live HVAC system, open the .bog on a station on your laptop and check three things: Platform â†’ Application Director shows no errors, every wire on the wiresheet is connected, and the control logic behaves correctly when you test it. Only deploy to a live station such as a JACE after rigorous offline testing on your laptop station.

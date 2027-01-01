@@ -145,6 +145,7 @@ def desk(t, end=False):
     box(405, 251, 763, 428, W, 6, None)
     if not end:
         txt(437, 278, "Claude", 27, INK, 1)
+        draw_logo("claude", 572, 278, 36)
         txt(437, 316, "Stage a second chiller."[: int(t * 1.6)], 27)
         if t > 15:
             txt(437, 347, "85% on, 60% off."[: int((t - 15) * 2)], 27)
@@ -196,6 +197,7 @@ def window(title, sub):
 
 def source(t):
     window("CLAUDE WRITES MODELICA", "LagRequest.mo    /    threshold logic")
+    draw_logo("claude", 518, 41, 36)
     box(67, 160, 891, 482, INK, 10, None)
     lines = [
         "block LagRequest",
@@ -222,89 +224,57 @@ def source(t):
         )
 
 
+@lru_cache(None)
+def logo(name):
+    with Image.open(MEDIA / "src/logos" / (name + ".png")) as asset:
+        return asset.convert("RGBA")
+
+
+def draw_logo(name, x, y, size):
+    asset = logo(name)
+    scale = size * 2 / max(asset.size)
+    asset = asset.resize(
+        (round(asset.width * scale), round(asset.height * scale)), Image.Resampling.LANCZOS
+    )
+    px, py = xy((x, y))
+    im.paste(asset, (px - asset.width // 2, py - asset.height // 2), asset)
+
+
+@lru_cache(None)
+def claude_frames():
+    # The original renderer for this scene was not committed; preserve its artwork.
+    frames = []
+    with Image.open(MEDIA / "src/claude-runs-pybog.webp") as asset:
+        for i in range(asset.n_frames):
+            asset.seek(i)
+            frames.append(asset.convert("RGB"))
+    return frames
+
+
 def helpers(t):
+    """Claude runs PyBog: the AI agent and software tool from the previous animation."""
+    global im, d
+    im = claude_frames()[t].resize((1920, 1080), Image.Resampling.LANCZOS)
+    d = ImageDraw.Draw(im)
+
+
+def agents():
     start()
-    tag("INSIDE THE LAPTOP")
-    box(45, 87, 916, 482, INK, 28)
-    box(56, 98, 905, 467, W, 20)
-    poly([(46, 483), (916, 483), (950, 509), (914, 518), (46, 518), (10, 509)], G)
-    box(412, 490, 546, 503, INK, 6)
-    # Claude is an orange pencil. PyBog is a toolbox.
-    y = 322 + 5 * sin(t * 0.44)
-    for x in (154, 202):
-        line((x, y + 34), (x, 400), (x + 13, 400), w=6)
-    box(139, y - 99, 217, y + 50, R, 13)
-    poly([(139, y - 87), (178, y - 138), (217, y - 87)], Y)
-    poly([(166, y - 122), (178, y - 138), (190, y - 122)], INK)
-    box(139, y + 16, 217, y + 33, G, 3)
-    for x in (171, 198):
-        circle(x, y - 53, 5, INK)
-    arc(185, y - 45, 17, 12, 167)
-    line((139, y - 14), (108, y + 6), (127, y + 27), w=5)
-    line((217, y - 15), (250, y - 3), (273, y - 16), w=5)
-    circle(274, y - 16, 8, W)
-    txt(178, 433, "Claude", 25, INK, 1, "mm")
-    v = 323 + 4 * cos(t * 0.43)
-    box(728, v - 73, 808, v - 20, Y, 10)
-    box(682, v - 50, 854, v + 53, T, 14)
-    box(682, v - 50, 854, v - 15, M, 8)
-    for x in [702, 810]:
-        box(x, v - 24, x + 22, v - 6, Y, 4)
-    for x in [742, 782]:
-        circle(x, v + 8, 5, W, None)
-    arc(763, v + 12, 18, 10, 165, 4, W)
-    for x in [721, 811]:
-        line((x, v + 54), (x, 400), (x + 12, 400), w=6)
-    line((682, v + 10), (651, v + 24), (633, v - 11), w=6)
-    circle(633, v - 11, 9, W)
-    line((854, v + 8), (872, v - 9), (860, v - 55), w=6)
-    circle(860, v - 55, 10, W)
-    txt(767, 433, "PyBog", 25, INK, 1, "mm")
-    if t < 14 or t >= 39:
-        sending = t < 14
-        left = 86 if sending else 347
-        box(left, 116, left + 518, 179, P, 23)
-        x = left + 92 if sending else left + 417
-        poly([(x - 12, 175), (x + 10, 197), (x + 17, 175)], P, None)
-        line((x - 12, 178), (x + 10, 197), (x + 17, 178), w=3)
-        txt(
-            left + 259,
-            146,
-            "PyBog, check my chiller logic?" if sending else "Chill. I’ve got your .bog!",
-            34,
-            INK,
-            0,
-            "mm",
-        )
-        p = min(1, max(0, (t - 2 if sending else t - 40) / 10))
-        p = (1 - cos(p * pi)) / 2
-        if not sending:
-            p = 1 - p
-        x = 333 + 245 * p
-        h = 302 - 69 * sin(p * pi)
-        box(x - 49, h - 49, x + 49, h + 52, Y if not sending else B, 10)
-        txt(x, h + 5, ".mo" if sending else ".bog", 29, INK, 1, "mm")
-        if p in (0, 1):
-            burst(x + 48, h - 42, 3)
-    else:
-        txt(480, 152, "Claude + PyBog", 37, T, 1, "mm")
-        box(300, 198, 616, 428, P, 15)
-        box(394, 186, 520, 211, Y, 7)
-        for j, name in enumerate(
-            [
-                "Compile Modelica",
-                "Check CDL",
-                "Simulate loads",
-                "Map Niagara blocks",
-                "Inspect archive",
-            ]
-        ):
-            k = 242 + j * 39
-            circle(327, k, 13, M if t >= 16 + j * 5 else W, INK, 3)
-            if t >= 16 + j * 5:
-                line((320, k), (326, k + 6), (335, k - 6), w=3)
-            txt(351, k, name, 21, INK, 1)
-        txt(481, 448, "Illustrated build", 15, T, 1, "mm")
+    tag("")
+    txt(479, 120, "Try PyBog with these tools, too", 46, "#152b31", 1, "mm")
+    for i, (name, label, cy, size) in enumerate(
+        [
+            ("gemini", "Gemini", 264, 84),
+            ("codex", "Codex", 264, 68),
+            ("chatgpt", "ChatGPT", 264, 90),
+            ("grok", "Grok", 262, 75),
+        ]
+    ):
+        x = 72 + i * 210
+        box(x, 189, x + 187, 388, W, 25, "#152b31", 3)
+        draw_logo(name, [167.5, 375, 587.5, 797.5][i], cy, size)
+        txt(x + 93.5, 345, label, 26, "#152b31", 1, "mm")
+    txt(482, 450, "Which one will you try first?", 42, T, 0, "mm")
 
 
 def wire():
@@ -458,9 +428,9 @@ if __name__ == "__main__":
     for t in range(9):
         source(t)
         add(200 if t != 8 else 2250)
-    for t in range(53):
-        helpers(t)
-        add(800 if t in [1, 51] else 120)
+    for t, frame in enumerate(claude_frames()):
+        frames.append(frame)
+        times.append(800 if t in [1, 51] else 120)
     for t in range(28):
         desk(t, True)
         add()
@@ -469,18 +439,21 @@ if __name__ == "__main__":
     for t in range(48):
         plant(t)
         add()
+    agents()
+    add(3600)
+    agents_index = len(frames) - 1
     last = frames[-1]
     for k in range(100):
         endcard(k / 20, last)
         add(50 if k < 99 else 3000)
     board = Image.new("RGB", (960, 1080))
-    for i, j in enumerate([29, 49, 57, 84, 95, 111, 131, 143]):
+    for i, j in enumerate([29, 49, 57, 84, 95, 131, agents_index, len(frames) - 1]):
         board.paste(frames[j].resize((480, 270)), (i % 2 * 480, i // 2 * 270))
 
     pal = board.quantize(192, method=Image.Quantize.MAXCOVERAGE)
     out = [a.quantize(palette=pal, dither=Image.Dither.NONE) for a in frames]
     out[0].save(
-        MEDIA / "pybog-flow-v4.gif",
+        MEDIA / "pybog-flow-v5.gif",
         save_all=True,
         append_images=out[1:],
         duration=times,
