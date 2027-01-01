@@ -20,7 +20,7 @@ def test_icon_comes_before_any_text() -> None:
 
 
 def test_flow_gif_is_present() -> None:
-    assert "docs/media/pybog-flow-v3.gif" in README
+    assert "docs/media/pybog-flow-v4.gif" in README
 
 
 def test_block_counts_match_the_coverage_table() -> None:

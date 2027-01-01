@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+### Changed
+
+- README flow GIF is now `docs/media/pybog-flow-v4.gif` with a closing card for Bens Software Solutions LLC; `tools/make_readme_gif.py` renders it, and the v3 GIF is removed.
+
 ### Removed
 
 - `archive/`, `pilot/` (Windows and exhaust-fan bench ZIPs), `docs/bench-pilot.md`, `docs/pilot-agent.md`, and the Windows launchers CI workflow; release ZIP verification test.

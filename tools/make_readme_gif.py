@@ -399,6 +399,48 @@ def plant(t):
     txt(480, 498, "PyBog    /    Bench test before field use.", 26, T, 0, "mm")
 
 
+def ease(t):
+    t = max(0.0, min(1.0, t))
+    return 1 - (1 - t) ** 3
+
+
+def mix(c, a):
+    c = tuple(int(c[i : i + 2], 16) for i in (1, 3, 5))
+    n = tuple(int(INK[i : i + 2], 16) for i in (1, 3, 5))
+    return tuple(int(n[i] + (c[i] - n[i]) * a) for i in range(3))
+
+
+def endcard(t, last):
+    """Closing card for Bens Software Solutions LLC; t is seconds, last is the final scene."""
+    global im, d
+    im = last.resize((1920, 1080))
+    d = ImageDraw.Draw(im)
+    r = ease(t / 0.7) * 552 + 1
+    circle(480, 270, r, INK, None, 0)
+    if t < 0.7:
+        return
+    a, p, u = ease((t - 0.6) / 0.9), ease((t - 1.0) / 0.8), ease((t - 1.3) / 0.9)
+    s, m = ease((t - 2.0) / 0.8), ease((t - 2.6) / 0.7)
+    title = "Bens Software Solutions"
+    tw = d.textlength(title, font=font(50, 1)) / 2
+    lw = d.textlength("LLC", font=font(26, 1)) / 2 + 30
+    x0 = 480 - (tw + 18 + lw) / 2
+    y = 222 + (1 - a) * 15
+    txt(x0, y, title, 50, mix(W, a), 1)
+    if p:
+        px = x0 + tw + 18
+        box(px, y - 21, px + lw, y + 21, mix(Y, p), 21, None, 0)
+        txt(px + lw / 2, y, "LLC", 26, INK, 1, "mm")
+    half = u * (tw + 18 + lw) / 2
+    if u:
+        box(480 - half, 300, 480 + half, 306, Y, 3, None, 0)
+    if s:
+        txt(480, 354 + (1 - s) * 8, "Creative full-stack development for smart buildings", 40, mix(M, s), 0, "mm")
+    if m:
+        sub = "BUILDING AUTOMATION  \u2022  FAULT DETECTION  \u2022  CONTROLS"
+        txt(480, 410, sub, 18, mix("#aabec6", m), 1, "mm")
+
+
 if __name__ == "__main__":
     frames = []
     times = []
@@ -427,6 +469,10 @@ if __name__ == "__main__":
     for t in range(48):
         plant(t)
         add()
+    last = frames[-1]
+    for k in range(100):
+        endcard(k / 20, last)
+        add(50 if k < 99 else 3000)
     board = Image.new("RGB", (960, 1080))
     for i, j in enumerate([29, 49, 57, 84, 95, 111, 131, 143]):
         board.paste(frames[j].resize((480, 270)), (i % 2 * 480, i // 2 * 270))
@@ -434,7 +480,7 @@ if __name__ == "__main__":
     pal = board.quantize(192, method=Image.Quantize.MAXCOVERAGE)
     out = [a.quantize(palette=pal, dither=Image.Dither.NONE) for a in frames]
     out[0].save(
-        MEDIA / "pybog-flow-v3.gif",
+        MEDIA / "pybog-flow-v4.gif",
         save_all=True,
         append_images=out[1:],
         duration=times,
