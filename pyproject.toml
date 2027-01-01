@@ -37,6 +37,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "build",
+    "pillow",
     "pytest",
     "ruff",
 ]

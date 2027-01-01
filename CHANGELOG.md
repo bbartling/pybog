@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+### Fixed
+
+- Restored the Claude logo and the Claude-runs-PyBog scene, and the scene showing Gemini, Codex, ChatGPT and Grok, in the README animation. The animation is now `docs/media/pybog-flow-v5.gif` and still ends with the Bens Software Solutions LLC closing card; the v4 GIF is removed.
+
 ### Changed
 
 - README flow GIF is now `docs/media/pybog-flow-v4.gif` with a closing card for Bens Software Solutions LLC; `tools/make_readme_gif.py` renders it, and the v3 GIF is removed.
